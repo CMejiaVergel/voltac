@@ -28,3 +28,19 @@ apps/*/lint_errors.txt
 apps/*/compile_errors.txt
 apps/*/errors.txt
 apps/*/lighthouse-report.json
+
+# --- Agregado en la migracion a VOLTAC_DEV (no subir secretos ni datos reales) ---
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+!.env.*.example
+.data/
+.datos/
+.sessions/
+.tokens/
+*.db
+*.db-shm
+*.db-wal
+*.pem
