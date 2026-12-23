@@ -28,6 +28,14 @@ async function pulsarAlguno(page, locs, ms) {
   return false;
 }
 
+/** Para el mensaje de error: sin esto no hay forma de saber qué cambió en la página. */
+const botonesVisibles = (page) =>
+  page
+    .getByRole("button")
+    .evaluateAll((l) => l.map((b) => (b.getAttribute("aria-label") || b.innerText).trim().slice(0, 40)).filter(Boolean).slice(0, 12).join(" | "))
+    .then((t) => t || "ninguno")
+    .catch(() => "no se pudo leer");
+
 const meet = {
   url: (e) => {
     const u = new URL(e);
@@ -47,21 +55,34 @@ const meet = {
         throw new Error("Google no dejó entrar. Inicia sesión con la cuenta del asistente: npm run cuenta");
       await page.waitForTimeout(700);
     }
-    throw new Error("No apareció el botón para unirse a Meet.");
+    throw new Error(`No apareció el botón para unirse a Meet. Botones en pantalla: ${await botonesVisibles(page)}`);
   },
   dentro: (page) => visible(boton(page, /(salir de la llamada|abandonar la llamada|leave call)/i)),
   rechazado: /(se rechazó tu solicitud|no se te permitió|denied your request|no puedes unirte a esta)/i,
   fin: /(saliste de la reunión|abandonaste la reunión|te quitaron de la reunión|la llamada finalizó|la reunión finalizó|you left the meeting|you've been removed|call has ended)/i,
   async subtitulos(page) {
     await pulsarAlguno(page, [boton(page, /^(entendido|got it)$/i)], 1500);
-    await pulsarAlguno(page, [boton(page, /(activar (los )?subtítulos|turn on captions)/i)], 12_000);
+    const activar = boton(page, /^(activar (los )?subtítulos|turn on captions)/i);
+    const menu = boton(page, /^(subtítulos y traducción|captions and translation)/i);
+    const activos = () => visible(page.locator(this.leer.zona).first());
+    const fin = Date.now() + 12_000;
+    while (Date.now() < fin && !(await activos())) {
+      // El botón directo o, desde 2026, dentro del menú «Subtítulos y traducción».
+      if (!(await visible(activar)) && (await visible(menu))) await pulsar(menu);
+      if (await pulsar(activar)) await page.waitForTimeout(1500);
+      else await page.waitForTimeout(500);
+    }
+    // Último recurso: el atajo de teclado de Meet, que alterna los subtítulos.
+    if (!(await activos())) await page.keyboard.press("c").catch(() => {});
   },
   leer: {
     zona: '[role="region"][aria-label*="ubt" i], [role="region"][aria-label*="aption" i]',
     bloque: ".nMcdL",
     nombre: ".NWpY1d",
     texto: ".ygicle",
-    personas: "[data-participant-id]",
+    /* Los recuadros de vídeo y la lista de quienes están dentro. No basta con
+       [data-participant-id]: también lo lleva quien espera a que lo admitan. */
+    personas: '[data-tile-media-id], [role="region"][aria-label^="Colaboradores"] [data-participant-id], [role="region"][aria-label^="Contributors"] [data-participant-id]',
   },
 };
 
@@ -165,7 +186,7 @@ export function leerPagina(sel) {
     }
   }
   const personas = [...document.querySelectorAll(sel.personas)]
-    .map((e) => (e.getAttribute("aria-label") || texto(e.querySelector(".notranslate")) || texto(e)).split("\n")[0].trim())
+    .map((e) => (e.getAttribute("aria-label") || texto(e.querySelector(".notranslate:not(i, .google-symbols)")) || texto(e)).split("\n")[0].trim())
     .filter((n) => n && n.length < 80);
   return { bloques, personas: [...new Set(personas)], conZona: Boolean(document.querySelector(sel.zona)) };
 }

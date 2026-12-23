@@ -4,7 +4,7 @@ import ical from "node-ical";
 import { eventosDe } from "../src/calendario.mjs";
 import { aJson } from "../src/claude.mjs";
 import { normalizarActa, normalizarAnalisis, paraPregunta } from "../src/cerebro.mjs";
-import { Consolidador, unir } from "../src/subtitulos.mjs";
+import { Consolidador } from "../src/subtitulos.mjs";
 
 /** Reproduce lo que ve el panel: el último valor de cada clave, en orden. */
 function reproducir(pasos) {
@@ -41,10 +41,39 @@ test("el mismo elemento reutilizado para otro turno abre un trozo nuevo", () => 
   assert.deepEqual(r.map((s) => s.hablante), ["Ana", "Luis"]);
 });
 
-test("unir detecta corrección, recorte y cambio de turno", () => {
-  assert.equal(unir("vamos a ver el informe de ayer", "vamos a ver el informe de hoy"), "vamos a ver el informe de hoy");
-  assert.equal(unir("uno dos tres cuatro cinco seis siete ocho", "cuatro cinco seis siete ocho nueve diez"), "uno dos tres cuatro cinco seis siete ocho nueve diez");
-  assert.equal(unir("uno dos tres cuatro cinco seis siete", "esto no tiene nada que ver con lo otro"), null);
+test("detecta corrección, recorte y cambio de turno", () => {
+  const dos = (x, y) => reproducir([[b("1", "Ana", x)], [b("1", "Ana", y)]]).map((t) => t.texto);
+  assert.deepEqual(dos("vamos a ver el informe de ayer", "vamos a ver el informe de hoy"), ["vamos a ver el informe de hoy"]);
+  assert.deepEqual(dos("uno dos tres cuatro cinco seis siete ocho", "cuatro cinco seis siete ocho nueve diez"), ["uno dos tres cuatro cinco seis siete ocho nueve diez"]);
+  assert.equal(dos("uno dos tres cuatro cinco seis siete", "esto no tiene nada que ver con lo otro").length, 2);
+  assert.equal(dos("vamos a revisar lo de la bodega y después si queda tiempo hablamos de otra cosa de acuerdo", "si de acuerdo").length, 2);
+});
+
+test("Meet cambia mayúsculas y puntos mientras transcribe: no se repite nada", () => {
+  // Secuencia tomada de una llamada real de Meet.
+  const r = reproducir(
+    [
+      "los despachos de la bodega de Mamonal el retraso nos cuesta 8 millones de pesos al mes",
+      "Los despachos de la bodega de Mamonal el retraso nos cuesta 8 millones de pesos al mes contando las horas.",
+      "los despachos de la bodega de Mamonal el retraso nos cuesta 8 millones de pesos al mes contando las horas extra y las devoluciones Pro",
+      "Los despachos de la bodega de Mamonal el retraso nos cuesta 8 millones de pesos al mes contando las horas extra y las devoluciones propongo arrancar.",
+      "De la bodega de Mamonal, el retraso nos cuesta 8 millones de pesos al mes contando las horas extra y las devoluciones. Propongo arrancar con un piloto",
+    ].map((t) => [b("1", "Ana", t)]),
+  );
+  assert.equal(r.length, 1);
+  assert.equal(r[0].texto, "Los despachos De la bodega de Mamonal, el retraso nos cuesta 8 millones de pesos al mes contando las horas extra y las devoluciones. Propongo arrancar con un piloto");
+});
+
+test("un turno largo con correcciones constantes conserva cada palabra una sola vez", () => {
+  // Texto que nunca se repite, con mayúsculas y puntos que bailan y una palabra provisional al final.
+  const palabras = Array.from({ length: 600 }, (_, i) => (i % 4 === 0 ? "de" : `p${i}`));
+  const pasos = [];
+  for (let n = 3; n <= 600; n += 3) {
+    const v = palabras.slice(Math.max(0, n - 90), n).map((p, i) => ((i + n) % 7 === 0 ? p.toUpperCase() : p) + ((i * n) % 11 === 0 ? "." : ""));
+    pasos.push([b("1", "Ana", [...v, ...(n < 600 ? ["provisional"] : [])].join(" "))]);
+  }
+  const limpio = reproducir(pasos).map((s) => s.texto).join(" ").toLowerCase().replace(/\./g, "").split(" ");
+  assert.deepEqual(limpio, palabras);
 });
 
 const ICS = `BEGIN:VCALENDAR

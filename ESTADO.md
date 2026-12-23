@@ -13,7 +13,7 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 - Roto / pendiente: 
 
 ## Siguiente paso
-Entrar con el asistente a una llamada real de Meet y ajustar `agente-reuniones/src/plataformas.mjs` si hace falta; después Teams y Zoom.
+Poner la clave del agente en `agente-reuniones/.env`, abrir `Abrir-Asistente.bat` y usarlo en una reunión de Meet con varias personas; después probar Teams y Zoom y ajustar `agente-reuniones/src/plataformas.mjs` si hace falta.
 
 ## Decisiones tomadas
 - 
@@ -30,7 +30,7 @@ npm install
 - Decisiones: transcripción por los subtítulos de la plataforma (el PC no da para Whisper en vivo y así salen los nombres);
   Claude por suscripción con el CLI oficial, sin clave de API; calendario por iCal secreto; datos en `reuniones.db`.
 - Corregida una carrera en `getDB()`: dos consultas en frío daban "database sys is already in use".
-- Probado con reunión simulada. **Sin probar:** llamadas reales de Meet, Teams y Zoom, y respuestas reales de Claude.
+- Probado en un Meet real con una sola cuenta y voz sintética, con Claude real: subtítulos, recomendaciones, chat, acta y pendientes. Se corrigió el menú nuevo de subtítulos de Meet, la lista de participantes y la repetición de texto. **Sin probar:** varias personas hablando, sala de espera con anfitrión, Teams y Zoom.
 ### 2026-09-30 — Migración
 - Movido desde `G:\My Drive\VOLTAC_SYSTEMS\VOLTAC\Website` a `VOLTAC_DEV\voltac\plataforma-voltac` (fuera de Google Drive).
 - `node_modules` y `.next` no se copiaron: correr `npm install`.
