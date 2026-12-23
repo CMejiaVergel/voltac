@@ -45,7 +45,8 @@ const meet = {
     return u.href;
   },
   async pedirEntrada(page, nombre) {
-    const unirse = boton(page, /^(unirse ahora|solicitar unirse|pedir unirse|unirme ahora|join now|ask to join|participar)/i);
+    // «Cambiar aquí» sale cuando la cuenta ya figura dentro, por ejemplo al volver tras una caída.
+    const unirse = boton(page, /^(cambiar aquí|switch here|unirse ahora|solicitar unirse|pedir unirse|unirme ahora|join now|ask to join|participar)/i);
     const sinMicro = boton(page, /(continuar sin|continue without)/i);
     const fin = Date.now() + 45_000;
     while (Date.now() < fin) {

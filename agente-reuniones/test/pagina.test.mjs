@@ -54,6 +54,18 @@ test("Meet: activa los subtítulos desde el menú y no los apaga si ya están", 
   }
 });
 
+test("Meet: entra aunque su cuenta ya figure en la llamada", async () => {
+  const nav = await chromium.launch({ channel: "chrome", headless: true });
+  try {
+    const page = await nav.newPage();
+    await page.setContent('<button>Otras formas de unirte</button><button onclick="this.dataset.si=1">Cambiar aquí sin micrófono ni cámara</button>');
+    await plataformas.meet.pedirEntrada(Object.assign(page, { url: () => "https://meet.google.com/x" }), "x");
+    assert.equal(await page.locator("[data-si]").count(), 1);
+  } finally {
+    await nav.close();
+  }
+});
+
 test("los enlaces se traducen al cliente web", () => {
   assert.equal(plataformas.zoom.url("https://us02web.zoom.us/j/123456?pwd=Ab.1"), "https://app.zoom.us/wc/123456/join?pwd=Ab.1");
   assert.match(plataformas.meet.url("https://meet.google.com/abc-defg-hij"), /hl=es-419/);
