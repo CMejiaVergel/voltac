@@ -12,6 +12,7 @@ Environment=HOME=/var/lib/voltac-reuniones LANG=C.UTF-8 TZ=America/Bogota PATH=/
 ExecStart=/opt/node-24/bin/node src/index.mjs
 Restart=always
 RestartSec=20
+TimeoutStopSec=15
 
 # El servidor es compartido: una llamada no puede dejar sin recursos a los sitios.
 MemoryMax=2500M

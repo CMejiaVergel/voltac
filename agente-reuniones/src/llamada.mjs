@@ -51,7 +51,8 @@ export async function asistir(reunion, { estado, segmentos, personas, segundo, c
 
     const cons = new Consolidador(Date.now().toString(36), segundo);
     let soloDesde = null;
-    let huboGente = false;
+    // Si se retoma tras una caída, ya hubo gente.
+    let huboGente = Boolean(reunion.iniciada_en);
     let sinZonaDesde = Date.now();
     let avisoSubtitulos = false;
     let fuera = 0;
@@ -79,9 +80,12 @@ export async function asistir(reunion, { estado, segmentos, personas, segundo, c
         if (v.personas.length > 1) {
           huboGente = true;
           soloDesde = null;
-        } else if (huboGente && !v.bloques.length) {
+        } else {
+          // Meet deja el último subtítulo en pantalla: solo cuenta que aparezca texto nuevo.
+          if (cambios.length) soloDesde = null;
           soloDesde ??= Date.now();
-          if (Date.now() - soloDesde > config.soloMin * 60_000) return { motivo: "Se quedó solo", dentro: true };
+          const espera = huboGente ? config.soloMin : config.esperaSalaMin;
+          if (Date.now() - soloDesde > espera * 60_000) return { motivo: huboGente ? "Se quedó solo" : "No llegó nadie", dentro: true };
         }
       }
 
