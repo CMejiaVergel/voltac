@@ -1,0 +1,17 @@
+import { correrAgente } from "./agente.mjs";
+import { leerCalendarios } from "./calendario.mjs";
+import { crearCerebro } from "./cerebro.mjs";
+import { config } from "./config.mjs";
+import { asistir } from "./llamada.mjs";
+
+if (!config.clave) {
+  console.error("Falta PANEL_CLAVE en el archivo .env. Se crea en el panel: Meetings > Conectar asistente.");
+  process.exit(1);
+}
+console.log(`Asistente de reuniones conectado a ${config.panel}. Déjalo abierto; Ctrl+C para cerrar.`);
+if (!config.ics.length) console.log("Sin calendario: solo entrará a las reuniones que crees en el panel.");
+
+correrAgente({ asistir, cerebro: crearCerebro(), leerCalendarios: config.ics.length ? leerCalendarios : null }).catch((e) => {
+  console.error(e.message);
+  process.exit(1);
+});

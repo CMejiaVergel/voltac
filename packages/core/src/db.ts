@@ -2,7 +2,7 @@ import sqlite3 from 'sqlite3';
 import { open, Database } from 'sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { accountingPath, contentPath, operationalPath, systemPath } from './paths';
+import { accountingPath, contentPath, meetingsPath, operationalPath, systemPath } from './paths';
 import { currentVertical } from './vertical';
 
 /**
@@ -31,8 +31,26 @@ import { currentVertical } from './vertical';
  */
 
 let db: Database | null = null;
+let abriendo: Promise<Database> | null = null;
 
-export async function getDB() {
+/**
+ * La conexion, ya con el esquema al dia.
+ *
+ * Se guarda la PROMESA y no solo el resultado: con dos consultas a la vez en un
+ * proceso recien arrancado, las dos veian `db` vacio, las dos abrian la base y
+ * la segunda fallaba con "database sys is already in use".
+ */
+export function getDB(): Promise<Database> {
+  abriendo ??= abrir().catch((err) => {
+    // Sin esto, un fallo pasajero al arrancar dejaria la app caida hasta reiniciarla.
+    abriendo = null;
+    db = null;
+    throw err;
+  });
+  return abriendo;
+}
+
+async function abrir(): Promise<Database> {
   if (!db) {
     const propia = operationalPath(currentVertical());
     mkdirSync(dirname(propia), { recursive: true });
@@ -51,6 +69,9 @@ export async function getDB() {
     // Contenido: el calendario editorial es de quien lleva las dos marcas a la
     // vez, asi que no puede vivir en una base por marca.
     await db.exec(`ATTACH DATABASE '${contentPath().replace(/'/g, "''")}' AS cont`);
+
+    // Reuniones: transcripciones y actas. Ver `meetingsPath`.
+    await db.exec(`ATTACH DATABASE '${meetingsPath().replace(/'/g, "''")}' AS reu`);
 
     // Integridad referencial y espera ante escrituras concurrentes: dos
     // aplicaciones escriben ahora sobre el mismo archivo de contabilidad.
@@ -128,6 +149,87 @@ export async function getDB() {
 
       CREATE INDEX IF NOT EXISTS cont.idx_actividades_inicia ON actividades(inicia_en);
       CREATE INDEX IF NOT EXISTS cont.idx_actividades_marca ON actividades(marca, inicia_en);
+    `);
+
+    /*
+     * Reuniones (modulo Meetings). Fechas en hora local de Colombia, igual que
+     * el calendario. `uid` identifica el evento del calendario del que salio
+     * la reunion; es nulo en las que se crean desde el panel.
+     */
+    await db.exec(`
+      CREATE TABLE IF NOT EXISTS reu.reuniones (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        uid TEXT UNIQUE,
+        titulo TEXT NOT NULL,
+        plataforma TEXT NOT NULL,
+        enlace TEXT NOT NULL,
+        inicia_en TEXT NOT NULL,
+        duracion_min INTEGER NOT NULL DEFAULT 60,
+        asistir INTEGER NOT NULL DEFAULT 1,
+        estado TEXT NOT NULL DEFAULT 'programada',
+        detalle_estado TEXT,
+        orden TEXT,
+        contexto_previo TEXT,
+        origen TEXT NOT NULL DEFAULT 'panel',
+        iniciada_en TEXT,
+        terminada_en TEXT,
+        analisis TEXT,
+        acta TEXT,
+        creado_en TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX IF NOT EXISTS reu.idx_reuniones_inicia ON reuniones(inicia_en);
+      CREATE INDEX IF NOT EXISTS reu.idx_reuniones_estado ON reuniones(estado);
+
+      CREATE TABLE IF NOT EXISTS reu.segmentos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reunion_id INTEGER NOT NULL,
+        clave TEXT NOT NULL,
+        rev INTEGER NOT NULL,
+        hablante TEXT NOT NULL,
+        texto TEXT NOT NULL,
+        segundo INTEGER NOT NULL DEFAULT 0,
+        UNIQUE (reunion_id, clave)
+      );
+      CREATE INDEX IF NOT EXISTS reu.idx_segmentos_rev ON segmentos(reunion_id, rev);
+
+      CREATE TABLE IF NOT EXISTS reu.recomendaciones (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reunion_id INTEGER NOT NULL,
+        tipo TEXT NOT NULL,
+        titulo TEXT NOT NULL,
+        texto TEXT NOT NULL,
+        segundo INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX IF NOT EXISTS reu.idx_recomendaciones ON recomendaciones(reunion_id, id);
+
+      CREATE TABLE IF NOT EXISTS reu.mensajes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reunion_id INTEGER NOT NULL,
+        pregunta TEXT NOT NULL,
+        respuesta TEXT,
+        error INTEGER NOT NULL DEFAULT 0,
+        creado_en TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX IF NOT EXISTS reu.idx_mensajes ON mensajes(reunion_id, id);
+
+      CREATE TABLE IF NOT EXISTS reu.compromisos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reunion_id INTEGER NOT NULL,
+        descripcion TEXT NOT NULL,
+        responsable TEXT,
+        fecha TEXT,
+        hecho INTEGER NOT NULL DEFAULT 0,
+        actividad_id INTEGER
+      );
+      CREATE INDEX IF NOT EXISTS reu.idx_compromisos ON compromisos(reunion_id);
+
+      CREATE TABLE IF NOT EXISTS reu.agente (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        clave_hash TEXT NOT NULL,
+        visto_en TEXT,
+        claude TEXT,
+        calendario TEXT
+      );
     `);
 
     await db.exec(`

@@ -63,6 +63,17 @@ export function contentPath(): string {
 }
 
 /**
+ * Reuniones: transcripciones, actas y pendientes.
+ *
+ * En archivo propio porque es lo más sensible y lo que más crece: una hora de
+ * llamada son cientos de filas. Aparte se puede purgar o respaldar con otra
+ * política sin tocar nada más.
+ */
+export function meetingsPath(): string {
+  return join(dataDir(), "reuniones.db");
+}
+
+/**
  * Raíz de los archivos subidos desde el panel.
  *
  * Los adjuntos sí se separan por línea de negocio: las imágenes de un proyecto

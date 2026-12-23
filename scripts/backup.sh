@@ -8,6 +8,7 @@
 #     contabilidad.db      facturas, terceros, movimientos, calendario
 #     sistema.db           usuarios del panel y auditoria
 #     contenido.db         calendario editorial y publicaciones
+#     reuniones.db         transcripciones, actas y pendientes de Meetings
 #     systems/voltac.db    prospectos, proyectos y noticias de esa marca
 #     energy/voltac.db     idem, de la segunda marca
 #     industry/voltac.db  idem, de la tercera
@@ -86,6 +87,7 @@ respaldar_base() {
 respaldar_base "contabilidad.db"
 respaldar_base "sistema.db"
 respaldar_base "contenido.db"
+respaldar_base "reuniones.db"
 respaldar_base "systems/voltac.db"
 respaldar_base "industry/voltac.db"
 respaldar_base "energy/voltac.db"

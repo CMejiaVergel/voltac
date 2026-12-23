@@ -122,7 +122,7 @@ archivo.
 
 ## Los datos
 
-Cinco bases, y el reparto responde a una pregunta de negocio, no técnica:
+Seis bases, y el reparto responde a una pregunta de negocio, no técnica:
 **¿esto es de la empresa o es de la marca?**
 
 ```
@@ -130,6 +130,7 @@ $VOLTAC_DATA_DIR/
 ├── contabilidad.db        La empresa. Facturación, movimientos, terceros
 ├── sistema.db             La empresa. Usuarios del panel y auditoría
 ├── contenido.db           La empresa. Calendario editorial y campañas
+├── reuniones.db           La empresa. Transcripciones, actas y pendientes
 ├── systems/voltac.db      La marca. Prospectos, proyectos, noticias
 └── energy/voltac.db       La marca. Ídem, sin mezclarse con la otra
 ```
@@ -231,6 +232,16 @@ campañas. Datos comunes.
 
 Es la base de la **máquina de contenido** que está en el backlog: hoy planifica,
 el objetivo es que genere, mida y se ajuste solo.
+
+### Meetings · Solo Systems, solo propietario
+`/admin/meetings` — Reuniones de Meet, Teams y Zoom con un asistente que entra
+como participante: transcripción y recomendaciones en vivo, chat sobre lo dicho,
+acta en PDF y pendientes que pasan al calendario de Contenido.
+
+El panel solo guarda y muestra. Quien entra a la llamada y consulta a Claude es
+`agente-reuniones/`, que corre en el PC del propietario y llama al panel por
+`/api/meetings-agente` con su propia clave. Está fuera de los espacios de trabajo
+de npm para que el servidor no instale un navegador que no usa.
 
 ### Noticias · Core
 `/admin/news` — Blog de cada marca, con subida de imágenes.

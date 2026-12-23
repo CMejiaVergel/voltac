@@ -33,6 +33,8 @@
     "./dimensionamiento": "./src/dimensionamiento/index.ts",
     "./dimensionamiento/ui/*": "./src/dimensionamiento/ui/*.tsx",
     "./dimensionamiento/api/*": "./src/dimensionamiento/api/*.ts",
+    "./meetings/ui/*": "./src/meetings/ui/*.tsx",
+    "./meetings/api/*": "./src/meetings/api/*.ts",
     "./contenido": "./src/contenido/index.ts",
     "./contenido/types": "./src/contenido/types.ts",
     "./contenido/ui/*": "./src/contenido/ui/*.tsx",

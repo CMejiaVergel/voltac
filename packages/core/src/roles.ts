@@ -140,6 +140,8 @@ export interface ReglaAcceso {
  *    calcular un sistema solar sin hacer la cuenta él mismo. Misma tabla
  *    `api_keys`, y por el mismo motivo: llega cuando un prospecto pregunta un
  *    precio, que puede ser a cualquier hora.
+ *  - `/api/meetings-agente` lo llama el agente que entra a las reuniones desde
+ *    el PC del propietario. Tiene su propia clave, distinta de `api_keys`.
  *  - `/api/analytics` recibe eventos del sitio público; valida el tipo de
  *    evento y no expone lectura.
  *  - `/api/quote` es el formulario público de cotización.
@@ -164,6 +166,8 @@ export const ACCESO: readonly ReglaAcceso[] = [
   { prefijo: "/admin/news", roles: ["propietario", "moderador"] },
   { prefijo: "/admin/analytics", roles: ["propietario", "moderador"] },
   { prefijo: "/admin/contenido", roles: ["propietario", "moderador"] },
+  /* Conversaciones enteras con clientes y socios: solo el dueño. */
+  { prefijo: "/admin/meetings", roles: ["propietario"] },
   { prefijo: "/admin/preview", roles: ["propietario", "moderador"] },
   { prefijo: "/admin/accounting", roles: ["propietario", "contador"] },
   { prefijo: "/admin/accounting/configuracion", roles: ["propietario"] },
@@ -192,6 +196,7 @@ export const ACCESO: readonly ReglaAcceso[] = [
 
   { prefijo: "/api/accounting", roles: ["propietario", "contador"] },
   { prefijo: "/api/usuarios", roles: ["propietario"] },
+  { prefijo: "/api/meetings", roles: ["propietario"] },
   { prefijo: "/api/contenido", roles: ["propietario", "moderador"] },
   // Subida de imagenes del blog. No tenia ninguna comprobacion: cualquiera
   // podia escribir archivos en el disco del servidor sin credenciales.

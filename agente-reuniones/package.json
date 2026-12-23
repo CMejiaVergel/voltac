@@ -1,0 +1,25 @@
+{
+  "name": "@voltac/agente-reuniones",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Entra a Meet, Teams y Zoom como participante, transcribe y consulta a Claude con la suscripcion del dueno. Corre en su PC, no en el servidor.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "cuenta": "node src/cuenta.mjs",
+    "claude": "claude",
+    "revisar": "node src/revisar.mjs",
+    "simular": "node src/simular.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-code": "^2.1.357",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "node-ical": "^0.27.7",
+    "playwright-core": "^1.66.1",
+    "zod": "^4.6.7"
+  }
+}

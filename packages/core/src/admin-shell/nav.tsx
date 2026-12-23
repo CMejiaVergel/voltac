@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   SunMedium,
   Users,
+  Video,
 } from "lucide-react";
 import type { Marca } from "../roles";
 
@@ -58,6 +59,12 @@ export function itemsNav(marca: Extract<Marca, "systems" | "energy">, size = 20)
       href: "/admin/dimensionamiento",
       icono: ico(SunMedium, size),
     });
+  }
+
+  /* Solo en Systems: las reuniones son de la empresa, y el agente que entra a
+     las llamadas habla con un unico panel. */
+  if (marca === "systems") {
+    items.push({ label: "Meetings", corto: "Reuniones", href: "/admin/meetings", icono: ico(Video, size) });
   }
 
   items.push(
