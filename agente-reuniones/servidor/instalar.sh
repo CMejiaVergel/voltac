@@ -10,7 +10,8 @@ ORIGEN="$(cd "$(dirname "$0")/.." && pwd)"
 DESTINO=/opt/voltac-reuniones
 CASA=/var/lib/voltac-reuniones
 U=voltac-reuniones
-export DEBIAN_FRONTEND=noninteractive
+# Lista los servicios por reiniciar sin tocarlos: el servidor es compartido.
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l
 
 if ! command -v google-chrome-stable >/dev/null; then
   install -d -m 755 /etc/apt/keyrings

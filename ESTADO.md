@@ -13,7 +13,7 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 - Roto / pendiente: 
 
 ## Siguiente paso
-Poner la clave del agente en `agente-reuniones/.env`, abrir `Abrir-Asistente.bat` y usarlo en una reunión de Meet con varias personas; después probar Teams y Zoom y ajustar `agente-reuniones/src/plataformas.mjs` si hace falta.
+Iniciar sesión de Google y Claude en el servidor (`npm run servidor:cuenta` y `servidor:claude` en `agente-reuniones`), cerrar el asistente del PC y hacer una reunión de Meet con varias personas; después Teams y Zoom.
 
 ## Decisiones tomadas
 - 
@@ -26,7 +26,9 @@ npm install
 
 ## Bitácora
 ### 2026-12-23 — Módulo Meetings (rama `feat/meetings`)
-- Desplegado en el VPS. Para volver atrás: `git switch main` en `/var/www/voltac-systems`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-1b76851` y `pm2 restart voltac-systems`.
+- Asistente instalado en el VPS como servicio `voltac-reuniones` (`/opt/voltac-reuniones`, ver README de `agente-reuniones`). Faltan los inicios de sesión de Google y Claude allí y una llamada real desde el servidor.
+- Meet rechaza a invitados sin cuenta en navegador automatizado: el asistente necesita sesión de Google.
+- Panel desplegado en el VPS. Para volver atrás: `git switch main` en `/var/www/voltac-systems`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-1b76851` y `pm2 restart voltac-systems`.
 - Panel `/admin/meetings` + agente local `agente-reuniones/` (ver su README).
 - Decisiones: transcripción por los subtítulos de la plataforma (el PC no da para Whisper en vivo y así salen los nombres);
   Claude por suscripción con el CLI oficial, sin clave de API; calendario por iCal secreto; datos en `reuniones.db`.

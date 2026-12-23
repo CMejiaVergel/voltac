@@ -1,15 +1,33 @@
 # Asistente de reuniones
 
 Entra a Google Meet, Teams y Zoom como un participante más, transcribe y le pasa todo al módulo **Meetings** del panel.
-Corre en el PC del dueño, no en el servidor: ahí está la sesión de Claude y ahí se abre el navegador.
+Corre en el servidor (recomendado: no hace falta tener el PC encendido) o en un PC. **Nunca en los dos a la vez**: entrarían dos.
 
 ```
-Google Calendar ──► asistente (este PC) ──► panel (/admin/meetings)
+Google Calendar ──► asistente ──► panel (/admin/meetings)
                       │  Chrome: entra y lee los subtítulos
                       └  Claude: recomendaciones, chat y acta, con tu plan
 ```
 
-## Puesta en marcha
+## En el servidor
+
+Servicio `voltac-reuniones` en `/opt/voltac-reuniones`, con usuario propio sin privilegios. En reposo solo pregunta al
+panel si hay algo que hacer; Chrome y su pantalla virtual se encienden al empezar la llamada y se apagan al salir, y
+Claude solo existe mientras contesta.
+
+- Instalar o actualizar, en el servidor: `cd /var/www/voltac-systems && git pull && agente-reuniones/servidor/instalar.sh && systemctl restart voltac-reuniones`
+- La configuración está en `/opt/voltac-reuniones/.env`; el PC solo necesita `SERVIDOR_SSH` en el suyo.
+
+Desde el PC, en esta carpeta:
+
+```
+npm run servidor:cuenta     abre el Chrome del servidor para iniciar sesión en Google (túnel SSH)
+npm run servidor:claude     inicia sesión en Claude en el servidor
+npm run servidor:revisar    comprueba Google, panel, calendario y Claude (no durante una llamada)
+npm run servidor:registro   últimas líneas del registro
+```
+
+## Puesta en marcha en un PC
 
 1. `npm install` en esta carpeta.
 2. Copia `.env.example` como `.env`.
