@@ -85,6 +85,22 @@ export async function reunionPorId(id: number): Promise<Reunion | null> {
   return f ? aReunion(f) : null;
 }
 
+/**
+ * La misma llamada puede llegar dos veces: escrita en el panel y por invitación.
+ * Es la misma si comparte enlace y empieza con menos de una hora de diferencia.
+ * Sin esto el asistente volvería a entrar por la copia al salir de la primera.
+ */
+async function mismaLlamada(enlace: string, inicia: string, origen: "panel" | "calendario") {
+  const db = await getDB();
+  return db.get(
+    `SELECT id FROM reu.reuniones
+     WHERE estado = 'programada' AND origen = ? AND substr(enlace, 1, instr(enlace || '?', '?') - 1) = ?
+       AND abs(julianday(inicia_en) - julianday(?)) * 24 <= 1
+     ORDER BY id LIMIT 1`,
+    [origen, enlace.split("?")[0], inicia],
+  );
+}
+
 export async function crearReunion(d: {
   titulo?: string;
   enlace?: string;
@@ -99,6 +115,12 @@ export async function crearReunion(d: {
   if (!FECHA_HORA.test(inicia)) return { ok: false, error: "La fecha no tiene el formato esperado." };
 
   const db = await getDB();
+  const contexto = d.contexto_previo?.trim() || null;
+  const ya = await mismaLlamada(enlace, inicia, "calendario");
+  if (ya) {
+    await db.run(`UPDATE reu.reuniones SET contexto_previo = COALESCE(?, contexto_previo), asistir = 1 WHERE id = ?`, [contexto, ya.id]);
+    return { ok: true, id: ya.id };
+  }
   const r = await db.run(
     `INSERT INTO reu.reuniones (titulo, plataforma, enlace, inicia_en, duracion_min, contexto_previo, origen)
      VALUES (?, ?, ?, ?, ?, ?, 'panel')`,
@@ -108,7 +130,7 @@ export async function crearReunion(d: {
       enlace,
       inicia,
       limitarDuracion(d.duracion_min),
-      d.contexto_previo?.trim() || null,
+      contexto,
     ],
   );
   return { ok: true, id: r.lastID as number };
@@ -546,6 +568,11 @@ async function guardarCalendario(d: any) {
     const plataforma = plataformaDe(String(e.enlace));
     if (!plataforma || !FECHA_HORA.test(e.inicia_en) || !e.uid) continue;
     vistos.push(String(e.uid));
+    // Si ya se había escrito en el panel, pasa a seguir al calendario y conserva su contexto.
+    if (!(await db.get(`SELECT 1 FROM reu.reuniones WHERE uid = ?`, [String(e.uid)]))) {
+      const escrita = await mismaLlamada(String(e.enlace), e.inicia_en, "panel");
+      if (escrita) await db.run(`UPDATE reu.reuniones SET uid = ?, origen = 'calendario' WHERE id = ?`, [String(e.uid), escrita.id]);
+    }
     await db.run(
       `INSERT INTO reu.reuniones (uid, titulo, plataforma, enlace, inicia_en, duracion_min, contexto_previo, origen)
        VALUES (?, ?, ?, ?, ?, ?, ?, 'calendario')
