@@ -1,12 +1,13 @@
-import { chromium } from "playwright-core";
-import { PERFIL, config } from "./config.mjs";
+import { config } from "./config.mjs";
 import { leerCalendarios } from "./calendario.mjs";
 import { preguntar } from "./claude.mjs";
+import { abrirChrome } from "./navegador.mjs";
 import { panel } from "./panel.mjs";
 
 /** Con qué cuenta entrará el asistente. Sin cuenta, Meet no lo deja pasar. */
 async function cuentaDeGoogle() {
-  const ctx = await chromium.launchPersistentContext(PERFIL, { channel: "chrome", headless: false, args: ["--mute-audio"] }).catch(() => {
+  const ctx = await abrirChrome().catch((e) => {
+    if (/pantalla|Xvfb/.test(e.message)) throw e;
     throw new Error("No se pudo abrir el Chrome del asistente. Cierra su ventana si está abierta o espera a que salga de la reunión.");
   });
   try {

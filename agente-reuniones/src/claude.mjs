@@ -3,7 +3,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { RAIZ, VACIO } from "./config.mjs";
 
-const EXE = join(RAIZ, "node_modules", "@anthropic-ai", "claude-code", "bin", process.platform === "win32" ? "claude.exe" : "claude");
+// Se llama claude.exe también en Linux.
+const EXE = join(RAIZ, "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe");
 
 /**
  * Consulta a Claude con la suscripción del dueño, por el Claude Code oficial.

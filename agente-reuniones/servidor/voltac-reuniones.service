@@ -1,0 +1,34 @@
+[Unit]
+Description=Asistente de reuniones Voltac
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=10
+
+[Service]
+User=voltac-reuniones
+WorkingDirectory=/opt/voltac-reuniones
+Environment=HOME=/var/lib/voltac-reuniones LANG=C.UTF-8 TZ=America/Bogota PATH=/opt/node-24/bin:/usr/bin:/bin
+ExecStart=/opt/node-24/bin/node src/index.mjs
+Restart=always
+RestartSec=20
+
+# El servidor es compartido: una llamada no puede dejar sin recursos a los sitios.
+MemoryMax=2500M
+CPUQuota=200%
+TasksMax=800
+Nice=5
+
+# Solo escribe en sus datos y en su carpeta personal.
+ProtectSystem=strict
+ReadWritePaths=/opt/voltac-reuniones/datos /var/lib/voltac-reuniones
+ProtectHome=true
+PrivateTmp=true
+InaccessiblePaths=-/var/www -/var/backups -/root
+CapabilityBoundingSet=
+NoNewPrivileges=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+
+[Install]
+WantedBy=multi-user.target

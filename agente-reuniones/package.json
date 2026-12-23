@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Entra a Meet, Teams y Zoom como participante, transcribe y consulta a Claude con la suscripcion del dueno. Corre en su PC, no en el servidor.",
+  "description": "Entra a Meet, Teams y Zoom como participante, transcribe y consulta a Claude con la suscripcion del dueno. Corre en el servidor (servidor/instalar.sh) o en un PC.",
   "engines": {
     "node": ">=22"
   },
@@ -12,6 +12,10 @@
     "cuenta": "node src/cuenta.mjs",
     "claude": "claude",
     "revisar": "node src/revisar.mjs",
+    "servidor:cuenta": "node src/servidor.mjs cuenta",
+    "servidor:claude": "node src/servidor.mjs claude",
+    "servidor:revisar": "node src/servidor.mjs revisar",
+    "servidor:registro": "node src/servidor.mjs registro",
     "simular": "node src/simular.mjs",
     "test": "node --test \"test/*.test.mjs\""
   },

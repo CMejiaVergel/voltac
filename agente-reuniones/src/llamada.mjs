@@ -1,5 +1,5 @@
-import { chromium } from "playwright-core";
-import { PERFIL, config } from "./config.mjs";
+import { config } from "./config.mjs";
+import { abrirChrome } from "./navegador.mjs";
 import { Consolidador } from "./subtitulos.mjs";
 import { leerPagina, plataformas } from "./plataformas.mjs";
 
@@ -15,15 +15,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
  */
 export async function asistir(reunion, { estado, segmentos, personas, segundo, cancelado }) {
   const p = plataformas[reunion.plataforma];
-  const ctx = await chromium.launchPersistentContext(PERFIL, {
-    channel: "chrome",
-    headless: false,
-    viewport: null,
-    locale: "es-419",
-    /* Sin sonido: si no, la reunión se oiría dos veces y el micrófono del dueño
-       la devolvería a la llamada. No se conceden micrófono ni cámara. */
-    args: ["--mute-audio", "--window-size=1100,760"],
-  });
+  const ctx = await abrirChrome();
   try {
     const page = ctx.pages()[0] ?? (await ctx.newPage());
     await estado("entrando");
