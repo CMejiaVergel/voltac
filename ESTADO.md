@@ -8,7 +8,7 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 
 ## Estado actual
 - Fase / versión:
-- En producción: (URL o "no")
+- En producción: https://voltac.com.co. Desde 2026-12-23 el servidor corre la rama `feat/meetings`, no `main`; solo se reconstruyó Systems. Falta fusionarla cuando se dé por buena.
 - Funciona: 
 - Roto / pendiente: 
 
@@ -26,6 +26,7 @@ npm install
 
 ## Bitácora
 ### 2026-12-23 — Módulo Meetings (rama `feat/meetings`)
+- Desplegado en el VPS. Para volver atrás: `git switch main` en `/var/www/voltac-systems`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-1b76851` y `pm2 restart voltac-systems`.
 - Panel `/admin/meetings` + agente local `agente-reuniones/` (ver su README).
 - Decisiones: transcripción por los subtítulos de la plataforma (el PC no da para Whisper en vivo y así salen los nombres);
   Claude por suscripción con el CLI oficial, sin clave de API; calendario por iCal secreto; datos en `reuniones.db`.
