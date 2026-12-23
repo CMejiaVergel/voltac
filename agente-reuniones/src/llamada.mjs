@@ -24,10 +24,20 @@ export async function asistir(reunion, { estado, segmentos, personas, segundo, c
 
     const limite = Date.now() + config.esperaSalaMin * 60_000;
     let avisado = false;
+    let reintentos = 0;
     while (!(await p.dentro(page))) {
       if (cancelado()) return { motivo: "Se canceló antes de entrar", dentro: false };
       const cuerpo = await page.locator("body").innerText().catch(() => "");
       if (p.rechazado.test(cuerpo)) throw new Error("El anfitrión no admitió al asistente.");
+      if (await p.perdido?.(page)) {
+        console.log(`[${reunion.id}] Meet lo sacó antes de entrar. Mostraba: ${cuerpo.replace(/\s+/g, " ").slice(0, 160)}`);
+        if (++reintentos > 3) throw new Error("La plataforma sacó al asistente varias veces antes de entrar.");
+        await dormir(4000);
+        await page.goto(p.url(reunion.enlace), { waitUntil: "domcontentloaded", timeout: 60_000 });
+        await p.pedirEntrada(page, config.nombre);
+        await dormir(3000);
+        continue;
+      }
       if (Date.now() > limite) throw new Error(`Nadie admitió al asistente en ${config.esperaSalaMin} minutos.`);
       if (!avisado) {
         avisado = true;

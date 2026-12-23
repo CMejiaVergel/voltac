@@ -61,6 +61,11 @@ const meet = {
     }
     throw new Error(`No apareció el botón para unirse a Meet. Botones en pantalla: ${await botonesVisibles(page)}`);
   },
+  /** Meet lo sacó de la antesala: está en la portada o en la pantalla de salida. */
+  async perdido(page) {
+    if (!/\/[a-z]{3}-[a-z]{4}-[a-z]{3}/.test(page.url())) return true;
+    return visible(boton(page, /^(volver a unirse|rejoin)/i));
+  },
   dentro: (page) => visible(boton(page, /(salir de la llamada|abandonar la llamada|leave call)/i)),
   rechazado: /(se rechazó tu solicitud|no se te permitió|denied your request|no puedes unirte a esta)/i,
   fin: /(saliste de la reunión|abandonaste la reunión|te quitaron de la reunión|la llamada finalizó|la reunión finalizó|you left the meeting|you've been removed|call has ended)/i,
