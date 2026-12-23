@@ -36,6 +36,8 @@ const botonesVisibles = (page) =>
     .then((t) => t || "ninguno")
     .catch(() => "no se pudo leer");
 
+const SIN_CUENTA = "El asistente no tiene sesión de Google y Meet no lo deja entrar. Inicia sesión con su cuenta: npm run cuenta";
+
 const meet = {
   url: (e) => {
     const u = new URL(e);
@@ -51,8 +53,9 @@ const meet = {
       const campo = page.locator('input[type="text"]').first();
       if ((await visible(campo)) && !(await campo.inputValue().catch(() => "x"))) await campo.fill(nombre).catch(() => {});
       if ((await visible(unirse)) && (await unirse.isEnabled().catch(() => false)) && (await pulsar(unirse))) return;
-      if (await page.getByText(/no puedes unirte a esta videollamada|you can't join this video call/i).first().isVisible().catch(() => false))
-        throw new Error("Google no dejó entrar. Inicia sesión con la cuenta del asistente: npm run cuenta");
+      // Sin sesión, Meet pide elegir cuenta o rechaza a los invitados que entran con un navegador automatizado.
+      if (new URL(page.url()).hostname === "accounts.google.com") throw new Error(SIN_CUENTA);
+      if (await visible(page.getByText(/no puedes unirte a esta videollamada|you can't join this video call/i).first())) throw new Error(SIN_CUENTA);
       await page.waitForTimeout(700);
     }
     throw new Error(`No apareció el botón para unirse a Meet. Botones en pantalla: ${await botonesVisibles(page)}`);
