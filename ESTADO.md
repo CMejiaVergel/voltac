@@ -13,7 +13,7 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 - Roto / pendiente: 
 
 ## Siguiente paso
-Iniciar sesión de Google y Claude en el servidor (`npm run servidor:cuenta` y `servidor:claude` en `agente-reuniones`), cerrar el asistente del PC y hacer una reunión de Meet con varias personas; después Teams y Zoom.
+Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/meetings` en `main` y volver el servidor a `main`.
 
 ## Decisiones tomadas
 - 
@@ -26,7 +26,7 @@ npm install
 
 ## Bitácora
 ### 2026-12-23 — Módulo Meetings (rama `feat/meetings`)
-- Asistente instalado en el VPS como servicio `voltac-reuniones` (`/opt/voltac-reuniones`, ver README de `agente-reuniones`). Faltan los inicios de sesión de Google y Claude allí y una llamada real desde el servidor.
+- Asistente instalado en el VPS como servicio `voltac-reuniones` (`/opt/voltac-reuniones`, ver README de `agente-reuniones`). Entra como «Voltac Assistant». Probado en Meet real desde el servidor: detecta el evento al que se invita a su cuenta, entra solo, transcribe, recomienda, sale al quedarse solo y hace el acta con sus pendientes.
 - Meet rechaza a invitados sin cuenta en navegador automatizado: el asistente necesita sesión de Google.
 - Panel desplegado en el VPS. Para volver atrás: `git switch main` en `/var/www/voltac-systems`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-1b76851` y `pm2 restart voltac-systems`.
 - Panel `/admin/meetings` + agente local `agente-reuniones/` (ver su README).
