@@ -46,3 +46,33 @@ test("si Claude no tiene cupo, el acta espera y se hace sola al volver", async (
   assert.equal(estados.length, 2);
   assert.ok(estados.every(([e, d]) => e === "procesando" && /transcripción está guardada/.test(d)));
 });
+
+test("apagar el servicio en plena reunión no la da por terminada", async () => {
+  const estados = [];
+  let entradas = 0;
+  const srv = createServer(async (req, res) => {
+    let c = "";
+    for await (const x of req) c += x;
+    const d = JSON.parse(c);
+    const a = req.url.split("/").pop();
+    if (a === "estado") estados.push(d.estado);
+    res.end(JSON.stringify(a === "pulso" ? { entrar: d.activas.length ? [] : [{ id: 7, titulo: "x" }], ordenes: [], preguntas: [], actas: [] } : {}));
+  });
+  await new Promise((r) => srv.listen(0, r));
+  const { config } = await import("../src/config.mjs");
+  const { correrAgente } = await import("../src/agente.mjs");
+  config.panel = `http://localhost:${srv.address().port}`;
+  let apagado = false;
+  const asistir = async (_r, { estado }) => {
+    entradas++;
+    await estado("sala_espera");
+    apagado = true;
+    throw new Error("Target page, context or browser has been closed");
+  };
+  const tope = Date.now() + 5000;
+  await correrAgente({ asistir, cerebro: {}, cerrando: () => apagado, hasta: () => Date.now() > tope });
+  srv.closeAllConnections();
+  srv.close();
+  assert.deepEqual(estados, ["sala_espera"]);
+  assert.equal(entradas, 1);
+});

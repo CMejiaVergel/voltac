@@ -18,8 +18,8 @@ export async function insistir(accion, datos, veces = 20) {
 
 /** Una reunión en marcha: transcripción por un lado, análisis por el otro. */
 class Sesion {
-  constructor(reunion, { asistir, cerebro, avisoClaude, medir }) {
-    Object.assign(this, { reunion, asistir, cerebro, avisoClaude, medir });
+  constructor(reunion, { asistir, cerebro, avisoClaude, medir, cerrando }) {
+    Object.assign(this, { reunion, asistir, cerebro, avisoClaude, medir, cerrando });
     this.cancelada = false;
     this.pendientes = new Map();
     this.segmentos = new Map();
@@ -72,6 +72,8 @@ class Sesion {
       error = e;
     }
     this.viva = false;
+    // Al apagar el servicio no se da por terminada: queda como estaba y se retoma al volver.
+    if (this.cerrando()) return envio;
     await Promise.all([envio, analisis]);
     log(`[${id}] fuera: ${error?.message ?? r.motivo}`);
 
@@ -160,7 +162,7 @@ class Sesion {
  * Bucle principal. `soloId` limita todo a una reunión (lo usa la simulación).
  * Termina solo si `hasta` lo pide.
  */
-export async function correrAgente({ asistir, cerebro, leerCalendarios = null, leerCuota = null, soloId = null, hasta = () => false, pausaActa = 10 * 60_000 }) {
+export async function correrAgente({ asistir, cerebro, leerCalendarios = null, leerCuota = null, cerrando = () => false, soloId = null, hasta = () => false, pausaActa = 10 * 60_000 }) {
   const sesiones = new Map();
   const actas = new Set();
   const contestando = new Set();
@@ -274,10 +276,10 @@ export async function correrAgente({ asistir, cerebro, leerCalendarios = null, l
         void contestar(m);
       }
       // Una llamada a la vez: el perfil de Chrome no se puede abrir dos veces.
-      const siguiente = p.entrar.find((x) => mia(x.id));
+      const siguiente = !cerrando() && p.entrar.find((x) => mia(x.id));
       if (siguiente && !sesiones.size) {
         log(`[${siguiente.id}] entrando a «${siguiente.titulo}»`);
-        const s = new Sesion(siguiente, { asistir, cerebro, avisoClaude, medir });
+        const s = new Sesion(siguiente, { asistir, cerebro, avisoClaude, medir, cerrando });
         sesiones.set(siguiente.id, s);
         void medir(siguiente.id);
         s.correr()

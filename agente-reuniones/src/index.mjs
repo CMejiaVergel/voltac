@@ -14,10 +14,15 @@ if (!config.ics.length) console.log("Sin calendario: solo entrará a las reunion
 
 /* Playwright captura estas señales para cerrar Chrome y el proceso se quedaba vivo.
    Se le dan unos segundos y se sale; al volver, la reunión se retoma donde iba. */
-for (const s of ["SIGTERM", "SIGINT"]) process.once(s, () => setTimeout(() => process.exit(0), 4000));
+let cerrando = false;
+for (const s of ["SIGTERM", "SIGINT"])
+  process.once(s, () => {
+    cerrando = true;
+    setTimeout(() => process.exit(0), 4000);
+  });
 
 const cerebro = crearCerebro(preguntar, (g) => void insistir("consumo", g, 4).catch(() => {}));
-correrAgente({ asistir, cerebro, leerCuota, leerCalendarios: config.ics.length ? leerCalendarios : null }).catch((e) => {
+correrAgente({ asistir, cerebro, leerCuota, cerrando: () => cerrando, leerCalendarios: config.ics.length ? leerCalendarios : null }).catch((e) => {
   console.error(e.message);
   process.exit(1);
 });
