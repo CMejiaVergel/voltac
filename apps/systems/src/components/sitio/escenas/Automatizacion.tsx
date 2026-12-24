@@ -28,6 +28,11 @@ const valor = (f: (typeof FACTURAS)[number], c: Campo) => (typeof f[c] === "numb
 
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Inclinación de la factura sobre la mesa. */
+const GIRO = -1.6;
+/** Lo que la copia que viaja hereda del dato, para nacer calcada encima. */
+const LETRA = ["fontSize", "fontWeight", "fontStretch", "lineHeight", "letterSpacing"] as const;
+
 export function Automatizacion() {
   const mesa = React.useRef<HTMLDivElement>(null);
   const papel = React.useRef<HTMLDivElement>(null);
@@ -50,31 +55,51 @@ export function Automatizacion() {
       llenasRef.current = i + 1;
       return;
     }
-    await p.animate([{ transform: "rotate(-1.6deg)", opacity: 1 }, { transform: "translate3d(-9%, 6%, 0) rotate(-7deg)", opacity: 0 }], {
+    await p.animate([{ transform: `rotate(${GIRO}deg)`, opacity: 1 }, { transform: "translate3d(-9%, 6%, 0) rotate(-7deg)", opacity: 0 }], {
       duration: 260,
       easing: "ease-in",
       fill: "forwards",
     }).finished;
+    // La siguiente llega sin subrayar.
+    p.querySelectorAll("[data-campo]").forEach((e) => e.getAnimations().forEach((a) => a.cancel()));
     setActual(i);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     p.getAnimations().forEach((a) => a.cancel());
     await p.animate(
-      [{ transform: "translate3d(4%, 26%, 0) rotate(3deg)", opacity: 0 }, { transform: "rotate(-1.6deg)", opacity: 1 }],
+      [{ transform: "translate3d(4%, 26%, 0) rotate(3deg)", opacity: 0 }, { transform: `rotate(${GIRO}deg)`, opacity: 1 }],
       { duration: 460, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
     ).finished;
 
-    // Todas las medidas se toman juntas, antes de mover nada.
-    const base = m.getBoundingClientRect();
-    const viajes = CAMPOS.flatMap((c) => {
+    // Las copias se crean y se miden todas juntas, antes de mover nada.
+    const pares = CAMPOS.flatMap((c) => {
       const de = p.querySelector<HTMLElement>(`[data-campo="${c}"]`);
-      const a = m.querySelector<HTMLElement>(`[data-fila="${i}"] [data-celda="${c}"]`);
+      const a = m.querySelector<HTMLElement>(`[data-fila="${i}"] [data-celda="${c}"] span`);
       if (!de || !a || !a.offsetParent) return [];
-      const r1 = de.getBoundingClientRect();
-      const r2 = a.getBoundingClientRect();
-      return [{ c, de, a, r1, r2, tam1: getComputedStyle(de), tam2: getComputedStyle(a) }];
+      const letra = getComputedStyle(de);
+      const copia = document.createElement("span");
+      copia.className = "viajero";
+      copia.textContent = de.textContent;
+      for (const rasgo of LETRA) copia.style[rasgo] = letra[rasgo];
+      return [{ de, a, copia, escala: parseFloat(getComputedStyle(a).fontSize) / parseFloat(letra.fontSize) }];
+    });
+    m.append(...pares.map((x) => x.copia));
+    const base = m.getBoundingClientRect();
+    // De centro a centro: así la inclinación de la factura no descuadra la salida.
+    const viajes = pares.map((x) => {
+      const r1 = x.de.getBoundingClientRect();
+      const r2 = x.a.getBoundingClientRect();
+      const izq = base.left + x.copia.offsetWidth / 2;
+      const sup = base.top + x.copia.offsetHeight / 2;
+      return {
+        ...x,
+        x1: r1.left + r1.width / 2 - izq,
+        y1: r1.top + r1.height / 2 - sup,
+        x2: r2.left + r2.width / 2 - izq,
+        y2: r2.top + r2.height / 2 - sup,
+      };
     });
     await Promise.all(
-      viajes.map(async ({ de, r1, r2, tam1, tam2 }, k) => {
+      viajes.map(async ({ de, a, copia, escala, x1, y1, x2, y2 }, k) => {
         const inicio = k * 105;
         de.animate([{ backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%" }], {
           duration: 190,
@@ -82,28 +107,17 @@ export function Automatizacion() {
           fill: "both",
           easing: "ease-out",
         });
-        await espera(inicio + 150);
-        const copia = document.createElement("span");
-        copia.className = "viajero";
-        copia.textContent = de.textContent;
-        copia.style.fontSize = tam2.fontSize;
-        m.append(copia);
-        const escala = parseFloat(tam1.fontSize) / parseFloat(tam2.fontSize);
-        const x1 = r1.left - base.left;
-        const y1 = r1.top - base.top;
-        const x2 = (tam2.textAlign === "right" ? r2.right - copia.offsetWidth : r2.left) - base.left;
-        const y2 = r2.top - base.top + (r2.height - copia.offsetHeight) / 2;
-        const alto = Math.min(y1, y2) - 34;
+        const cima = Math.min(y1, y2) - 34;
         await copia.animate(
           [
-            { transform: `translate3d(${x1}px, ${y1}px, 0) scale(${escala})` },
-            { transform: `translate3d(${(x1 + x2) / 2}px, ${alto}px, 0) scale(1.16)`, offset: 0.5 },
-            { transform: `translate3d(${x2}px, ${y2}px, 0) scale(1)` },
+            { opacity: 1, transform: `translate3d(${x1}px, ${y1}px, 0) rotate(${GIRO}deg) scale(1)` },
+            { opacity: 1, transform: `translate3d(${(x1 + x2) / 2}px, ${cima}px, 0) rotate(0deg) scale(${0.58 * (1 + escala)})`, offset: 0.5 },
+            { opacity: 1, transform: `translate3d(${x2}px, ${y2}px, 0) rotate(0deg) scale(${escala})` },
           ],
-          { duration: 620, easing: "cubic-bezier(0.45, 0.05, 0.25, 1)", fill: "forwards" },
+          { duration: 620, delay: inicio + 150, easing: "cubic-bezier(0.45, 0.05, 0.25, 1)", fill: "forwards" },
         ).finished;
-        const celda = m.querySelector<HTMLElement>(`[data-fila="${i}"] [data-celda="${CAMPOS[k]}"] span`);
-        if (celda) celda.style.opacity = "1";
+        a.style.opacity = "1";
+        await copia.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }).finished;
         copia.remove();
       }),
     );

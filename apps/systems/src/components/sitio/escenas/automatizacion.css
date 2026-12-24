@@ -211,11 +211,10 @@
   z-index: 9;
   top: 0;
   left: 0;
-  font-weight: 580;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  transform-origin: 0 0;
   color: #0b2c22;
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -226,24 +225,35 @@
 @media (max-width: 900px) {
   .sitio .archivo {
     --aw: max(100vw, 760px);
-    --ax: calc(50vw - var(--aw) * 0.53);
-    height: calc(var(--aw) * 0.7986 + 190px);
+    --ax: max(calc(100vw - var(--aw)), calc(50vw - var(--aw) * 0.53));
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding: 48px var(--margen) 0;
   }
 
-  .sitio .archivo__foto img {
-    top: 190px;
-    height: calc(100% - 190px);
+  .sitio .archivo::after {
+    z-index: 1;
+    height: calc(var(--aw) * 0.21);
   }
 
-  .sitio .archivo .rotulo {
-    right: var(--margen);
+  .sitio .archivo :is(.rotulo, .cita) {
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    width: auto;
   }
 
   .sitio .archivo .cita {
-    top: 236px;
-    left: var(--margen);
-    width: auto;
     max-width: 24em;
+    margin-top: 24px;
+  }
+
+  .sitio .archivo__foto {
+    position: relative;
+    order: 1;
+    height: calc(var(--aw) * 0.7986);
+    margin: -36px calc(-1 * var(--margen)) 0;
   }
 
   .sitio .mesa {

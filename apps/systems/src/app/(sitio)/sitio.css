@@ -395,6 +395,15 @@ html:has(.sitio .amanecer) {
   cursor: pointer;
 }
 
+@media (max-width: 359px) {
+  .sitio .boton {
+    padding-inline: 18px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
 .sitio .boton--linea:hover {
   background: rgb(0 0 0 / 0.08);
 }
