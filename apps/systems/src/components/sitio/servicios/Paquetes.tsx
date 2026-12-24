@@ -13,7 +13,7 @@ const TOPE = Math.max(...PACKAGES.map((p) => semanas(p.duration)[1]));
 /** Los paquetes como cronograma: lo primero que se compara es cuánto tarda cada uno. */
 export function Paquetes() {
   return (
-    <section className="paquetes">
+    <section className="paquetes" data-luego="">
       <div className="paquetes__intro">
         <h2>Paquetes de arranque.</h2>
         <p>Para quienes prefieren un punto de partida definido, con alcance y tiempo acotados.</p>

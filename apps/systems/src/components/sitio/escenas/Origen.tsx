@@ -9,7 +9,7 @@ import "./origen.css";
    nombres que todavía no se muestran y así no viajan al navegador. */
 export function Origen() {
   return (
-    <section className="origen" id="origen" data-momento="origen">
+    <section className="origen" id="origen" data-momento="origen" data-luego="">
       <CamaraViva foto={FOTOS.ingeniera} sizes="(max-aspect-ratio: 11/10) 202vw, 168vh" className="origen__foto" />
       <div className="origen__texto">
         <Rotulo id="origen">¿Por qué Voltac?</Rotulo>

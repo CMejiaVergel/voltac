@@ -30,7 +30,7 @@ export function seguirRecorrido(
   alAvanzar: (r: Recorrido, ahora: number, dt: number) => boolean | void,
   { inercia = 95, fija = true }: { inercia?: number; fija?: boolean } = {},
 ): () => void {
-  let arriba = 0;
+  let arriba = Infinity;
   let alto = 1;
   let ventana = window.innerHeight;
   let suave = -1;
@@ -38,6 +38,9 @@ export function seguirRecorrido(
   const estado: Recorrido = { avance: 0, crudo: 0, falta: Infinity, cerca: false, visible: false, entrada: 0 };
 
   const medir = () => {
+    // Una sección que el navegador todavía se salta (`luego.ts`) no se mide: sería
+    // obligarlo a acomodarla ya. Cuando la acomoda cambia de tamaño y se vuelve aquí.
+    if (arriba === Infinity && escena.checkVisibility?.({ contentVisibilityAuto: true }) === false) return;
     const r = escena.getBoundingClientRect();
     arriba = r.top + window.scrollY;
     alto = r.height;
@@ -52,6 +55,7 @@ export function seguirRecorrido(
   };
 
   const quitarPaso = alCuadro((ahora, dt) => {
+    if (arriba === Infinity) return false;
     const y = window.scrollY;
     const tope = fija ? Math.max(1, alto - ventana) : alto + ventana;
     const inicio = fija ? arriba : arriba - ventana;

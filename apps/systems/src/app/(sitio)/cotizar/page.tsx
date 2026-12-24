@@ -15,7 +15,7 @@ export default function CotizarPage() {
     <>
       <Agenda />
 
-      <section className="despues">
+      <section className="despues" data-luego="">
         <h2>Qué pasa después</h2>
         <ol>
           {PROCESS_STEPS.map((p, i) => (
@@ -28,7 +28,7 @@ export default function CotizarPage() {
         </ol>
       </section>
 
-      <section className="directo">
+      <section className="directo" data-luego="">
         <div className="directo__foto">
           <Retrato foto={FOTOS.reloj} sizes="(max-width: 1000px) 120vw, 62vw" />
         </div>

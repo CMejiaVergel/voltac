@@ -10,6 +10,7 @@ import { alCuadro, mezcla, parte, tramo } from "../motor/cuadro";
 import { abrirLienzo, archivoDe, direccion, escalaLienzo, puedeDibujar, type Lienzo } from "../motor/lienzo";
 import { hayMovimiento, seguirRecorrido } from "../motor/recorrido";
 import { camara, proyectar, type Marco } from "./gemelo-camara";
+import "./cielo.css";
 import "./amanecer.css";
 
 const DEFINICION = GLOSSARY.find((g) => g.term === "Gemelo digital");

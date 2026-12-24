@@ -6,7 +6,7 @@ type Tarea = () => Promise<void> | void;
 
 const PAUSA = 320;
 const cola = new Set<Tarea>();
-let ultimo = 0;
+let ultimo = -Infinity;
 let reloj = 0;
 let ocupado = false;
 let atento = false;
@@ -34,12 +34,21 @@ function pedir(ms: number) {
   if (!reloj) reloj = window.setTimeout(revisar, ms);
 }
 
+function atender() {
+  if (atento) return;
+  atento = true;
+  for (const e of ["scroll", "wheel", "touchmove", "keydown"]) window.addEventListener(e, mover, { passive: true });
+}
+
+/** Milisegundos desde la última vez que alguien movió la página. */
+export function reposo(): number {
+  atender();
+  return performance.now() - ultimo;
+}
+
 /** Pone la tarea en la fila. Pedirla dos veces no la repite. */
 export function enCalma(tarea: Tarea): () => void {
-  if (!atento) {
-    atento = true;
-    for (const e of ["scroll", "wheel", "touchmove", "keydown"]) window.addEventListener(e, mover, { passive: true });
-  }
+  atender();
   cola.add(tarea);
   pedir(PAUSA);
   return () => {

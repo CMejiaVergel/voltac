@@ -8,6 +8,8 @@
 
 /* ── El amanecer ──────────────────────────────────────────────────── */
 
+/* Los colores del cielo y del mar están en `cielo.css`. */
+
 .sitio .alba {
   --mar: 23svh;
   position: sticky;
@@ -17,14 +19,14 @@
   height: 100svh;
   min-height: 640px;
   overflow: clip;
-  background: linear-gradient(180deg, #12132b 0, #1c1e4a 34%, #43355c 56%, #864658 75%);
+  background: #12132b var(--cielo-noche) 0 0 / 100% 100% no-repeat;
   color: #fff;
 }
 
 .sitio .alba__dia {
   position: absolute;
   inset: 0 0 var(--mar);
-  background: linear-gradient(180deg, #17275a 0, #45406f 34%, #a85a68 60%, #ec7b58 82%, #ffb35c);
+  background: var(--cielo-dia) 0 0 / 100% 100% no-repeat;
   opacity: calc(0.12 + var(--avance) * 0.88);
   transition: opacity 1.2s linear;
 }
@@ -125,7 +127,7 @@
 .sitio .alba__mar {
   position: relative;
   z-index: 2;
-  background: linear-gradient(180deg, #252552, #12132b);
+  background: #12132b var(--cielo-mar) 0 0 / 100% 100% no-repeat;
 }
 
 /* El reflejo en el agua */
@@ -135,8 +137,7 @@
   left: 50%;
   width: min(56%, 46svh);
   height: 86%;
-  background: repeating-linear-gradient(180deg, transparent 0 6px, #ffd35e 6px 10px, transparent 10px 17px);
-  mask-image: radial-gradient(ellipse 50% 100% at 50% 0, #000 18%, transparent 96%);
+  background: var(--reflejo) 0 0 / 100% 100% no-repeat;
   opacity: calc(0.42 + var(--avance) * 0.5);
   transform: translateX(-50%) scaleX(calc(0.72 + var(--avance) * 0.28));
   transition: transform 1.2s var(--sale), opacity 1.2s linear;

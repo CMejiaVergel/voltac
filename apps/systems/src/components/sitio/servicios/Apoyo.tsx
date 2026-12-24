@@ -3,7 +3,7 @@ import { FAQ, GLOSSARY, PROCESS_STEPS } from "@/content/services";
 /** De la conversación al resultado: cada paso se escribe más ancho que el anterior. */
 export function Proceso() {
   return (
-    <section className="proceso">
+    <section className="proceso" data-luego="">
       <h2>De la conversación al resultado.</h2>
       <ol>
         {PROCESS_STEPS.map((p, i) => (
@@ -19,7 +19,7 @@ export function Proceso() {
 
 export function Glosario() {
   return (
-    <section className="glosario">
+    <section className="glosario" data-luego="">
       <div className="glosario__intro">
         <h2>Glosario rápido.</h2>
         <p>
@@ -41,7 +41,7 @@ export function Glosario() {
 
 export function Preguntas() {
   return (
-    <section className="preguntas">
+    <section className="preguntas" data-luego="">
       <h2>Preguntas frecuentes.</h2>
       <div>
         {FAQ.map((p) => (

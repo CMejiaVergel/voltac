@@ -113,7 +113,7 @@ export function Programas() {
     if (!pista.current || !hayMovimiento()) return;
     const t = telas.current;
     let activa = -1;
-    let ancho = pista.current.offsetWidth;
+    let ancho = 0;
     const medida = new ResizeObserver(([e]) => (ancho = e.contentRect.width));
     medida.observe(pista.current);
     // En píxeles enteros los bordes quedan limpios y la gráfica trabaja menos.
@@ -152,7 +152,7 @@ export function Programas() {
   };
 
   return (
-    <section className="programas" id="programas" data-momento="programas">
+    <section className="programas" id="programas" data-momento="programas" data-luego="">
       <div ref={pista} className="programas__pista">
         <div className="programas__fijo">
           <div ref={tela(0)} className="tela tela--rosa">

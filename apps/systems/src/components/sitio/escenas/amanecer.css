@@ -27,12 +27,9 @@
   inset: 0;
 }
 
-/* Cuatro colores y no más: con cinco o más, muchas gráficas tienen que preparar
-   un dibujo aparte y la primera pantalla tarda. */
+/* El dibujo del cielo está en `cielo.css`. */
 .sitio .amanecer__cielo {
-  background:
-    radial-gradient(74% 80% at 6% 92%, rgb(255 190 120 / 0.95), rgb(255 140 92 / 0)),
-    linear-gradient(180deg, #12163a, #3f3a63 35%, #b0575d 68%, #f2a06c);
+  background: #3f3a63 var(--cielo) 0 0 / 100% 100% no-repeat;
 }
 
 /* Color plano y en su propio plano: aclararla u oscurecerla no repinta nada. */
@@ -63,7 +60,7 @@
 
 .sitio .amanecer__mas--frente {
   z-index: 4;
-  mask-image: linear-gradient(90deg, #000 39vw, transparent 45vw);
+  mask: var(--trenza) 0 0 / 45vw 100% no-repeat;
   pointer-events: none;
 }
 
@@ -120,9 +117,10 @@
     pointer-events: none;
   }
 
+  /* Escondido del todo: así no se pinta mientras no haga falta. */
   .sitio[data-movimiento="si"] .amanecer__fijo::after {
-    opacity: 0;
-    animation: foto-sola 0.8s 3.2s linear forwards;
+    visibility: hidden;
+    animation: velo-solo 0.8s 3.2s linear forwards;
   }
 
   .sitio .amanecer[data-viva="si"] .amanecer__fijo::after {
@@ -130,13 +128,24 @@
   }
 
   .sitio .amanecer[data-viva="no"] .amanecer__fijo::after {
-    opacity: 1;
+    visibility: visible;
     animation: none;
   }
 }
 
 @keyframes foto-sola {
   to {
+    opacity: 1;
+  }
+}
+
+@keyframes velo-solo {
+  from {
+    visibility: hidden;
+    opacity: 0;
+  }
+  to {
+    visibility: visible;
     opacity: 1;
   }
 }
@@ -421,7 +430,10 @@
     z-index: 4;
     /* En pantallas bajas el texto sube: el velo sube con él. */
     inset: min(46%, calc(100% - 380px)) 0 0;
-    background: linear-gradient(180deg, rgb(18 19 43 / 0), rgb(18 19 43 / 0.86) 42%, var(--noche) 78%);
+    background: var(--velo) 0 0 / 100% 100% no-repeat;
+    /* No se ve, pero hace falta: si la capa solo tiene una imagen, Chrome la estira
+       a su manera y el velo empieza con un borde recto. */
+    border-bottom: 1px solid var(--noche);
     pointer-events: none;
   }
 }

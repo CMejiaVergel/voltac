@@ -4,6 +4,7 @@ import * as React from "react";
 import { createManualLead } from "@/app/admin/leads/actions";
 import { BUDGET_RANGES, CONTACT, SERVICES } from "@/content/services";
 import { PORTAFOLIO } from "@/content/portafolio";
+import "./cielo.css";
 import "./contacto.css";
 
 const CAMPOS = ["fullName", "company", "email", "phone", "projectType", "budget", "requirement"] as const;

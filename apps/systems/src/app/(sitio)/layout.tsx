@@ -18,14 +18,16 @@ const archivo = Archivo({
   display: "swap",
 });
 
-/* Corre antes de pintar: si la persona no pidió menos movimiento, las escenas
-   toman su alto completo desde el primer cuadro y nada salta después. */
-const MOVIMIENTO = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.currentScript.parentElement.dataset.movimiento="si"}catch(e){}`;
+/* Corre antes de pintar. Si la persona no pidió menos movimiento, las escenas
+   toman su alto completo desde el primer cuadro y nada salta después. Si recarga,
+   vuelve atrás o llega a un punto de la página, no se aplaza ninguna sección: el
+   navegador necesita las alturas de verdad para ponerla donde iba. */
+const ANTES = `try{const s=document.currentScript.parentElement.dataset;if(!matchMedia("(prefers-reduced-motion: reduce)").matches)s.movimiento="si";if(location.hash||performance.getEntriesByType("navigation")[0]?.type!=="navigate")s.entera="si"}catch(e){}`;
 
 export default function SitioLayout({ children }: { children: ReactNode }) {
   return (
     <div className={`sitio ${archivo.variable}`} suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: MOVIMIENTO }} />
+      <script dangerouslySetInnerHTML={{ __html: ANTES }} />
       <a href="#contenido" className="salto">
         Saltar al contenido
       </a>

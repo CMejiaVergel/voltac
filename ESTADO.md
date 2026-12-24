@@ -34,6 +34,7 @@ npm install
 - La información es la misma. Salieron las etiquetas pequeñas sobre los títulos, la numeración de los servicios y los enlaces a redes que no existen.
 - Cada escena se dibuja en su propio hilo y se prepara en las pausas (`motor/`). Sin WebGL queda la foto; con «reducir movimiento» no hay animación; sin JavaScript se lee todo.
 - Las fotos son de referencia. Qué debe mostrar cada una está en `Guides/Imagenes_del_sitio.md` y se cambian con `scripts/foto-sitio.mjs`.
+- Para que la primera pantalla salga rápido: los cielos van dibujados en imágenes diminutas (`scripts/cielos-sitio.mjs`; no volver a escribirlos como degradado de CSS) y las secciones de abajo llegan con `data-luego` y se acomodan en los ratos libres (`motor/luego.ts`). Una sección nueva del sitio lleva ese atributo.
 - Para volver atrás: en `/var/www/voltac-systems`, `git switch feat/meetings`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-9d75b4d` y `pm2 restart voltac-systems`.
 - Pendiente: `/proyectos` muestra un proyecto de prueba, `/noticias` está vacía y el sitio no se ha visto en un iPhone real.
 ### 2026-12-23 — Módulo Meetings (rama `feat/meetings`)

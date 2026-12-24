@@ -136,7 +136,7 @@ export function Informacion() {
   }, []);
 
   return (
-    <section className="informacion" id="informacion" data-momento="informacion">
+    <section className="informacion" id="informacion" data-momento="informacion" data-luego="">
       <div ref={pista} className="informacion__pista">
         <div ref={fijo} className="informacion__fijo">
           <Retrato foto={FOTOS.muro} refImg={img} sizes="max(100vw, 150vh)" className="informacion__foto" />

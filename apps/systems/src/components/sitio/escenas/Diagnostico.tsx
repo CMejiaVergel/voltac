@@ -107,7 +107,7 @@ export function Diagnostico() {
   }, []);
 
   return (
-    <section ref={escena} className="diagnostico" id="diagnostico" data-momento="diagnostico">
+    <section ref={escena} className="diagnostico" id="diagnostico" data-momento="diagnostico" data-luego="">
       <div ref={losa} className="losa">
         <Retrato
           foto={FOTOS.losa}

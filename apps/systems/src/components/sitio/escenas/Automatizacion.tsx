@@ -173,7 +173,7 @@ export function Automatizacion() {
   const suma = FACTURAS.slice(0, llenas).reduce((s, x) => s + x.total, 0);
 
   return (
-    <section className="automatizacion" id="automatizacion" data-momento="automatizacion">
+    <section className="automatizacion" id="automatizacion" data-momento="automatizacion" data-luego="">
       <div className="archivo">
         <Retrato foto={FOTOS.archivo} sizes="(max-aspect-ratio: 11/10) 210vw, 100vw" className="archivo__foto" />
         <Rotulo id="automatizacion">{SERVICIO.title}</Rotulo>

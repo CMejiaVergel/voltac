@@ -119,7 +119,7 @@ export function Operaciones() {
   };
 
   return (
-    <section ref={escena} className="operaciones" id="operaciones" data-momento="operaciones">
+    <section ref={escena} className="operaciones" id="operaciones" data-momento="operaciones" data-luego="">
       <div ref={caja} className="planta">
         <Retrato foto={FOTOS.tubo} refImg={img} sizes="(max-aspect-ratio: 11/10) 240vw, 100vw" className="planta__foto" />
       </div>

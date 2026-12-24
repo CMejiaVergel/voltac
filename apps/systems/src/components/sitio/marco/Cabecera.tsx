@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { acomodarDeAUna, acomodarTodo } from "../motor/luego";
 import { hayMovimiento } from "../motor/recorrido";
 import { ENLACES } from "./enlaces";
 
@@ -15,6 +16,7 @@ export function Cabecera() {
   const pathname = usePathname();
   const barra = React.useRef<HTMLElement>(null);
   const menu = React.useRef<HTMLDialogElement>(null);
+  const regresa = React.useRef(false);
 
   React.useEffect(() => {
     // Quien llega desde el panel sin recargar no pasó por el guion del marco.
@@ -23,6 +25,21 @@ export function Cabecera() {
     // Al cambiar de página se llega arriba de una vez, sin recorrer la anterior.
     document.documentElement.dataset.scrollBehavior = "smooth";
   }, []);
+
+  // Al volver atrás, o al llegar a un punto de la página, las alturas tienen que
+  // estar completas antes de que el navegador ponga el scroll en su sitio.
+  React.useEffect(() => {
+    const alVolver = () => (regresa.current = true);
+    window.addEventListener("popstate", alVolver);
+    return () => window.removeEventListener("popstate", alVolver);
+  }, []);
+
+  React.useLayoutEffect(() => {
+    if (regresa.current || window.location.hash) acomodarTodo();
+    regresa.current = false;
+  }, [pathname]);
+
+  React.useEffect(acomodarDeAUna, [pathname]);
 
   React.useEffect(() => {
     const el = barra.current;

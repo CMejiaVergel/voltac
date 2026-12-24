@@ -105,7 +105,7 @@ export default function ServiciosPage() {
       <Glosario />
       <Preguntas />
 
-      <section className="invita">
+      <section className="invita" data-luego="">
         <h2>¿Su caso no aparece en la lista?</h2>
         <div className="invita__resto">
           <p>

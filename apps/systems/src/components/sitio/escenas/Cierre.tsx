@@ -7,7 +7,7 @@ import "./cierre.css";
 /** Se acaba el turno a tiempo: la luz se va apagando mientras se lee la invitación. */
 export function Cierre() {
   return (
-    <section className="cierre" id="cierre" data-momento="cierre">
+    <section className="cierre" id="cierre" data-momento="cierre" data-luego="">
       <div className="cierre__foto">
         <Retrato foto={FOTOS.salida} sizes="(max-aspect-ratio: 11/10) 190vw, max(100vw, 150vh)" />
         <div className="cierre__sombra" aria-hidden="true" />

@@ -17,7 +17,7 @@ const RAPIDOS = [
    direcciones no existen y un enlace roto resta más de lo que suma. */
 export function Pie() {
   return (
-    <footer className="pie" id="noche" data-momento="noche">
+    <footer className="pie" id="noche" data-momento="noche" data-luego="">
       <div className="pie__marca">
         <p className="pie__hora" aria-hidden="true">
           {horaTexto(momento("noche").minutos)}

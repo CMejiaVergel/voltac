@@ -25,7 +25,7 @@ function partir(texto: string) {
 export function Servicio({ clave, servicio }: Entrada) {
   const { foto, sizes } = FOTO[clave];
   return (
-    <article id={servicio.slug} className={`servicio servicio--${clave}`}>
+    <article id={servicio.slug} className={`servicio servicio--${clave}`} data-luego="">
       <div className="servicio__foto">
         <Retrato foto={foto} sizes={sizes} />
       </div>
