@@ -40,7 +40,7 @@ export function Informacion() {
     const f = fijo.current;
     const im = img.current;
     const c = conteo.current;
-    if (!pista.current || !f || !im || !c || !hayMovimiento() || !puedeDibujar()) return;
+    if (!pista.current || !f || !im || !c || !hayMovimiento()) return;
     let lienzo: Lienzo<"pared"> | null = null;
     let avance = 0;
     const viaje = () => parte(avance, 0.2, 0.74);
@@ -77,7 +77,7 @@ export function Informacion() {
       };
     };
 
-    const vida = vidaDeLienzo(async (sirve) => {
+    const dibujar = async (sirve: () => boolean) => {
       const foto = await archivoDe(im);
       if (!sirve()) return;
       const nuevo = abrirLienzo("pared", { foto });
@@ -95,20 +95,23 @@ export function Informacion() {
         cerrar();
         throw e;
       }
-      // Primero se coloca la gráfica: sin eso las barras no tienen medida.
       f.dataset.viva = "si";
       nuevo.mandar({ ...medidas(), avance: viaje() });
       return cerrar;
-    });
+    };
+    // Sin lienzo la escena se cuenta igual: la foto se va y la gráfica aparece.
+    const vida = puedeDibujar() ? vidaDeLienzo(dibujar) : null;
 
     const quitar = seguirRecorrido(pista.current, (r) => {
-      vida.seguir(r.falta);
+      vida?.seguir(r.falta);
       if (!r.visible) return;
       const antes = viaje();
       avance = r.avance;
       if (viaje() !== antes) lienzo?.mandar({ avance: viaje() });
       if (cielo.current) cielo.current.style.opacity = tramo(avance, 0.2, 0.42).toFixed(3);
-      const ver = tramo(avance, 0.68, 0.8);
+      // Sin contenedores que esperar, la gráfica entra apenas se va la foto.
+      const sola = !vida || f.dataset.viva === "no";
+      const ver = sola ? tramo(avance, 0.34, 0.48) : tramo(avance, 0.68, 0.8);
       c.style.setProperty("--ver", ver.toFixed(3));
       if (pregunta.current) {
         const fuera = tramo(avance, 0.2, 0.3);
@@ -128,7 +131,7 @@ export function Informacion() {
     return () => {
       quitar();
       observador.disconnect();
-      vida.terminar();
+      vida?.terminar();
     };
   }, []);
 

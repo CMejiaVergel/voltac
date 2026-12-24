@@ -614,9 +614,11 @@
     object-position: 58% 40%;
   }
 
+  /* flow-root: el recorte de la foto se queda dentro y no sube lo que sigue. */
   .sitio .apertura--noticias {
-    display: block;
+    display: flow-root;
     min-height: 0;
+    overflow: clip;
   }
 
   .sitio .apertura--noticias .apertura__texto {

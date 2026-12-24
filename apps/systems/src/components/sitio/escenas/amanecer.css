@@ -108,6 +108,33 @@
   transition: opacity 0.6s linear;
 }
 
+/* La foto sola tiene los contenedores claros justo detrás del texto. El dibujo ya
+   los oscurece; aquí lo hace un velo. */
+@media (min-aspect-ratio: 11/10) {
+  .sitio .amanecer__fijo::after {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    inset: 0 0 0 58%;
+    background: radial-gradient(100% 53% at 100% 78%, rgb(18 19 43 / 0.88) 0 54%, rgb(18 19 43 / 0) 100%);
+    pointer-events: none;
+  }
+
+  .sitio[data-movimiento="si"] .amanecer__fijo::after {
+    opacity: 0;
+    animation: foto-sola 0.8s 3.2s linear forwards;
+  }
+
+  .sitio .amanecer[data-viva="si"] .amanecer__fijo::after {
+    content: none;
+  }
+
+  .sitio .amanecer[data-viva="no"] .amanecer__fijo::after {
+    opacity: 1;
+    animation: none;
+  }
+}
+
 @keyframes foto-sola {
   to {
     opacity: 1;
@@ -240,12 +267,13 @@
   display: none;
 }
 
-.sitio[data-movimiento="si"] .amanecer__fijo {
+/* Si el equipo no puede dibujar (viva="no"), la portada se cuenta como sin movimiento. */
+.sitio[data-movimiento="si"] .amanecer:not([data-viva="no"]) .amanecer__fijo {
   position: sticky;
   top: 0;
 }
 
-.sitio[data-movimiento="si"] .amanecer__pista {
+.sitio[data-movimiento="si"] .amanecer:not([data-viva="no"]) .amanecer__pista {
   display: block;
   position: absolute;
   top: 0;
@@ -255,7 +283,7 @@
   pointer-events: none;
 }
 
-.sitio[data-movimiento="si"] .jornada {
+.sitio[data-movimiento="si"] .amanecer:not([data-viva="no"]) .jornada {
   margin-top: 230svh;
 }
 

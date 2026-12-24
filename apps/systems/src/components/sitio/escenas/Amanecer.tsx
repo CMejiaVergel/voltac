@@ -96,11 +96,21 @@ export function Amanecer() {
         inicioSol = performance.now() + 120;
         quitarDibujo = alCuadro(dibujar);
       } catch {
-        // Sin gráfica compatible queda la foto fija, que ya está en la página.
         lienzo?.cerrar();
         lienzo = null;
-        seccion.dataset.viva = "no";
+        if (vivo) quedarQuieta();
       }
+    };
+
+    // Sin gráfica compatible queda la foto fija, y los servicios van justo debajo.
+    const quedarQuieta = () => {
+      quitarPista();
+      for (const el of [mas.current, masFrente.current, columna.current, noche.current]) el?.removeAttribute("style");
+      const antes = seccion.offsetHeight;
+      seccion.dataset.viva = "no";
+      const sobra = antes - seccion.offsetHeight;
+      // Safari no conserva la lectura cuando algo se encoge más arriba.
+      if (!CSS.supports("overflow-anchor", "none") && window.scrollY > sobra) window.scrollBy(0, -sobra);
     };
 
     let quitarDibujo = () => {};

@@ -197,6 +197,11 @@
   line-height: 1.35;
 }
 
+/* Sin movimiento: foto, pregunta y gráfica van una debajo de la otra */
+.sitio:not([data-movimiento="si"]) .pregunta {
+  position: relative;
+}
+
 /* Con movimiento: la foto llena la pantalla y la gráfica se arma encima */
 .sitio[data-movimiento="si"] .informacion__pista {
   height: 360svh;
@@ -217,22 +222,23 @@
   max-width: none;
 }
 
-.sitio[data-movimiento="si"] .informacion__fijo[data-viva="si"] .grafica {
+.sitio[data-movimiento="si"] .grafica {
   position: absolute;
   z-index: 1;
   inset: auto 0 0;
   padding: 0 var(--margen) clamp(24px, 4.4svh, 48px);
 }
 
+/* Las barras las llenan los contenedores dibujados. Si no hay lienzo, se ven las de aquí. */
 .sitio[data-movimiento="si"] .informacion__fijo[data-viva="si"] .barra {
   background: none;
 }
 
-.sitio[data-movimiento="si"] .informacion__fijo[data-viva="si"] .conteo :is(dt, .conteo__total) {
+.sitio[data-movimiento="si"] .conteo > div {
   opacity: var(--ver, 0);
 }
 
-.sitio[data-movimiento="si"] .informacion__fijo[data-viva="si"] .grafica__respuesta {
+.sitio[data-movimiento="si"] .grafica__respuesta {
   position: absolute;
   right: var(--margen);
   bottom: clamp(28px, 5svh, 56px);
@@ -242,16 +248,25 @@
   will-change: transform, opacity;
 }
 
-/* Sin gráfica o sin movimiento, el conteo va debajo de la foto */
-.sitio[data-movimiento="si"] .informacion__fijo:not([data-viva="si"]) .grafica {
-  display: none;
-}
-
 @media (max-width: 900px), (max-aspect-ratio: 11/10) {
   .sitio .informacion .rotulo {
     left: var(--margen);
     right: var(--margen);
     font-size: clamp(2.05rem, 8.4vw, 3.4rem);
+  }
+
+  /* En una pantalla angosta la foto queda baja y no tiene cielo para el título. */
+  .sitio:not([data-movimiento="si"]) .informacion__fijo {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sitio:not([data-movimiento="si"]) .informacion .rotulo {
+    position: relative;
+    inset: auto;
+    order: -1;
+    padding: 0 var(--margen) 26px;
+    margin-top: clamp(30px, 4.6svh, 56px);
   }
 
   .sitio .conteo {
@@ -283,7 +298,7 @@
     font-size: 0.78em;
   }
 
-  .sitio[data-movimiento="si"] .informacion__fijo[data-viva="si"] .grafica__respuesta {
+  .sitio[data-movimiento="si"] .grafica__respuesta {
     position: static;
     width: auto;
     margin-top: 2.4svh;
