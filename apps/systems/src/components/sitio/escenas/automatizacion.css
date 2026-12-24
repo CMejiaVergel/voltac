@@ -1,0 +1,278 @@
+/* 8:30 a. m. — una oficina de 1900 y el mismo trabajo hecho solo */
+
+.sitio .automatizacion {
+  position: relative;
+  padding-bottom: clamp(70px, 8vw, 130px);
+  background: var(--contable);
+  color: var(--contable-tinta);
+}
+
+.sitio .archivo {
+  --aw: 100vw;
+  position: relative;
+  height: calc(var(--aw) * 0.7986);
+  overflow: hidden;
+}
+
+.sitio .archivo__foto img {
+  position: absolute;
+  top: 0;
+  left: var(--ax, 0px);
+  width: var(--aw);
+  height: 100%;
+  max-width: none;
+}
+
+.sitio .archivo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 26%;
+  background: linear-gradient(180deg, rgb(207 226 210 / 0), var(--contable));
+}
+
+.sitio .archivo .rotulo {
+  position: absolute;
+  top: clamp(48px, 5.4vw, 100px);
+  left: var(--margen);
+  max-width: 10.6em;
+}
+
+.sitio .archivo .cita {
+  position: absolute;
+  top: clamp(56px, 6vw, 110px);
+  right: var(--margen);
+  width: min(30vw, 480px);
+}
+
+.sitio .mesa {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(270px, 340px) minmax(0, 1fr);
+  gap: clamp(24px, 3.4vw, 60px);
+  align-items: start;
+  margin: -15vw var(--margen) 0;
+}
+
+.sitio .factura {
+  position: relative;
+  z-index: 3;
+  margin-top: 26px;
+  padding: 26px 26px 30px;
+  background: #fff;
+  color: #20242b;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  transform: rotate(-1.6deg);
+  box-shadow: 0 1px 1px rgb(11 44 34 / 0.24), 0 22px 40px -18px rgb(11 44 34 / 0.5);
+}
+
+.sitio .factura__tipo {
+  color: #59606b;
+}
+
+.sitio .factura__numero {
+  display: inline-block;
+  margin: 2px 0 20px;
+  font-size: 1.75rem;
+  font-weight: 640;
+  font-stretch: 112%;
+  line-height: 1.15;
+}
+
+.sitio .factura dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+}
+
+.sitio .factura dt {
+  color: #59606b;
+}
+
+.sitio .factura dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 560;
+}
+
+.sitio .factura__detalle {
+  margin: 12px 0;
+  padding: 14px 0;
+  border-block: 1px solid #d8dbe0;
+}
+
+.sitio .factura__total {
+  margin-top: 6px;
+  border-top: 2px solid #20242b;
+  font-size: 1.25rem;
+}
+
+.sitio .factura [data-campo] {
+  padding-inline: 4px;
+  margin-inline: -4px;
+  background: linear-gradient(#ffe25a, #ffe25a) left center / 0% 100% no-repeat;
+}
+
+.sitio .libro {
+  padding: 24px clamp(18px, 2.2vw, 36px) 26px;
+  background: #f6faf3;
+  box-shadow: 0 1px 1px rgb(11 44 34 / 0.2), 0 28px 50px -24px rgb(11 44 34 / 0.45);
+}
+
+.sitio .libro table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.sitio .libro caption {
+  padding-bottom: 12px;
+  text-align: left;
+  font-size: 1.375rem;
+  font-weight: 620;
+  font-stretch: 108%;
+}
+
+.sitio .libro caption small {
+  margin-left: 10px;
+  font-size: 0.9375rem;
+  font-weight: 420;
+  font-stretch: 100%;
+  color: #3f6655;
+}
+
+.sitio .libro th {
+  padding: 8px 10px 8px 0;
+  text-align: left;
+  font-size: 0.9375rem;
+  font-weight: 460;
+  color: #3f6655;
+}
+
+.sitio .libro td {
+  height: 50px;
+  padding: 0 10px 0 0;
+  border-top: 1px solid #a9ccb4;
+  font-size: 1.0625rem;
+  font-weight: 540;
+  white-space: nowrap;
+}
+
+/* Las dos líneas rojas de los libros de contabilidad */
+.sitio .libro :is(th, td):nth-child(4) {
+  border-left: 4px double #e0736a;
+}
+
+.sitio .libro :is(th, td):nth-child(n + 4) {
+  text-align: right;
+}
+
+.sitio .libro tbody span {
+  transition: opacity 0.2s linear;
+}
+
+.sitio .libro .vacia span {
+  opacity: 0;
+}
+
+.sitio .libro__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 10px 0 0;
+  border-top: 2px solid var(--contable-tinta);
+}
+
+.sitio .libro__total strong {
+  font-size: 1.375rem;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+}
+
+.sitio .libro__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 16px;
+}
+
+.sitio .libro__pie p {
+  flex: 1 1 260px;
+  max-width: 32em;
+  line-height: 1.4;
+}
+
+.sitio .viajero {
+  position: absolute;
+  z-index: 9;
+  top: 0;
+  left: 0;
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  color: #0b2c22;
+  pointer-events: none;
+}
+
+.sitio .automatizacion__mas {
+  margin: 26px var(--margen) 0;
+}
+
+@media (max-width: 900px) {
+  .sitio .archivo {
+    --aw: max(100vw, 760px);
+    --ax: calc(50vw - var(--aw) * 0.53);
+    height: calc(var(--aw) * 0.7986 + 190px);
+  }
+
+  .sitio .archivo__foto img {
+    top: 190px;
+    height: calc(100% - 190px);
+  }
+
+  .sitio .archivo .rotulo {
+    right: var(--margen);
+  }
+
+  .sitio .archivo .cita {
+    top: 236px;
+    left: var(--margen);
+    width: auto;
+    max-width: 24em;
+  }
+
+  .sitio .mesa {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: -150px;
+  }
+
+  .sitio .factura {
+    width: min(300px, 86%);
+    margin: 0 auto -30px;
+  }
+
+  .sitio .libro caption small {
+    display: block;
+    margin: 2px 0 0;
+  }
+
+  .sitio .libro {
+    padding-top: 52px;
+    margin-inline: calc(-1 * var(--margen) + 8px);
+  }
+
+  .sitio .libro :is(thead th, tbody td):nth-child(1),
+  .sitio .libro :is(thead th, tbody td):nth-child(4),
+  .sitio .libro :is(thead th, tbody td):nth-child(5) {
+    display: none;
+  }
+
+  .sitio .libro :is(thead th, tbody td):nth-child(6) {
+    border-left: 4px double #e0736a;
+  }
+}

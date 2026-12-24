@@ -1,0 +1,390 @@
+/* 12:00 m. — tres personas, tres colores y dos programas que se pueden tocar */
+
+.sitio .programas {
+  position: relative;
+  background: #f4e063;
+  color: #221b04;
+}
+
+.sitio .programas__fijo {
+  position: relative;
+  overflow: clip;
+}
+
+.sitio .tela {
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+.sitio .tela__dentro {
+  position: relative;
+  height: 100svh;
+  min-height: 640px;
+}
+
+.sitio .tela--rosa {
+  background: #f86ca9;
+  color: #2b0718;
+}
+
+.sitio .tela--roja {
+  background: #e93531;
+  color: #fff;
+}
+
+.sitio .tela--amarilla {
+  background: #f4e063;
+  color: #221b04;
+}
+
+.sitio[data-movimiento="si"] .programas__pista {
+  height: 340svh;
+}
+
+.sitio[data-movimiento="si"] .programas__fijo {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 640px;
+}
+
+.sitio[data-movimiento="si"] .tela {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  will-change: transform;
+}
+
+.sitio[data-movimiento="si"] .tela + .tela {
+  transform: translate3d(100%, 0, 0);
+}
+
+.sitio .persona {
+  position: absolute;
+  bottom: 0;
+  height: min(91svh, 62vw);
+}
+
+.sitio .persona img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+
+.sitio .persona--derecha {
+  right: 5vw;
+}
+
+.sitio .persona--izquierda {
+  left: 2vw;
+}
+
+.sitio .tela--amarilla .persona--derecha {
+  right: -3vw;
+}
+
+.sitio .tela .rotulo {
+  position: absolute;
+  z-index: 2;
+  top: clamp(48px, 9svh, 110px);
+  left: var(--margen);
+  max-width: 9.6em;
+}
+
+.sitio .tela .cita {
+  position: absolute;
+  z-index: 2;
+  left: var(--margen);
+  bottom: clamp(40px, 9svh, 100px);
+  width: min(36vw, 560px);
+  font-size: clamp(1.3rem, 2vw, 2.1rem);
+}
+
+.sitio .tela h3 {
+  position: absolute;
+  z-index: 2;
+  top: clamp(48px, 9svh, 110px);
+  width: min(39vw, 640px);
+  font-size: clamp(1.75rem, 3.15vw, 3.6rem);
+  font-stretch: 114%;
+  line-height: 1.04;
+}
+
+.sitio .tela--roja :is(h3, .app) {
+  left: calc(100vw - var(--margen) - min(39vw, 640px));
+}
+
+.sitio .tela--amarilla :is(h3, .app) {
+  left: var(--margen);
+}
+
+/* ── Los programas ────────────────────────────────────────────────── */
+
+.sitio .app {
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(32px, 8svh, 90px);
+  width: min(39vw, 500px);
+  padding: 22px 24px 16px;
+  border-radius: 6px;
+  background: #fff;
+  color: #1b1d24;
+  font-size: 1rem;
+  line-height: 1.35;
+  box-shadow: 0 30px 60px -26px rgb(40 8 4 / 0.55);
+}
+
+.sitio .app__titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 1.25rem;
+  font-weight: 640;
+  font-stretch: 106%;
+}
+
+.sitio .app small {
+  font-size: 0.9375rem;
+  font-weight: 440;
+  font-stretch: 100%;
+  color: #565b66;
+}
+
+.sitio .app__avance {
+  height: 6px;
+  margin: 14px 0 8px;
+  background: #e4e6ea;
+  overflow: hidden;
+}
+
+.sitio .app__avance span {
+  display: block;
+  height: 100%;
+  background: #1d7a45;
+  transform-origin: 0 50%;
+  transition: transform 0.4s var(--sale);
+}
+
+.sitio .app__lista label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  border-bottom: 1px solid #e4e6ea;
+  cursor: pointer;
+}
+
+.sitio .app__lista input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid #6b707b;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  transition: background-color 0.15s linear, border-color 0.15s linear;
+}
+
+.sitio .app__lista input:checked {
+  border-color: #1d7a45;
+  background: #1d7a45
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='m5 11.5 4 4 8-9'/%3E%3C/svg%3E")
+    center / 22px no-repeat;
+}
+
+.sitio .app__firma {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+}
+
+.sitio .app__firma p {
+  font-weight: 560;
+}
+
+.sitio .app__firma svg {
+  width: 150px;
+  flex: none;
+}
+
+.sitio .app__firma path {
+  fill: none;
+  stroke: #14357e;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.sitio .app[data-completa] .app__firma path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.1s cubic-bezier(0.5, 0, 0.3, 1) 0.15s;
+}
+
+.sitio .app__nota {
+  padding-top: 8px;
+  font-size: 0.9375rem;
+  color: #565b66;
+}
+
+.sitio .app__filtros {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 6px -10px;
+}
+
+.sitio .app__filtros button {
+  min-height: 44px;
+  padding: 0 10px;
+  font-weight: 540;
+  color: #565b66;
+  cursor: pointer;
+}
+
+.sitio .app__filtros button[aria-pressed="true"] {
+  color: #1b1d24;
+  box-shadow: inset 0 -3px 0 #1b1d24;
+}
+
+.sitio .app__ordenes {
+  min-height: 264px;
+}
+
+.sitio .app__ordenes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 66px;
+  border-top: 1px solid #e4e6ea;
+}
+
+.sitio .app__orden strong {
+  display: block;
+  font-weight: 580;
+}
+
+.sitio .app__ordenes li[data-cerrada] strong {
+  color: #565b66;
+  text-decoration: line-through;
+}
+
+.sitio .app__ordenes button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 4px;
+  background: #f4e063;
+  color: #221b04;
+  font-weight: 580;
+  cursor: pointer;
+}
+
+.sitio .app__ordenes button:hover {
+  background: #ecd43f;
+}
+
+.sitio .app__ordenes li[data-cerrada] button {
+  background: #eceef1;
+}
+
+.sitio .app__ordenes .app__vacio {
+  color: #565b66;
+}
+
+.sitio .programas__practica {
+  padding: clamp(40px, 5vw, 80px) var(--margen) clamp(64px, 7vw, 120px);
+}
+
+.sitio .programas__practica ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: clamp(32px, 5vw, 90px);
+  margin-bottom: 22px;
+}
+
+.sitio .programas__practica li {
+  padding: 15px 0;
+  border-top: 1px solid rgb(34 27 4 / 0.36);
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  font-weight: 520;
+  line-height: 1.3;
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .persona {
+    height: 54svh;
+  }
+
+  .sitio .tela--rosa .persona {
+    right: 50%;
+    transform: translateX(50%);
+  }
+
+  .sitio .tela .rotulo {
+    top: 40px;
+    right: var(--margen);
+  }
+
+  .sitio .tela .cita {
+    left: var(--margen);
+    right: var(--margen);
+    bottom: 0;
+    width: auto;
+    margin: 0 calc(-1 * var(--margen));
+    padding: 18px var(--margen) 24px;
+    background: #f86ca9;
+  }
+
+  .sitio .tela h3 {
+    top: 32px;
+    left: var(--margen) !important;
+    right: var(--margen);
+    width: auto;
+    font-size: clamp(1.6rem, 7vw, 2.4rem);
+  }
+
+  .sitio .tela :is(.persona--izquierda, .persona--derecha) {
+    bottom: 34svh;
+    height: 44svh;
+  }
+
+  .sitio .tela--rosa .persona {
+    bottom: 0;
+    height: 62svh;
+  }
+
+  .sitio .tela .app {
+    left: 10px !important;
+    right: 10px;
+    bottom: 12px;
+    width: auto;
+    padding: 16px 18px 10px;
+  }
+
+  .sitio .app__ordenes li:nth-child(4) {
+    display: none;
+  }
+
+  .sitio .app__ordenes {
+    min-height: 180px;
+  }
+
+  .sitio .app__ordenes li {
+    min-height: 60px;
+  }
+
+  .sitio .app__nota {
+    padding-top: 4px;
+  }
+
+  .sitio .programas__practica ul {
+    grid-template-columns: 1fr;
+  }
+}

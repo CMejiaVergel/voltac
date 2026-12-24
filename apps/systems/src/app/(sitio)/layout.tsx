@@ -1,0 +1,37 @@
+import type { ReactNode } from "react";
+import { Archivo } from "next/font/google";
+import { Cabecera } from "@/components/sitio/marco/Cabecera";
+import { Pie } from "@/components/sitio/marco/Pie";
+import "./sitio.css";
+
+/**
+ * Marco del sitio público. El panel no pasa por aquí: ni la letra, ni los
+ * estilos, ni la cabecera de este archivo llegan a `/admin`.
+ *
+ * Archivo es una letra variable con eje de ancho: la misma familia va de muy
+ * angosta a muy ancha, como el logotipo.
+ */
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--letra",
+  display: "swap",
+});
+
+/* Corre antes de pintar: si la persona no pidió menos movimiento, las escenas
+   toman su alto completo desde el primer cuadro y nada salta después. */
+const MOVIMIENTO = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.currentScript.parentElement.dataset.movimiento="si"}catch(e){}`;
+
+export default function SitioLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className={`sitio ${archivo.variable}`} suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: MOVIMIENTO }} />
+      <a href="#contenido" className="salto">
+        Saltar al contenido
+      </a>
+      <Cabecera />
+      <main id="contenido">{children}</main>
+      <Pie />
+    </div>
+  );
+}

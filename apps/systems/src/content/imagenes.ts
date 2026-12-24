@@ -1,0 +1,129 @@
+/**
+ * Fotos del sitio público.
+ *
+ * Todas son de referencia (Unsplash, licencia gratuita que permite uso
+ * comercial) y están pensadas para cambiarse por fotos propias. Qué debe
+ * mostrar cada una, a qué tamaño y con qué luz está en
+ * `Guides/Imagenes_del_sitio.md`.
+ *
+ * Nadie de estas fotos trabaja en Voltac: no se les pone nombre ni cargo.
+ */
+export interface Foto {
+  /** Carpeta y nombre dentro de `public/sitio`, sin ancho ni extensión. */
+  base: string;
+  anchos: number[];
+  ancho: number;
+  alto: number;
+  alt: string;
+  autor: string;
+  origen: string;
+  /** Mapa de profundidad: blanco = cerca. */
+  prof?: string;
+}
+
+export const FOTOS = {
+  puerto: {
+    base: "/sitio/puerto/foto",
+    anchos: [1600, 2400],
+    ancho: 2400,
+    alto: 1600,
+    alt: "Dos ingenieros con casco y chaleco revisan la operación en una tableta, en un patio de contenedores al amanecer",
+    autor: "@harisillahi",
+    origen: "https://unsplash.com/photos/V89PqZteK-k",
+    prof: "/sitio/puerto/prof.webp",
+  },
+  losa: {
+    base: "/sitio/losa/foto",
+    anchos: [1200, 2000],
+    ancho: 2000,
+    alto: 2048,
+    alt: "Siete personas del equipo de obra, con casco y chaleco, revisan una losa recién fundida vista desde el aire",
+    autor: "@sunburned_surveyor",
+    origen: "https://unsplash.com/photos/x-ghf9LjrVg",
+  },
+  archivo: {
+    base: "/sitio/archivo/foto",
+    anchos: [1200, 2000],
+    ancho: 2000,
+    alto: 1597,
+    alt: "Oficina de principios del siglo veinte: empleados copian y archivan papeles a mano entre muebles llenos de cajones",
+    autor: "@smithsonian",
+    origen: "https://unsplash.com/photos/1DmEae_U42k",
+  },
+  tubo: {
+    base: "/sitio/tubo/foto",
+    anchos: [1400, 2400],
+    ancho: 2400,
+    alto: 1600,
+    alt: "Puente de tuberías de una planta industrial con un tubo principal pintado de fucsia",
+    autor: "@martinadams",
+    origen: "https://unsplash.com/photos/a_PDPUPuNZ8",
+  },
+  muro: {
+    base: "/sitio/contenedores/foto",
+    anchos: [1400, 2200],
+    ancho: 2200,
+    alto: 1467,
+    alt: "Pared de contenedores de muchos colores apilados en un puerto",
+    autor: "@justmejuliee",
+    origen: "https://unsplash.com/photos/Izgf00cJd5I",
+  },
+  carpeta: {
+    base: "/sitio/personas/carpeta",
+    anchos: [700, 1139],
+    ancho: 1139,
+    alto: 1677,
+    alt: "Operario con overol azul y casco blanco anota en una carpeta de papel",
+    autor: "@fotospk",
+    origen: "https://unsplash.com/photos/rDgv5Q1J6js",
+  },
+  tableta: {
+    base: "/sitio/personas/tableta",
+    anchos: [700, 1200],
+    ancho: 1200,
+    alto: 1433,
+    alt: "Supervisor con casco blanco y chaleco naranja consulta una tableta",
+    autor: "@fotospk",
+    origen: "https://unsplash.com/photos/QPRAhc5AqXg",
+  },
+  inspeccion: {
+    base: "/sitio/personas/inspeccion",
+    anchos: [700, 1200],
+    ancho: 1200,
+    alto: 1251,
+    alt: "Inspector con casco amarillo y chaleco verde registra datos en una tableta",
+    autor: "@fotospk",
+    origen: "https://unsplash.com/photos/uxh0dbmNoWc",
+  },
+  ingeniera: {
+    base: "/sitio/ingeniera/foto",
+    anchos: [1200, 2000],
+    ancho: 2000,
+    alto: 1334,
+    alt: "Ingeniera con casco azul y gafas de seguridad sonríe en lo alto de una planta industrial",
+    autor: "@righteous18g",
+    origen: "https://unsplash.com/photos/ZH8Rsiz34t0",
+  },
+  salida: {
+    base: "/sitio/salida/foto",
+    anchos: [1200, 2200],
+    ancho: 2200,
+    alto: 1467,
+    alt: "Operario con casco al terminar el turno, a contraluz del atardecer",
+    autor: "@infinara",
+    origen: "https://unsplash.com/photos/ApthFQI_9bo",
+  },
+  noche: {
+    base: "/sitio/noche/foto",
+    anchos: [1200, 2200],
+    ancho: 2200,
+    alto: 1469,
+    alt: "Planta industrial encendida de noche",
+    autor: "@toowaaw",
+    origen: "https://unsplash.com/photos/qObu9oxpjSs",
+  },
+} satisfies Record<string, Foto>;
+
+export function juego(f: Foto, tipo: "avif" | "webp"): string {
+  return f.anchos.map((a) => `${f.base}-${a}.${tipo} ${a}w`).join(", ");
+}

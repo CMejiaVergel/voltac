@@ -1,0 +1,373 @@
+/*
+ * Sitio público de Voltac Systems.
+ *
+ * Todo vive bajo `.sitio`: el panel comparte el proyecto, no los estilos.
+ * Los colores salen de las fotos de cada hora del día. El azul de la marca se
+ * reserva para el logotipo y para la acción principal.
+ */
+
+.sitio {
+  /* Marca */
+  --azul: #0a57f5;
+  --azul-hondo: #0647cf;
+
+  /* El día */
+  --noche: #12132b;
+  --indigo: #211f52;
+  --alba: #f0765c;
+  --cal: #e9edea;
+  --contable: #cfe2d2;
+  --contable-tinta: #0f3b2e;
+  --tubo: #ee1550;
+  --bruma: #d3dbd9;
+  --sol: #f4df5f;
+  --cielo: #93c3ee;
+  --naranja: #ff8a14;
+  --vino: #741c22;
+  --marino: #1b2e63;
+  --hoja: #1d6b41;
+  --tarde: #f49a6a;
+  --tinta: #17181f;
+
+  --margen: clamp(20px, 4.2vw, 80px);
+  --cab: 76px;
+  --sale: cubic-bezier(0.22, 1, 0.36, 1);
+  --fuente: var(--letra), "Archivo", "Helvetica Neue", Arial, sans-serif;
+
+  position: relative;
+  font-family: var(--fuente);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-weight: 420;
+  color: var(--tinta);
+  background: var(--cal);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (max-width: 1023px) {
+  .sitio {
+    --cab: 64px;
+  }
+}
+
+.sitio *,
+.sitio *::before,
+.sitio *::after {
+  outline-color: currentColor;
+}
+
+.sitio :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.sitio ::selection {
+  background: var(--azul);
+  color: #fff;
+}
+
+.sitio :where(h1, h2, h3) {
+  font-weight: 640;
+  font-stretch: 112%;
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.sitio .solo-lector,
+.sitio .amanecer__menos-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sitio .salto {
+  position: fixed;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  padding: 12px 18px;
+  background: #fff;
+  color: var(--tinta);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.sitio .salto:focus {
+  transform: none;
+}
+
+/* ── Acciones ─────────────────────────────────────────────────────── */
+
+.sitio .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+}
+
+.sitio .boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 4px;
+  background: var(--azul);
+  color: #fff;
+  font-weight: 600;
+  font-stretch: 104%;
+  white-space: nowrap;
+  transition: background-color 0.2s var(--sale), font-stretch 0.35s var(--sale);
+}
+
+/* Al pasar el cursor, la letra se ensancha dentro del botón: más, sin moverse. */
+.sitio .boton:hover {
+  background: var(--azul-hondo);
+  font-stretch: 112%;
+}
+
+.sitio .boton:active {
+  background: #0539a6;
+}
+
+.sitio .boton--barra {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 1rem;
+}
+
+.sitio .enlace {
+  position: relative;
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 600;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 100% 2px no-repeat;
+  transition: background-size 0.45s var(--sale);
+}
+
+.sitio .enlace:hover {
+  background-size: 34% 2px;
+}
+
+/* ── Cabecera ─────────────────────────────────────────────────────── */
+
+.sitio .cabecera {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  height: var(--cab);
+  padding: 0 var(--margen);
+  color: #fff;
+  transition: transform 0.45s var(--sale), background-color 0.25s linear;
+}
+
+.sitio .cabecera[data-estado="fija"] {
+  background: var(--noche);
+}
+
+.sitio .cabecera[data-estado="oculta"]:not(:focus-within) {
+  transform: translateY(-101%);
+}
+
+.sitio .cabecera__logo {
+  margin-right: auto;
+  flex: none;
+}
+
+.sitio .cabecera__logo img {
+  height: 44px;
+  width: auto;
+}
+
+.sitio .cabecera__logo-oscuro {
+  display: none;
+}
+
+.sitio .cabecera__nav {
+  display: flex;
+  gap: clamp(18px, 2.2vw, 34px);
+}
+
+.sitio .cabecera__nav a {
+  position: relative;
+  padding: 12px 0;
+  font-weight: 540;
+}
+
+.sitio .cabecera__nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--sale);
+}
+
+.sitio .cabecera__nav a:hover::after,
+.sitio .cabecera__nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.sitio .cabecera__abrir {
+  display: none;
+  min-height: 44px;
+  padding: 0 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Páginas que abren sobre un fondo claro */
+.sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] {
+  color: var(--tinta);
+}
+
+.sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] .cabecera__logo-claro {
+  display: none;
+}
+
+.sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] .cabecera__logo-oscuro {
+  display: block;
+}
+
+@media (max-width: 1023px) {
+  .sitio .cabecera__nav,
+  .sitio .cabecera > .boton--barra {
+    display: none;
+  }
+
+  .sitio .cabecera__abrir {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .sitio .cabecera__logo img {
+    height: 38px;
+  }
+}
+
+.sitio .menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 var(--margen) 28px;
+  border: 0;
+  background: var(--noche);
+  color: #fff;
+}
+
+.sitio .menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sitio .menu::backdrop {
+  background: var(--noche);
+}
+
+.sitio .menu__arriba {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--cab);
+  flex: none;
+}
+
+.sitio .menu__arriba img {
+  height: 38px;
+  width: auto;
+}
+
+.sitio .menu nav {
+  display: flex;
+  flex-direction: column;
+  margin: auto 0;
+}
+
+.sitio .menu nav a {
+  padding: 10px 0;
+  font-size: clamp(2.1rem, 10.5vw, 3.4rem);
+  font-weight: 640;
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.sitio .menu nav a[aria-current="page"] {
+  color: var(--tarde);
+}
+
+/* ── Entrada de página ────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .sitio .pagina {
+    animation: entrar 0.4s var(--sale) both;
+  }
+
+  @keyframes entrar {
+    from {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* ── Rótulo: la hora angosta y el nombre ancho ────────────────────── */
+
+.sitio .rotulo {
+  font-size: clamp(2.15rem, 4.7vw, 5.4rem);
+}
+
+.sitio .rotulo time {
+  display: block;
+  margin-bottom: 0.1em;
+  font-stretch: 62%;
+  font-weight: 520;
+  letter-spacing: -0.01em;
+}
+
+.sitio .rotulo span {
+  display: block;
+  font-stretch: 114%;
+}
+
+.sitio .cita {
+  font-size: clamp(1.25rem, 1.75vw, 1.75rem);
+  font-weight: 520;
+  line-height: 1.3;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+}
+
+/* Botón secundario: solo línea, toma la tinta de la escena */
+.sitio .boton--linea {
+  min-height: 48px;
+  padding: 0 22px;
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+  cursor: pointer;
+}
+
+.sitio .boton--linea:hover {
+  background: rgb(0 0 0 / 0.08);
+}
+
+.sitio .boton--linea:active {
+  background: rgb(0 0 0 / 0.16);
+}

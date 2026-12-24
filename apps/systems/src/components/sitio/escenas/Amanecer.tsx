@@ -1,0 +1,302 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { FOTOS } from "@/content/imagenes";
+import { GLOSSARY, SERVICES } from "@/content/services";
+import { JORNADA, horaTexto } from "@/content/jornada";
+import { Retrato } from "../Retrato";
+import { alCuadro, mezcla, parte, tramo } from "../motor/cuadro";
+import { traerMapa } from "../motor/gl";
+import { hayMovimiento, seguirRecorrido } from "../motor/recorrido";
+import type { Gemelo } from "./gemelo";
+import "./amanecer.css";
+
+const DEFINICION = GLOSSARY.find((g) => g.term === "Gemelo digital");
+
+/** El servicio que no tiene hora: atiende siempre. */
+const SIEMPRE = SERVICES.find((s) => s.slug === "atencion-automatica-clientes");
+
+/** Lugares de la foto que el gemelo señala: posición y profundidad. */
+const SENALES = [
+  { u: 0.262, v: 0.075, d: 0.27, texto: "Grúa", valor: "En operación" },
+  { u: 0.93, v: 0.475, d: 0.3, texto: "Patio", valor: "62 % ocupado" },
+  { u: 0.4, v: 0.455, d: 0.24, texto: "Contenedor", valor: "Por ubicar" },
+];
+
+const SOL_MS = 3000;
+
+export function Amanecer() {
+  const escena = React.useRef<HTMLElement>(null);
+  const pista = React.useRef<HTMLDivElement>(null);
+  const fijo = React.useRef<HTMLDivElement>(null);
+  const img = React.useRef<HTMLImageElement>(null);
+  const noche = React.useRef<HTMLDivElement>(null);
+  const mas = React.useRef<HTMLSpanElement>(null);
+  const columna = React.useRef<HTMLDivElement>(null);
+  const definicion = React.useRef<HTMLDivElement>(null);
+  const senales = React.useRef<(HTMLDivElement | null)[]>([]);
+  const jornada = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const seccion = escena.current;
+    const im = img.current;
+    if (!seccion || !im || !pista.current || !jornada.current || !fijo.current) return;
+    if (!hayMovimiento()) return;
+
+    // El lienzo se crea aquí y no en la página: un lienzo que perdió su contexto no se puede reusar.
+    const cv = document.createElement("canvas");
+    cv.className = "amanecer__lienzo";
+    cv.setAttribute("aria-hidden", "true");
+    im.parentElement?.after(cv);
+
+    let vivo = true;
+    let gemelo: Gemelo | null = null;
+    let inicioSol = 0;
+    let sucio = true;
+    let avance = 0;
+    let tapado = 0;
+    let entrada = 0;
+    const meta: [number, number] = [0, 0];
+    const puntero: [number, number] = [0, 0];
+
+    const acomodar = () => {
+      if (!gemelo || !fijo.current) return;
+      gemelo.ajustar(fijo.current.clientWidth, fijo.current.clientHeight, {
+        x: im.offsetLeft,
+        y: im.offsetTop,
+        ancho: im.offsetWidth,
+        alto: im.offsetHeight,
+      });
+      sucio = true;
+    };
+
+    const preparar = async () => {
+      try {
+        const [{ Gemelo: Motor }, prof] = await Promise.all([
+          import("./gemelo"),
+          traerMapa(FOTOS.puerto.prof),
+          im.decode(),
+        ]);
+        const liviano = window.innerWidth < 760;
+        const foto = await createImageBitmap(im, {
+          premultiplyAlpha: "premultiply",
+          colorSpaceConversion: "none",
+        });
+        if (!vivo) return;
+        gemelo = await Motor.crear(cv, foto, prof, liviano);
+        foto.close();
+        prof.close();
+        if (!vivo) {
+          gemelo?.cerrar();
+          return;
+        }
+        if (!gemelo) throw new Error("Sin WebGL2");
+        acomodar();
+        seccion.dataset.viva = "si";
+        inicioSol = performance.now() + 120;
+        quitarDibujo = alCuadro(dibujar);
+      } catch {
+        // Sin gráfica compatible queda la foto fija, que ya está en la página.
+        seccion.dataset.viva = "no";
+      }
+    };
+
+    let quitarDibujo = () => {};
+    const dibujar = (ahora: number, dt: number) => {
+      if (!gemelo) return false;
+      const sol = parte(ahora - inicioSol, 0, SOL_MS);
+      const suaveSol = 1 - Math.pow(1 - sol, 2.4);
+      const k = 1 - Math.exp(-dt / 140);
+      const dx = meta[0] - puntero[0];
+      const dy = meta[1] - puntero[1];
+      const moviendo = Math.abs(dx) + Math.abs(dy) > 0.002;
+      if (moviendo) {
+        puntero[0] += dx * k;
+        puntero[1] += dy * k;
+      }
+      if (!sucio && !moviendo && sol >= 1) return false;
+      sucio = false;
+      const escaneo = parte(avance, 0.08, 0.56);
+      const vuelo = tramo(avance, 0.3, 1);
+      gemelo.dibujar({ sol: suaveSol, escaneo, vuelo, puntero, luz: mezcla(1, 0.2, tapado) });
+
+      const ver = tramo(avance, 0.6, 0.72) * (1 - tramo(entrada, 0.02, 0.2));
+      for (let i = 0; i < SENALES.length; i++) {
+        const el = senales.current[i];
+        if (!el) continue;
+        const s = SENALES[i];
+        const p = gemelo.proyectar(s.u, s.v, s.d);
+        el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+        el.style.opacity = ver.toFixed(3);
+      }
+      return sol < 1 || moviendo;
+    };
+
+    const quitarPista = seguirRecorrido(pista.current, (r) => {
+      avance = r.avance;
+      sucio = true;
+      const sube = tramo(avance, 0, 0.3);
+      if (mas.current) {
+        mas.current.style.transform = `translate3d(0, ${(-sube * 26).toFixed(2)}svh, 0)`;
+        mas.current.style.opacity = (1 - tramo(avance, 0.12, 0.27)).toFixed(3);
+      }
+      if (columna.current) {
+        const fuera = tramo(avance, 0.02, 0.16);
+        columna.current.style.opacity = (1 - fuera).toFixed(3);
+        columna.current.style.transform = `translate3d(0, ${(-fuera * 28).toFixed(1)}px, 0)`;
+        columna.current.style.visibility = fuera >= 1 ? "hidden" : "visible";
+      }
+      if (noche.current) noche.current.style.opacity = tramo(avance, 0.1, 0.46).toFixed(3);
+    });
+
+    const quitarJornada = seguirRecorrido(
+      jornada.current,
+      (r) => {
+        entrada = r.entrada;
+        tapado = parte(entrada, 0.05, 0.75);
+        sucio = true;
+        if (definicion.current) {
+          const ver = tramo(avance, 0.58, 0.72) * (1 - tramo(entrada, 0.02, 0.14));
+          definicion.current.style.opacity = ver.toFixed(3);
+          definicion.current.style.transform = `translate3d(0, ${((1 - tramo(avance, 0.58, 0.72)) * 18).toFixed(1)}px, 0)`;
+        }
+      },
+      { fija: false },
+    );
+
+    const observador = new ResizeObserver(acomodar);
+    observador.observe(fijo.current);
+    observador.observe(im);
+
+    const alMover = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      meta[0] = (e.clientX / window.innerWidth) * 2 - 1;
+      meta[1] = (e.clientY / window.innerHeight) * 2 - 1;
+      sucio = true;
+    };
+    seccion.addEventListener("pointermove", alMover, { passive: true });
+    void preparar();
+
+    return () => {
+      vivo = false;
+      quitarDibujo();
+      quitarPista();
+      quitarJornada();
+      observador.disconnect();
+      seccion.removeEventListener("pointermove", alMover);
+      gemelo?.cerrar();
+      cv.remove();
+    };
+  }, []);
+
+  return (
+    <section ref={escena} className="amanecer" data-momento="amanecer">
+      <div ref={fijo} className="amanecer__fijo">
+        <div className="amanecer__cielo" aria-hidden="true" />
+        <div ref={noche} className="amanecer__noche" aria-hidden="true" />
+
+        <h1 className="amanecer__titulo">
+          <span ref={mas} className="amanecer__mas">
+            Más resultados.
+          </span>{" "}
+          <span className="amanecer__menos-lector">Menos trabajo manual.</span>
+        </h1>
+
+        <Retrato
+          foto={FOTOS.puerto}
+          refImg={img}
+          prioridad
+          sizes="(max-aspect-ratio: 11/10) 178vw, 100vw"
+          className="amanecer__foto"
+        />
+
+        <div ref={columna} className="amanecer__columna">
+          <p className="amanecer__menos" aria-hidden="true">
+            Menos trabajo manual.
+          </p>
+          <p className="amanecer__bajada">
+            Identificamos las tareas que le están costando horas a su organización y las convertimos
+            en procesos que se hacen solos. Para empresas y profesionales de cualquier sector.
+          </p>
+          <div className="acciones">
+            <Link href="/cotizar" className="boton">
+              Agendar conversación
+            </Link>
+            <Link href="/servicios" className="enlace">
+              Ver los servicios
+            </Link>
+          </div>
+          <p className="amanecer__nota">
+            <span>Resultados en semanas, no en años.</span>{" "}
+            <span>Entregas que puede probar cada dos semanas.</span>
+          </p>
+        </div>
+
+        <div className="amanecer__senales" aria-hidden="true">
+          {SENALES.map((s, i) => (
+            <div
+              key={s.texto}
+              ref={(el) => {
+                senales.current[i] = el;
+              }}
+              className="senal"
+            >
+              <p>
+                <span>{s.texto}</span>
+                <strong>{s.valor}</strong>
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {DEFINICION && (
+          <div ref={definicion} className="amanecer__definicion">
+            <p className="amanecer__termino">{DEFINICION.term}</p>
+            <p>{DEFINICION.definition}</p>
+            <p className="amanecer__ejemplo">Los datos son de ejemplo.</p>
+          </div>
+        )}
+      </div>
+      <div ref={pista} className="amanecer__pista" aria-hidden="true" />
+
+      <div ref={jornada} className="jornada" id="servicios">
+        <div className="jornada__texto">
+          <h2>Servicios con un mismo objetivo.</h2>
+          <p>
+            Cada servicio resuelve un problema concreto. Se contratan por separado o combinados,
+            según lo que hoy más le esté costando. Si no sabe por dónde empezar, se empieza por el
+            primero.
+          </p>
+          <Link href="/servicios" className="enlace">
+            Ver el portafolio
+          </Link>
+        </div>
+        <ol className="jornada__lista">
+          {JORNADA.filter((m) => m.slug).map((m) => {
+            const s = SERVICES.find((x) => x.slug === m.slug);
+            if (!s) return null;
+            return (
+              <li key={m.id}>
+                <a href={`#${m.id}`}>
+                  <time dateTime={`${String(Math.floor(m.minutos / 60)).padStart(2, "0")}:${String(m.minutos % 60).padStart(2, "0")}`}>
+                    {horaTexto(m.minutos)}
+                  </time>
+                  <span>{s.title}</span>
+                </a>
+              </li>
+            );
+          })}
+          {SIEMPRE && (
+            <li>
+              <Link href={`/servicios#${SIEMPRE.slug}`}>
+                <time>A toda hora</time>
+                <span>{SIEMPRE.title}</span>
+              </Link>
+            </li>
+          )}
+        </ol>
+      </div>
+    </section>
+  );
+}

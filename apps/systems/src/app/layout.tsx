@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
+import { Marco } from "@/components/sitio/marco/Marco";
 import { AnalyticsTracker } from "@voltac/core/analytics/Tracker";
 import { SERVICES, CONTACT } from "@/content/services";
 
@@ -146,11 +145,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans">
-        <Navbar />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        <Marco>{children}</Marco>
         <AnalyticsTracker />
       </body>
     </html>
