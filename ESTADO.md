@@ -16,7 +16,7 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 ## Siguiente paso
 Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/web-interfaz` (que ya incluye `feat/meetings`) en `main` y volver el servidor a `main`.
 
-Sitio público: recoger la revisión del diseño publicado y definir qué información cambia.
+Sitio público: aprobar la rama `feat/web-narrativa` y publicarla. Después, cambiar las fotos de referencia (primero la del equipo).
 
 ## Decisiones tomadas
 - 
@@ -28,6 +28,17 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-24 — Narrativa nueva y recorrido guiado (rama `feat/web-narrativa`, sale de `feat/web-interfaz`)
+- **Qué se ofrece:** cinco soluciones, cada una con la pregunta que la empresa ya oye: herramientas y equipos, taller de informes, la planta en una pantalla, avance de obras y programas a la medida. Los textos y los precios están en `content/services.ts` y `content/portafolio.ts`. Salieron pilares, sectores, paquetes y logos de marcas.
+- **El inicio va por paradas** (`components/sitio/motor/guia.ts`). Un gesto corto de rueda, panel táctil o dedo, una tecla o la flecha amarilla hacen la animación completa hasta la siguiente parada, siempre con la misma duración. Las paradas, sus nombres y sus tiempos están en `content/recorrido.ts`.
+- **Escoger una pregunta deja un camino corto:** esa solución, cómo se empieza, la información, el equipo y el contacto, que llega con la pregunta puesta. Quien solo baja ve todo.
+- Una escena nueva se arma con `Escena` y `Respuesta` (`components/sitio/escenas`). Lo que solo se ve en ciertas paradas lleva `data-en`; en pantallas angostas, `data-cel`.
+- Los gestos se interpretan en `motor/gestos.ts` por la velocidad de la mano, no por la distancia. La inercia de un panel táctil cuenta como un solo gesto.
+- Lo de la próxima parada se dibuja antes de pedirla (`dibujar`, en `motor/guia.ts`): sin eso la primera animación de cada escena se trababa.
+- Sin guía (celular acostado, letra ampliada, «reducir movimiento» o sin JavaScript) las mismas escenas se leen de corrido.
+- `content/partners.ts` quedó sin uso. No se borró: es contenido anterior y trae nombres de empresas.
+- El panel y las API no cambiaron.
+- Pendiente: foto del equipo (hoy hay un retrato provisional), probar en un iPhone real y el proyecto de prueba que sigue publicado en `/proyectos`.
 ### 2026-12-24 — Interfaz del sitio público (rama `feat/web-interfaz`)
 - Diseño nuevo en todas las páginas públicas. El inicio es un turno de trabajo, de 5:50 a. m. a 7:00 p. m., con una escena por servicio. Código en `apps/systems/src/components/sitio` y `apps/systems/src/app/(sitio)`.
 - El panel, las API, `packages/core` y `content/services.ts` no cambiaron. La entrada del panel quedó idéntica, comparada punto por punto.

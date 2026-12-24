@@ -1,0 +1,160 @@
+/* 3:30 p. m. — un cartel de imprenta: cuánto toma cada paso, todos del mismo ancho */
+
+.sitio .empieza {
+  --fondo: #58121f;
+  --letras: #ffdcd2;
+}
+
+.sitio .empieza__todo {
+  display: grid;
+  gap: clamp(26px, 3.4vw, 60px);
+  padding: clamp(64px, 8vw, 130px) var(--margen);
+}
+
+.sitio .empieza h2 {
+  font-size: clamp(1.6rem, 2.7vw, 3.1rem);
+}
+
+.sitio .empieza h2 span {
+  font-weight: inherit;
+}
+
+.sitio .cartel {
+  --columna: min(100%, 52vw);
+  display: grid;
+  gap: clamp(8px, 1vw, 18px);
+}
+
+.sitio .cartel li {
+  display: grid;
+  grid-template-columns: var(--columna) minmax(0, 1fr);
+  align-items: center;
+  gap: 0 clamp(28px, 4vw, 80px);
+}
+
+.sitio .cartel h3 {
+  container-type: inline-size;
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: #ff9c86;
+}
+
+/* El tamaño va atado al ancho de la columna: con --ancho, cada nombre la llena
+   justo en cualquier pantalla. */
+.sitio .cartel h3 span {
+  display: block;
+  width: max-content;
+  font-size: calc(8.5cqi * var(--tamano, 1));
+  font-stretch: var(--ancho, 100%);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.sitio .cartel p {
+  max-width: 27em;
+  line-height: 1.42;
+}
+
+.sitio[data-guia="si"] .empieza__todo {
+  position: absolute;
+  inset: var(--cab) 0 var(--guia);
+  align-content: center;
+  gap: calc(var(--u) * 1.7);
+  padding: 0 var(--margen) calc(var(--u) * 1.2);
+}
+
+.sitio[data-guia="si"] .empieza h2 {
+  font-size: calc(var(--u) * 2.7);
+}
+
+.sitio[data-guia="si"] .cartel {
+  --columna: calc(var(--u) * 46);
+  gap: calc(var(--u) * 0.6);
+}
+
+.sitio[data-guia="si"] .cartel p {
+  font-size: calc(var(--cuerpo) * 1.06);
+}
+
+/* Cada línea entra angosta y se abre hasta llenar su ancho. */
+.sitio[data-guia="si"] .empieza__cartel {
+  --viene: 0 0;
+}
+
+.sitio[data-guia="si"] .cartel h3 span {
+  transform: scaleX(0.3);
+  transform-origin: 0 50%;
+}
+
+.sitio[data-guia="si"] .cartel p {
+  opacity: 0;
+}
+
+.sitio[data-guia="si"] [data-ve="si"] .cartel h3 span {
+  transform: none;
+  transition: transform 1.1s calc(var(--l) * 110ms) var(--sale);
+}
+
+.sitio[data-guia="si"] [data-ve="si"] .cartel p {
+  opacity: 1;
+  transition: opacity 0.45s calc(320ms + var(--l) * 130ms) linear;
+}
+
+.sitio .cartel li:nth-child(1) {
+  --l: 0;
+}
+.sitio .cartel li:nth-child(2) {
+  --l: 1;
+}
+.sitio .cartel li:nth-child(3) {
+  --l: 2;
+}
+.sitio .cartel li:nth-child(4) {
+  --l: 3;
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .cartel {
+    --columna: min(100%, 420px);
+    gap: 22px;
+  }
+
+  .sitio .cartel li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sitio .cartel h3 {
+    width: var(--columna);
+  }
+
+  .sitio .cartel p {
+    margin-top: 6px;
+    max-width: 34em;
+  }
+
+  .sitio[data-guia="si"] .empieza__todo {
+    align-content: space-between;
+    gap: calc(var(--u) * 1.2);
+    padding-block: calc(var(--u) * 0.8) calc(var(--u) * 1.8);
+  }
+
+  .sitio[data-guia="si"] .empieza h2 {
+    font-size: calc(var(--u) * 2.5);
+  }
+
+  .sitio[data-guia="si"] .cartel {
+    --columna: min(100%, calc(var(--u) * 30));
+    gap: calc(var(--u) * 1.3);
+  }
+
+  .sitio[data-guia="si"] .cartel p {
+    margin-top: 0.25em;
+    font-size: var(--cuerpo);
+    line-height: 1.36;
+  }
+
+  .sitio[data-guia="si"] .empieza__accion {
+    display: none;
+  }
+}

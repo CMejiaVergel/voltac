@@ -2,16 +2,18 @@ import { puerta } from "@/content/imagenes";
 import { PORTAFOLIO } from "@/content/portafolio";
 import { Retrato } from "../Retrato";
 
-/** Índice de la página: siete franjas de foto que se abren al pasar por ellas. */
+/** Índice de la página: cinco franjas de foto, una por pregunta, que se abren al pasar por ellas. */
 export function Puertas() {
   return (
-    <nav className="puertas" aria-label="Ir a un servicio">
+    <nav className="puertas" aria-label="Ir a una pregunta">
       <ul>
         {PORTAFOLIO.map(({ clave, servicio }) => (
-          <li key={clave} className={`puerta puerta--${clave}`}>
+          <li key={clave} className={`puerta tono--${clave}`}>
             <a href={`#${servicio.slug}`}>
-              <Retrato foto={puerta(clave)} alt="" prioridad sizes="(max-width: 900px) 40vw, 27vw" className="puerta__foto" />
-              <span className="puerta__nombre">{servicio.shortTitle}</span>
+              <Retrato foto={puerta(clave)} alt="" prioridad sizes="(max-width: 1000px) 40vw, 32vw" className="puerta__foto" />
+              <span className="puerta__texto">
+                <strong>{servicio.shortQuestion}</strong> <span>{servicio.title}</span>
+              </span>
             </a>
           </li>
         ))}

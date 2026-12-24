@@ -1,314 +1,108 @@
-/* 2:30 p. m. — una pared de contenedores que se ordena sola en una gráfica */
+/* 4:10 p. m. — solo letra y el color de la tarde */
 
-.sitio .informacion {
-  --fondo: #cfe1f3;
-  position: relative;
-  background: var(--fondo);
-  color: #0c2038;
+.sitio .reserva {
+  --naranja-tarde: 244 154 106;
+  --fondo: rgb(var(--naranja-tarde));
+  --letras: #3b1108;
 }
 
-.sitio .informacion__fijo {
+.sitio .reserva__todo {
+  display: grid;
+  gap: clamp(44px, 6vw, 110px);
+  padding: clamp(64px, 9vw, 150px) var(--margen);
+}
+
+.sitio .reserva__frase {
   position: relative;
+  max-width: 8.2em;
+  margin-inline: calc(-1 * var(--margen));
+  padding-inline: var(--margen);
+  box-sizing: content-box;
   overflow: clip;
+  font-size: clamp(3rem, 9.6vw, 12.5rem);
+  font-weight: 660;
+  font-stretch: 118%;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
 }
 
-.sitio .informacion__foto img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.sitio .informacion .rotulo {
-  position: absolute;
-  z-index: 3;
-  top: clamp(30px, 4.6svh, 56px);
-  left: 31vw;
-  max-width: 14em;
-  font-size: clamp(2.15rem, min(3.7vw, 6.8svh), 4.7rem);
-}
-
-.sitio .informacion__cielo {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: var(--fondo);
-  opacity: 0;
-  will-change: opacity;
-}
-
-.sitio .informacion__lienzo {
-  z-index: 2;
-}
-
-.sitio .pregunta {
-  position: absolute;
-  z-index: 4;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 28px;
-  padding: 22px var(--margen) 24px 30px;
-  background: #0c2038;
-  color: #fff;
-  will-change: opacity;
-}
-
-.sitio .pregunta p {
-  max-width: 19em;
-  font-size: clamp(1.125rem, 1.45vw, 1.4rem);
-  font-weight: 540;
-  line-height: 1.25;
-}
-
-.sitio .pregunta div {
-  display: flex;
-  gap: 8px;
-}
-
-.sitio .pregunta button {
-  min-width: 60px;
-  min-height: 56px;
-  padding: 0 14px;
-  border-radius: 4px;
-  background: #fff;
-  color: #0c2038;
-  font-size: 1.5rem;
-  font-weight: 620;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition: background-color 0.15s linear;
-}
-
-.sitio .pregunta button:hover {
-  background: #dfeaf5;
-}
-
-.sitio .pregunta button[aria-pressed="true"] {
-  background: var(--naranja);
-  color: #241302;
-}
-
-.sitio .grafica {
-  padding: 40px var(--margen);
-}
-
-.sitio .conteo {
-  --filas: 2;
-  --lado: 118px;
-  /* Alto de un contenedor: caben 27 a lo ancho sin pasarse del alto de la pantalla. */
-  --celda: min(calc((100vw - 2 * var(--margen) - var(--lado) - 74px) / 27 / 0.84), 4.9svh);
+.sitio .reserva__promesas {
   display: grid;
-  gap: calc(var(--celda) * 0.42);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px clamp(28px, 4vw, 80px);
 }
 
-.sitio .conteo > div {
-  display: grid;
-  grid-template-columns: var(--lado) 1fr;
-  align-items: center;
-}
-
-.sitio .conteo dt {
-  font-size: 1.125rem;
+.sitio .reserva__promesas li {
+  max-width: 17em;
+  padding-top: 0.85em;
+  border-top: 2px solid currentColor;
+  font-size: clamp(1.1875rem, 1.75vw, 2rem);
   font-weight: 560;
-}
-
-.sitio .conteo dd {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.sitio .barra {
-  --cols: round(up, calc(var(--n) / var(--filas)), 1);
-  flex: none;
-  width: calc(var(--cols) * var(--celda) * 0.84);
-  height: calc(min(var(--filas), var(--n)) * var(--celda));
-  background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px calc(var(--celda) * 0.84));
-}
-
-.sitio .barra--naranja {
-  background-color: #ff8f1a;
-}
-.sitio .barra--rojo {
-  background-color: #8c2a2c;
-}
-.sitio .barra--azul {
-  background-color: #24376b;
-}
-.sitio .barra--verde {
-  background-color: #2f7a4d;
-}
-.sitio .barra--aguamarina {
-  background-color: #97d6c7;
-}
-
-.sitio .conteo__total {
-  font-size: clamp(1.75rem, 3vw, 3rem);
-  font-weight: 560;
-  font-stretch: 66%;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.sitio .grafica__respuesta {
-  margin-top: clamp(20px, 4svh, 44px);
-  font-size: clamp(1.5rem, min(2.9vw, 5svh), 3.4rem);
-  font-weight: 520;
-  line-height: 1.12;
-  letter-spacing: -0.014em;
+  line-height: 1.24;
+  letter-spacing: -0.008em;
   text-wrap: balance;
 }
 
-.sitio .grafica__respuesta :is(strong, span) {
-  display: block;
-}
-
-.sitio .grafica__respuesta strong {
-  margin-bottom: 0.35em;
-  font-size: 0.6em;
-  font-weight: 640;
-  letter-spacing: 0;
-}
-
-.sitio .informacion__practica {
-  padding: clamp(36px, 5vw, 80px) var(--margen) clamp(64px, 7vw, 120px);
-}
-
-.sitio .informacion__practica h3 {
-  margin-bottom: 14px;
-  font-size: 1.375rem;
-  font-stretch: 104%;
-  letter-spacing: -0.01em;
-}
-
-.sitio .informacion__practica ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: clamp(32px, 5vw, 90px);
-  margin-bottom: 22px;
-}
-
-.sitio .informacion__practica li {
-  padding: 13px 0;
-  border-top: 1px solid rgb(12 32 56 / 0.3);
-  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
-  line-height: 1.35;
-}
-
-/* Sin movimiento: foto, pregunta y gráfica van una debajo de la otra */
-.sitio:not([data-movimiento="si"]) .pregunta {
-  position: relative;
-}
-
-/* Con movimiento: la foto llena la pantalla y la gráfica se arma encima */
-.sitio[data-movimiento="si"] .informacion__pista {
-  height: 360svh;
-}
-
-.sitio[data-movimiento="si"] .informacion__fijo {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  min-height: 600px;
-}
-
-.sitio[data-movimiento="si"] .informacion__foto img {
+.sitio[data-guia="si"] .reserva__todo {
   position: absolute;
-  bottom: min(0px, calc((100svh - max(100vw, 150svh) * 0.6667) * 0.8));
-  left: calc(50% - max(100vw, 150svh) / 2);
-  width: max(100vw, 150svh);
-  max-width: none;
+  inset: var(--cab) 0 var(--guia);
+  align-content: center;
+  gap: calc(var(--u) * 5.4);
+  padding: 0 var(--margen);
 }
 
-.sitio[data-movimiento="si"] .grafica {
+.sitio[data-guia="si"] .reserva__frase {
+  --viene: 0 0;
+  font-size: min(calc(var(--u) * 12), 11.4vw);
+}
+
+.sitio[data-guia="si"] .reserva__promesas li {
+  font-size: calc(var(--u) * 1.95);
+}
+
+/* El velo tiene el color del fondo: al correrse, la frase queda a la vista. */
+.sitio[data-guia="si"] .reserva__frase::after {
+  content: "";
   position: absolute;
-  z-index: 1;
-  inset: auto 0 0;
-  padding: 0 var(--margen) clamp(24px, 4.4svh, 48px);
+  inset: -4% 0;
+  width: 160%;
+  background: linear-gradient(90deg, rgb(var(--naranja-tarde) / 0) 0, rgb(var(--naranja-tarde) / 0.92) 30%, rgb(var(--naranja-tarde) / 0.92));
+  transform: translate3d(-30%, 0, 0);
 }
 
-/* Las barras las llenan los contenedores dibujados. Si no hay lienzo, se ven las de aquí. */
-.sitio[data-movimiento="si"] .informacion__fijo[data-viva="si"] .barra {
-  background: none;
-}
-
-.sitio[data-movimiento="si"] .conteo > div {
-  opacity: var(--ver, 0);
-}
-
-.sitio[data-movimiento="si"] .grafica__respuesta {
-  position: absolute;
-  right: var(--margen);
-  bottom: clamp(28px, 5svh, 56px);
-  width: 44vw;
-  margin: 0;
-  opacity: 0;
-  will-change: transform, opacity;
+.sitio[data-guia="si"] .reserva__frase[data-ve="si"]::after {
+  transform: translate3d(64%, 0, 0);
+  transition: transform 1.7s 0.1s cubic-bezier(0.4, 0, 0.3, 1);
 }
 
 @media (max-width: 900px), (max-aspect-ratio: 11/10) {
-  .sitio .informacion .rotulo {
-    left: var(--margen);
-    right: var(--margen);
-    font-size: clamp(2.05rem, 8.4vw, 3.4rem);
+  .sitio .reserva__frase {
+    font-size: 13vw;
   }
 
-  /* En una pantalla angosta la foto queda baja y no tiene cielo para el título. */
-  .sitio:not([data-movimiento="si"]) .informacion__fijo {
-    display: flex;
-    flex-direction: column;
+  .sitio .reserva__promesas {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .sitio:not([data-movimiento="si"]) .informacion .rotulo {
-    position: relative;
-    inset: auto;
-    order: -1;
-    padding: 0 var(--margen) 26px;
-    margin-top: clamp(30px, 4.6svh, 56px);
+  .sitio .reserva__promesas li {
+    max-width: 21em;
   }
 
-  .sitio .conteo {
-    --filas: 3;
-    --lado: 0px;
-    --celda: min(calc((100vw - 2 * var(--margen) - 48px) / 18 / 0.84), 2.9svh);
-    gap: 1.3svh;
+  .sitio[data-guia="si"] .reserva__todo {
+    align-content: space-between;
+    padding-block: calc(var(--u) * 1.4) calc(var(--u) * 2.6);
   }
 
-  .sitio .conteo > div {
-    grid-template-columns: 1fr;
+  .sitio[data-guia="si"] .reserva__frase {
+    max-width: 6em;
+    font-size: min(calc(var(--u) * 5.3), 13.6vw);
   }
 
-  .sitio .conteo dt {
-    font-size: 1rem;
-    line-height: 1.3;
+  .sitio[data-guia="si"] .reserva__promesas {
+    gap: calc(var(--u) * 2);
   }
 
-  .sitio .pregunta {
-    left: 0;
-    padding: 18px var(--margen) 22px;
-  }
-
-  .sitio .grafica__respuesta {
-    font-size: clamp(1.25rem, 5.4vw, 2rem);
-  }
-
-  .sitio .grafica__respuesta strong {
-    font-size: 0.78em;
-  }
-
-  .sitio[data-movimiento="si"] .grafica__respuesta {
-    position: static;
-    width: auto;
-    margin-top: 2.4svh;
-  }
-
-  .sitio .informacion__practica ul {
-    grid-template-columns: 1fr;
-  }
-
-  .sitio[data-movimiento="si"] .informacion__foto img {
-    left: calc(50vw - max(100vw, 150svh) * 0.43);
+  .sitio[data-guia="si"] .reserva__promesas li {
+    font-size: calc(var(--u) * 2.1);
   }
 }

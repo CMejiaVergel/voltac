@@ -1,6 +1,7 @@
 import { abrirLienzo, archivoDe, direccion, escalaLienzo, puedeDibujar, type Lienzo } from "./lienzo";
 import type { Textura, Valor } from "./pieza-foto";
-import { hayMovimiento, seguirRecorrido, type Recorrido } from "./recorrido";
+import { seguirEscena, type Avance } from "./guia";
+import { hayMovimiento } from "./modo";
 import { vidaDeLienzo } from "./vida";
 
 /**
@@ -29,8 +30,7 @@ export interface OpcionesFotoViva {
   uniformes: string[];
   texturas?: () => Record<string, Textura>;
   /** Valores de cada cuadro. Devolver `seguir` pide el siguiente. */
-  paso: (r: Recorrido, ahora: number, dt: number) => { valores: Record<string, Valor>; seguir?: boolean };
-  fija?: boolean;
+  paso: (a: Avance, ahora: number, dt: number) => { valores: Record<string, Valor>; seguir?: boolean };
   alCambiar?: (viva: boolean) => void;
 }
 
@@ -97,18 +97,14 @@ export function fotoViva(op: OpcionesFotoViva): () => void {
     return cerrar;
   });
 
-  const quitar = seguirRecorrido(
-    op.escena,
-    (r, ahora, dt) => {
-      vida.seguir(r.falta);
-      const paso = op.paso(r, ahora, dt);
-      const cambio = !iguales(paso.valores, valores);
-      valores = paso.valores;
-      if (cambio) lienzo?.mandar({ valores });
-      return r.visible && !!lienzo && !!paso.seguir;
-    },
-    { fija: op.fija ?? false },
-  );
+  const quitar = seguirEscena(op.escena, (a, ahora, dt) => {
+    vida.seguir(a.falta);
+    const paso = op.paso(a, ahora, dt);
+    const cambio = !iguales(paso.valores, valores);
+    valores = paso.valores;
+    if (cambio) lienzo?.mandar({ valores });
+    return a.visible && !!lienzo && !!paso.seguir;
+  });
 
   const observador = new ResizeObserver(() => lienzo?.mandar(medidas()));
   observador.observe(op.caja);

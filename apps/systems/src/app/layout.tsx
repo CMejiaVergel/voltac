@@ -13,18 +13,19 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL('https://voltac.com.co'),
   title: {
-    default: "Voltac Systems | Más resultados, menos trabajo manual",
+    default: "Voltac Systems | Software para plantas, obras y bodegas",
     template: "%s | Voltac Systems"
   },
-  description: "Identificamos las tareas que le están costando horas a su organización y las convertimos en procesos que se hacen solos. Automatización, atención automática de clientes y software a la medida. Resultados en semanas.",
+  description: "Le construimos el software que su empresa necesita: quién tiene cada herramienta, qué hay en la planta y cómo va la obra. En dos semanas lo tiene andando.",
   keywords: [
-    "automatizar tareas repetitivas empresa",
-    "asistente que atiende whatsapp 24 horas",
+    "software para plantas industriales",
+    "control de herramientas y equipos",
+    "inventario de herramientas",
+    "gemelo digital",
+    "avance de obras",
     "software a la medida",
-    "reducir trabajo manual oficina",
-    "informes automáticos",
-    "reportes a entidades de control",
-    "inteligencia artificial para empresas",
+    "taller de inteligencia artificial para empresas",
+    "cartagena",
     "colombia",
     "voltac systems",
   ],
@@ -33,9 +34,9 @@ export const metadata: Metadata = {
     locale: 'es_CO',
     url: 'https://voltac.com.co',
     siteName: 'Voltac Systems',
-    images: [{ url: '/og-voltac.jpg', width: 1200, height: 630, alt: 'Voltac Systems - Mas resultados, menos trabajo manual' }],
+    images: [{ url: '/og-voltac.jpg?v=2', width: 1200, height: 630, alt: 'Voltac Systems. Le construimos el software que su empresa necesita.' }],
   },
-  twitter: { card: 'summary_large_image', site: '@voltacsystems' },
+  twitter: { card: 'summary_large_image' },
   alternates: { canonical: '/' },
   // Sin canonical, una misma pagina puede indexarse por varias URLs con
   // parametros y competir consigo misma. Los limites de snippet en -1 dejan que
@@ -63,12 +64,12 @@ const organizationSchema = {
   "taxID": "901.734.603",
   "url": "https://voltac.com.co",
   "logo": "https://voltac.com.co/Logo_fondo_oscuro.png",
-  "description": "Compañía colombiana de tecnología. Identifica las tareas que consumen horas dentro de una organización y las convierte en procesos automáticos, con herramientas de inteligencia artificial y programas hechos a la medida.",
+  "description": "Compañía colombiana de tecnología con sede en Cartagena. Hace software para plantas, obras y bodegas: control de herramientas y equipos, avance de obras, planos convertidos en un mapa de la planta y programas a la medida.",
   "foundingDate": "2024",
   "foundingLocation": "Colombia",
-  "areaServed": ["Colombia", "Latinoamérica"],
+  "areaServed": "Colombia",
   "knowsLanguage": "es",
-  "image": "https://voltac.com.co/og-voltac.jpg",
+  "image": "https://voltac.com.co/og-voltac.jpg?v=2",
   "priceRange": "$$",
   "address": {
     "@type": "PostalAddress",
@@ -90,7 +91,7 @@ const organizationSchema = {
   "email": CONTACT.email,
   "hasOfferCatalog": {
     "@type": "OfferCatalog",
-    "name": "Portafolio de servicios 2026",
+    "name": "Servicios",
     "itemListElement": SERVICES.map((svc) => ({
       "@type": "Offer",
       "itemOffered": {
@@ -109,10 +110,7 @@ const organizationSchema = {
     "areaServed": "CO",
     "availableLanguage": "Spanish"
   },
-  "sameAs": [
-    "https://www.linkedin.com/company/voltac-systems",
-    "https://github.com/CMejiaVergel"
-  ]
+  "sameAs": ["https://github.com/CMejiaVergel"]
 };
 
 const websiteSchema = {

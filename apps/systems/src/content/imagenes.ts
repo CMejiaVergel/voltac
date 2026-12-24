@@ -95,16 +95,6 @@ export const FOTOS = {
     autor: "@fotospk",
     origen: "https://unsplash.com/photos/uxh0dbmNoWc",
   },
-  ingeniera: {
-    base: "/sitio/ingeniera/foto",
-    anchos: [1200, 2000],
-    ancho: 2000,
-    alto: 1334,
-    alt: "Ingeniera con casco azul y gafas de seguridad sonríe en lo alto de una planta industrial",
-    autor: "@righteous18g",
-    origen: "https://unsplash.com/photos/ZH8Rsiz34t0",
-    prof: "/sitio/ingeniera/prof.webp",
-  },
   salida: {
     base: "/sitio/salida/foto",
     anchos: [1200, 2200],
@@ -161,7 +151,7 @@ export const FOTOS = {
   },
 } satisfies Record<string, Foto>;
 
-/** Recortes verticales del índice de `/servicios`: uno por servicio, 10 de ancho por 11 de alto. */
+/** Recortes verticales del índice de `/servicios`: uno por solución, 10 de ancho por 11 de alto. */
 export function puerta(clave: string): Foto {
   return {
     base: `/sitio/puertas/${clave}`,

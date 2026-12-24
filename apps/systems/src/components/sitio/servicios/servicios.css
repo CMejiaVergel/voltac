@@ -1,10 +1,10 @@
-/* /servicios — un índice de siete franjas y, debajo, el mundo de cada servicio */
+/* /servicios — un índice de cinco preguntas y, debajo, el mundo de cada solución */
 
 /* ── Portada e índice ─────────────────────────────────────────────── */
 
 .sitio .portada {
   display: grid;
-  grid-template-rows: auto minmax(280px, 1fr);
+  grid-template-rows: auto minmax(300px, 1fr);
   min-height: max(100svh, 620px);
   padding-top: var(--cab);
 }
@@ -18,7 +18,7 @@
 }
 
 .sitio .portada h1 {
-  font-size: clamp(2.6rem, min(6.5vw, 11.4svh), 8rem);
+  font-size: clamp(2.6rem, min(6vw, 10.6svh), 7.4rem);
   font-stretch: 118%;
   line-height: 0.96;
   letter-spacing: -0.03em;
@@ -67,63 +67,66 @@
   transform: translateX(-50%);
 }
 
-.sitio .puerta__nombre {
-  min-height: 5.1em;
-  padding: 16px 14px 14px clamp(14px, 1.4vw, 26px);
-  font-size: clamp(1.0625rem, 1.5vw, 1.75rem);
-  font-weight: 600;
-  font-stretch: 82%;
-  line-height: 1.12;
-  letter-spacing: -0.008em;
+/* Que se vean las caras y no solo los chalecos */
+.sitio .tono--herramientas .puerta__foto img {
+  object-position: 50% 22%;
+}
+
+.sitio .puerta__texto {
+  min-height: 7.4em;
+  padding: 16px 14px 18px clamp(14px, 1.4vw, 26px);
+  line-height: 1.3;
+}
+
+.sitio .puerta__texto strong {
+  display: block;
+  margin-bottom: 0.3em;
+  font-size: clamp(1.1875rem, 1.75vw, 2.05rem);
+  font-weight: 620;
+  font-stretch: 84%;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
   transition: font-stretch 0.7s var(--sale);
 }
 
 @media (hover: hover) {
   .sitio .puerta:hover {
-    flex-grow: 2.2;
+    flex-grow: 1.8;
   }
 
-  .sitio .puerta:hover .puerta__nombre {
-    font-stretch: 114%;
+  .sitio .puerta:hover .puerta__texto strong {
+    font-stretch: 112%;
   }
 }
 
 .sitio .puerta:has(:focus-visible) {
-  flex-grow: 2.2;
+  flex-grow: 1.8;
 }
 
-.sitio .puerta--diagnostico {
+/* El color de cada solución, en el índice y en los precios */
+.sitio .tono--herramientas {
   --fondo: #d6d4cd;
   --tinta: #17181f;
 }
 
-.sitio .puerta--automatizacion {
+.sitio .tono--informes {
   --fondo: var(--contable);
   --tinta: var(--contable-tinta);
 }
 
-.sitio .puerta--operaciones {
+.sitio .tono--planta {
   --fondo: #dbe0df;
   --tinta: #17181f;
 }
 
-.sitio .puerta--programas {
+.sitio .tono--obras {
   --fondo: #cf2723;
   --tinta: #fff;
 }
 
-.sitio .puerta--informacion {
+.sitio .tono--medida {
   --fondo: #24376b;
-  --tinta: #fff;
-}
-
-.sitio .puerta--presencia {
-  --fondo: #f0c454;
-  --tinta: #2b1a02;
-}
-
-.sitio .puerta--atencion {
-  --fondo: #050507;
   --tinta: #fff;
 }
 
@@ -132,22 +135,16 @@
 }
 
 .sitio .puerta:nth-child(2) a {
-  animation-delay: 0.05s;
+  animation-delay: 0.06s;
 }
 .sitio .puerta:nth-child(3) a {
-  animation-delay: 0.1s;
+  animation-delay: 0.12s;
 }
 .sitio .puerta:nth-child(4) a {
-  animation-delay: 0.15s;
+  animation-delay: 0.18s;
 }
 .sitio .puerta:nth-child(5) a {
-  animation-delay: 0.2s;
-}
-.sitio .puerta:nth-child(6) a {
-  animation-delay: 0.25s;
-}
-.sitio .puerta:nth-child(7) a {
-  animation-delay: 0.3s;
+  animation-delay: 0.24s;
 }
 
 @keyframes levantar {
@@ -160,7 +157,7 @@
   overflow: clip;
 }
 
-/* ── Servicio: lo que todos comparten ─────────────────────────────── */
+/* ── Lo que comparten las cinco ───────────────────────────────────── */
 
 .sitio .servicio {
   --aire: clamp(64px, 8vw, 140px);
@@ -170,44 +167,93 @@
   view-timeline: --servicio block;
 }
 
+.sitio .servicio__ancla {
+  position: absolute;
+  top: 0;
+}
+
 .sitio .servicio h2 {
+  max-width: 12em;
   font-size: clamp(2.15rem, 4vw, 4.7rem);
   font-stretch: 114%;
 }
 
-.sitio .servicio .cita {
-  max-width: 25em;
-  margin-top: clamp(18px, 1.9vw, 32px);
+.sitio .servicio__respuesta {
+  max-width: 24em;
+  margin-top: clamp(16px, 1.7vw, 30px);
+  font-size: clamp(1.375rem, 2vw, 2.3rem);
+  font-weight: 520;
+  line-height: 1.18;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
 }
 
-.sitio .servicio__cuerpo > p {
+.sitio .servicio__cuerpo p {
   max-width: 35em;
   font-size: clamp(1.0625rem, 1.18vw, 1.25rem);
   line-height: 1.55;
 }
 
-.sitio .servicio__cuerpo .boton {
-  margin-top: clamp(24px, 2.2vw, 36px);
+.sitio .servicio__cuerpo p + p {
+  margin-top: 0.9em;
 }
 
-.sitio .servicio__practica h3 {
+.sitio :is(.servicio__trato, .servicio__incluye) h3 {
   font-size: 1.25rem;
   font-stretch: 104%;
   letter-spacing: -0.006em;
 }
 
-.sitio .servicio__practica ul {
+.sitio .servicio__trato h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.6em;
+}
+
+.sitio .servicio__trato h3 span {
+  font-size: 1.0625rem;
+  font-weight: 460;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+
+.sitio .servicio__precio {
+  margin: 0.12em 0 0.24em;
+  font-size: clamp(2.1rem, 3.5vw, 4.1rem);
+  font-weight: 620;
+  font-stretch: 74%;
+  line-height: 1.02;
+  letter-spacing: -0.014em;
+}
+
+.sitio .servicio__precio + p {
+  max-width: 36em;
+}
+
+.sitio .servicio__trato .boton {
+  margin-top: clamp(20px, 1.9vw, 32px);
+}
+
+.sitio .servicio__incluye ul {
   margin-top: 14px;
 }
 
-.sitio .servicio__practica li {
+.sitio .servicio__incluye li {
   max-width: 44em;
   padding: 13px 0 14px;
   border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
   line-height: 1.42;
 }
 
-.sitio .servicio__practica li strong {
+.sitio .servicio__para,
+.sitio .servicio__invita {
+  max-width: 44em;
+  padding: 13px 0 14px;
+  border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.sitio .servicio__para strong {
   font-weight: 620;
 }
 
@@ -253,127 +299,96 @@
   line-height: 1.55;
 }
 
-/* ── Diagnóstico: concreto, y el equipo mirando la obra ───────────── */
+/* ── Herramientas: concreto, y el equipo mirando la obra ──────────── */
 
-.sitio .servicio--diagnostico {
+.sitio .servicio--herramientas {
   --fondo: #d6d4cd;
   --tinta: #17181f;
 }
 
-.sitio .servicio--diagnostico h2 {
+.sitio .servicio--herramientas h2 {
   color: #b93210;
 }
 
-/* ── Automatización: el papel verde del libro contable ────────────── */
+/* ── Informes: el papel verde del libro contable ──────────────────── */
 
-.sitio .servicio--automatizacion {
+.sitio .servicio--informes {
   --fondo: var(--contable);
   --tinta: var(--contable-tinta);
 }
 
-/* ── Operaciones: la niebla y el tubo fucsia ──────────────────────── */
+/* La doble raya roja del libro */
+.sitio .servicio--informes .servicio__incluye li {
+  padding-left: 30px;
+  background: linear-gradient(90deg, #cf6a52 1px, transparent 1px 3px, #cf6a52 3px 4px, transparent 4px) 11px 0 / 5px 100% no-repeat;
+}
 
-.sitio .servicio--operaciones {
+/* ── Planta: la niebla y el tubo fucsia ───────────────────────────── */
+
+.sitio .servicio--planta {
   --fondo: #dbe0df;
   --tinta: #17181f;
 }
 
-/* ── Programas: rojo y vino ───────────────────────────────────────── */
+/* ── Obras: rojo y vino ───────────────────────────────────────────── */
 
-.sitio .servicio--programas {
+.sitio .servicio--obras {
   --fondo: #58121f;
   --tinta: #ffeae4;
 }
 
-.sitio .servicio--programas .servicio__foto {
+.sitio .servicio--obras .servicio__foto {
   background: #e93531;
 }
 
-/* ── Información: la pared de contenedores ────────────────────────── */
+/* ── A la medida: la pared de contenedores ────────────────────────── */
 
-.sitio .servicio--informacion {
+.sitio .servicio--medida {
   --fondo: #cfe1f3;
   --tinta: #0c2038;
-}
-
-/* ── Presencia: el amarillo de la Torre del Reloj ─────────────────── */
-
-.sitio .servicio--presencia {
-  --fondo: #f0c454;
-  --tinta: #2b1a02;
-}
-
-/* ── Atención: de noche también hay alguien ───────────────────────── */
-
-.sitio .servicio--atencion {
-  --fondo: rgb(3 3 3);
-  --tinta: #f3efe6;
-}
-
-.sitio .servicio--atencion .servicio__foto {
-  position: relative;
-}
-
-.sitio .servicio--atencion .servicio__foto::after {
-  content: "";
-  position: absolute;
-  inset: 60% 0 -1px;
-  background: linear-gradient(180deg, rgb(3 3 3 / 0), rgb(3 3 3));
 }
 
 /* ── Pantallas anchas ─────────────────────────────────────────────── */
 
 @media (min-width: 1001px) {
-  /* La foto se queda quieta mientras se lee */
-  .sitio .servicio--diagnostico,
-  .sitio .servicio--programas,
-  .sitio .servicio--presencia {
-    display: grid;
-    grid-template-columns: 46fr 54fr;
-    grid-template-rows: auto auto 1fr;
-  }
-
-  .sitio .servicio--presencia {
-    grid-template-columns: 54fr 46fr;
-  }
-
-  .sitio :is(.servicio--diagnostico, .servicio--programas, .servicio--presencia) .servicio__foto {
-    position: sticky;
-    top: 0;
-    grid-row: 1 / span 3;
-    height: 100svh;
-    min-height: 560px;
-    overflow: clip;
-  }
-
-  .sitio .servicio--presencia .servicio__foto {
-    grid-column: 2;
-  }
-
-  .sitio :is(.servicio--diagnostico, .servicio--programas) > :not(.servicio__foto) {
-    grid-column: 2;
-    padding: 0 var(--margen) 0 clamp(36px, 4.6vw, 96px);
-  }
-
-  .sitio .servicio--presencia > :not(.servicio__foto) {
-    grid-column: 1;
-    padding: 0 clamp(36px, 4.6vw, 96px) 0 var(--margen);
-  }
-
   .sitio .servicio > .servicio__abre {
     padding-top: var(--aire);
   }
 
   .sitio .servicio > .servicio__cuerpo {
-    padding-top: clamp(28px, 3vw, 52px);
+    padding-top: clamp(26px, 2.6vw, 46px);
   }
 
-  .sitio .servicio > .servicio__practica {
-    padding-top: clamp(44px, 4.6vw, 84px);
+  .sitio .servicio > :is(.servicio__trato, .servicio__incluye) {
+    padding-top: clamp(40px, 4vw, 74px);
+  }
+
+  .sitio .servicio > .servicio__incluye {
     padding-bottom: var(--aire);
   }
 
-  .sitio :is(.servicio--diagnostico, .servicio--presencia) .servicio__foto img {
+  /* Herramientas y obras: la foto se queda quieta mientras se lee */
+  .sitio :is(.servicio--herramientas, .servicio--obras) {
+    display: grid;
+    grid-template-columns: 46fr 54fr;
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .sitio :is(.servicio--herramientas, .servicio--obras) .servicio__foto {
+    position: sticky;
+    top: 0;
+    grid-row: 1 / span 4;
+    height: 100svh;
+    min-height: 560px;
+    overflow: clip;
+  }
+
+  .sitio :is(.servicio--herramientas, .servicio--obras) > :not(.servicio__foto) {
+    grid-column: 2;
+    padding-inline: clamp(36px, 4.6vw, 96px) var(--margen);
+  }
+
+  .sitio .servicio--herramientas .servicio__foto img {
     position: absolute;
     top: -4%;
     left: 0;
@@ -384,11 +399,7 @@
     object-position: 50% 100%;
   }
 
-  .sitio .servicio--presencia .servicio__foto img {
-    object-position: 0 50%;
-  }
-
-  .sitio .servicio--programas .servicio__foto img {
+  .sitio .servicio--obras .servicio__foto img {
     position: absolute;
     bottom: 0;
     left: 50%;
@@ -398,75 +409,66 @@
     transform: translateX(-50%);
   }
 
-  /* Automatización */
-  .sitio .servicio--automatizacion .servicio__foto {
+  /* Informes: la oficina de 1900 se vuelve papel */
+  .sitio .servicio--informes {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: clamp(40px, 6vw, 120px);
+  }
+
+  .sitio .servicio--informes .servicio__foto {
     position: relative;
+    grid-column: 1 / -1;
     height: 56vw;
     overflow: clip;
   }
 
-  .sitio .servicio--automatizacion .servicio__foto::after {
+  .sitio .servicio--informes .servicio__foto::after {
     content: "";
     position: absolute;
     inset: 46% 0 -1px;
     background: linear-gradient(180deg, rgb(207 226 210 / 0), var(--contable) 78%);
   }
 
-  .sitio .servicio--automatizacion {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: clamp(40px, 6vw, 120px);
-  }
-
-  .sitio .servicio--automatizacion .servicio__foto {
-    grid-column: 1 / -1;
-  }
-
-  .sitio .servicio--automatizacion .servicio__foto img {
+  .sitio .servicio--informes .servicio__foto img {
     width: 100%;
     height: auto;
     margin-top: -12vw;
   }
 
-  .sitio .servicio--automatizacion > .servicio__abre {
+  .sitio .servicio--informes > .servicio__abre {
+    position: relative;
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
     align-items: end;
     column-gap: clamp(40px, 6vw, 120px);
     margin-top: -14vw;
     padding: 0 var(--margen);
-    position: relative;
   }
 
-  .sitio .servicio--automatizacion .cita {
-    margin: 0 0 0.4em;
+  .sitio .servicio--informes .servicio__respuesta {
+    margin: 0 0 0.3em;
   }
 
-  .sitio .servicio--automatizacion > .servicio__cuerpo {
+  .sitio .servicio--informes > :is(.servicio__cuerpo, .servicio__trato) {
+    grid-column: 1;
     padding-left: var(--margen);
   }
 
-  .sitio .servicio--automatizacion > .servicio__practica {
-    padding-top: clamp(28px, 3vw, 52px);
+  .sitio .servicio--informes > .servicio__trato {
+    padding-bottom: var(--aire);
+  }
+
+  .sitio .servicio--informes > .servicio__incluye {
+    grid-area: 3 / 2 / span 2;
+    padding-top: clamp(26px, 2.6vw, 46px);
     padding-right: var(--margen);
   }
 
-  /* El área en una columna y lo que se hace en la otra, con la doble raya roja del libro */
-  .sitio .servicio--automatizacion .servicio__practica li {
-    display: grid;
-    grid-template-columns: 11.5em 1fr;
-    column-gap: 30px;
-    max-width: none;
-    background: linear-gradient(90deg, #cf6a52 1px, transparent 1px 3px, #cf6a52 3px 4px, transparent 4px) 12.2em 0 / 5px 100% no-repeat;
-  }
-
-  .sitio .servicio--automatizacion .servicio__practica li > span:only-child {
-    grid-column: 2;
-  }
-
-  /* Operaciones */
-  .sitio .servicio--operaciones .servicio__foto {
+  /* Planta: se lee al lado del tubo */
+  .sitio .servicio--planta .servicio__foto {
     position: sticky;
     top: 0;
     height: 100svh;
@@ -476,7 +478,7 @@
     mask-image: linear-gradient(90deg, transparent 45%, #000 66%);
   }
 
-  .sitio .servicio--operaciones .servicio__foto img {
+  .sitio .servicio--planta .servicio__foto img {
     --w: max(118vw, 178svh);
     position: absolute;
     top: calc(50svh - var(--w) * 0.35);
@@ -486,27 +488,28 @@
     height: auto;
   }
 
-  .sitio .servicio--operaciones > :not(.servicio__foto) {
+  .sitio .servicio--planta > :not(.servicio__foto, .servicio__ancla) {
     position: relative;
-    width: 47vw;
+    width: 48vw;
     padding-left: var(--margen);
   }
 
-  /* Información */
-  .sitio .servicio--informacion {
+  /* A la medida */
+  .sitio .servicio--medida {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    grid-template-rows: auto auto 1fr;
     column-gap: clamp(40px, 6vw, 120px);
   }
 
-  .sitio .servicio--informacion .servicio__foto {
-    grid-column: 1 / -1;
+  .sitio .servicio--medida .servicio__foto {
     position: relative;
+    grid-column: 1 / -1;
     height: 33vw;
     overflow: clip;
   }
 
-  .sitio .servicio--informacion .servicio__foto img {
+  .sitio .servicio--medida .servicio__foto img {
     position: absolute;
     top: -46vw;
     left: -20vw;
@@ -515,78 +518,33 @@
     height: auto;
   }
 
-  .sitio .servicio--informacion > .servicio__abre,
-  .sitio .servicio--informacion > .servicio__cuerpo {
+  .sitio .servicio--medida > :is(.servicio__abre, .servicio__cuerpo) {
+    grid-column: 1;
     padding-left: var(--margen);
   }
 
-  .sitio .servicio--informacion > .servicio__abre {
-    grid-row: 2;
-  }
-
-  .sitio .servicio--informacion > .servicio__cuerpo {
-    grid-row: 3;
+  .sitio .servicio--medida > .servicio__cuerpo {
+    grid-row: 3 / span 2;
     padding-bottom: var(--aire);
   }
 
-  .sitio .servicio--informacion > .servicio__practica {
-    grid-row: 2 / span 2;
+  .sitio .servicio--medida > :is(.servicio__trato, .servicio__incluye) {
     grid-column: 2;
-    padding-top: calc(var(--aire) + 1vw);
     padding-right: var(--margen);
   }
 
-  /* Atención */
-  .sitio .servicio--atencion {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: clamp(40px, 6vw, 120px);
+  .sitio .servicio--medida > .servicio__trato {
+    grid-row: 2 / span 2;
+    padding-top: calc(var(--aire) + 0.6vw);
   }
 
-  .sitio .servicio--atencion .servicio__foto,
-  .sitio .servicio--atencion > .servicio__abre {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-
-  .sitio .servicio--atencion .servicio__foto img {
-    width: 100%;
-    height: auto;
-  }
-
-  .sitio .servicio--atencion > .servicio__abre {
-    position: relative;
-    z-index: 1;
-    padding-left: var(--margen);
-  }
-
-  .sitio .servicio--atencion h2 {
-    max-width: 9.5em;
-  }
-
-  .sitio .servicio--atencion .cita {
-    max-width: 19em;
-  }
-
-  .sitio .servicio--atencion > .servicio__cuerpo,
-  .sitio .servicio--atencion > .servicio__practica {
-    padding-top: 0;
-    margin-top: -3vw;
-    position: relative;
-    z-index: 1;
-  }
-
-  .sitio .servicio--atencion > .servicio__cuerpo {
-    padding-left: var(--margen);
-  }
-
-  .sitio .servicio--atencion > .servicio__practica {
-    padding-right: var(--margen);
+  .sitio .servicio--medida > .servicio__incluye {
+    grid-row: 4;
   }
 
   /* Las fotos se corren apenas mientras se lee; lo hace la gráfica, sin código. */
   @supports (animation-timeline: view()) {
-    .sitio[data-movimiento="si"] :is(.servicio--diagnostico, .servicio--presencia, .servicio--informacion) .servicio__foto img {
+    .sitio[data-movimiento="si"] :is(.servicio--herramientas, .servicio--medida) .servicio__foto img {
       will-change: transform;
       animation-name: correr;
       animation-timing-function: linear;
@@ -595,7 +553,7 @@
       animation-range: cover 0% cover 100%;
     }
 
-    .sitio[data-movimiento="si"] .servicio--informacion .servicio__foto img {
+    .sitio[data-movimiento="si"] .servicio--medida .servicio__foto img {
       animation-name: pasar;
     }
 
@@ -633,7 +591,7 @@
   }
 
   .sitio .portada h1 {
-    font-size: clamp(2.5rem, 12.2vw, 5.4rem);
+    font-size: clamp(2.3rem, 11vw, 5.4rem);
   }
 
   .sitio .puertas ul {
@@ -641,17 +599,22 @@
   }
 
   .sitio .puerta a {
-    grid-template: 1fr / minmax(0, 1fr) 40vw;
+    grid-template: 1fr / minmax(0, 1fr) 34vw;
     align-items: center;
-    height: clamp(74px, 11svh, 108px);
+    height: clamp(96px, 13.4svh, 128px);
   }
 
-  .sitio .puerta__nombre {
+  .sitio .puerta__texto {
     order: -1;
     min-height: 0;
     padding: 0 14px 0 var(--margen);
+    font-size: 1rem;
+  }
+
+  .sitio .puerta__texto strong {
+    margin-bottom: 0.15em;
     font-size: clamp(1.1875rem, 5vw, 1.75rem);
-    font-stretch: 92%;
+    font-stretch: 90%;
   }
 
   .sitio .puerta__foto {
@@ -666,7 +629,7 @@
     object-position: 50% 36%;
   }
 
-  .sitio .servicio > :not(.servicio__foto) {
+  .sitio .servicio > :not(.servicio__foto, .servicio__ancla) {
     padding-inline: var(--margen);
   }
 
@@ -678,8 +641,12 @@
     padding-top: 22px;
   }
 
-  .sitio .servicio > .servicio__practica {
-    padding-block: 44px 64px;
+  .sitio .servicio > .servicio__trato {
+    padding-top: 36px;
+  }
+
+  .sitio .servicio > .servicio__incluye {
+    padding-block: 44px 60px;
   }
 
   .sitio .servicio__foto {
@@ -697,22 +664,22 @@
     object-fit: cover;
   }
 
-  .sitio .servicio--diagnostico .servicio__foto img {
+  .sitio .servicio--herramientas .servicio__foto img {
     object-position: 50% 62%;
   }
 
-  .sitio .servicio--automatizacion .servicio__foto {
+  .sitio .servicio--informes .servicio__foto {
     height: 74vw;
   }
 
-  .sitio .servicio--automatizacion .servicio__foto::after {
+  .sitio .servicio--informes .servicio__foto::after {
     content: "";
     position: absolute;
     inset: 66% 0 -1px;
     background: linear-gradient(180deg, rgb(207 226 210 / 0), var(--contable));
   }
 
-  .sitio .servicio--operaciones .servicio__foto img {
+  .sitio .servicio--planta .servicio__foto img {
     inset: auto;
     top: -12vw;
     left: -76vw;
@@ -720,50 +687,30 @@
     height: auto;
   }
 
-  .sitio .servicio--programas .servicio__foto img {
+  .sitio .servicio--obras .servicio__foto img {
     object-fit: contain;
     object-position: 50% 100%;
     top: 8%;
     height: 92%;
   }
 
-  .sitio .servicio--informacion .servicio__foto {
+  .sitio .servicio--medida .servicio__foto {
     height: 62vw;
   }
 
-  .sitio .servicio--informacion .servicio__foto img {
+  .sitio .servicio--medida .servicio__foto img {
     object-position: 44% 58%;
     transform: scale(1.5);
   }
-
-  .sitio .servicio--presencia .servicio__foto {
-    height: 108vw;
-  }
-
-  .sitio .servicio--presencia .servicio__foto img {
-    object-position: 8% 50%;
-  }
-
-  .sitio .servicio--atencion .servicio__foto {
-    height: 76vw;
-  }
-
-  .sitio .servicio--atencion .servicio__foto img {
-    object-position: 78% 50%;
-  }
-
-  .sitio .servicio--atencion > .servicio__abre {
-    padding-top: 8px;
-  }
 }
 
-/* ── Paquetes: cronograma ─────────────────────────────────────────── */
+/* ── Precios: una franja por solución ─────────────────────────────── */
 
-.sitio .paquetes {
-  padding: clamp(72px, 8.5vw, 150px) var(--margen) clamp(56px, 7vw, 120px);
+.sitio .precios {
+  padding-top: clamp(72px, 8.5vw, 150px);
 }
 
-.sitio .paquetes__intro,
+.sitio .precios__intro,
 .sitio .glosario__intro {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -771,134 +718,66 @@
   gap: 18px clamp(32px, 6vw, 120px);
 }
 
-.sitio :is(.paquetes, .glosario, .preguntas, .proceso, .invita) h2 {
+.sitio .precios__intro {
+  padding: 0 var(--margen) clamp(28px, 3.4vw, 60px);
+}
+
+.sitio :is(.precios, .glosario, .frecuentes, .proceso, .invita) h2 {
   font-size: clamp(2.3rem, 5.2vw, 6rem);
   font-stretch: 116%;
 }
 
-.sitio .paquetes__intro p,
-.sitio .glosario__intro p {
+.sitio :is(.precios__intro, .glosario__intro) p {
   max-width: 32em;
   font-size: clamp(1.0625rem, 1.25vw, 1.3rem);
 }
 
-.sitio .cronograma {
-  --col: clamp(220px, 27vw, 430px);
-  margin-top: clamp(40px, 5vw, 88px);
+.sitio .precios table,
+.sitio .precios tbody {
+  display: block;
 }
 
-.sitio .cronograma__eje {
+.sitio .precios tbody tr {
   display: grid;
-  grid-template-columns: var(--col) minmax(0, 1fr);
-  padding-bottom: 8px;
-  font-variant-numeric: tabular-nums;
+  grid-template-columns: minmax(0, 27fr) minmax(0, 33fr) minmax(0, 40fr);
+  align-items: center;
+  gap: 6px clamp(20px, 2.6vw, 52px);
+  padding: clamp(18px, 1.8vw, 32px) var(--margen);
+  background: var(--fondo);
+  color: var(--tinta);
 }
 
-.sitio .cronograma__eje ol {
-  display: flex;
+.sitio .precios th {
+  font-size: clamp(1.125rem, 1.4vw, 1.5rem);
+  font-weight: 620;
+  line-height: 1.2;
+  text-align: left;
 }
 
-.sitio .cronograma__eje li {
-  flex: 1;
-  text-align: right;
+.sitio .precios th a {
+  display: inline-block;
+  padding-block: 0.6em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
-.sitio .paquete {
-  display: grid;
-  grid-template-columns: var(--col) minmax(0, 1fr);
-  padding-bottom: clamp(34px, 3.4vw, 58px);
-  border-top: 1px solid rgb(23 24 31 / 0.3);
+.sitio .precios th a:hover {
+  text-decoration-thickness: 2px;
 }
 
-.sitio .paquete__nombre {
-  grid-row: 1 / span 2;
-  padding: 14px 24px 0 0;
-}
-
-.sitio .paquete h3 {
-  max-width: 9em;
-  font-size: clamp(1.4rem, 1.95vw, 2.2rem);
-  font-stretch: 108%;
-  line-height: 1.06;
-}
-
-.sitio .paquete__nombre p {
-  margin-top: 8px;
-  font-size: 1.125rem;
-}
-
-.sitio .paquete__barra {
-  position: relative;
-  height: clamp(44px, 4.4vw, 76px);
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 calc(100% / var(--tope) - 1px),
-    rgb(23 24 31 / 0.16) calc(100% / var(--tope) - 1px) calc(100% / var(--tope))
-  );
-}
-
-/* Lleno hasta el plazo corto, rayado hasta el largo */
-.sitio .paquete__barra span {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: calc(var(--hasta) / var(--tope) * 100%);
-  background:
-    linear-gradient(var(--color), var(--color)) 0 0 / calc(var(--desde) / var(--hasta) * 100%) 100% no-repeat,
-    repeating-linear-gradient(115deg, var(--color) 0 3px, transparent 3px 9px);
-  transform-origin: 0 50%;
-}
-
-.sitio .paquete--diagnostico {
-  --color: #d63c14;
-}
-
-.sitio .paquete--atencion {
-  --color: #211f52;
-}
-
-.sitio .paquete--presencia {
-  --color: #e2a514;
-}
-
-.sitio .paquete--automatizacion {
-  --color: #1d6b41;
-}
-
-.sitio .paquete__texto {
-  grid-column: 2;
-  max-width: 44em;
-  padding-top: 18px;
-}
-
-.sitio .paquete__texto .enlace {
-  margin-top: 8px;
-}
-
-@supports (animation-timeline: view()) {
-  .sitio[data-movimiento="si"] .paquete__barra {
-    view-timeline: --barra block;
-  }
-
-  .sitio[data-movimiento="si"] .paquete__barra span {
-    animation-name: crecer;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: --barra;
-    animation-range: entry 20% cover 42%;
-  }
-
-  @keyframes crecer {
-    from {
-      transform: scaleX(0.02);
-    }
-  }
+.sitio .precios__valor {
+  font-size: clamp(1.7rem, 2.9vw, 3.4rem);
+  font-weight: 620;
+  font-stretch: 74%;
+  line-height: 1.02;
+  letter-spacing: -0.014em;
 }
 
 /* ── Proceso: cada paso, más ancho ────────────────────────────────── */
 
 .sitio .proceso {
-  padding: clamp(40px, 5vw, 90px) var(--margen) clamp(72px, 9vw, 160px);
+  padding: clamp(72px, 8.5vw, 150px) var(--margen) clamp(72px, 9vw, 160px);
 }
 
 .sitio .proceso ol {
@@ -982,7 +861,7 @@
 
 /* ── Preguntas ────────────────────────────────────────────────────── */
 
-.sitio .preguntas {
+.sitio .frecuentes {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 28px clamp(32px, 6vw, 120px);
@@ -990,17 +869,17 @@
   padding: clamp(72px, 8.5vw, 150px) var(--margen);
 }
 
-.sitio .preguntas h2 {
+.sitio .frecuentes h2 {
   position: sticky;
   top: calc(var(--cab) + 24px);
   font-size: clamp(2.3rem, 4.2vw, 5rem);
 }
 
-.sitio .preguntas .abrible + .abrible {
+.sitio .frecuentes .abrible + .abrible {
   border-top: 0;
 }
 
-.sitio .preguntas h3 {
+.sitio .frecuentes h3 {
   font-size: clamp(1.125rem, 1.35vw, 1.45rem);
   font-weight: 580;
   font-stretch: 102%;
@@ -1008,7 +887,7 @@
   letter-spacing: -0.008em;
 }
 
-.sitio .preguntas .abrible summary {
+.sitio .frecuentes .abrible summary {
   min-height: 72px;
 }
 
@@ -1047,51 +926,25 @@
 }
 
 @media (max-width: 900px) {
-  .sitio :is(.paquetes__intro, .glosario__intro, .preguntas, .invita__resto) {
+  .sitio :is(.precios__intro, .glosario__intro, .frecuentes, .invita__resto) {
     grid-template-columns: 1fr;
   }
 
-  .sitio .preguntas h2 {
+  .sitio .precios tbody tr {
+    grid-template-columns: 1fr;
+    padding-block: 14px 22px;
+  }
+
+  .sitio .precios__valor {
+    font-size: clamp(1.9rem, 8.4vw, 3rem);
+  }
+
+  .sitio .frecuentes h2 {
     position: static;
   }
 
   .sitio .glosario dl {
     columns: 1;
-  }
-
-  .sitio .cronograma__eje {
-    grid-template-columns: 1fr;
-  }
-
-  .sitio .cronograma__eje span {
-    margin-bottom: 4px;
-  }
-
-  .sitio .paquete {
-    grid-template-columns: 1fr;
-    padding-bottom: 34px;
-  }
-
-  .sitio .paquete__nombre {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 2px 18px;
-    padding: 14px 0 12px;
-  }
-
-  .sitio .paquete h3 {
-    max-width: none;
-  }
-
-  .sitio .paquete__nombre p {
-    margin: 0;
-  }
-
-  .sitio .paquete__texto {
-    grid-column: 1;
-    padding-top: 14px;
   }
 
   .sitio .proceso li {

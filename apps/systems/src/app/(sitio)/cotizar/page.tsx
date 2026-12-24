@@ -3,10 +3,12 @@ import { Agenda } from "@/components/sitio/contacto/Agenda";
 import { Copiar } from "@/components/sitio/contacto/Copiar";
 import { Retrato } from "@/components/sitio/Retrato";
 import { FOTOS } from "@/content/imagenes";
-import { CONTACT, PROCESS_STEPS } from "@/content/services";
+import { CONTACT } from "@/content/services";
 
 export const metadata: Metadata = {
   title: "Contacto",
+  description:
+    "¿Qué es lo que más le toca preguntar en el día? Cuéntenoslo: en 30 minutos ve algo parecido funcionando. Sin costo y sin compromiso.",
   alternates: { canonical: "/cotizar" },
 };
 
@@ -14,19 +16,6 @@ export default function CotizarPage() {
   return (
     <>
       <Agenda />
-
-      <section className="despues" data-luego="">
-        <h2>Qué pasa después</h2>
-        <ol>
-          {PROCESS_STEPS.map((p, i) => (
-            <li key={p.number}>
-              <span aria-hidden="true">{i + 1}</span>
-              <h3>{p.title}</h3>
-              <p>{p.description}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
 
       <section className="directo" data-luego="">
         <div className="directo__foto">
@@ -48,7 +37,7 @@ export default function CotizarPage() {
           <div>
             <h2>Dónde estamos</h2>
             <p>Cartagena, Sincelejo y Barranquilla</p>
-            <p className="directo__nota">Proyectos en toda Latinoamérica</p>
+            <p className="directo__nota">Trabajamos con empresas de todo el país.</p>
           </div>
         </div>
       </section>

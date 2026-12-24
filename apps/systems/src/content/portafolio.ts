@@ -2,22 +2,20 @@ import { JORNADA } from "./jornada";
 import { SERVICES, type Service } from "./services";
 
 export interface Entrada {
-  /** Nombre corto que usan las fotos y los estilos. */
+  /** Escena del inicio donde se cuenta. También es el nombre que usan los estilos. */
   clave: string;
+  minutos: number;
   servicio: Service;
 }
 
-/**
- * Los servicios en el orden del día, el mismo del inicio. Al final va el que no
- * tiene hora porque atiende siempre. Los textos siguen saliendo de `services.ts`.
- */
-export const PORTAFOLIO: Entrada[] = [
-  ...JORNADA.flatMap(({ id, slug }) => {
-    const servicio = SERVICES.find((s) => s.slug === slug);
-    return servicio ? [{ clave: id, servicio }] : [];
-  }),
-  ...SERVICES.filter((s) => !JORNADA.some((m) => m.slug === s.slug)).map((servicio) => ({
-    clave: "atencion",
-    servicio,
-  })),
-];
+/** Las soluciones en el orden del día. Los textos salen de `services.ts`. */
+export const PORTAFOLIO: Entrada[] = JORNADA.flatMap(({ id, minutos, slug }) => {
+  const servicio = SERVICES.find((s) => s.slug === slug);
+  return servicio ? [{ clave: id, minutos, servicio }] : [];
+});
+
+export function solucion(clave: string): Service {
+  const e = PORTAFOLIO.find((p) => p.clave === clave);
+  if (!e) throw new Error(`No hay una solución en «${clave}»`);
+  return e.servicio;
+}

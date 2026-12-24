@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getDB } from "@/lib/db";
 import { Retrato } from "@/components/sitio/Retrato";
 import { FOTOS } from "@/content/imagenes";
+import { MAIN_ACTION } from "@/content/services";
 import "@/components/sitio/lectura/lectura.css";
 
 export const dynamic = "force-dynamic";
@@ -94,11 +95,11 @@ export default async function ProyectosPage() {
       </div>
 
       <section className="llamado llamado--sol">
-        <h2>¿Qué se podría resolver en su caso?</h2>
+        <h2>¿Y en su empresa?</h2>
         <div>
-          <p>Una conversación de 30 minutos basta para saberlo. Sin costo y sin compromiso.</p>
+          <p>En 30 minutos ve algo parecido funcionando y sale con un precio y una fecha. Sin costo y sin compromiso.</p>
           <Link href="/cotizar" className="boton">
-            Agendar conversación
+            {MAIN_ACTION}
           </Link>
         </div>
       </section>

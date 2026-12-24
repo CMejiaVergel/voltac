@@ -5,18 +5,27 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { acomodarDeAUna, acomodarTodo } from "../motor/luego";
-import { hayMovimiento } from "../motor/recorrido";
+import { useGuia } from "../motor/guia";
+import { cabeGuiada, hayMovimiento } from "../motor/modo";
+import { solucion } from "@/content/portafolio";
+import { MAIN_ACTION } from "@/content/services";
 import { ENLACES } from "./enlaces";
 
 /**
- * Se aparta al bajar y vuelve al subir, para dejarle la pantalla a la foto.
- * Sobre una escena toma su tinta; ya en marcha, su propio fondo.
+ * Se aparta al bajar y vuelve al subir, para dejarle la pantalla a lo que se lee.
+ * En el inicio guiado no se mueve: toma la tinta de cada escena y, pasada la
+ * portada, recoge los enlaces en el menú.
  */
 export function Cabecera() {
   const pathname = usePathname();
   const barra = React.useRef<HTMLElement>(null);
   const menu = React.useRef<HTMLDialogElement>(null);
   const regresa = React.useRef(false);
+  const guiada = useGuia((g) => g.guiada);
+  const enCamino = useGuia((g) => g.lugar > 0);
+  const tema = useGuia((g) => g.tema);
+  // Quien ya escogió su pregunta llega al formulario con ella puesta.
+  const contacto = tema ? `/cotizar?servicio=${solucion(tema).slug}` : "/cotizar";
 
   React.useEffect(() => {
     // Quien llega desde el panel sin recargar no pasó por el guion del marco.
@@ -36,7 +45,9 @@ export function Cabecera() {
 
   React.useLayoutEffect(() => {
     const sitio = barra.current?.closest<HTMLElement>(".sitio");
-    if (regresa.current || window.location.hash || sitio?.dataset.entera) acomodarTodo();
+    // En el inicio guiado las escenas ya tienen su alto.
+    const falta = regresa.current || window.location.hash || sitio?.dataset.entera;
+    if (falta && !(pathname === "/" && cabeGuiada())) acomodarTodo();
     regresa.current = false;
     delete sitio?.dataset.entera;
   }, [pathname]);
@@ -46,6 +57,10 @@ export function Cabecera() {
   React.useEffect(() => {
     const el = barra.current;
     if (!el) return;
+    if (guiada) {
+      el.dataset.estado = enCamino ? "camino" : "arriba";
+      return;
+    }
     let previo = window.scrollY;
     let pedido = 0;
     const revisar = () => {
@@ -69,7 +84,7 @@ export function Cabecera() {
       window.removeEventListener("scroll", alMover);
       cancelAnimationFrame(pedido);
     };
-  }, [pathname]);
+  }, [pathname, guiada, enCamino]);
 
   React.useEffect(() => {
     menu.current?.close();
@@ -100,8 +115,8 @@ export function Cabecera() {
         ))}
       </nav>
 
-      <Link href="/cotizar" className="boton boton--barra">
-        Agendar conversación
+      <Link href={contacto} className="boton boton--barra">
+        {MAIN_ACTION}
       </Link>
 
       <button
@@ -132,8 +147,8 @@ export function Cabecera() {
             </Link>
           ))}
         </nav>
-        <Link href="/cotizar" className="boton" onClick={() => menu.current?.close()}>
-          Agendar conversación
+        <Link href={contacto} className="boton" onClick={() => menu.current?.close()}>
+          {MAIN_ACTION}
         </Link>
       </dialog>
     </header>

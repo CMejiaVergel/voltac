@@ -30,7 +30,6 @@ const MEDIDAS = {
   losa: "posición de las personas y dibujo sobre el piso",
   tubo: "máscara y recorrido del tubo principal",
   muro: "posición y conteo de los contenedores azules",
-  ingeniera: "mapa de profundidad",
 };
 const SIN_FONDO = new Set(["puerto", "carpeta", "inspeccion", "tableta"]);
 
@@ -82,7 +81,7 @@ const recorte = await sharp(data)
   .png({ compressionLevel: 1 })
   .toBuffer();
 
-/** La escena de automatización imprime la foto en tinta verde sobre papel contable. */
+/** La escena de informes imprime la foto en tinta verde sobre papel contable. */
 async function entintar(entrada) {
   const { data: gris, info: g } = await sharp(entrada).greyscale().normalise({ lower: 1, upper: 99 }).raw().toBuffer({ resolveWithObject: true });
   const [oscuro, medio, claro] = [[11, 44, 34], [93, 138, 114], [207, 226, 210]];

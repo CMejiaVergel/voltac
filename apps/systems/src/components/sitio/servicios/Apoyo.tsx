@@ -1,14 +1,15 @@
+import type * as React from "react";
 import { FAQ, GLOSSARY, PROCESS_STEPS } from "@/content/services";
 
-/** De la conversación al resultado: cada paso se escribe más ancho que el anterior. */
+/** De la primera charla a la decisión: cada paso se escribe más ancho que el anterior. */
 export function Proceso() {
   return (
     <section className="proceso" data-luego="">
-      <h2>De la conversación al resultado.</h2>
+      <h2>Así se empieza.</h2>
       <ol>
         {PROCESS_STEPS.map((p, i) => (
-          <li key={p.number} style={{ "--paso": i } as React.CSSProperties}>
-            <h3>{p.title}</h3>
+          <li key={p.time} style={{ "--paso": i } as React.CSSProperties}>
+            <h3>{p.time}</h3>
             <p>{p.description}</p>
           </li>
         ))}
@@ -22,10 +23,7 @@ export function Glosario() {
     <section className="glosario" data-luego="">
       <div className="glosario__intro">
         <h2>Glosario rápido.</h2>
-        <p>
-          Los términos que va a escuchar en cualquier conversación de tecnología, explicados como se
-          los explicaríamos a un cliente.
-        </p>
+        <p>Las palabras de esta página, explicadas como se las explicaríamos a un cliente.</p>
       </div>
       <dl>
         {GLOSSARY.map((g) => (
@@ -41,7 +39,7 @@ export function Glosario() {
 
 export function Preguntas() {
   return (
-    <section className="preguntas" data-luego="">
+    <section className="frecuentes" data-luego="">
       <h2>Preguntas frecuentes.</h2>
       <div>
         {FAQ.map((p) => (

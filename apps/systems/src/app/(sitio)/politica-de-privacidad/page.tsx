@@ -51,7 +51,7 @@ export default function PoliticaPrivacidadPage() {
 
       <LegalSection title="3. Finalidades del tratamiento">
         <ul>
-          <li>Atender su solicitud y contactarlo para agendar una conversación de diagnóstico.</li>
+          <li>Atender su solicitud y contactarlo para agendar la primera conversación.</li>
           <li>Elaborar y remitir propuestas comerciales y cotizaciones.</li>
           <li>Gestionar la relación comercial y contractual, incluida la facturación cuando aplique.</li>
           <li>Enviar información sobre nuestros servicios, siempre que usted lo haya autorizado.</li>

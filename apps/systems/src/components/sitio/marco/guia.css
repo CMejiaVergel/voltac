@@ -1,0 +1,302 @@
+/* La guía del inicio: el suelo de la página y el sol que lo recorre */
+
+.sitio .guia {
+  display: none;
+}
+
+.sitio[data-guia="si"] .guia {
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 0;
+  display: flex;
+  align-items: stretch;
+  /* Si el navegador del celular esconde su barra, esta llega igual hasta el borde. */
+  height: calc(var(--guia) + 100dvh - 100svh);
+  background: var(--noche);
+  color: #fff;
+  line-height: 1.2;
+  transition: background-color 0.45s linear, translate 0.5s var(--sale), visibility 0s linear;
+}
+
+.sitio .guia__hora {
+  flex: none;
+  align-self: center;
+  width: calc(var(--margen) + 5.1em);
+  padding-left: var(--margen);
+  font-size: 1.3125rem;
+  font-weight: 560;
+  font-stretch: 70%;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sitio .guia__dia {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sitio .guia__dia ol {
+  display: flex;
+  height: 100%;
+}
+
+.sitio .guia__dia li {
+  position: relative;
+  flex: 1 1 18px;
+}
+
+.sitio .guia__dia li:has(a) {
+  flex: 1 0 auto;
+}
+
+/* Cada hora deja su marca en el suelo */
+.sitio .guia__dia li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 11px;
+  background: rgb(255 255 255 / 0.6);
+}
+
+.sitio .guia__dia a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin-left: -10px;
+  padding: 6px 12px 0 10px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #d9d6e6;
+  transition: color 0.2s linear, opacity 0.3s linear;
+}
+
+.sitio .guia__dia a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.sitio .guia__dia a[aria-current] {
+  color: var(--sol);
+  font-weight: 620;
+}
+
+.sitio .guia__dia li[data-lejos] a {
+  color: #a3a0b8;
+}
+
+.sitio .guia__sol {
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--sol);
+  pointer-events: none;
+}
+
+.sitio .guia button {
+  color: inherit;
+  cursor: pointer;
+}
+
+.sitio .guia svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  transition: transform 0.35s var(--sale);
+}
+
+.sitio .guia__sube {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+}
+
+.sitio .guia__sube svg {
+  transform: rotate(180deg);
+}
+
+.sitio .guia__sube:hover svg {
+  transform: translateY(-3px) rotate(180deg);
+}
+
+.sitio .guia__baja {
+  /* Ancho fijo: si cambiara con cada nombre, la línea del día se correría */
+  flex: 0 0 clamp(268px, 23vw, 390px);
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.sitio .guia__sigue {
+  align-self: center;
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px 0 8px;
+}
+
+.sitio .guia__sigue span {
+  display: block;
+  font-size: 0.875rem;
+  color: #d9d6e6;
+}
+
+.sitio .guia__sigue strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 620;
+  font-stretch: 92%;
+  line-height: 1.15;
+}
+
+.sitio .guia__flecha {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--guia);
+  background: var(--sol);
+  color: var(--noche);
+  transition: background-color 0.2s linear;
+}
+
+.sitio .guia__baja:hover .guia__flecha {
+  background: #fff08a;
+}
+
+.sitio .guia__baja:hover svg {
+  transform: translateY(4px);
+}
+
+.sitio .guia button:focus-visible,
+.sitio .guia a:focus-visible {
+  outline-offset: -4px;
+}
+
+.sitio .guia button:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Portada: todavía no hay línea que recorrer, solo por dónde empezar */
+.sitio[data-guia="si"] .guia[data-abre="si"] {
+  background: transparent;
+  pointer-events: none;
+}
+
+.sitio .guia[data-abre="si"] :is(.guia__hora, .guia__dia, .guia__sube) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.sitio .guia :is(.guia__hora, .guia__dia, .guia__sube) {
+  transition: opacity 0.45s linear;
+}
+
+.sitio .guia__baja {
+  pointer-events: auto;
+}
+
+.sitio .guia[data-abre="si"] .guia__sigue strong {
+  font-size: 1.125rem;
+  font-stretch: 100%;
+}
+
+.sitio .guia[data-abre="si"] .guia__baja svg {
+  animation: asomar 2.6s 2.2s var(--sale) infinite;
+}
+
+@keyframes asomar {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translateY(7px);
+  }
+}
+
+/* Al llegar al pie ya no hay a dónde seguir */
+.sitio[data-guia="si"] .guia[data-fin="si"] {
+  translate: 0 130%;
+  visibility: hidden;
+  transition: translate 0.5s var(--sale), visibility 0s linear 0.5s;
+}
+
+@media (max-width: 1219px) {
+  .sitio .guia__dia li:has(a) {
+    flex: 1 1 18px;
+  }
+
+  .sitio .guia__dia a {
+    display: none;
+  }
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .guia__hora {
+    width: auto;
+    font-size: 1.125rem;
+  }
+
+  .sitio .guia__dia {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 9px;
+    margin-inline: 14px;
+  }
+
+  .sitio .guia__dia li::before {
+    height: 7px;
+  }
+
+  .sitio .guia__sol {
+    top: -7px;
+    left: -7px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .sitio .guia__sube {
+    order: 1;
+    width: 48px;
+  }
+
+  .sitio .guia__baja {
+    order: 2;
+    flex: 1 1 0;
+  }
+
+  .sitio .guia__sigue {
+    padding: 0 12px 0 4px;
+  }
+
+  .sitio .guia__sigue strong {
+    font-size: 0.9375rem;
+    font-stretch: 86%;
+  }
+
+  .sitio .guia[data-abre="si"] .guia__sigue strong {
+    font-size: 1.0625rem;
+    font-stretch: 96%;
+  }
+}
+
+/* En los celulares más angostos el nombre de lo que sigue ocupa dos renglones */
+@media (max-width: 374px) {
+  .sitio .guia__sigue strong {
+    font-size: 0.9375rem;
+    font-stretch: 84%;
+  }
+}

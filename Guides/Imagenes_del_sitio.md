@@ -14,8 +14,8 @@ El programa revisa el tamaño, recorta a la proporción del espacio, crea las ve
 ocultos de la foto (lugar, fecha y equipo). Después hay que actualizar `alt`, `autor` y `origen` en
 `apps/systems/src/content/imagenes.ts` y compilar.
 
-Cinco escenas se mueven con mapas medidos sobre la foto: `puerto`, `losa`, `tubo`, `muro` e `ingeniera`. Si se
-cambia una de ellas hay que rehacer su mapa antes; el programa lo advierte.
+Cuatro escenas se mueven con mapas medidos sobre la foto: `puerto`, `losa`, `tubo` y `muro`. Si se cambia una de
+ellas hay que rehacer su mapa antes; el programa lo advierte.
 
 ## Reglas para todas
 
@@ -45,14 +45,14 @@ Prompt para generarla:
 A candid wide editorial photograph for the homepage hero of an industrial technology company. Two Latin American engineers, a woman in her early thirties with a long dark braid and a man in his forties, review a tablet together in a container yard at sunrise. They wear plain white hard hats with chin straps and orange high-visibility vests over light blue shirts, and they look at the screen, not at the camera. Behind them a tall yellow gantry crane rises against a completely clear, smooth sky. Full-frame camera, 50mm lens at f/4, eye level, both people framed from the hips up in the center of the image, crisp edges against the sky. Low golden sunlight enters from the left, rims the helmets and grazes the dusty asphalt, revealing fabric creases and real skin texture. The right quarter of the frame and the top fifth stay free of faces and small detail so typography can sit there. Documentary finish with natural grain. All equipment is blank, with no readable text. Aspect ratio 3:2.
 ```
 
-### Diagnóstico, vista desde el aire (`losa`)
+### La obra vista desde el aire (`losa`)
 
-- **Dónde sale:** Inicio, escena de las 7:00 a. m.
+- **Dónde sale:** Inicio, «¿Quién tiene la herramienta?». Un recorte pequeño sale también en la pantalla de avance de obras.
 - **Qué debe mostrar:** Entre cinco y ocho personas del equipo reunidas sobre un piso grande y claro: una losa, un patio o una cubierta. Se ven sus sombras largas.
-- **Encuadre:** Casi cuadrada, con dron a unos 12 metros de altura y la cámara inclinada 45 grados. El grupo ocupa una franja en el centro. La mitad de abajo queda lisa porque ahí se dibuja el recorrido; la esquina superior izquierda recibe el título.
+- **Encuadre:** Casi cuadrada, con dron a unos 12 metros de altura y la cámara inclinada 45 grados. El grupo ocupa una franja en el centro. La mitad de abajo queda lisa y clara: ahí se escribe la pregunta, en rojo, sobre el piso.
 - **Luz:** Primera hora de la mañana, para que las sombras se alarguen.
 - **Tamaño mínimo:** 2000 × 2048 px. Ideal: 3000 × 3072 px.
-- **Al cambiarla:** Con ajuste. Hay que volver a ubicar a las personas y el dibujo sobre el piso.
+- **Al cambiarla:** Con ajuste. Hay que volver a ubicar a las personas y la pregunta escrita sobre el piso.
 - **Archivos:** `public/sitio/losa/foto-{1200,2000}.{avif,webp}`
 - **Referencia actual:** [@sunburned_surveyor](https://unsplash.com/photos/x-ghf9LjrVg), Unsplash
 
@@ -64,7 +64,7 @@ An aerial documentary photograph taken by a drone about twelve meters high, came
 
 ### El equipo conversando (`equipo`)
 
-- **Dónde sale:** Página de servicios, diagnóstico.
+- **Dónde sale:** Página de servicios, control de herramientas.
 - **Qué debe mostrar:** El mismo grupo de la foto anterior, más cerca, mientras conversa en la obra o en la planta.
 - **Encuadre:** Vertical, desde unos 8 metros de altura. Las personas en la franja central; arriba y abajo se recorta un poco según la pantalla.
 - **Luz:** Primera hora de la mañana.
@@ -81,7 +81,7 @@ A vertical aerial photograph from about eight meters high, camera tilted forty-f
 
 ### El archivo de papel (`archivo`)
 
-- **Dónde sale:** Inicio, 8:30 a. m., y página de servicios.
+- **Dónde sale:** Inicio, «¿Ya está el informe?», y página de servicios.
 - **Qué debe mostrar:** Un archivo de papel en uso: muebles llenos de carpetas y alguien que busca o copia a mano. La foto actual es de época y puede quedarse, porque muestra cómo era el trabajo antes.
 - **Encuadre:** Horizontal, plano general a la altura de los ojos. Las personas en la mitad de abajo. El tercio de arriba sin detalles importantes: ahí van el título y la frase.
 - **Luz:** Luz natural de ventana. El color no importa, porque la foto se imprime en tinta verde.
@@ -98,9 +98,9 @@ A wide documentary photograph of a working paper archive in a Latin American com
 
 ### El tubo principal (`tubo`)
 
-- **Dónde sale:** Inicio, 10:00 a. m., y página de servicios.
+- **Dónde sale:** Inicio, «¿Qué válvula es esta?», y página de servicios.
 - **Qué debe mostrar:** Un puente de tuberías o una línea de proceso con un tubo principal de color vivo, que cruza la foto completa sin que nada lo tape.
-- **Encuadre:** Horizontal, desde abajo y contra el cielo. El tubo entra por la izquierda y sale por la derecha. Cielo limpio abajo a la izquierda, donde va el título, y arriba a la derecha, donde va el tablero.
+- **Encuadre:** Horizontal, desde abajo y contra el cielo. El tubo entra por la izquierda y sale por la derecha. Cielo limpio arriba a la derecha, donde va la pregunta. Después, la página aclara el lado izquierdo para poner el texto.
 - **Luz:** Cielo nublado parejo, sin contraluz.
 - **Tamaño mínimo:** 2400 × 1600 px. Ideal: 3600 × 2400 px.
 - **Al cambiarla:** Con ajuste. Hay que rehacer la máscara y el recorrido del tubo, que es por donde se mueve el líquido.
@@ -110,12 +110,12 @@ A wide documentary photograph of a working paper archive in a Latin American com
 Prompt para generarla:
 
 ```text
-A clean industrial photograph of an elevated steel pipe bridge seen from below against an even, pale overcast sky. One single main pipe painted saturated magenta runs without interruption from the upper left edge, bends down near the right side and leaves through the right edge; nothing crosses in front of it. Dark steel trusses and smaller gray pipes support it from underneath. 85mm lens at f/8, camera level, compressed perspective, crisp edges. Flat, diffused daylight with a soft highlight along the top of the pipe, visible weld seams, flanges and bolts. The lower left corner and the upper right corner are empty pale gray sky, reserved for typography. Palette of magenta, charcoal and cloud gray. Realistic engineering photography, all surfaces blank without lettering. Aspect ratio 3:2.
+A clean industrial photograph of an elevated steel pipe bridge seen from below against an even, pale overcast sky. One single main pipe painted saturated magenta runs without interruption from the upper left edge, bends down near the right side and leaves through the right edge; nothing crosses in front of it. Dark steel trusses and smaller gray pipes support it from underneath. 85mm lens at f/8, camera level, compressed perspective, crisp edges. Flat, diffused daylight with a soft highlight along the top of the pipe, visible weld seams, flanges and bolts. The whole upper right area above the pipe is empty pale gray sky, reserved for typography. Palette of magenta, charcoal and cloud gray. Realistic engineering photography, all surfaces blank without lettering. Aspect ratio 3:2.
 ```
 
 ### Persona que inspecciona (`inspeccion`)
 
-- **Dónde sale:** Inicio, 12:00 m., y página de servicios.
+- **Dónde sale:** Inicio, «¿Cómo va la obra?», y página de servicios.
 - **Qué debe mostrar:** Una persona del equipo registra una inspección en una tableta. Casco, chaleco y guantes limpios, mirada en la pantalla.
 - **Encuadre:** De la cintura hacia arriba, girada hacia la derecha. Casco, codos y tableta completos dentro de la foto. Fondo liso, de un color que no esté en la ropa, a dos metros de la pared.
 - **Luz:** Pareja y suave, sin sombras fuertes en la cara.
@@ -130,10 +130,10 @@ Prompt para generarla:
 A waist-up studio photograph of a Latin American safety inspector in her thirties with short dark hair, wearing a plain yellow hard hat and a lime high-visibility vest over a black T-shirt. She fills in an inspection on a tablet held at waist height, eyes on the screen, brow slightly focused, three-quarter view facing right. The complete helmet, both elbows and the whole tablet stay inside the frame. 70mm lens at f/5.6, eye level. Soft, even light from a large source at the front left, without hard shadows on the face. Real skin texture, vest creases, small scratches on the tablet case. The background is one plain, evenly lit, uniform blue with no shadow, made for a clean cut-out. The tablet screen is dark, with no readable content. Aspect ratio 1:1.
 ```
 
-### Persona que revisa una orden (`tableta`)
+### Persona que revisa el avance (`tableta`)
 
-- **Dónde sale:** Inicio, 12:00 m.
-- **Qué debe mostrar:** Una persona del equipo consulta una orden de trabajo en la tableta.
+- **Dónde sale:** Inicio, «¿Cómo va la obra?».
+- **Qué debe mostrar:** Una persona del equipo consulta el avance de la obra en la tableta.
 - **Encuadre:** De la cintura hacia arriba, girada hacia la izquierda, con la tableta a la izquierda. Mismo fondo liso y misma luz de la foto anterior.
 - **Luz:** Pareja y suave.
 - **Tamaño mínimo:** 1200 × 1433 px. Ideal: 1800 × 2150 px.
@@ -149,7 +149,7 @@ A waist-up studio photograph of a Latin American maintenance supervisor in his f
 
 ### Persona que anota en papel (`carpeta`)
 
-- **Dónde sale:** Inicio, 12:00 m., y encabezado de noticias.
+- **Dónde sale:** Inicio, «¿Cómo va la obra?», y encabezado de noticias.
 - **Qué debe mostrar:** Una persona de planta que todavía anota en una planilla. Es el «antes» de los programas.
 - **Encuadre:** Vertical, de frente, de la cintura hacia arriba, con la carpeta a la altura del pecho. Mismo fondo liso.
 - **Luz:** Pareja y suave.
@@ -166,7 +166,7 @@ A vertical waist-up studio photograph of a Latin American field operator in his 
 
 ### Algo que se pueda contar (`muro`)
 
-- **Dónde sale:** Inicio, 2:30 p. m., y página de servicios.
+- **Dónde sale:** Inicio, «¿Y si lo nuestro es distinto?», y página de servicios.
 - **Qué debe mostrar:** Elementos iguales apilados en filas y en varios colores: contenedores, estibas, tanques o cajas. Quien visita la página intenta contar los de un color.
 - **Encuadre:** Horizontal y completamente de frente, sin perspectiva. La pared ocupa el centro; cielo limpio arriba para el título y suelo abajo para la respuesta.
 - **Luz:** Día claro, sol de frente.
@@ -181,23 +181,22 @@ Prompt para generarla:
 A perfectly frontal architectural photograph of a wall of stacked shipping containers in a port, seven rows high and about fifteen columns wide, seen straight on with no perspective on the front face. The containers are orange, rust red, navy blue, green and pale aqua, irregularly distributed, and the blue ones are easy to count. Plain corrugated faces without logos or lettering. 100mm lens at f/11, tripod, everything in focus. Clear midday light from behind the camera, small shadows inside the corrugations, realistic dents and rust streaks. Blue sky with thin clouds fills the top quarter of the frame, a strip of grass and asphalt fills the bottom fifth. Saturated, honest color, documentary port photography. Aspect ratio 3:2.
 ```
 
-### Retrato de alguien de Voltac (`ingeniera`)
+### El equipo de Voltac (pendiente) (`gente`)
 
-- **Dónde sale:** Inicio, 4:50 p. m., escena de Cartagena.
-- **Qué debe mostrar:** Una persona real del equipo de Voltac, en campo, que mira a la cámara con tranquilidad. Es la foto con más peso de toda la página.
-- **Encuadre:** Horizontal, de la cadera hacia arriba. La persona en el centro y con aire sobre el casco: solo se ve la franja central de la foto. Detrás, una planta, la bahía o la ciudad, un poco desenfocadas.
-- **Luz:** De lado, temprano en la mañana o al final de la tarde.
-- **Tamaño mínimo:** 2000 × 1334 px. Ideal: 3000 × 2000 px.
-- **Al cambiarla:** Con ajuste. Hay que rehacer el mapa de profundidad, que es lo que da volumen al mover el cursor.
-- **Archivos:** `public/sitio/ingeniera/foto-{1200,2000}.{avif,webp}` y `public/sitio/ingeniera/prof.webp`
-- **Referencia actual:** [@righteous18g](https://unsplash.com/photos/ZH8Rsiz34t0), Unsplash
-- **Nota:** Esta no conviene generarla con inteligencia artificial: representa a la gente de Voltac.
+- **Dónde sale:** Inicio, «Un equipo que conoce el campo, la industria y la tecnología».
+- **Qué debe mostrar:** El equipo completo de Voltac, en campo o en Cartagena, como si hiciera una pausa en el trabajo. Es la foto con más peso de toda la página.
+- **Encuadre:** Horizontal, de la rodilla hacia arriba. El grupo junto y en el centro, porque a los lados se recorta: en computador se ve un cuadrado y en celular una franja ancha. Aire sobre las cabezas.
+- **Luz:** Mañana o final de la tarde, con la cara iluminada de lado.
+- **Tamaño mínimo:** 2200 × 1650 px. Ideal: 3300 × 2475 px.
+- **Al cambiarla:** Directo. Reemplaza la torre y el retrato pequeño que hoy ocupan ese lugar.
+- **Archivos de hoy:** `public/sitio/equipo/carlos-480.{avif,webp}` sobre `reloj`, en `escenas/Quien.tsx`.
+- **Nota:** Esta no conviene generarla con inteligencia artificial: representa a la gente de Voltac. Mientras llega, hay un retrato provisional sobre la Torre del Reloj.
 
 ### El final del turno (`salida`)
 
-- **Dónde sale:** Inicio, 5:40 p. m., escena de cierre.
+- **Dónde sale:** Inicio, última pregunta: «¿Qué es lo que más le toca preguntar en el día?».
 - **Qué debe mostrar:** Una persona termina el turno y camina con el casco puesto, a contraluz del atardecer.
-- **Encuadre:** Horizontal. La persona de perfil en el tercio izquierdo. La mitad derecha oscura y sin detalles: ahí va la invitación a agendar.
+- **Encuadre:** Horizontal. La persona de perfil en el tercio izquierdo. La mitad derecha oscura y sin detalles: ahí se escribe la pregunta del visitante.
 - **Luz:** Última luz del día, por detrás o de lado.
 - **Tamaño mínimo:** 2200 × 1467 px. Ideal: 3300 × 2200 px.
 - **Al cambiarla:** Directo.
@@ -212,7 +211,7 @@ A cinematic documentary photograph of a Latin American plant worker in his thirt
 
 ### La planta de noche (`noche`)
 
-- **Dónde sale:** Pie de todas las páginas y página de servicios.
+- **Dónde sale:** Pie de todas las páginas.
 - **Qué debe mostrar:** Una planta, un puerto o una zona industrial encendida de noche, sin gente.
 - **Encuadre:** Horizontal. Las luces en la mitad de abajo y cielo negro arriba. La esquina superior izquierda bien oscura: ahí van los datos de contacto.
 - **Luz:** Noche cerrada. Con trípode y exposición larga.
@@ -229,7 +228,7 @@ A long-exposure night photograph of a fully lit industrial plant seen from outsi
 
 ### Cartagena (`reloj`)
 
-- **Dónde sale:** Página de servicios, presencia digital, y página de contacto.
+- **Dónde sale:** Inicio, donde se presenta el equipo, y página de contacto.
 - **Qué debe mostrar:** Un lugar de Cartagena que cualquiera reconozca, con gente: la Torre del Reloj, la bahía o la fachada de la oficina.
 - **Encuadre:** Horizontal. Lo principal en la mitad izquierda, porque la cuarta parte derecha no se ve. Cielo despejado arriba.
 - **Luz:** Mañana o final de la tarde, con la fachada iluminada.
@@ -241,7 +240,7 @@ A long-exposure night photograph of a fully lit industrial plant seen from outsi
 
 ### Manos en el trabajo (`valvula`)
 
-- **Dónde sale:** Encabezado de la página de proyectos.
+- **Dónde sale:** Encabezado de la página de proyectos. En el inicio sale pequeña, en la ficha de la válvula.
 - **Qué debe mostrar:** Una mano que opera una válvula, un tablero o un instrumento, de cerca y en uso.
 - **Encuadre:** Horizontal. La mano y la pieza entre el centro y la mitad de arriba. La mitad inferior oscura y sin detalles: ahí van el título y la introducción.
 - **Luz:** Tenue y de lado.
@@ -270,16 +269,14 @@ A perfectly vertical, top-down aerial photograph of an industrial plant that rea
 
 ### Índice de servicios (`puerta-*`)
 
-Siete recortes verticales de 860 × 946 px, uno por servicio, en `public/sitio/puertas/`. En computador se ve la franja
+Cinco recortes verticales de 860 × 946 px, uno por solución, en `public/sitio/puertas/`. En computador se ve la franja
 central y en celular el ancho completo, así que lo importante va en el centro. Hoy son recortes de las fotos de arriba.
 
-- `puerta-diagnostico`: personas que conversan en el sitio.
-- `puerta-automatizacion`: papel, carpetas o un archivo.
-- `puerta-operaciones`: una tubería o un equipo en marcha.
-- `puerta-programas`: una persona con una tableta.
-- `puerta-informacion`: elementos iguales en filas.
-- `puerta-presencia`: un lugar reconocible de la ciudad.
-- `puerta-atencion`: la planta o la ciudad de noche.
+- `puerta-herramientas`: personas que conversan en el sitio.
+- `puerta-informes`: papel, carpetas o un archivo.
+- `puerta-planta`: una tubería o un equipo en marcha.
+- `puerta-obras`: una persona con una tableta.
+- `puerta-medida`: elementos iguales en filas.
 
 ### Portadas que se suben desde el panel
 

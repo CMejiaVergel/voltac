@@ -1,28 +1,31 @@
 /**
  * La página de inicio se recorre como un día de trabajo.
  *
- * Aquí viven solo las horas y a qué servicio corresponde cada una. Los textos
- * de los servicios siguen saliendo de `services.ts`: cambiar el portafolio no
- * obliga a tocar este archivo.
+ * Aquí viven solo las horas y a qué solución corresponde cada una. Los textos
+ * siguen saliendo de `services.ts`: cambiar un precio no obliga a tocar este
+ * archivo.
  */
 export interface Momento {
   id: string;
   /** Minutos desde la medianoche. */
   minutos: number;
-  /** Servicio del portafolio que se cuenta a esa hora. */
+  /** Solución que se cuenta a esa hora. */
   slug?: string;
+  /** Nombre en la línea del día. Sin él, solo queda la raya. */
+  corto?: string;
 }
 
 export const JORNADA: Momento[] = [
-  { id: "amanecer", minutos: 5 * 60 + 50 },
-  { id: "diagnostico", minutos: 7 * 60, slug: "diagnostico-consultoria-formacion" },
-  { id: "automatizacion", minutos: 8 * 60 + 30, slug: "automatizacion-trabajo-repetitivo" },
-  { id: "operaciones", minutos: 10 * 60, slug: "operaciones-y-cumplimiento" },
-  { id: "programas", minutos: 12 * 60, slug: "programas-y-aplicaciones-a-la-medida" },
-  { id: "informacion", minutos: 14 * 60 + 30, slug: "informacion-ordenada-para-decidir" },
-  { id: "presencia", minutos: 16 * 60, slug: "presencia-digital-y-clientes" },
-  { id: "origen", minutos: 16 * 60 + 50 },
-  { id: "cierre", minutos: 17 * 60 + 40 },
+  { id: "portada", minutos: 5 * 60 + 50 },
+  { id: "herramientas", minutos: 7 * 60, slug: "herramientas-y-equipos", corto: "Herramientas" },
+  { id: "informes", minutos: 8 * 60 + 30, slug: "taller-de-informes", corto: "Informes" },
+  { id: "planta", minutos: 10 * 60, slug: "planta-en-una-pantalla", corto: "Planta" },
+  { id: "obras", minutos: 12 * 60, slug: "avance-de-obras", corto: "Obras" },
+  { id: "medida", minutos: 14 * 60 + 30, slug: "programas-a-la-medida", corto: "A la medida" },
+  { id: "empieza", minutos: 15 * 60 + 30, corto: "Cómo se empieza" },
+  { id: "informacion", minutos: 16 * 60 + 10 },
+  { id: "quien", minutos: 16 * 60 + 50 },
+  { id: "cierre", minutos: 17 * 60 + 40, corto: "Hablemos" },
   { id: "noche", minutos: 19 * 60 },
 ];
 
@@ -33,7 +36,12 @@ export function horaTexto(minutos: number): string {
   const m = String(total % 60).padStart(2, "0");
   const h = h24 % 12 === 0 ? 12 : h24 % 12;
   if (h24 === 12 && total % 60 === 0) return `${h}:${m} m.`;
-  return `${h}:${m} ${h24 < 12 ? "a. m." : "p. m."}`;
+  return `${h}:${m}\u00a0${h24 < 12 ? "a" : "p"}.\u00a0m.`;
+}
+
+/** 07:00, para el atributo `dateTime`. */
+export function hora24(minutos: number): string {
+  return `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`;
 }
 
 export function momento(id: string): Momento {

@@ -1,0 +1,417 @@
+/* 8:30 a. m. — una oficina de 1900 y el mismo informe, hecho en un rato */
+
+.sitio .informes {
+  --fondo: var(--contable);
+  --letras: var(--contable-tinta);
+  --aw: 100vw;
+  --ah: calc(var(--aw) * 0.7986);
+}
+
+/* De corrido */
+.sitio .informes__oficina {
+  position: relative;
+  height: calc(var(--ah) * 0.72);
+  overflow: hidden;
+}
+
+.sitio .informes__foto img {
+  position: absolute;
+  top: calc(var(--ah) * -0.08);
+  left: var(--ax, 0px);
+  width: var(--aw);
+  height: var(--ah);
+  max-width: none;
+}
+
+.sitio .informes__oficina::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 26%;
+  background: linear-gradient(180deg, rgb(207 226 210 / 0), var(--contable));
+}
+
+.sitio .informes__papel {
+  display: none;
+}
+
+.sitio .informes__pregunta {
+  position: absolute;
+  z-index: 2;
+  top: clamp(40px, 5vw, 90px);
+  left: var(--margen);
+  max-width: 7em;
+  font-size: clamp(2.4rem, 5.6vw, 6rem);
+  font-stretch: 114%;
+}
+
+.sitio:not([data-guia="si"]) .informes .respuesta {
+  padding-block: 20px 80px;
+}
+
+/* Por paradas: la cámara entra en el papel */
+.sitio[data-guia="si"] .informes__oficina {
+  position: absolute;
+  top: calc(var(--ah) * -0.09);
+  left: var(--ax, 0px);
+  width: var(--aw);
+  height: var(--ah);
+  overflow: visible;
+  will-change: transform;
+}
+
+.sitio[data-guia="si"] .informes__foto img {
+  inset: 0;
+}
+
+/* Lo que sobra por debajo de la foto, cuando la ventana es muy alta */
+.sitio[data-guia="si"] .informes__oficina::after {
+  height: 18%;
+}
+
+.sitio[data-guia="si"] .informes__papel {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: var(--contable);
+  opacity: 0;
+}
+
+.sitio[data-guia="si"] .informes__pregunta {
+  top: calc(var(--cab) + var(--u) * 1.4);
+  font-size: calc(var(--u) * 7.6);
+}
+
+/* ── De las notas al informe ──────────────────────────────────────── */
+
+.sitio .semanal {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 13em) minmax(0, 1fr);
+  align-items: start;
+  max-width: 47em;
+  margin-left: auto;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.sitio[data-guia="si"] .semanal {
+  font-size: calc(var(--cuerpo) * 0.97);
+}
+
+.sitio .notas {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 1em;
+  margin: 1.6em -1.5em 0 0;
+}
+
+/* Papelitos, cada uno puesto como cayó */
+.sitio .notas li {
+  padding: 0.8em 0.95em 0.9em;
+  background: #fff6c4;
+  color: #2b2a18;
+  box-shadow: 0 1px 1px rgb(11 44 34 / 0.24), 0 12px 18px -12px rgb(11 44 34 / 0.5);
+}
+
+.sitio .notas li:nth-child(1) {
+  rotate: -2.2deg;
+}
+
+.sitio .notas li:nth-child(2) {
+  margin-left: 0.7em;
+  rotate: 1.4deg;
+}
+
+.sitio .notas li:nth-child(3) {
+  rotate: -0.9deg;
+}
+
+.sitio .notas mark {
+  padding-inline: 3px;
+  margin-inline: -3px;
+  background: linear-gradient(#ffd43b, #ffd43b) left center / 0% 100% no-repeat;
+  color: inherit;
+  font-weight: 640;
+  white-space: nowrap;
+}
+
+.sitio .semanal[data-hecho="si"] mark {
+  background-size: 100% 100%;
+}
+
+.sitio .hoja {
+  padding: 1.5em 1.6em 1.3em 2.9em;
+  background: #fff;
+  color: #1f2a27;
+  box-shadow: 0 1px 1px rgb(11 44 34 / 0.2), 0 26px 46px -24px rgb(11 44 34 / 0.5);
+}
+
+.sitio .hoja__logo {
+  display: inline-block;
+  padding: 0.32em 0.8em;
+  border: 1.5px dashed #7a9488;
+  color: #3c5a4d;
+  font-size: max(13.5px, 0.9em);
+  font-weight: 560;
+}
+
+.sitio .hoja h4 {
+  margin: 0.75em 0 0.45em;
+  font-size: 1.5em;
+  font-weight: 640;
+  font-stretch: 104%;
+  line-height: 1.08;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+.sitio .hoja__resumen {
+  min-height: 2.7em;
+  max-width: 27em;
+}
+
+.sitio .hoja dl {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 0 1em;
+  margin-top: 0.8em;
+  padding: 0.7em 0 0.6em;
+  border-block: 1px solid #c9d6ce;
+}
+
+.sitio .hoja dt {
+  color: #44594f;
+  font-size: 0.93em;
+}
+
+.sitio .hoja dd {
+  font-size: 2.1em;
+  font-weight: 640;
+  font-stretch: 84%;
+  line-height: 1.05;
+}
+
+.sitio .hoja figure {
+  margin-top: 0.8em;
+}
+
+.sitio .hoja figcaption {
+  color: #44594f;
+  font-size: 0.93em;
+}
+
+.sitio .hoja ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.9em;
+  height: 5.8em;
+  margin-top: 0.3em;
+}
+
+.sitio .hoja ol li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 0.93em;
+  line-height: 1.25;
+}
+
+.sitio .hoja ol i {
+  width: 100%;
+  height: calc(var(--alto) * 2.9em);
+  border-radius: 3px 3px 0 0;
+  background: #1d7a55;
+  transform-origin: 50% 100%;
+}
+
+.sitio .hoja ol b {
+  font-weight: 560;
+}
+
+.sitio .hoja__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-top: 0.9em;
+}
+
+.sitio .hoja .boton {
+  min-height: 44px;
+  padding: 0 1em;
+  font-size: 1em;
+}
+
+.sitio .hoja .ejemplo {
+  color: #44594f;
+}
+
+/* Lo que se escribe solo, cuando llegan los datos */
+.sitio .hoja__resumen {
+  mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 230% 100% no-repeat;
+  transition: mask-position 0.9s 0.1s linear;
+}
+
+.sitio .semanal[data-hecho="no"] .hoja__resumen {
+  mask-position: 100% 0;
+  transition-duration: 0.12s;
+  transition-delay: 0s;
+}
+
+.sitio .hoja dd {
+  transition: opacity 0.24s linear, scale 0.5s var(--sale);
+}
+
+.sitio .hoja dd[data-puesta="no"] {
+  opacity: 0;
+  scale: 0.6;
+  transform-origin: 0 60%;
+}
+
+.sitio .hoja ol :is(i, b) {
+  transition: transform 0.7s var(--sale), opacity 0.3s linear;
+}
+
+.sitio .semanal[data-hecho="no"] .hoja ol i {
+  transform: scaleY(0);
+}
+
+.sitio .semanal[data-hecho="no"] .hoja ol b {
+  opacity: 0;
+}
+
+.sitio[data-guia="si"] .notas li {
+  animation: caer 0.5s var(--sale) backwards;
+}
+
+.sitio .notas li:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.sitio .notas li:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+@keyframes caer {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) rotate(5deg);
+  }
+}
+
+.sitio .viajero {
+  position: absolute;
+  z-index: 9;
+  top: 0;
+  left: 0;
+  padding: 0 4px;
+  background: #ffd43b;
+  color: #2b2a18;
+  font-weight: 640;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .informes {
+    --aw: 200vw;
+    --ax: -45vw;
+  }
+
+  .sitio[data-guia="si"] .informes__oficina {
+    top: calc(100svh - var(--guia) - var(--ah) * 0.93);
+  }
+
+  /* La pregunta baja hasta los archivadores: ahí la pared se aclara. */
+  .sitio[data-guia="si"] .informes__oficina::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 62%;
+    background: linear-gradient(180deg, rgb(207 226 210 / 0.72) 62%, rgb(207 226 210 / 0));
+  }
+
+  .sitio .semanal {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: none;
+    margin: 0;
+  }
+
+  .sitio .notas {
+    grid-template-columns: 1fr 1.22fr 1.1fr;
+    gap: 6px;
+    margin: 0 -6px -1em;
+    font-size: max(13.5px, 0.92em);
+    line-height: 1.28;
+  }
+
+  .sitio .notas li {
+    margin: 0;
+    padding: 0.5em 0.5em 0.6em 0.6em;
+  }
+
+  .sitio .notas li:nth-child(2) {
+    margin: 4px 0 0;
+  }
+
+  .sitio .hoja {
+    position: relative;
+    padding: 1.85em 1em 0.8em;
+  }
+
+  .sitio .hoja h4 {
+    margin-top: 0;
+    padding-right: 5em;
+    font-size: 1.24em;
+    text-wrap: wrap;
+  }
+
+  .sitio .hoja__logo {
+    position: absolute;
+    top: 2.3em;
+    right: 1.1em;
+    font-size: max(13.5px, 0.86em);
+  }
+
+  .sitio .hoja dl {
+    margin-top: 0.5em;
+    padding: 0.45em 0 0.35em;
+  }
+
+  .sitio .hoja dd {
+    font-size: 1.75em;
+  }
+
+  .sitio .hoja figure {
+    margin-top: 0.4em;
+  }
+
+  .sitio .hoja ol {
+    height: 4.5em;
+    margin-top: 0;
+  }
+
+  .sitio .hoja ol i {
+    height: calc(var(--alto) * 1.7em);
+  }
+
+  .sitio .hoja__pie {
+    flex-wrap: nowrap;
+    margin-top: 0.6em;
+  }
+}
+
+/* En los celulares bajos, el informe va sin la gráfica. */
+@media (max-width: 900px) and (max-height: 640px) {
+  .sitio[data-guia="si"] .hoja figure {
+    display: none;
+  }
+}

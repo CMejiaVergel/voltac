@@ -51,10 +51,13 @@
   }
 }
 
-/* En el inicio, los enlaces de la lista saltan directo a su hora: pasar por
-   veinte pantallas a toda velocidad marea y no muestra nada. */
-html:has(.sitio .amanecer) {
+/* En el inicio la página la mueve la guía (`motor/guia.ts`), y nadie más. */
+html:has(.sitio .escena) {
   scroll-behavior: auto;
+}
+
+html:has(.sitio[data-guia="si"]) {
+  overflow-anchor: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -74,6 +77,11 @@ html:has(.sitio .amanecer) {
   outline-offset: 3px;
 }
 
+/* La guía le pasa la lectura al titular; no es algo que se pueda oprimir. */
+.sitio [tabindex="-1"]:focus {
+  outline: none;
+}
+
 .sitio ::selection {
   background: var(--azul);
   color: #fff;
@@ -87,8 +95,7 @@ html:has(.sitio .amanecer) {
   text-wrap: balance;
 }
 
-.sitio .solo-lector,
-.sitio .amanecer__menos-lector {
+.sitio .solo-lector {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -275,6 +282,45 @@ html:has(.sitio .amanecer) {
   color: var(--tinta);
 }
 
+/* En el inicio guiado no tiene fondo: toma la tinta de la escena que va debajo. El
+   azul queda para la acción de cada escena. */
+.sitio[data-guia="si"] .cabecera {
+  background: none;
+  transform: none;
+  transition: color 0.25s linear;
+}
+
+.sitio[data-guia="si"] .cabecera > .boton--barra {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.sitio[data-guia="si"] .cabecera > .boton--barra:hover {
+  background: rgb(127 127 127 / 0.2);
+}
+
+.sitio[data-guia="si"][data-tinta="oscura"] .cabecera {
+  color: var(--tinta);
+}
+
+.sitio[data-guia="si"][data-tinta="oscura"] .cabecera__logo-claro {
+  display: none;
+}
+
+.sitio[data-guia="si"][data-tinta="oscura"] .cabecera__logo-oscuro {
+  display: block;
+}
+
+.sitio .cabecera[data-estado="camino"] .cabecera__nav {
+  display: none;
+}
+
+.sitio .cabecera[data-estado="camino"] .cabecera__abrir {
+  display: inline-flex;
+  align-items: center;
+}
+
 /* En la página de agendar sobra el botón que lleva a ella misma. */
 .sitio:has([data-abre="mitad"]) .cabecera > .boton--barra {
   display: none;
@@ -355,7 +401,8 @@ html:has(.sitio .amanecer) {
 /* ── Lo que todavía no se ve ──────────────────────────────────────── */
 
 /* Se acomoda por partes: ver `motor/luego.ts`. Solo donde el navegador sostiene la
-   lectura si algo cambia de alto más arriba; sin eso la página daría un salto. */
+   lectura si algo cambia de alto más arriba; sin eso la página daría un salto. En el
+   inicio guiado no hace falta: ahí las escenas ya tienen su alto. */
 @supports (content-visibility: auto) and (overflow-anchor: auto) {
   .sitio [data-luego] {
     contain: content;
@@ -367,15 +414,7 @@ html:has(.sitio .amanecer) {
   }
 
   /* Altos aproximados: el de verdad se sabe al acomodarlas. */
-  .sitio :is(.programas, .informacion) {
-    --alto: 395svh;
-  }
-
-  .sitio :is(.origen, .pie) {
-    --alto: 200svh;
-  }
-
-  .sitio :is(.presencia, .cierre, .proceso, .preguntas, .invita, .despues, .directo) {
+  .sitio :is(.empieza, .reserva, .quien, .cierre, .pie, .proceso, .preguntas, .invita, .despues, .directo) {
     --alto: 95svh;
   }
 }
@@ -392,25 +431,6 @@ html:has(.sitio .amanecer) {
       opacity: 0.35;
     }
   }
-}
-
-/* ── Rótulo: la hora angosta y el nombre ancho ────────────────────── */
-
-.sitio .rotulo {
-  font-size: clamp(2.15rem, 4.7vw, 5.4rem);
-}
-
-.sitio .rotulo time {
-  display: block;
-  margin-bottom: 0.1em;
-  font-stretch: 62%;
-  font-weight: 520;
-  letter-spacing: -0.01em;
-}
-
-.sitio .rotulo span {
-  display: block;
-  font-stretch: 114%;
 }
 
 .sitio .cita {
@@ -463,85 +483,7 @@ html:has(.sitio .amanecer) {
   text-decoration-thickness: 2px;
 }
 
-/* ── Carta solar: hora de la página y vuelta a la lista ───────────── */
-
-.sitio .carta {
-  position: fixed;
-  z-index: 40;
-  right: 0;
-  top: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 64px;
-  padding: 0 18px 0 14px;
-  background: var(--noche);
-  color: #fff;
-  line-height: 1.15;
-  transition: transform 0.45s var(--sale), visibility 0s linear 0s;
-}
-
-.sitio .carta[data-visible="no"] {
-  transform: translateY(-101%);
+/* Va a retomar en otra parada: se espera a tenerla, en vez de mostrar la portada. */
+.sitio[data-guia="si"][data-vuelve="si"]:not([data-lista="si"]) .pagina {
   visibility: hidden;
-  transition: transform 0.45s var(--sale), visibility 0s linear 0.45s;
-}
-
-.sitio .carta svg {
-  width: 72px;
-  height: 44px;
-  overflow: hidden;
-}
-
-.sitio .carta__hora,
-.sitio .carta__ir {
-  display: block;
-}
-
-.sitio .carta__hora {
-  min-width: 4.6em;
-  font-size: 1.25rem;
-  font-weight: 560;
-  font-stretch: 70%;
-  font-variant-numeric: tabular-nums;
-}
-
-.sitio .carta__ir {
-  font-size: 0.9375rem;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-.sitio .carta:hover .carta__ir {
-  text-decoration-thickness: 2px;
-}
-
-/* Sin espacio al lado del texto, el reloj solo aparece mientras se avanza: quieto
-   taparía el final de la línea que se está leyendo. */
-@media (max-width: 1199px) {
-  .sitio .carta[data-quieta="si"]:not(:focus-visible) {
-    transform: translateY(-101%);
-  }
-}
-
-@media (max-width: 760px) {
-  .sitio .carta {
-    height: 44px;
-    gap: 8px;
-    padding: 0 12px 0 10px;
-  }
-
-  .sitio .carta svg {
-    width: 46px;
-    height: 28px;
-  }
-
-  .sitio .carta__ir {
-    display: none;
-  }
-
-  .sitio .carta__hora {
-    font-size: 1.125rem;
-  }
 }

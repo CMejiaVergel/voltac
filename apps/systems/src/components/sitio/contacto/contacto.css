@@ -38,7 +38,7 @@
 }
 
 .sitio .alba h1 {
-  font-size: clamp(2.5rem, min(4.7vw, 9svh), 5.8rem);
+  font-size: clamp(2.2rem, min(3.9vw, 7.8svh), 5rem);
   font-stretch: 116%;
   line-height: 0.98;
   letter-spacing: -0.028em;
@@ -309,25 +309,17 @@
 }
 
 .sitio .despues li {
-  padding-top: 14px;
+  padding-top: 16px;
   border-top: 1px solid rgb(255 255 255 / 0.4);
 }
 
-.sitio .despues li > span {
-  display: block;
-  margin-bottom: 0.16em;
-  font-size: clamp(3.4rem, 5.6vw, 6.6rem);
-  font-weight: 560;
-  font-stretch: 62%;
-  line-height: 0.9;
-  color: #ffd35e;
-}
-
 .sitio .despues h3 {
-  font-size: clamp(1.25rem, 1.55vw, 1.7rem);
-  font-stretch: 106%;
-  line-height: 1.12;
+  font-size: clamp(2rem, 3vw, 3.6rem);
+  font-weight: 600;
+  font-stretch: 72%;
+  line-height: 1;
   letter-spacing: -0.012em;
+  color: #ffd35e;
 }
 
 .sitio .despues li p {
@@ -448,13 +440,13 @@
   }
 
   .sitio .alba h1 {
-    font-size: clamp(2.3rem, 10.6vw, 4.8rem);
+    font-size: clamp(2.1rem, 9.2vw, 4.4rem);
   }
 
   .sitio .alba__sol {
     position: relative;
     inset: auto;
-    width: min(76vw, 420px);
+    width: min(62vw, 380px);
     margin: 26px auto 0;
     transform: none;
   }
@@ -490,16 +482,5 @@
   .sitio .formulario,
   .sitio .despues ol {
     grid-template-columns: 1fr;
-  }
-
-  .sitio .despues li {
-    display: grid;
-    grid-template-columns: 58px 1fr;
-    column-gap: 4px;
-  }
-
-  .sitio .despues li > span {
-    grid-row: 1 / span 2;
-    font-size: 3.6rem;
   }
 }

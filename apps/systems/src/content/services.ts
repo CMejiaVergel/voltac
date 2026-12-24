@@ -1,305 +1,233 @@
-import {
-  Compass,
-  Workflow,
-  MessagesSquare,
-  Blocks,
-  BarChart3,
-  Globe,
-  Gauge,
-  Scale,
-  Factory,
-  Store,
-  HeartPulse,
-  GraduationCap,
-  Truck,
-  Building2,
-  Landmark,
-  type LucideIcon,
-} from "lucide-react";
-
 /**
- * Fuente única de verdad del portafolio comercial (Portafolio de Servicios 2026).
- * Todo el sitio público (home, /servicios, /cotizar, footer, JSON-LD) lee de aquí:
- * si cambia el portafolio, se edita este archivo y no las pantallas.
+ * Fuente única de lo que Voltac ofrece. Todo el sitio público lee de aquí: el
+ * inicio, `/servicios`, `/cotizar`, los datos estructurados y `llms.txt` (a mano).
+ *
+ * Cada solución entra por una pregunta que la empresa ya oye todos los días y se
+ * responde con una frase que empieza por «Sepa». Quien visita la página no tiene
+ * que saber qué es un gemelo digital: reconoce su pregunta.
  */
 
-export interface Service {
-  /** Numeración comercial del portafolio: 01 … 07 */
-  number: string;
-  /** Ancla estable para enlaces profundos y futuras páginas por servicio */
-  slug: string;
-  title: string;
-  /** Título corto para menús, selects y tarjetas compactas */
-  shortTitle: string;
-  /** Frase de apertura del servicio en el portafolio */
-  quote: string;
+export interface Step {
+  /** Cuánto toma. En el inicio va en letra grande. */
+  time: string;
   description: string;
-  /** "Así se ve en la práctica" — beneficios en lenguaje del cliente */
-  practice: string[];
-  /** Detalle técnico (Anexo A). Se muestra como información de respaldo. */
-  technical: string;
-  icon: LucideIcon;
 }
+
+export interface Service {
+  /** Ancla de `/servicios` y valor de `?servicio=` en `/cotizar`. */
+  slug: string;
+  /** Nombre de lo que se contrata. También es lo que recibe el panel con cada prospecto. */
+  title: string;
+  /** La pregunta completa. */
+  question: string;
+  /** La misma pregunta, para la lista y la guía. */
+  shortQuestion: string;
+  answer: string;
+  description: string;
+  /** Qué recibe quien la contrata. */
+  includes: string[];
+  /** Título de esa lista cuando no es «Qué incluye». */
+  includesTitle?: string;
+  /** Precio corto, para comparar de un vistazo. */
+  price: string;
+  /** Qué cubre ese precio. */
+  priceDetail: string;
+  /** Lo que ya se hizo y se puede contar. */
+  proof?: string;
+  /** Invitación aparte, para quien no es una empresa. */
+  invitation?: string;
+  audience: string;
+  /** Cómo se empieza, cuando no es igual al camino general. */
+  steps?: Step[];
+  /** Texto del botón de interés. */
+  action: string;
+  /** Anclas de la página anterior: todavía hay enlaces que llegan con ellas. */
+  formerly?: string[];
+}
+
+/** El camino general, de la primera charla a la decisión. */
+export const PROCESS_STEPS: Step[] = [
+  {
+    time: "30 minutos",
+    description: "Nos cuenta cómo trabaja, ve algo parecido funcionando y sale con un precio y una fecha.",
+  },
+  {
+    time: "Dos semanas",
+    description: "Lo dejamos andando en una bodega, una obra o un área de la planta.",
+  },
+  {
+    time: "30 días",
+    description: "Su gente lo usa y nosotros lo ajustamos con ella. Usted solo ha pagado la implementación.",
+  },
+  {
+    time: "Usted decide",
+    description: "Si le sirvió, empieza la mensualidad. Si no, no la paga y se lleva sus datos.",
+  },
+];
 
 export const SERVICES: Service[] = [
   {
-    number: "01",
-    slug: "diagnostico-consultoria-formacion",
-    title: "Diagnóstico, consultoría y formación",
-    shortTitle: "Diagnóstico y consultoría",
-    quote: "Antes de invertir en tecnología, hay que saber dónde se está yendo el dinero.",
+    slug: "herramientas-y-equipos",
+    title: "Herramientas y equipos",
+    question: "¿Quién tiene la herramienta?",
+    shortQuestion: "¿Quién tiene la herramienta?",
+    answer: "Sepa qué tiene, dónde está y quién lo tiene.",
     description:
-      "Todo empieza aquí. Nos sentamos con usted y su equipo, miramos cómo trabajan hoy y le decimos con franqueza qué tareas se están comiendo las horas, cuánto le cuestan al año y cuáles se pueden resolver primero porque se pagan solas. Salimos con un plan ordenado: qué hacer, en qué orden y qué resultado esperar. Y si su equipo quiere aprender a usar estas herramientas por su cuenta, lo formamos con ejercicios de su propio trabajo.",
-    practice: [
-      "Revisión de la operación y de las tareas que más tiempo consumen",
-      "Un plan a 90 días, ordenado por lo que da resultado más rápido",
-      "Cálculo de cuánto tiempo y dinero se recupera en cada caso",
-      "Capacitación práctica al equipo, con ejemplos de su día a día",
-      "Acompañamiento posterior para que los cambios se sostengan",
+      "Cada herramienta lleva una placa. Quien la recibe la lee con el celular, firma y toma una foto. Cuando alguien pregunte, la respuesta ya está escrita.",
+    includes: [
+      "Una placa con código para cada herramienta, equipo o andamio",
+      "Entrega y devolución con firma y foto, desde el celular",
+      "En qué bodega u obra está cada cosa y quién responde por ella",
+      "Aviso de lo que se vence: certificados, calibraciones y revisiones",
+      "El historial de cada herramienta, desde que entró hasta hoy",
+      "Todos los usuarios que necesite, sin cobro por persona",
     ],
-    technical:
-      "Levantamiento y documentación de procesos, medición de la carga operativa y del costo por tarea, priorización de iniciativas por retorno, plan de implementación por etapas, definición de indicadores de resultado y programas de capacitación por área y por rol.",
-    icon: Compass,
+    price: "Desde $890.000 al mes",
+    priceDetail:
+      "Sin límite de usuarios y con el mantenimiento incluido. La implementación va desde $5.000.000 e incluye las placas, el cargue del inventario, la capacitación y el acompañamiento.",
+    audience: "Contratistas, metalmecánicas y constructoras",
+    action: "Me interesa",
+    formerly: ["operaciones-y-cumplimiento"],
   },
   {
-    number: "02",
-    slug: "automatizacion-trabajo-repetitivo",
-    title: "Automatización del trabajo repetitivo",
-    shortTitle: "Automatización de tareas",
-    quote:
-      "Su gente no necesita trabajar más horas: necesita dejar de hacer lo que una máquina hace mejor.",
+    slug: "taller-de-informes",
+    title: "Taller de informes",
+    question: "¿Ya está el informe?",
+    shortQuestion: "¿Ya está el informe?",
+    answer: "Sepa sacar el informe sin perder la tarde.",
     description:
-      "Toda organización tiene tareas que se repiten todos los días y que no requieren criterio profesional: copiar datos de un lado a otro, armar el mismo documento cambiando nombres, revisar correos, llenar formatos, pasar información de una hoja a otra. Nosotros hacemos que esas tareas se hagan solas. El profesional deja de ser digitador y vuelve a hacer lo que sabe hacer.",
-    practice: [
-      "Derecho: elaboración de escritos y contratos con los formatos propios de la firma, revisión de documentos extensos y búsqueda dentro de expedientes",
-      "Contabilidad y tributaria: lectura de facturas y soportes, clasificación automática y armado de informes periódicos",
-      "Asesoría financiera: consolidación de cifras de distintas fuentes y generación de informes para el cliente",
-      "Salud: transcripción de notas, historias y resúmenes de atención",
-      "Comercio y distribución: cotizaciones, pedidos, remisiones y control de inventario",
-      "En trabajo documental, una tarea de dos horas puede quedar resuelta en minutos",
+      "En cuatro horas, su equipo aprende a hacer sus informes con Claude, ChatGPT o Gemini. Trabajamos con el formato y el logo de su empresa, y cada persona sale con el primero hecho. También aprende qué información no se debe subir.",
+    includes: [
+      "Cuatro horas de práctica con un informe que su equipo ya hace",
+      "El formato y el logo de su empresa",
+      "Claude, ChatGPT o Gemini, el que ustedes prefieran",
+      "Qué información se puede subir y cuál no",
+      "Cada persona sale con su primer informe hecho",
     ],
-    technical:
-      "Diseño y puesta en marcha de flujos de trabajo automáticos, integración entre sistemas que hoy operan separados, lectura y clasificación automática de documentos, generación de documentos a partir de plantillas propias, reglas de negocio y circuitos de aprobación. Incluye la opción de operar con modelos privados de inteligencia artificial, alojados en infraestructura propia, cuando se manejan datos sensibles o sujetos a reserva profesional.",
-    icon: Workflow,
+    price: "Desde $1.500.000 la sesión",
+    priceDetail: "Cada sesión dura cuatro horas.",
+    invitation: "¿Representa a una cámara de comercio o a un gremio? Hagamos una sesión gratuita para sus empresas.",
+    audience: "Equipos que entregan informes cada semana o cada mes",
+    steps: [
+      {
+        time: "30 minutos",
+        description: "Nos muestra el informe que más tiempo le quita y sale con un precio y una fecha.",
+      },
+      { time: "Cuatro horas", description: "Su equipo lo arma con nosotros, con el formato y el logo de su empresa." },
+      { time: "Ese mismo día", description: "Cada persona sale con su primer informe hecho." },
+      { time: "Usted decide", description: "Si quiere seguir con otro informe o con otra área, ponemos la fecha." },
+    ],
+    action: "Me interesa",
+    formerly: ["diagnostico-consultoria-formacion"],
   },
   {
-    number: "03",
-    slug: "atencion-automatica-clientes",
-    title: "Atención automática de clientes, 24 horas",
-    shortTitle: "Atención 24 horas",
-    quote: "Cada mensaje sin responder es una venta que se va con la competencia.",
+    slug: "planta-en-una-pantalla",
+    title: "La planta en una pantalla",
+    question: "¿Qué válvula es esta y cuándo se revisó?",
+    shortQuestion: "¿Qué válvula es esta?",
+    answer: "Sepa qué hay en su planta sin salir a buscarlo.",
     description:
-      "Instalamos un asistente que atiende a sus clientes por WhatsApp, redes o su página web a cualquier hora, incluso de madrugada y en festivos. No es un menú de opciones: entiende lo que le preguntan y responde con la información real de su negocio. Cuando el caso necesita una persona, le pasa la conversación a su equipo con todo el contexto listo.",
-    practice: [
-      "Responde preguntas frecuentes, precios y disponibilidad sin intervención humana",
-      "Agenda citas y consultas directamente en el calendario",
-      "Toma pedidos y arma cotizaciones",
-      "Filtra quién es un cliente serio y quién solo está preguntando",
-      "Le avisa a su equipo cuando hay que intervenir",
-      "Deja registro de cada conversación y de qué se está preguntando más",
+      "Pasamos sus planos a un mapa de la planta. Usted toca un equipo y ve su ficha, su plano y su historial. A eso le llaman gemelo digital, y empieza con los planos que ya tiene.",
+    includes: [
+      "Un mapa de su planta que se puede tocar",
+      "La ficha de cada equipo: qué es, de qué medida y en qué plano está",
+      "El historial de revisiones y cambios",
+      "La lista completa de equipos y líneas",
+      "Todo desde el computador o el celular",
     ],
-    technical:
-      "Asistentes conversacionales con inteligencia artificial sobre canales oficiales de mensajería, redes sociales y sitio web; base de conocimiento propia de cada organización; conexión con sistemas de gestión comercial; escalamiento a personal humano; registro y medición de todas las conversaciones.",
-    icon: MessagesSquare,
+    price: "Según sus planos",
+    priceDetail: "El precio sale después de ver sus planos.",
+    proof: "Ya lo hicimos con una estación de 336 equipos y 442 líneas.",
+    audience: "Plantas de proceso, estaciones y tratamiento de agua",
+    steps: [
+      {
+        time: "30 minutos",
+        description: "Nos cuenta cómo trabaja y ve una planta parecida en la pantalla. El precio sale después de ver sus planos.",
+      },
+      { time: "Dos semanas", description: "Le dejamos andando un área de la planta." },
+      PROCESS_STEPS[2],
+      PROCESS_STEPS[3],
+    ],
+    action: "Me interesa",
   },
   {
-    number: "04",
-    slug: "programas-y-aplicaciones-a-la-medida",
-    title: "Programas y aplicaciones hechos a su medida",
-    shortTitle: "Programas a la medida",
-    quote: "Cuando la operación ya no cabe en hojas de cálculo, es hora de una herramienta propia.",
+    slug: "avance-de-obras",
+    title: "Avance de obras",
+    question: "¿Cómo va la obra?",
+    shortQuestion: "¿Cómo va la obra?",
+    answer: "Sepa cómo va la obra antes de que el cliente pregunte.",
     description:
-      "Cuando ningún programa del mercado se ajusta a cómo trabaja su organización, se lo construimos. Una herramienta pensada para su proceso real, no para el proceso del vecino: con los permisos que usted define, la información que necesita ver y la posibilidad de crecer después sin empezar de cero.",
-    practice: [
-      "Sistemas internos de gestión, control y seguimiento",
-      "Portales donde sus clientes consultan su propia información sin llamar",
-      "Aplicaciones para el personal en calle o en campo",
-      "Cobros y pagos en línea",
-      "Conexión con los programas que la empresa ya usa, para no duplicar trabajo",
-      "Entregas parciales cada dos semanas para ir viendo y ajustando",
+      "Cada frente sube su avance y sus fotos. Su cliente entra y lo ve, sin llamar ni citar a nadie. El informe de la semana sale listo para enviar.",
+    includes: [
+      "Avance, cronograma y costo de cada frente",
+      "Fotos desde la obra, con su fecha",
+      "Una vista para su cliente",
+      "El informe de la semana, listo para enviar",
     ],
-    technical:
-      "Desarrollo de sistemas de gestión, portales de autoconsulta para clientes, aplicaciones para personal en campo y módulos de recaudo en línea. Incluye control de accesos por perfiles, registro de auditoría, alojamiento en la nube, respaldo de información y mantenimiento posterior.",
-    icon: Blocks,
+    price: "Plan piloto",
+    priceDetail: "Estamos en plan piloto. ¿Quiere probarlo gratis con sus datos?",
+    audience: "Contratistas, constructoras y firmas de ingeniería",
+    steps: [
+      { time: "30 minutos", description: "Nos cuenta de una obra que esté andando y ve cómo quedaría en la pantalla." },
+      { time: "Dos semanas", description: "Cargamos esa obra con sus datos. Probarlo no le cuesta." },
+      { time: "30 días", description: "Su gente sube el avance, su cliente lo mira y nosotros lo ajustamos." },
+      { time: "Usted decide", description: "Si le sirvió, hablamos de precio. Si no, se lleva sus datos." },
+    ],
+    action: "Quiero probarlo",
   },
   {
-    number: "05",
-    slug: "informacion-ordenada-para-decidir",
-    title: "Información ordenada para decidir mejor",
-    shortTitle: "Información para decidir",
-    quote: "Decisiones con números, no con corazonadas.",
+    slug: "programas-a-la-medida",
+    title: "Programas a la medida",
+    question: "¿Y si lo nuestro es distinto?",
+    shortQuestion: "¿Y si lo nuestro es distinto?",
+    answer: "Sepa si le sirve antes de pagarlo todo.",
     description:
-      "En la mayoría de las organizaciones la información está regada: un poco en cuadernos, un poco en archivos y bastante en la cabeza de dos o tres personas. Nosotros la reunimos en un solo lugar confiable y la presentamos de forma que se entienda de una mirada. Además, dejamos que usted le pueda preguntar a esa información en palabras normales y obtener la respuesta al instante.",
-    practice: [
-      "Un tablero único con las cifras que de verdad importan",
-      "Informes que se generan y se envían solos cada semana o cada mes",
-      "Preguntar en lenguaje corriente sobre sus propios documentos y contratos",
-      "Alertas cuando algo se sale de lo normal",
-      "Proyecciones de demanda, consumo o riesgo con base en su historia",
-      "Menos tiempo armando informes y más tiempo decidiendo",
+      "Escogemos un solo proceso de su empresa y en dos semanas tiene en la mano una primera versión. La usa treinta días con su gente y ahí decide.",
+    includes: [
+      "La contabilidad de varios clientes",
+      "La contratación y la seguridad social",
+      "Las cotizaciones y sus clientes, en un solo sitio",
     ],
-    technical:
-      "Consolidación de información proveniente de distintas fuentes, tableros de control actualizados de forma automática, informes periódicos programados, consulta de documentos internos en lenguaje natural, proyecciones a partir de datos históricos y alertas por desviaciones.",
-    icon: BarChart3,
-  },
-  {
-    number: "06",
-    slug: "presencia-digital-y-clientes",
-    title: "Presencia digital y consecución de clientes",
-    shortTitle: "Presencia digital",
-    quote: "Si no lo encuentran, no existe. Y si lo encuentran y no convence, tampoco.",
-    description:
-      "Construimos la cara pública de su organización y el motor que le trae interesados. No páginas bonitas que nadie visita: sitios pensados para que el que llega termine escribiéndole. Y si necesita salir a buscar clientes, montamos el sistema que mantiene conversaciones nuevas cada semana sin que usted tenga que hacerlo a mano.",
-    practice: [
-      "Página web o catálogo pensado para generar solicitudes, no solo para mostrar",
-      "Que su empresa aparezca cuando la buscan en internet y en los asistentes de IA",
-      "Contacto ordenado y automático con clientes potenciales",
-      "Seguimiento a cada interesado hasta que se concrete la reunión",
-      "Medición de por dónde están llegando los clientes y cuáles valen la pena",
+    includesTitle: "Ejemplos",
+    price: "Desde $8.000.000",
+    priceDetail: "El precio y la fecha salen de la primera conversación.",
+    proof:
+      "Prototipos que ya hicimos: entrenamiento en realidad virtual, simulación de patios de contenedores y tiempos de cirugía para clínicas.",
+    audience: "Cualquier empresa con una forma propia de trabajar",
+    steps: [
+      PROCESS_STEPS[0],
+      { time: "Dos semanas", description: "Tiene en la mano una primera versión, de un solo proceso." },
+      { time: "30 días", description: "La usa con su gente y nosotros la vamos ajustando." },
+      { time: "Usted decide", description: "Si le sirve, seguimos con lo que falta. Si no, ahí termina." },
     ],
-    technical:
-      "Desarrollo de sitios web y páginas orientadas a conversión, optimización para buscadores y para asistentes de inteligencia artificial, medición de tráfico y de origen de las solicitudes, y sistemas automatizados de contacto y seguimiento a clientes potenciales.",
-    icon: Globe,
-  },
-  {
-    number: "07",
-    slug: "operaciones-y-cumplimiento",
-    title: "Digitalización de operaciones y cumplimiento normativo",
-    shortTitle: "Operaciones y cumplimiento",
-    quote: "Lo que no se mide, se paga. Y lo que no se reporta a tiempo, se multa.",
-    description:
-      "Es nuestra especialidad de origen: venimos de la industria y conocemos la planta, el equipo y la norma. Ponemos ojos digitales sobre la operación —medición remota, seguimiento en vivo, réplicas digitales de las instalaciones— y automatizamos la información que las entidades de control exigen, para que cumplir deje de ser una carrera contra el reloj cada mes.",
-    practice: [
-      "Medición remota de equipos, consumos y variables de operación",
-      "Ver en tiempo real qué está pasando en planta, desde cualquier lugar",
-      "Reportes a entidades de control armados automáticamente y a tiempo",
-      "Avisos anticipados de vencimientos y de mantenimientos requeridos",
-      "Historial completo y verificable de cada dato reportado",
-      "Menos sanciones, menos paradas imprevistas y menos horas de escritorio",
+    action: "Me interesa",
+    formerly: [
+      "programas-y-aplicaciones-a-la-medida",
+      "automatizacion-trabajo-repetitivo",
+      "informacion-ordenada-para-decidir",
+      "atencion-automatica-clientes",
+      "presencia-digital-y-clientes",
     ],
-    technical:
-      "Instalación de equipos de medición y transmisión remota de datos, conexión con maquinaria y equipos industriales existentes, desarrollo de electrónica a la medida cuando el proyecto lo requiere, representación digital de instalaciones con seguimiento en vivo, trazabilidad documental y elaboración automática de reportes ante entidades de control.",
-    icon: Gauge,
   },
 ];
 
-/** Cuatro compromisos de la compañía (sección "La compañía" del portafolio). */
-export const PILLARS = [
-  {
-    title: "Resultados en semanas",
-    description: "Entregas que se pueden probar cada dos semanas.",
-  },
-  {
-    title: "Hablamos claro",
-    description: "Conversaciones sobre resultados, no sobre tecnología.",
-  },
-  {
-    title: "Primero lo que se paga solo",
-    description: "Empezamos por la mejora de retorno más rápido.",
-  },
-  {
-    title: "Sin quedar amarrado",
-    description: "Documentamos y capacitamos para que su equipo sea autónomo.",
-  },
-];
-
-export interface Sector {
-  name: string;
-  description: string;
-  icon: LucideIcon;
+export function serviceBySlug(slug?: string | null): Service | undefined {
+  return slug ? SERVICES.find((s) => s.slug === slug || s.formerly?.includes(slug)) : undefined;
 }
 
-export const SECTORS: Sector[] = [
-  {
-    name: "Servicios profesionales",
-    description:
-      "Firmas de abogados, contadores, asesores tributarios y financieros: documentos, informes y revisiones que hoy toman horas.",
-    icon: Scale,
-  },
-  {
-    name: "Industria y manufactura",
-    description:
-      "Plantas, metalmecánica, energía y petroquímica: medición, control de operación y cumplimiento ante entidades.",
-    icon: Factory,
-  },
-  {
-    name: "Comercio y distribución",
-    description:
-      "Cotizar, despachar, cobrar y atender clientes sin depender de que alguien esté disponible.",
-    icon: Store,
-  },
-  {
-    name: "Salud y bienestar",
-    description:
-      "Consultorios, clínicas y centros: agenda, recordatorios, historia y atención al paciente.",
-    icon: HeartPulse,
-  },
-  {
-    name: "Educación y formación",
-    description:
-      "Academias e institutos: inscripción, atención a interesados y seguimiento a estudiantes.",
-    icon: GraduationCap,
-  },
-  {
-    name: "Transporte y logística",
-    description:
-      "Flotas y operadores: control de viajes, documentación y requisitos ante autoridades.",
-    icon: Truck,
-  },
-  {
-    name: "Construcción e inmobiliario",
-    description:
-      "Seguimiento de obra, gestión documental y atención a clientes interesados.",
-    icon: Building2,
-  },
-  {
-    name: "Sector público y regulado",
-    description:
-      "Entidades y contratistas: trazabilidad, reportes y control documental verificable.",
-    icon: Landmark,
-  },
+/** El programa de herramientas ya tiene nombre propio. */
+export const TOOLS_PRODUCT = "Quantycs Tools, de Voltac";
+
+/** Lo que se le promete a todo cliente sobre su información. */
+export const PROMISES = [
+  "Firmamos confidencialidad antes de ver el primer plano.",
+  "Cada empresa tiene su propia base de datos, separada de las demás.",
+  "Si lo prefiere, lo instalamos en su servidor.",
 ];
 
-export interface StarterPackage {
-  name: string;
-  duration: string;
-  description: string;
-  /** Servicio del portafolio con el que se relaciona el paquete */
-  relatedSlug: string;
-  featured?: boolean;
-}
-
-export const PACKAGES: StarterPackage[] = [
-  {
-    name: "Diagnóstico Voltac",
-    duration: "2 a 4 semanas",
-    description:
-      "El punto de partida sin riesgo. Revisamos cómo trabaja hoy, dónde se está perdiendo tiempo y entregamos un plan ordenado. Lo que invierta en el diagnóstico se le abona por completo si decide continuar.",
-    relatedSlug: "diagnostico-consultoria-formacion",
-  },
-  {
-    name: "Asistente de Atención 24/7",
-    duration: "3 a 4 semanas",
-    description:
-      "Su asistente respondiendo por WhatsApp, cotizando y agendando desde el primer mes. Es el servicio que arranca más rápido y el que primero se paga solo.",
-    relatedSlug: "atencion-automatica-clientes",
-    featured: true,
-  },
-  {
-    name: "Arranque Digital",
-    duration: "6 a 8 semanas",
-    description:
-      "Para quien necesita existir y vender en digital: página web que genera solicitudes, atención automática y acompañamiento inicial, en un solo paquete.",
-    relatedSlug: "presencia-digital-y-clientes",
-  },
-  {
-    name: "Operación Ordenada",
-    duration: "8 a 12 semanas",
-    description:
-      "Para organizaciones con volumen: automatización de los procesos críticos, tablero de control y conexión con los programas que ya usan.",
-    relatedSlug: "automatizacion-trabajo-repetitivo",
-  },
-];
+/** La última pregunta del recorrido y la primera del formulario. */
+export const OPENING_QUESTION = "¿Qué es lo que más le toca preguntar en el día?";
+export const MAIN_ACTION = "Véalo funcionando";
 
 /**
  * Rangos de inversión del formulario de contacto.
@@ -343,75 +271,35 @@ export function budgetLabel(value?: string | null): string {
   return BUDGET_RANGES.find((r) => r.value === value)?.label ?? value;
 }
 
-/** "De la conversación al resultado" */
-export const PROCESS_STEPS = [
-  {
-    number: "01",
-    title: "Conversación de diagnóstico",
-    description:
-      "30 minutos, sin costo y sin compromiso. Escuchamos cómo funciona hoy y decimos con franqueza si hay algo que valga la pena resolver.",
-  },
-  {
-    number: "02",
-    title: "Propuesta con alcance y precio claro",
-    description:
-      "Un documento con lo que se entrega, en cuánto tiempo y cuánto cuesta. Sin letra menuda ni proyectos que no terminan.",
-  },
-  {
-    number: "03",
-    title: "Implementación por entregas",
-    description:
-      "Cada dos semanas usted recibe algo que puede probar. Nadie espera meses para saber si la solución sirve.",
-  },
-  {
-    number: "04",
-    title: "Medición y entrega final",
-    description:
-      "Medimos lo que se ganó, dejamos todo documentado y capacitamos al equipo para que funcione sin depender de nosotros.",
-  },
-];
-
-/** Glosario rápido: traduce el vocabulario técnico al del cliente. */
+/** Glosario rápido: solo palabras que aparecen en esta página. */
 export const GLOSSARY = [
   {
-    term: "Automatización",
-    definition:
-      "Hacer que una tarea repetitiva se ejecute sola, sin que una persona la haga cada vez.",
+    term: "Placa",
+    definition: "La etiqueta con código que lleva cada herramienta. Se lee con la cámara del celular.",
   },
   {
-    term: "Inteligencia artificial (IA)",
-    definition: "Programas capaces de leer, redactar, clasificar y responder en lenguaje humano.",
+    term: "Implementación",
+    definition: "Lo que se hace una sola vez para dejarlo andando: placas, cargue del inventario, capacitación y acompañamiento.",
   },
   {
-    term: "Agente o asistente de IA",
-    definition:
-      "Un programa que conversa con el cliente y además ejecuta acciones: agenda, cotiza, consulta.",
-  },
-  {
-    term: "Modelo privado",
-    definition:
-      "Instalación donde la información del cliente nunca sale de su propia infraestructura. Clave en derecho, salud y finanzas.",
-  },
-  {
-    term: "Integración",
-    definition: "Conectar dos programas que hoy no se hablan, para no digitar lo mismo dos veces.",
+    term: "Mensualidad",
+    definition: "Lo que se paga cada mes por usar el programa. Incluye el mantenimiento.",
   },
   {
     term: "Gemelo digital",
-    definition:
-      "Una réplica en pantalla de una instalación real, que muestra en vivo lo que está pasando en ella.",
+    definition: "La planta en una pantalla. Se toca un equipo y aparece su ficha, su plano y su historial.",
   },
   {
-    term: "Telemetría / IoT",
-    definition: "Equipos que envían mediciones a distancia de forma automática.",
+    term: "Plan piloto",
+    definition: "Una prueba con sus propios datos, antes de decidir si se contrata.",
   },
   {
-    term: "Tablero (dashboard)",
-    definition: "Una sola pantalla con las cifras clave del negocio, siempre actualizada.",
+    term: "Prototipo",
+    definition: "Una primera versión que ya se puede usar, aunque todavía le falten partes.",
   },
 ];
 
-/** Datos de contacto usados en CTAs y en los datos estructurados. */
+/** Datos de contacto usados en los botones y en los datos estructurados. */
 export const CONTACT = {
   legalName: "Voltac Systems S.A.S.",
   nit: "901.734.603",
@@ -421,26 +309,13 @@ export const CONTACT = {
   phone: "+57 305 246 1088",
   phoneHref: "+573052461088",
   site: "https://voltac.com.co",
-  cities: "Cartagena, Sincelejo, Barranquilla y Medellín",
   address: "Urbanización Britania, Cartagena de Indias, Bolívar",
-  /** Mapa embebido del pie de página (no requiere clave de Google Maps). */
-  mapsEmbed:
-    "https://maps.google.com/maps?q=Urbanizaci%C3%B3n%20Britania%2C%20Cartagena%20de%20Indias%2C%20Bol%C3%ADvar%2C%20Colombia&z=15&output=embed",
+  cities: "Cartagena, Sincelejo, Barranquilla y Medellín",
   /** Enlace directo a WhatsApp con el mensaje ya escrito. */
-  whatsapp: "https://wa.me/573052461088?text=" + encodeURIComponent("Hola, quisiera agendar la conversación de 30 minutos."),
+  whatsapp:
+    "https://wa.me/573052461088?text=" + encodeURIComponent("Hola, quiero verlo funcionando. ¿Cuándo podemos hablar 30 minutos?"),
   mapsLink:
     "https://www.google.com/maps/search/?api=1&query=Urbanizaci%C3%B3n+Britania%2C+Cartagena+de+Indias%2C+Bol%C3%ADvar%2C+Colombia",
-};
-
-/**
- * Perfiles sociales. Solo se pintan los que tengan URL: dejar en `null` los que
- * todavía no existan evita enlaces rotos en el pie de página.
- */
-export const SOCIAL = {
-  linkedin: "https://www.linkedin.com/company/voltac-systems",
-  instagram: null as string | null,
-  facebook: null as string | null,
-  x: "https://x.com/voltacsystems",
 };
 
 /** Páginas legales enlazadas desde el pie de página. */
@@ -461,32 +336,36 @@ export const LEGAL_LINKS = [
  */
 export const FAQ = [
   {
-    q: "¿Cuánto cuesta automatizar un proceso en mi empresa?",
-    a: "Depende de cuántas tareas se automaticen y de qué tan enredado esté el proceso hoy. Por eso empezamos con un diagnóstico de 2 a 4 semanas que le dice qué cuesta cada mejora y cuánto recupera; lo que invierta en él se le abona por completo si decide continuar.",
+    q: "¿Cuánto cuesta?",
+    a: "Herramientas y equipos va desde $890.000 al mes, más una implementación desde $5.000.000. El taller de informes, desde $1.500.000 la sesión. Los programas a la medida, desde $8.000.000. La planta se cotiza después de ver los planos, y el avance de obras está en plan piloto y se puede probar gratis. Son precios antes de IVA.",
   },
   {
-    q: "¿Cuánto se demora una implementación?",
-    a: "Entre 3 y 12 semanas según el servicio. El asistente de atención por WhatsApp arranca en 3 o 4 semanas y es el que primero se paga solo. En todos los casos usted recibe algo que puede probar cada dos semanas: nadie espera meses para saber si la solución sirve.",
+    q: "¿En cuánto tiempo lo veo funcionando?",
+    a: "En la primera conversación, de 30 minutos, ya ve algo parecido funcionando. En dos semanas lo tiene andando en una bodega, una obra o un área de la planta.",
   },
   {
-    q: "¿Necesito tener conocimientos técnicos para trabajar con ustedes?",
-    a: "No. Hablamos de resultados, no de tecnología. Usted nos cuenta qué tarea le está consumiendo tiempo y nosotros proponemos cómo resolverla; el detalle técnico queda de nuestro lado y su equipo recibe capacitación para operar lo que se entregue.",
+    q: "¿Y si no me sirve?",
+    a: "Su gente lo usa 30 días y hasta ahí usted solo ha pagado la implementación. Si no le sirvió, no paga la mensualidad y se lleva sus datos.",
   },
   {
-    q: "¿Mis datos y los de mis clientes están seguros?",
-    a: "Sí. Cuando se manejan datos sujetos a reserva profesional —derecho, salud, finanzas— trabajamos con modelos privados de inteligencia artificial alojados en infraestructura propia, de modo que la información nunca sale de su organización.",
+    q: "¿Qué pasa con mi información?",
+    a: "Firmamos confidencialidad antes de ver el primer plano. Cada empresa tiene su propia base de datos, separada de las demás. Si lo prefiere, lo instalamos en su servidor.",
+  },
+  {
+    q: "¿Mi gente tiene que saber de tecnología?",
+    a: "No. En la bodega se usa con el celular: se lee la placa, se firma y se toma una foto. La capacitación está incluida en la implementación.",
+  },
+  {
+    q: "¿Se conecta con los programas que ya tengo?",
+    a: "Depende del programa. Cuéntenos cuál usa y en la primera conversación le decimos si se puede y cómo.",
   },
   {
     q: "¿Trabajan con empresas fuera de Cartagena?",
-    a: "Sí. Estamos en Cartagena y atendemos proyectos en Sincelejo, Barranquilla, Medellín y el resto del país, además de proyectos en Latinoamérica. Las conversaciones y las entregas se hacen de forma remota sin ningún problema.",
-  },
-  {
-    q: "¿Qué pasa si ya tengo un sistema funcionando?",
-    a: "Se conecta con lo que ya usa en vez de reemplazarlo. Buena parte de nuestro trabajo es justamente unir programas que hoy no se hablan, para que nadie tenga que digitar la misma información dos veces.",
+    a: "Sí. Estamos en Cartagena y trabajamos con empresas de todo el país. Las conversaciones también se hacen a distancia.",
   },
   {
     q: "¿La primera conversación tiene costo?",
-    a: "No. Son 30 minutos sin costo y sin compromiso. Escuchamos cómo funciona su operación hoy y le decimos con franqueza si hay algo que valga la pena resolver; si no lo hay, se lo decimos.",
+    a: "No. Son 30 minutos, sin costo y sin compromiso.",
   },
 ];
 

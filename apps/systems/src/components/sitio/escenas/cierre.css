@@ -1,21 +1,21 @@
 /* 5:40 p. m. — la salida del turno, con el sol cayendo sobre la pared */
 
 .sitio .cierre {
-  position: relative;
+  --fondo: #150c08;
+  --letras: #fff3e4;
+}
+
+.sitio .cierre .etapa__cuerpo {
   display: grid;
   align-items: center;
   justify-items: end;
-  min-height: max(100svh, 640px);
-  overflow: clip;
-  background: #150c08;
-  color: #fff3e4;
+  min-height: 640px;
 }
 
 .sitio .cierre__foto {
   position: absolute;
   inset: 0;
   overflow: clip;
-  view-timeline: --cierre block;
 }
 
 .sitio .cierre__foto img {
@@ -32,7 +32,9 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(21 12 8 / 0) 38%, rgb(21 12 8 / 0.8) 62%, rgb(21 12 8 / 0.88));
+  background:
+    linear-gradient(180deg, rgb(21 12 8 / 0.5), rgb(21 12 8 / 0) 24%),
+    linear-gradient(90deg, rgb(21 12 8 / 0) 34%, rgb(21 12 8 / 0.82) 56%, rgb(21 12 8 / 0.9));
 }
 
 .sitio .cierre__sombra {
@@ -41,73 +43,156 @@
 
 .sitio .cierre__texto {
   position: relative;
-  width: min(46vw, 860px);
-  padding: clamp(72px, 12svh, 140px) var(--margen) clamp(72px, 12svh, 140px) 0;
+  width: min(50vw, 900px);
+  padding: 72px var(--margen) 72px 0;
 }
 
-.sitio .cierre__texto p {
-  max-width: 34em;
-  margin: clamp(20px, 2.2vw, 36px) 0 clamp(26px, 2.8vw, 44px);
-  font-size: clamp(1.0625rem, 1.3vw, 1.35rem);
+.sitio .cierre__texto h2 {
+  font-size: clamp(2rem, 4.2vw, 4.6rem);
+}
+
+.sitio .cierre__campo {
+  margin-top: clamp(20px, 2.2vw, 36px);
+}
+
+.sitio .cierre__campo textarea {
+  display: block;
+  width: 100%;
+  min-height: 3.6em;
+  padding: 0.7em 0.8em;
+  border: 0;
+  border-bottom: 3px solid var(--sol);
+  border-radius: 4px 4px 0 0;
+  background: rgb(255 243 228 / 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: 1.25em;
+  font-weight: 520;
+  line-height: 1.3;
+  resize: none;
+}
+
+.sitio .cierre__campo textarea::placeholder {
+  color: #e9d3bd;
+  opacity: 1;
+}
+
+.sitio .cierre__campo textarea:focus {
+  outline: 3px solid var(--sol);
+  outline-offset: 2px;
+  background: rgb(255 243 228 / 0.2);
+}
+
+.sitio .cierre__campo p {
+  max-width: 32em;
+  margin-top: 1.1em;
+}
+
+.sitio .cierre__campo .acciones {
+  margin-top: 1.3em;
+}
+
+.sitio[data-guia="si"] .cierre .etapa__cuerpo {
+  min-height: 0;
+  padding: var(--cab) 0 var(--guia);
+}
+
+.sitio[data-guia="si"] .cierre__texto {
+  width: calc(var(--margen) + min(46vw, var(--u) * 58));
+  padding-block: 0;
+  font-size: calc(var(--cuerpo) * 1.08);
   line-height: 1.5;
 }
 
-/* La sombra sube por la pared como sube al ponerse el sol. */
-@supports (animation-timeline: view()) {
-  .sitio[data-movimiento="si"] .cierre__sombra {
-    display: block;
-    position: absolute;
-    inset: 0;
-    height: 190%;
-    background: linear-gradient(180deg, rgb(16 9 14 / 0), rgb(16 9 14 / 0.82) 26%, rgb(16 9 14 / 0.94));
-    will-change: transform;
-    animation-name: anochecer;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: --cierre;
-    animation-range: cover 44% cover 84%;
-  }
+.sitio[data-guia="si"] .cierre__texto h2 {
+  font-size: calc(var(--u) * 4.5);
+}
 
-  @keyframes anochecer {
-    from {
-      transform: translate3d(0, 54%, 0);
-    }
-    to {
-      transform: translate3d(0, -26%, 0);
-    }
-  }
+.sitio[data-guia="si"] .cierre__campo {
+  margin-top: calc(var(--u) * 2);
+}
+
+/* La sombra sube por la pared como sube al ponerse el sol. */
+.sitio[data-guia="si"] .cierre__sombra {
+  display: block;
+  position: absolute;
+  inset: 0;
+  height: 190%;
+  background: linear-gradient(180deg, rgb(16 9 14 / 0), rgb(16 9 14 / 0.6) 26%, rgb(16 9 14 / 0.72));
+  transform: translate3d(0, 54%, 0);
+}
+
+.sitio[data-guia="si"] .cierre[data-paso] .cierre__sombra {
+  transform: translate3d(0, 20%, 0);
+  transition: transform 7s 0.6s cubic-bezier(0.3, 0, 0.6, 1);
 }
 
 @media (max-width: 900px), (max-aspect-ratio: 11/10) {
-  .sitio .cierre {
-    display: block;
+  .sitio .cierre .etapa__cuerpo {
+    align-items: end;
     min-height: 0;
-    background: #1b110c;
-  }
-
-  .sitio .cierre__texto {
-    width: auto;
-    padding: 56px var(--margen) 8px;
+    padding-top: 92vw;
   }
 
   .sitio .cierre__foto {
-    position: relative;
-    inset: auto;
+    inset: 0 0 auto;
     height: 118vw;
   }
 
-  .sitio .cierre {
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-
   .sitio .cierre__foto img {
-    width: 178vw;
     left: -8vw;
+    width: 178vw;
   }
 
   .sitio .cierre__foto::after {
-    background: linear-gradient(180deg, #1b110c, rgb(27 17 12 / 0) 26%);
+    background: linear-gradient(180deg, rgb(21 12 8 / 0) 58%, #150c08);
+  }
+
+  .sitio .cierre__texto {
+    width: 100%;
+    padding: 0 var(--margen) 56px;
+  }
+
+  .sitio .cierre__texto h2 {
+    font-size: clamp(1.9rem, 8.4vw, 3.6rem);
+  }
+
+  .sitio[data-guia="si"] .cierre .etapa__cuerpo {
+    padding: 0 0 calc(var(--guia) + var(--u) * 1.8);
+  }
+
+  /* La persona camina por la parte de arriba; abajo, la noche deja leer. */
+  .sitio[data-guia="si"] .cierre__foto {
+    height: 50svh;
+  }
+
+  .sitio[data-guia="si"] .cierre__foto img {
+    --h: 66svh;
+    top: calc(var(--h) * -0.27);
+    bottom: auto;
+    left: calc(50vw - var(--h) * 1.5 * 0.33);
+    width: calc(var(--h) * 1.5);
+  }
+
+  .sitio[data-guia="si"] .cierre__foto::after {
+    background: linear-gradient(180deg, rgb(21 12 8 / 0.5), rgb(21 12 8 / 0) 20%, rgb(21 12 8 / 0) 46%, rgb(21 12 8 / 0.9) 80%, #150c08);
+  }
+
+  .sitio[data-guia="si"] .cierre__texto {
+    width: 100%;
+    font-size: var(--cuerpo);
+  }
+
+  .sitio[data-guia="si"] .cierre__texto h2 {
+    font-size: calc(var(--u) * 3.5);
+  }
+
+  .sitio[data-guia="si"] .cierre__campo {
+    margin-top: calc(var(--u) * 1.4);
+  }
+
+  .sitio[data-guia="si"] .cierre__campo p,
+  .sitio[data-guia="si"] .cierre__campo .acciones {
+    margin-top: calc(var(--u) * 1.3);
   }
 }

@@ -1,44 +1,42 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SERVICES, CONTACT, FAQ } from "@/content/services";
+import { SERVICES, CONTACT, FAQ, MAIN_ACTION } from "@/content/services";
 import { PORTAFOLIO } from "@/content/portafolio";
 import { Puertas } from "@/components/sitio/servicios/Puertas";
 import { Servicio } from "@/components/sitio/servicios/Servicio";
-import { Paquetes } from "@/components/sitio/servicios/Paquetes";
+import { Precios } from "@/components/sitio/servicios/Precios";
 import { Glosario, Preguntas, Proceso } from "@/components/sitio/servicios/Apoyo";
 import "@/components/sitio/servicios/servicios.css";
 
 export const metadata: Metadata = {
   title: "Servicios",
   description:
-    "Servicios para que su organización deje de perder horas en trabajo manual: diagnóstico, automatización, atención automática de clientes 24 horas, programas a la medida, información para decidir, presencia digital y cumplimiento normativo.",
+    "Control de herramientas y equipos, taller de informes con inteligencia artificial, la planta en una pantalla, avance de obras y programas a la medida. Qué incluye cada uno y cuánto vale.",
   keywords: [
-    "automatización de tareas repetitivas",
-    "asistente de whatsapp para empresas",
-    "software a la medida colombia",
-    "consultoría en inteligencia artificial",
-    "tableros de control empresariales",
-    "reportes a entidades de control",
-    "digitalización de operaciones",
+    "control de herramientas y equipos",
+    "inventario de herramientas para contratistas",
+    "gemelo digital de planta",
+    "seguimiento de avance de obra",
+    "software a la medida Colombia",
+    "taller de inteligencia artificial para empresas",
   ],
-  alternates: { canonical: '/servicios' },
+  alternates: { canonical: "/servicios" },
 };
 
 const serviceCatalogSchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Portafolio de servicios Voltac Systems 2026",
-  description:
-    "Servicios de tecnología orientados a reducir trabajo manual, atender clientes de forma automática y cumplir requisitos normativos a tiempo.",
+  name: "Servicios de Voltac Systems",
+  description: "Software para plantas, obras y bodegas.",
   itemListElement: SERVICES.map((svc, i) => ({
     "@type": "ListItem",
     position: i + 1,
     item: {
       "@type": "Service",
       name: svc.title,
-      description: svc.description,
+      description: `${svc.question} ${svc.answer} ${svc.description}`,
       url: `${CONTACT.site}/servicios#${svc.slug}`,
-      areaServed: ["Colombia", "Latinoamérica"],
+      areaServed: "Colombia",
       provider: { "@type": "Organization", name: "Voltac Systems" },
     },
   })),
@@ -86,12 +84,8 @@ export default function ServiciosPage() {
 
       <section className="portada" data-abre="claro">
         <div className="portada__texto">
-          <h1>Servicios con un mismo objetivo.</h1>
-          <p>
-            Cada servicio resuelve un problema concreto. Se contratan por separado o combinados,
-            según lo que hoy más le esté costando. Si no sabe por dónde empezar, se empieza por el
-            primero.
-          </p>
+          <h1>Cada servicio responde una pregunta.</h1>
+          <p>Escoja la que más le toca hacer. Ahí están la respuesta, lo que incluye y cuánto vale.</p>
         </div>
         <Puertas />
       </section>
@@ -100,22 +94,21 @@ export default function ServiciosPage() {
         <Servicio key={entrada.clave} {...entrada} />
       ))}
 
-      <Paquetes />
+      <Precios />
       <Proceso />
       <Glosario />
       <Preguntas />
 
       <section className="invita" data-luego="">
-        <h2>¿Su caso no aparece en la lista?</h2>
+        <h2>¿Su pregunta no está aquí?</h2>
         <div className="invita__resto">
           <p>
-            Cuéntenos qué tarea le está consumiendo más tiempo. Le decimos con franqueza si tiene
-            solución, cuál sería y en cuánto tiempo se vería el resultado. Son 30 minutos, sin costo
-            y sin compromiso.
+            Cuéntenosla. En 30 minutos ve algo parecido funcionando y sale con un precio y una fecha. Sin
+            costo y sin compromiso.
           </p>
           <div>
             <Link href="/cotizar" className="boton">
-              Agendar conversación
+              {MAIN_ACTION}
             </Link>
             <p className="invita__datos">
               <a href={`mailto:${CONTACT.email}`} className="enlace">

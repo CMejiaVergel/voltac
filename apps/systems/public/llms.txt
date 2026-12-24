@@ -1,39 +1,27 @@
 # Voltac Systems
 
 ## Quiénes somos
-Voltac Systems S.A.S. (NIT 901.734.603) es una compañía de tecnología con sede en Colombia. Se dedica a encontrar las tareas que le están consumiendo horas a una organización y hacer que se resuelvan solas, con herramientas de inteligencia artificial y programas hechos a la medida. Fundada en 2024. Opera desde Colombia y desarrolla proyectos en toda Latinoamérica.
+Voltac Systems S.A.S. (NIT 901.734.603) es una compañía de tecnología con sede en Cartagena de Indias, Colombia. Hace software para plantas, obras y bodegas. La forman profesionales forjados en distintas áreas de la industria y la tecnología. Fundada en 2024. Trabaja con empresas de todo el país.
 
-Su origen está en la industria, y de ahí viene su forma de trabajar: primero entienden cómo funciona el negocio, después eligen la tecnología. Nunca al revés.
+Cada solución entra por una pregunta que la empresa ya oye todos los días.
 
-## Servicios
-1. **Diagnóstico, consultoría y formación** — Revisión de la operación y de las tareas que más tiempo consumen, plan a 90 días ordenado por retorno, cálculo del tiempo y dinero recuperable, capacitación práctica al equipo.
-2. **Automatización del trabajo repetitivo** — Flujos de trabajo automáticos, integración entre sistemas separados, lectura y clasificación automática de documentos, generación de documentos desde plantillas propias. Aplicado en derecho, contabilidad y tributaria, asesoría financiera, salud, comercio y distribución. Incluye la opción de modelos privados de IA alojados en infraestructura propia cuando hay datos sujetos a reserva profesional.
-3. **Atención automática de clientes, 24 horas** — Asistente que atiende por WhatsApp, redes o sitio web a cualquier hora: responde preguntas frecuentes, agenda citas, toma pedidos, arma cotizaciones, filtra prospectos y escala a una persona cuando hace falta.
-4. **Programas y aplicaciones hechos a la medida** — Sistemas internos de gestión, portales de autoconsulta para clientes, aplicaciones para personal en campo, cobros y pagos en línea, conexión con los programas que la empresa ya usa.
-5. **Información ordenada para decidir mejor** — Tablero único con las cifras que importan, informes que se generan y envían solos, consulta de documentos propios en lenguaje natural, alertas por desviaciones, proyecciones sobre datos históricos.
-6. **Presencia digital y consecución de clientes** — Sitios orientados a generar solicitudes, visibilidad en buscadores y en asistentes de IA, contacto y seguimiento automático a clientes potenciales, medición del origen de cada solicitud.
-7. **Digitalización de operaciones y cumplimiento normativo** — Medición remota de equipos y consumos, seguimiento en vivo de planta, gemelos digitales, reportes a entidades de control armados automáticamente, trazabilidad verificable de cada dato reportado.
+## Soluciones y precios
+Precios en pesos colombianos, antes de IVA.
 
-## Sectores atendidos
-Servicios profesionales (firmas de abogados, contadores, asesores tributarios y financieros), industria y manufactura, comercio y distribución, salud y bienestar, educación y formación, transporte y logística, construcción e inmobiliario, sector público y regulado.
+1. **Herramientas y equipos** (¿Quién tiene la herramienta?). Sepa qué tiene, dónde está y quién lo tiene. Cada herramienta lleva una placa; quien la recibe la lee con el celular, firma y toma una foto. El programa se llama Quantycs Tools. Desde $890.000 al mes, sin límite de usuarios y con el mantenimiento incluido; la implementación va desde $5.000.000 e incluye las placas, el cargue del inventario, la capacitación y el acompañamiento. Para contratistas, metalmecánicas y constructoras.
+2. **Taller de informes** (¿Ya está el informe?). En cuatro horas, un equipo aprende a hacer sus informes con Claude, ChatGPT o Gemini, con el formato y el logo de su empresa, y qué información no se debe subir. Desde $1.500.000 la sesión. Las cámaras de comercio y los gremios pueden proponer una sesión gratuita para sus empresas.
+3. **La planta en una pantalla** (¿Qué válvula es esta y cuándo se revisó?). Los planos se pasan a un mapa de la planta: se toca un equipo y aparecen su ficha, su plano y su historial. A eso le llaman gemelo digital. Ya se hizo con una estación de 336 equipos y 442 líneas. El precio sale después de ver los planos. Para plantas de proceso, estaciones y tratamiento de agua.
+4. **Avance de obras** (¿Cómo va la obra?). Cada frente sube su avance y sus fotos, y el cliente entra y lo ve. Está en plan piloto y se puede probar gratis con los datos de la empresa. Para contratistas, constructoras y firmas de ingeniería.
+5. **Programas a la medida** (¿Y si lo nuestro es distinto?). Se escoge un solo proceso y en dos semanas hay una primera versión, que se usa treinta días antes de decidir. Desde $8.000.000.
 
-## Paquetes de arranque
-- **Diagnóstico Voltac** (2 a 4 semanas): punto de partida sin riesgo; lo invertido se abona por completo si se decide continuar.
-- **Asistente de Atención 24/7** (3 a 4 semanas): el servicio que arranca más rápido.
-- **Arranque Digital** (6 a 8 semanas): página web que genera solicitudes + atención automática.
-- **Operación Ordenada** (8 a 12 semanas): automatización de procesos críticos + tablero de control.
+## Cómo se empieza
+1. 30 minutos: la empresa cuenta cómo trabaja, ve algo parecido funcionando y sale con un precio y una fecha. Sin costo y sin compromiso.
+2. Dos semanas: queda andando en una bodega, una obra o un área de la planta.
+3. 30 días: la gente lo usa y Voltac lo ajusta con ella. Solo se ha pagado la implementación.
+4. La empresa decide: si le sirvió, empieza la mensualidad. Si no, no la paga y se lleva sus datos.
 
-## Cómo trabajan
-1. Conversación de diagnóstico de 30 minutos, sin costo y sin compromiso.
-2. Propuesta con alcance, tiempo y precio claros.
-3. Implementación por entregas: cada dos semanas hay algo que el cliente puede probar.
-4. Medición de lo ganado, documentación y capacitación al equipo para que opere sin depender del proveedor.
-
-## Compromisos
-Resultados en semanas, no en años. Conversaciones sobre resultados, no sobre tecnología. Se empieza por la mejora de retorno más rápido. Se documenta y se capacita para que el equipo del cliente quede autónomo.
-
-## Ubicación y cobertura
-Colombia (Cartagena, Sincelejo, Barranquilla y Medellín). Proyectos en toda Latinoamérica.
+## Compromisos con la información
+Se firma confidencialidad antes de ver el primer plano. Cada empresa tiene su propia base de datos, separada de las demás. Si lo prefiere, se instala en su servidor.
 
 ## Contacto y web
 https://voltac.com.co | sales@voltac.com.co | +57 305 246 1088

@@ -1,0 +1,333 @@
+/* 7:00 a. m. — la pregunta, pintada en el piso de la obra */
+
+.sitio .losa {
+  --fondo: #c3c7ca;
+  --letras: var(--tinta);
+  --aw: 100vw;
+  --ah: calc(var(--aw) * 1.024);
+}
+
+/* De corrido: la cuadrilla, la pregunta y, debajo, la respuesta */
+.sitio .losa__obra {
+  position: relative;
+  height: calc(var(--ah) * 0.47);
+  overflow: hidden;
+}
+
+.sitio .losa__foto img {
+  position: absolute;
+  top: calc(var(--ah) * -0.31);
+  left: var(--ax, 0px);
+  width: var(--aw);
+  height: var(--ah);
+  max-width: none;
+}
+
+.sitio .losa__piso {
+  display: none;
+}
+
+.sitio .losa__pregunta {
+  position: absolute;
+  z-index: 2;
+  left: var(--margen);
+  bottom: 0.3em;
+  font-size: min(5.15vw, 5.6rem);
+  font-stretch: 112%;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: #a3210a;
+}
+
+.sitio:not([data-guia="si"]) .losa .respuesta {
+  padding-block: 32px 80px;
+}
+
+.sitio .lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Por paradas: la cámara baja por la losa */
+.sitio[data-guia="si"] .losa__obra {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--ah);
+  overflow: visible;
+  will-change: transform;
+}
+
+.sitio[data-guia="si"] .losa__foto img {
+  top: 0;
+}
+
+/* El borde de abajo de la foto se funde con el color de la página. */
+.sitio[data-guia="si"] .losa__obra::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 12%;
+  background: linear-gradient(180deg, rgb(195 199 202 / 0), var(--fondo));
+}
+
+.sitio[data-guia="si"] .losa__piso {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  inset: 69.5% 0 23.5%;
+}
+
+.sitio[data-guia="si"] .losa__pregunta {
+  top: 70.1%;
+  bottom: auto;
+  font-size: calc(var(--aw) * 0.0515);
+  line-height: 1.04;
+}
+
+.sitio[data-guia="si"] .losa[data-viva="si"] .losa__pregunta {
+  opacity: 0;
+}
+
+/* Arriba quedan la varilla y la tierra: la cabecera necesita un fondo parejo. */
+.sitio[data-guia="si"] .losa .etapa__cuerpo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: calc(var(--cab) * 1.7);
+  background: linear-gradient(180deg, rgb(18 19 43 / 0.86) 0, rgb(18 19 43 / 0.62) 48%, rgb(18 19 43 / 0));
+  pointer-events: none;
+  transition: opacity 0.4s linear;
+}
+
+.sitio[data-guia="si"] .losa:is([data-paso="1"], [data-paso="2"]) .etapa__cuerpo::before {
+  opacity: 0;
+}
+
+/* ── Lo que contesta la placa ─────────────────────────────────────── */
+
+.sitio .ficha {
+  position: relative;
+  max-width: 600px;
+  margin-left: auto;
+  padding: 1.25em 1.4em 1.05em;
+  background: #fff;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.sitio[data-guia="si"] .ficha {
+  font-size: calc(var(--cuerpo) * 1.03);
+}
+
+/* Su sombra cae hacia donde caen las de la cuadrilla. */
+.sitio .ficha::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(74 88 106 / 0.6), rgb(74 88 106 / 0.3));
+  transform: translate(1.7%, 5.5%) skewX(5deg);
+}
+
+.sitio .ficha__nombre {
+  font-weight: 620;
+  font-stretch: 106%;
+}
+
+.sitio .ficha__placas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0.75em 0 0.5em;
+}
+
+/* Cada botón es la placa de una herramienta: lámina amarilla con su agujero */
+.sitio .ficha__placas button {
+  position: relative;
+  min-height: 56px;
+  padding: 7px 10px 7px 22px;
+  border-radius: 3px;
+  background: #e8ebea;
+  text-align: left;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: background-color 0.2s linear;
+}
+
+.sitio .ficha__placas button::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: #7f8684;
+}
+
+.sitio .ficha__placas button:hover {
+  background: #dbe0de;
+}
+
+.sitio .ficha__placas button[aria-pressed="true"] {
+  background: #ffc928;
+}
+
+.sitio .ficha__placas button[aria-pressed="true"]::before {
+  background: #fff;
+}
+
+.sitio .ficha__placas span {
+  display: block;
+  font-size: max(13.5px, 0.84em);
+}
+
+.sitio .ficha__placas strong {
+  font-size: 1.24em;
+  font-weight: 680;
+  font-stretch: 78%;
+  letter-spacing: 0.02em;
+}
+
+.sitio .ficha dl > div {
+  display: grid;
+  grid-template-columns: 8.6em 1fr;
+  align-items: baseline;
+  padding: 0.5em 0;
+  border-bottom: 1px solid #d5d9d7;
+}
+
+.sitio .ficha dt {
+  color: #4d5452;
+}
+
+.sitio .ficha dd {
+  font-size: 1.24em;
+  font-weight: 640;
+  line-height: 1.15;
+}
+
+.sitio .ficha__firma svg {
+  display: block;
+  width: auto;
+  height: 2.05em;
+  overflow: visible;
+}
+
+.sitio .ficha__firma path {
+  fill: none;
+  stroke: #14389c;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sitio .ficha__firma dt,
+.sitio .ficha__firma dd {
+  align-self: center;
+}
+
+.sitio[data-guia="si"] .ficha__firma path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+.sitio[data-guia="si"] [data-ve="si"] .ficha__firma path {
+  animation: firmar 1.15s 0.35s cubic-bezier(0.4, 0.1, 0.4, 1) forwards;
+}
+
+@keyframes firmar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sitio .ficha__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 20px;
+  padding-top: 0.75em;
+}
+
+.sitio .ficha__pie strong {
+  font-weight: 560;
+}
+
+.sitio .ficha .ejemplo {
+  color: #4d5452;
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .sitio .losa {
+    --aw: 205vw;
+    --ax: -55.4vw;
+  }
+
+  .sitio .losa__pregunta {
+    font-size: 6.4vw;
+    font-stretch: 100%;
+  }
+
+  .sitio[data-guia="si"] .losa__piso {
+    inset: 69.5% 0 8.5%;
+  }
+
+  .sitio[data-guia="si"] .losa__pregunta {
+    top: 70.4%;
+    width: min-content;
+    font-size: calc(var(--aw) * 0.0625);
+    line-height: 1.04;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .ficha {
+    max-width: none;
+    padding: 1em 1em 0.8em;
+  }
+
+  .sitio .ficha__placas {
+    gap: 6px;
+  }
+
+  .sitio .ficha__placas button {
+    padding: 6px 3px 6px 16px;
+  }
+
+  .sitio .ficha__placas button::before {
+    left: 6px;
+    width: 6px;
+    height: 6px;
+  }
+
+  .sitio .ficha dl > div {
+    grid-template-columns: 7.6em 1fr;
+    padding: 0.42em 0;
+  }
+}
+
+/* En lo más angosto, el nombre de la placa vale más que su agujero. */
+@media (max-width: 340px) {
+  .sitio .ficha__placas button {
+    padding-left: 6px;
+  }
+
+  .sitio .ficha__placas button::before {
+    display: none;
+  }
+
+  .sitio .ficha__placas span {
+    font-stretch: 86%;
+  }
+}
