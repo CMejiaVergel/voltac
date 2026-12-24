@@ -1,6 +1,7 @@
-import { correrAgente } from "./agente.mjs";
+import { correrAgente, insistir } from "./agente.mjs";
 import { leerCalendarios } from "./calendario.mjs";
 import { crearCerebro } from "./cerebro.mjs";
+import { leerCuota, preguntar } from "./claude.mjs";
 import { config } from "./config.mjs";
 import { asistir } from "./llamada.mjs";
 
@@ -15,7 +16,8 @@ if (!config.ics.length) console.log("Sin calendario: solo entrará a las reunion
    Se le dan unos segundos y se sale; al volver, la reunión se retoma donde iba. */
 for (const s of ["SIGTERM", "SIGINT"]) process.once(s, () => setTimeout(() => process.exit(0), 4000));
 
-correrAgente({ asistir, cerebro: crearCerebro(), leerCalendarios: config.ics.length ? leerCalendarios : null }).catch((e) => {
+const cerebro = crearCerebro(preguntar, (g) => void insistir("consumo", g, 4).catch(() => {}));
+correrAgente({ asistir, cerebro, leerCuota, leerCalendarios: config.ics.length ? leerCalendarios : null }).catch((e) => {
   console.error(e.message);
   process.exit(1);
 });

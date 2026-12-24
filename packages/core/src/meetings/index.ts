@@ -8,6 +8,7 @@ import {
   type Acta,
   type Analisis,
   type Compromiso,
+  type Consumo,
   type EstadoAgente,
   type EstadoReunion,
   type Mensaje,
@@ -182,7 +183,7 @@ export async function borrarReunion(id: number): Promise<void> {
   const db = await getDB();
   const f = await db.get(`SELECT origen FROM reu.reuniones WHERE id = ?`, [id]);
   if (!f) return;
-  for (const t of ["segmentos", "recomendaciones", "mensajes"]) {
+  for (const t of ["segmentos", "recomendaciones", "mensajes", "consumo", "cuota"]) {
     await db.run(`DELETE FROM reu.${t} WHERE reunion_id = ?`, [id]);
   }
   const conCita = await db.all(
@@ -205,7 +206,7 @@ export async function borrarReunion(id: number): Promise<void> {
 /** Todo lo nuevo desde una revisión. Es lo que la sala en vivo pide cada dos segundos. */
 export async function novedades(id: number, desdeRev: number, desdeRec: number) {
   const db = await getDB();
-  const [segmentos, recomendaciones, mensajes, compromisos] = await Promise.all([
+  const [segmentos, recomendaciones, mensajes, compromisos, porTipo, lecturas] = await Promise.all([
     db.all<Segmento[]>(
       `SELECT id, rev, hablante, texto, segundo FROM reu.segmentos
        WHERE reunion_id = ? AND rev > ? ORDER BY id`,
@@ -218,8 +219,16 @@ export async function novedades(id: number, desdeRev: number, desdeRec: number) 
     ),
     db.all(`SELECT id, pregunta, respuesta, error FROM reu.mensajes WHERE reunion_id = ? ORDER BY id`, [id]),
     db.all(`SELECT * FROM reu.compromisos WHERE reunion_id = ? ORDER BY fecha IS NULL, fecha, id`, [id]),
+    db.all(
+      `SELECT tipo, COUNT(*) AS consultas, SUM(entrada) AS entrada, SUM(salida) AS salida
+       FROM reu.consumo WHERE reunion_id = ? GROUP BY tipo ORDER BY tipo = 'acta', tipo = 'chat'`,
+      [id],
+    ),
+    db.all(`SELECT * FROM reu.cuota WHERE reunion_id = ? ORDER BY id`, [id]),
   ]);
+  const consumo: Consumo = { porTipo, antes: lecturas[0] ?? null, despues: lecturas.length > 1 ? lecturas[lecturas.length - 1] : null };
   return {
+    consumo,
     segmentos,
     recomendaciones,
     mensajes: mensajes.map((m: any): Mensaje => ({ ...m, error: Boolean(m.error) })),
@@ -377,7 +386,9 @@ export async function estadoAgente(): Promise<EstadoAgente> {
     `SELECT visto_en, claude, calendario, (julianday('now') - julianday(visto_en)) * 86400 AS hace
      FROM reu.agente WHERE id = 1`,
   );
+  const cuota = await db.get(`SELECT * FROM reu.cuota ORDER BY id DESC LIMIT 1`);
   return {
+    cuota: cuota ?? null,
     configurado: Boolean(f),
     conectado: Boolean(f?.visto_en) && f.hace < 20,
     visto_en: f?.visto_en ?? null,
@@ -460,7 +471,7 @@ async function guardarEstado(d: any) {
     `UPDATE reu.reuniones SET estado = ?, detalle_estado = ?,
        orden = CASE WHEN orden = 'entrar' THEN NULL ELSE orden END,
        iniciada_en = CASE WHEN ? = 'en_curso' THEN COALESCE(iniciada_en, ?) ELSE iniciada_en END,
-       terminada_en = CASE WHEN ? = 'procesando' THEN ? ELSE terminada_en END
+       terminada_en = CASE ? WHEN 'procesando' THEN COALESCE(terminada_en, ?) WHEN 'en_curso' THEN NULL ELSE terminada_en END
      WHERE id = ?`,
     [estado, d.detalle ? String(d.detalle).slice(0, 300) : null, estado, horaColombia(), estado, horaColombia(), d.id],
   );
@@ -503,6 +514,29 @@ async function guardarAnalisis(d: any) {
       [d.id, String(r.tipo), String(r.titulo).slice(0, 160), String(r.texto).slice(0, 1200), Math.floor(d.segundo || 0)],
     );
   }
+  return {};
+}
+
+async function guardarConsumo(d: any) {
+  if (!["vivo", "chat", "acta"].includes(d.tipo)) throw new Error("Tipo de consulta desconocido");
+  const db = await getDB();
+  const n = (v: unknown) => Math.max(0, Math.round(Number(v) || 0));
+  // El SELECT evita dejar filas sueltas si la reunión se borró mientras tanto.
+  await db.run(
+    `INSERT INTO reu.consumo (reunion_id, tipo, modelo, entrada, salida) SELECT id, ?, ?, ?, ? FROM reu.reuniones WHERE id = ?`,
+    [d.tipo, String(d.modelo ?? "").slice(0, 60), n(d.entrada), n(d.salida), d.id],
+  );
+  return {};
+}
+
+async function guardarCuota(d: any) {
+  const db = await getDB();
+  const n = (v: any) => (Number.isFinite(v?.usado) ? Math.round(v.usado) : null);
+  const t = (v: any) => (typeof v?.reinicia === "string" ? v.reinicia.slice(0, 60) : null);
+  await db.run(
+    `INSERT INTO reu.cuota (reunion_id, sesion, sesion_reinicia, semana, semana_reinicia, leida_en) VALUES (?, ?, ?, ?, ?, ?)`,
+    [Number(d.id) || null, n(d.sesion), t(d.sesion), n(d.semana), t(d.semana), horaColombia()],
+  );
   return {};
 }
 
@@ -628,6 +662,8 @@ export const ACCIONES_AGENTE: Record<string, (d: any) => Promise<object>> = {
   respuesta: guardarRespuesta,
   acta: guardarActa,
   calendario: guardarCalendario,
+  consumo: guardarConsumo,
+  cuota: guardarCuota,
   leer,
   listar,
 };

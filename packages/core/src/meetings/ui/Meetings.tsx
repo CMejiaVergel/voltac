@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Plug, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plug, Plus, LogOut } from "lucide-react";
 import { cn } from "../../utils";
 import { ACTIVOS, PLATAFORMA_ETIQUETA, plataformaDe, type Compromiso, type EstadoAgente, type Reunion } from "../tipos";
 import { Aviso, CAMPO, Estado, Modal, PRIMARIO, SECUNDARIO, pedir } from "./comun";
@@ -69,6 +69,13 @@ export default function MeetingsPage() {
     void cargar();
   };
 
+  const sacar = async (r: Reunion) => {
+    if (!window.confirm("El asistente saldrá de la llamada y hará el acta con lo que lleva. La reunión sigue para los demás.")) return;
+    const x = await pedir(`/api/meetings/${r.id}`, "POST", { accion: "salir" });
+    if (!x.success) setError(x.error);
+    void cargar();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -91,14 +98,12 @@ export default function MeetingsPage() {
       {error && <Aviso>{error}</Aviso>}
 
       {enCurso && (
-        <Link
-          href={`/admin/meetings/${enCurso.id}`}
-          className="flex flex-wrap items-center gap-3 rounded-xl border border-red-300 bg-red-50 px-5 py-4 hover:bg-red-100 transition-colors"
-        >
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-red-300 bg-red-50 px-5 py-4">
           <Estado estado={enCurso.estado} />
-          <span className="font-semibold">{enCurso.titulo}</span>
-          <span className="ml-auto text-sm font-semibold text-red-700">Abrir la sala</span>
-        </Link>
+          <span className="font-semibold mr-auto">{enCurso.titulo}</span>
+          <button className={SECUNDARIO} onClick={() => void sacar(enCurso)}><LogOut size={16} /> Sacar al asistente</button>
+          <Link href={`/admin/meetings/${enCurso.id}`} className={PRIMARIO}>Abrir la sala</Link>
+        </div>
       )}
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_22rem] gap-6 items-start">
@@ -219,11 +224,24 @@ function EstadoDelAgente({ agente }: { agente: EstadoAgente | null }) {
         {agente.conectado
           ? `Asistente conectado. Calendario: ${agente.calendario ?? "sin datos"}.`
           : agente.configurado
-            ? "Asistente apagado. Ábrelo en tu PC para que entre a las reuniones."
+            ? "El asistente no está conectado: no entrará a las reuniones hasta que vuelva."
             : "Todavía no hay asistente conectado."}
       </p>
+      <CuotaClaude cuota={agente.cuota} />
       {agente.conectado && problema && <p className="text-destructive mt-1">{problema}</p>}
     </div>
+  );
+}
+
+function CuotaClaude({ cuota: c }: { cuota: EstadoAgente["cuota"] }) {
+  if (!c) return null;
+  const parte = (n: number | null, de: string, r: string | null) => (n === null ? null : `${n} % ${de}${r ? ` (se reinicia: ${r})` : ""}`);
+  const partes = [parte(c.sesion, "de las 5 horas", c.sesion_reinicia), parte(c.semana, "de la semana", c.semana_reinicia)].filter(Boolean);
+  const alto = Math.max(c.sesion ?? 0, c.semana ?? 0) >= 80;
+  return (
+    <p className={cn("mt-1", alto ? "text-destructive font-medium" : "text-muted-foreground")}>
+      Uso de tu plan de Claude: {partes.join(" · ")}. Leído {c.leida_en.replace("T", " ")}.
+    </p>
   );
 }
 

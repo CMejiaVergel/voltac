@@ -92,6 +92,8 @@ const meet = {
     /* Los recuadros de vídeo y la lista de quienes están dentro. No basta con
        [data-participant-id]: también lo lleva quien espera a que lo admitan. */
     personas: '[data-tile-media-id], [role="region"][aria-label^="Colaboradores"] [data-participant-id], [role="region"][aria-label^="Contributors"] [data-participant-id]',
+    // El número de arriba a la derecha. Cuenta a todos, también a quien no cabe en pantalla.
+    total: '[aria-label^="Notificaciones y acciones de la función de llamadas"] *, [aria-label^="Call feature notifications"] *',
   },
 };
 
@@ -197,5 +199,8 @@ export function leerPagina(sel) {
   const personas = [...document.querySelectorAll(sel.personas)]
     .map((e) => (e.getAttribute("aria-label") || texto(e.querySelector(".notranslate:not(i, .google-symbols)")) || texto(e)).split("\n")[0].trim())
     .filter((n) => n && n.length < 80);
-  return { bloques, personas: [...new Set(personas)], conZona: Boolean(document.querySelector(sel.zona)) };
+  const numeros = sel.total
+    ? [...document.querySelectorAll(sel.total)].filter((e) => !e.children.length && /^\d+$/.test(e.textContent.trim())).map((e) => Number(e.textContent))
+    : [];
+  return { bloques, personas: [...new Set(personas)], total: numeros.length ? Math.max(...numeros) : null, conZona: Boolean(document.querySelector(sel.zona)) };
 }

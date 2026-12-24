@@ -137,7 +137,23 @@ export interface Acta {
   transcripcion_resumida: string;
 }
 
+/** Porcentajes del plan de Claude. Son de toda la cuenta, no solo de las reuniones. */
+export interface Cuota {
+  sesion: number | null;
+  sesion_reinicia: string | null;
+  semana: number | null;
+  semana_reinicia: string | null;
+  leida_en: string;
+}
+
+export interface Consumo {
+  porTipo: { tipo: "vivo" | "chat" | "acta"; consultas: number; entrada: number; salida: number }[];
+  antes: Cuota | null;
+  despues: Cuota | null;
+}
+
 export interface EstadoAgente {
+  cuota: Cuota | null;
   conectado: boolean;
   configurado: boolean;
   visto_en: string | null;

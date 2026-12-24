@@ -5,7 +5,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toLocaleTimeString("es-CO"), ...a);
 
 /** Repite una llamada al panel que no se puede perder. Un corte de red no puede costar un acta. */
-async function insistir(accion, datos, veces = 20) {
+export async function insistir(accion, datos, veces = 20) {
   for (let i = 1; ; i++) {
     try {
       return await panel(accion, datos);
@@ -18,8 +18,8 @@ async function insistir(accion, datos, veces = 20) {
 
 /** Una reunión en marcha: transcripción por un lado, análisis por el otro. */
 class Sesion {
-  constructor(reunion, { asistir, cerebro, avisoClaude }) {
-    Object.assign(this, { reunion, asistir, cerebro, avisoClaude });
+  constructor(reunion, { asistir, cerebro, avisoClaude, medir }) {
+    Object.assign(this, { reunion, asistir, cerebro, avisoClaude, medir });
     this.cancelada = false;
     this.pendientes = new Map();
     this.segmentos = new Map();
@@ -146,6 +146,7 @@ class Sesion {
           recomendaciones: r.recomendaciones,
           segundo: this.segundo(),
         }, 4);
+        void this.medir(this.reunion.id, 5 * 60_000);
       } catch (e) {
         castigo = Math.min(600, castigo * 2 + 60);
         this.avisoClaude(e.message);
@@ -159,7 +160,7 @@ class Sesion {
  * Bucle principal. `soloId` limita todo a una reunión (lo usa la simulación).
  * Termina solo si `hasta` lo pide.
  */
-export async function correrAgente({ asistir, cerebro, leerCalendarios = null, soloId = null, hasta = () => false }) {
+export async function correrAgente({ asistir, cerebro, leerCalendarios = null, leerCuota = null, soloId = null, hasta = () => false, pausaActa = 10 * 60_000 }) {
   const sesiones = new Map();
   const actas = new Set();
   const contestando = new Set();
@@ -171,17 +172,51 @@ export async function correrAgente({ asistir, cerebro, leerCalendarios = null, s
   const avisoClaude = (m) => (claude = m);
   const mia = (id) => soloId === null || id === soloId;
 
+  /** Anota en el panel cuánto va usado del plan. `cada` evita medir más seguido que eso. */
+  let medida = 0;
+  const medir = async (id = null, cada = 0) => {
+    if (!leerCuota || Date.now() - medida < cada) return;
+    medida = Date.now();
+    try {
+      const c = await leerCuota();
+      if (c) await panel("cuota", { id, ...c });
+    } catch (e) {
+      log("No se pudo leer la cuota de Claude:", e.message);
+    }
+  };
+
+  /**
+   * El acta no se pierde porque Claude no esté: la transcripción ya está en el
+   * panel. Sin cupo o sin sesión se espera y se reintenta lo que haga falta; un
+   * fallo de otro tipo se intenta tres veces y se deja en manos de la persona.
+   */
   const hacerActa = async (id) => {
     try {
-      const { reunion, segmentos } = await insistir("leer", { id });
-      log(`[${id}] redactando el acta`);
-      await insistir("acta", { id, acta: await cerebro.redactarActa({ reunion, segmentos }) });
-      avisoClaude("ok");
-      log(`[${id}] acta lista`);
+      for (let fallos = 0; ; ) {
+        const { reunion, segmentos } = await insistir("leer", { id }, 5);
+        if (reunion.estado !== "procesando") return;
+        try {
+          log(`[${id}] redactando el acta`);
+          const acta = await cerebro.redactarActa({ reunion, segmentos });
+          await insistir("acta", { id, acta });
+          avisoClaude("ok");
+          log(`[${id}] acta lista`);
+          await medir(id);
+          return;
+        } catch (e) {
+          avisoClaude(e.message);
+          log(`[${id}] acta fallida:`, e.message);
+          if (!e.espera && ++fallos >= 3) {
+            await insistir("estado", { id, estado: "error", detalle: `No se pudo hacer el acta: ${e.message}` });
+            return;
+          }
+          const detalle = `${e.message} La transcripción está guardada y el acta se hará sola en cuanto se pueda.`;
+          await insistir("estado", { id, estado: "procesando", detalle });
+          await dormir(e.espera ? pausaActa : pausaActa / 10);
+        }
+      }
     } catch (e) {
-      avisoClaude(e.message);
-      log(`[${id}] acta fallida:`, e.message);
-      await insistir("estado", { id, estado: "error", detalle: `No se pudo hacer el acta: ${e.message}` }).catch(() => {});
+      log(`[${id}] acta abandonada:`, e.message);
     } finally {
       actas.delete(id);
     }
@@ -193,6 +228,7 @@ export async function correrAgente({ asistir, cerebro, leerCalendarios = null, s
       const respuesta = await cerebro.responder({ reunion, segmentos, pregunta: m.pregunta });
       avisoClaude("ok");
       await insistir("respuesta", { id: m.id, respuesta });
+      void medir(m.reunion_id, 5 * 60_000);
     } catch (e) {
       avisoClaude(e.message);
       await insistir("respuesta", { id: m.id, respuesta: e.message, error: true }).catch(() => {});
@@ -201,16 +237,21 @@ export async function correrAgente({ asistir, cerebro, leerCalendarios = null, s
     }
   };
 
+  void medir();
   while (!hasta()) {
     if (leerCalendarios && !leyendo && Date.now() > proximoCalendario) {
       leyendo = true;
-      proximoCalendario = Date.now() + 2 * 60_000;
+      proximoCalendario = Date.now() + config.calendarioSeg * 1000;
       leerCalendarios()
         .then(async (c) => {
           await panel("calendario", c);
           calendario = `${c.eventos.length} reuniones próximas`;
         })
-        .catch((e) => (calendario = e.message))
+        .catch((e) => {
+          calendario = e.message;
+          // Si Google se queja, no se le insiste cada pocos segundos.
+          proximoCalendario = Date.now() + 5 * 60_000;
+        })
         .finally(() => (leyendo = false));
     }
 
@@ -236,8 +277,9 @@ export async function correrAgente({ asistir, cerebro, leerCalendarios = null, s
       const siguiente = p.entrar.find((x) => mia(x.id));
       if (siguiente && !sesiones.size) {
         log(`[${siguiente.id}] entrando a «${siguiente.titulo}»`);
-        const s = new Sesion(siguiente, { asistir, cerebro, avisoClaude });
+        const s = new Sesion(siguiente, { asistir, cerebro, avisoClaude, medir });
         sesiones.set(siguiente.id, s);
+        void medir(siguiente.id);
         s.correr()
           .catch((e) => log(`[${siguiente.id}] fallo:`, e.message))
           .finally(() => sesiones.delete(siguiente.id));

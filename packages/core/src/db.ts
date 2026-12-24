@@ -230,6 +230,29 @@ async function abrir(): Promise<Database> {
         claude TEXT,
         calendario TEXT
       );
+
+      /* Lo que costó cada consulta a Claude, y lecturas de cuánto va usado del plan. */
+      CREATE TABLE IF NOT EXISTS reu.consumo (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reunion_id INTEGER NOT NULL,
+        tipo TEXT NOT NULL,
+        modelo TEXT NOT NULL,
+        entrada INTEGER NOT NULL,
+        salida INTEGER NOT NULL,
+        creado_en TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX IF NOT EXISTS reu.idx_consumo ON consumo(reunion_id);
+
+      CREATE TABLE IF NOT EXISTS reu.cuota (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reunion_id INTEGER,
+        sesion INTEGER,
+        sesion_reinicia TEXT,
+        semana INTEGER,
+        semana_reinicia TEXT,
+        leida_en TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS reu.idx_cuota ON cuota(reunion_id);
     `);
 
     await db.exec(`

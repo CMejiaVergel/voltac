@@ -25,5 +25,8 @@ export const config = {
   cadaSegundos: Math.max(30, numero(process.env.ANALISIS_CADA_SEGUNDOS, 75)),
   minPalabras: numero(process.env.ANALISIS_MIN_PALABRAS, 60),
   esperaSalaMin: numero(process.env.ESPERA_SALA_MIN, 15),
+  /** Con el contador de Meet a la vista se sabe seguro que no queda nadie; sin él, se espera más. */
+  soloSeg: numero(process.env.SALIR_SI_SOLO_SEG, 45),
   soloMin: numero(process.env.SALIR_SI_SOLO_MIN, 4),
+  calendarioSeg: Math.max(20, numero(process.env.CALENDARIO_CADA_SEGUNDOS, 30)),
 };

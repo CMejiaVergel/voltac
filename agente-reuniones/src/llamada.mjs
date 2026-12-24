@@ -77,15 +77,15 @@ export async function asistir(reunion, { estado, segmentos, personas, segundo, c
           await p.subtitulos(page);
         }
 
-        if (v.personas.length > 1) {
+        if (v.personas.length > 1 || v.total > 1) {
           huboGente = true;
           soloDesde = null;
         } else {
           // Meet deja el último subtítulo en pantalla: solo cuenta que aparezca texto nuevo.
           if (cambios.length) soloDesde = null;
           soloDesde ??= Date.now();
-          const espera = huboGente ? config.soloMin : config.esperaSalaMin;
-          if (Date.now() - soloDesde > espera * 60_000) return { motivo: huboGente ? "Se quedó solo" : "No llegó nadie", dentro: true };
+          const espera = !huboGente ? config.esperaSalaMin * 60 : v.total === 1 ? config.soloSeg : config.soloMin * 60;
+          if (Date.now() - soloDesde > espera * 1000) return { motivo: huboGente ? "Se quedó solo" : "No llegó nadie", dentro: true };
         }
       }
 

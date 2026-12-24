@@ -10,6 +10,7 @@ import {
   PLATAFORMA_ETIQUETA,
   reloj,
   type Compromiso,
+  type Consumo,
   type EstadoAgente,
   type Mensaje,
   type Recomendacion,
@@ -42,6 +43,7 @@ interface Respuesta {
   recomendaciones: Recomendacion[];
   mensajes: Mensaje[];
   compromisos: Compromiso[];
+  consumo: Consumo;
 }
 
 export default function SalaPage() {
@@ -55,6 +57,7 @@ export default function SalaPage() {
   const [recs, setRecs] = React.useState<Recomendacion[]>([]);
   const [mensajes, setMensajes] = React.useState<Mensaje[]>([]);
   const [compromisos, setCompromisos] = React.useState<Compromiso[]>([]);
+  const [consumo, setConsumo] = React.useState<Consumo | null>(null);
   const [error, setError] = React.useState("");
   const [aviso, setAviso] = React.useState("");
   const cursor = React.useRef({ rev: 0, rec: 0, ocupado: false });
@@ -71,6 +74,7 @@ export default function SalaPage() {
     setAgente(r.agente);
     setMensajes(r.mensajes);
     setCompromisos(r.compromisos);
+    setConsumo(r.consumo);
     if (r.segmentos.length) {
       c.rev = Math.max(c.rev, ...r.segmentos.map((s) => s.rev));
       setSegmentos((antes) => {
@@ -140,7 +144,7 @@ export default function SalaPage() {
                 <button className={SECUNDARIO} onClick={() => orden("analizar")} disabled={reunion.estado !== "en_curso"}>
                   <Sparkles size={16} /> Recomendar ahora
                 </button>
-                <button className={SECUNDARIO} onClick={() => orden("salir")}><LogOut size={16} /> Terminar y hacer acta</button>
+                <button className={PRIMARIO} onClick={() => orden("salir")}><LogOut size={16} /> Sacar al asistente y hacer acta</button>
               </>
             )}
             {["programada", "error", "cancelada"].includes(reunion.estado) && (
@@ -155,7 +159,7 @@ export default function SalaPage() {
             {reunion.acta && (
               <a className={PRIMARIO} href={`${url}/documento`} target="_blank" rel="noreferrer"><FileText size={16} /> Acta en PDF</a>
             )}
-            {!activa && reunion.estado !== "procesando" && (
+            {!activa && (reunion.estado !== "procesando" || reunion.detalle_estado) && (
               <button
                 aria-label="Borrar reunión"
                 className={cn(SECUNDARIO, "px-3 text-destructive")}
@@ -177,7 +181,7 @@ export default function SalaPage() {
       {aviso && <p role="status" className="text-sm rounded-xl border border-border bg-muted px-4 py-3">{aviso}</p>}
       {reunion.detalle_estado && <Aviso>{reunion.detalle_estado}</Aviso>}
       {rapido && agente && !agente.conectado && (
-        <Aviso>El asistente no está conectado. Ábrelo en tu PC con «npm start» en la carpeta agente-reuniones.</Aviso>
+        <Aviso>El asistente no está conectado. Al volver retoma la reunión donde iba.</Aviso>
       )}
 
       {reunion.acta ? (
@@ -201,7 +205,40 @@ export default function SalaPage() {
           </div>
         </div>
       )}
+      {consumo && consumo.porTipo.length > 0 && <ConsumoClaude consumo={consumo} />}
     </div>
+  );
+}
+
+const CONSULTA = { vivo: "Recomendaciones", chat: "Chat", acta: "Acta" };
+
+function ConsumoClaude({ consumo: { porTipo, antes, despues } }: { consumo: Consumo }) {
+  const n = (v: number) => v.toLocaleString("es-CO");
+  const total = porTipo.reduce((t, x) => t + x.entrada + x.salida, 0);
+  const cambio = (a?: number | null, b?: number | null) => (a == null || b == null ? null : `${a} % → ${b} %`);
+  const cinco = cambio(antes?.sesion, despues?.sesion);
+  const semana = cambio(antes?.semana, despues?.semana);
+  return (
+    <details className="bg-card border border-border rounded-xl px-4 py-3 text-sm">
+      <summary className="cursor-pointer font-semibold">Consumo de Claude: {n(total)} tokens</summary>
+      <table className="mt-3 w-full max-w-xl tabular-nums">
+        <thead className="text-left text-muted-foreground">
+          <tr><th className="font-medium py-1">Uso</th><th className="font-medium text-right">Consultas</th><th className="font-medium text-right">Enviados</th><th className="font-medium text-right">Recibidos</th></tr>
+        </thead>
+        <tbody>
+          {porTipo.map((x) => (
+            <tr key={x.tipo} className="border-t border-border">
+              <td className="py-1">{CONSULTA[x.tipo]}</td><td className="text-right">{x.consultas}</td><td className="text-right">{n(x.entrada)}</td><td className="text-right">{n(x.salida)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {(cinco || semana) && (
+        <p className="mt-3 text-muted-foreground">
+          Tu plan durante la reunión: {[cinco && `5 horas, ${cinco}`, semana && `semana, ${semana}`].filter(Boolean).join("; ")}. Incluye cualquier otro uso de Claude en ese rato.
+        </p>
+      )}
+    </details>
   );
 }
 

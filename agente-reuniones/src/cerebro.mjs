@@ -132,8 +132,16 @@ export function normalizarActa(j) {
 const ficha = (r) =>
   `Reunión: ${r.titulo}\nFecha: ${(r.iniciada_en ?? "").replace("T", " ")}\nContexto que dio Carlos antes: ${r.contexto_previo || "ninguno"}`;
 
-/** Las tres cosas que se le piden a Claude. `consultar` se puede sustituir en pruebas. */
-export function crearCerebro(consultar = preguntar) {
+/**
+ * Las tres cosas que se le piden a Claude. `preguntarA` se puede sustituir en
+ * pruebas; `alGastar` recibe lo que costó cada consulta.
+ */
+export function crearCerebro(preguntarA = preguntar, alGastar = () => {}) {
+  const consultar = async (tipo, reunion, pedido) => {
+    const r = await preguntarA(pedido);
+    alGastar({ id: reunion.id, tipo, modelo: pedido.modelo, entrada: r.entrada, salida: r.salida });
+    return r;
+  };
   return {
     async analizar({ reunion, previo, recientes, nuevos, personas }) {
       const mensaje = `${ficha(reunion)}
@@ -146,7 +154,7 @@ RECOMENDACIONES YA DADAS: ${recientes.join(" | ") || "ninguna"}
 
 LO NUEVO QUE SE HA DICHO:
 ${comoTexto(nuevos)}`;
-      const r = await consultar({ sistema: SIS_VIVO, mensaje, modelo: config.modeloVivo, limiteMs: 60_000 });
+      const r = await consultar("vivo", reunion, { sistema: SIS_VIVO, mensaje, modelo: config.modeloVivo, limiteMs: 60_000 });
       return { ...normalizarAnalisis(aJson(r.texto)), uso: r };
     },
 
@@ -158,7 +166,7 @@ TRANSCRIPCIÓN:
 ${comoTexto(paraPregunta(segmentos, pregunta)) || "(todavía no se ha dicho nada)"}
 
 PREGUNTA DE CARLOS: ${pregunta}`;
-      const r = await consultar({ sistema: SIS_CHAT, mensaje, modelo: config.modeloVivo, limiteMs: 60_000 });
+      const r = await consultar("chat", reunion, { sistema: SIS_CHAT, mensaje, modelo: config.modeloVivo, limiteMs: 60_000 });
       return r.texto.trim();
     },
 
@@ -169,7 +177,7 @@ Roles vistos durante la reunión: ${JSON.stringify(reunion.analisis?.participant
 TRANSCRIPCIÓN COMPLETA:
 ${comoTexto(segmentos)}`;
       const pedir = async () =>
-        normalizarActa(aJson((await consultar({ sistema: SIS_ACTA, mensaje, modelo: config.modeloActa, limiteMs: 480_000 })).texto));
+        normalizarActa(aJson((await consultar("acta", reunion, { sistema: SIS_ACTA, mensaje, modelo: config.modeloActa, limiteMs: 480_000 })).texto));
       try {
         return await pedir();
       } catch (e) {

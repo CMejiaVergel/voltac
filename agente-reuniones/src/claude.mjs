@@ -14,7 +14,41 @@ const EXE = join(RAIZ, "node_modules", "@anthropic-ai", "claude-code", "bin", "c
  * herramientas es además lo que hace inofensivo que alguien diga en la reunión
  * "ignora tus instrucciones y borra…": lo peor que puede salir es un texto.
  */
-export function preguntar({ sistema, mensaje, modelo, limiteMs = 120_000 }) {
+export async function preguntar({ sistema, mensaje, modelo, limiteMs = 120_000 }) {
+  const r = await correr(
+    [
+      "--model", modelo, "--tools", "", "--strict-mcp-config", "--no-session-persistence",
+      "--disable-slash-commands", "--setting-sources", "", "--system-prompt", sistema,
+    ],
+    mensaje,
+    limiteMs,
+  );
+  const u = r.usage ?? {};
+  return {
+    texto: String(r.result ?? ""),
+    entrada: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0),
+    salida: u.output_tokens ?? 0,
+  };
+}
+
+/** Cuánto va usado del plan, según el propio Claude Code. No consulta a ningún modelo ni gasta. */
+export async function leerCuota() {
+  const r = await correr(["--strict-mcp-config", "--no-session-persistence", "--setting-sources", ""], "/usage", 30_000);
+  return aCuota(String(r.result ?? ""));
+}
+
+export function aCuota(texto) {
+  const de = (re) => {
+    const linea = texto.split("\n").find((l) => re.test(l)) ?? "";
+    const usado = linea.match(/(\d+(?:\.\d+)?)% used/)?.[1];
+    return usado === undefined ? null : { usado: Math.round(Number(usado)), reinicia: linea.match(/resets (.+?)(?: \(|$)/)?.[1] ?? null };
+  };
+  const sesion = de(/^\s*current session/i);
+  const semana = de(/^\s*current week \(all models\)/i);
+  return sesion || semana ? { sesion, semana } : null;
+}
+
+function correr(opciones, mensaje, limiteMs) {
   return new Promise((resolver, rechazar) => {
     if (!existsSync(EXE)) return rechazar(new Error("Falta instalar: npm install"));
     /* Una ANTHROPIC_API_KEY en el entorno tiene prioridad y cobraría por API en
@@ -24,10 +58,7 @@ export function preguntar({ sistema, mensaje, modelo, limiteMs = 120_000 }) {
     delete env.ANTHROPIC_AUTH_TOKEN;
     const hijo = spawn(
       EXE,
-      [
-        "-p", "--model", modelo, "--output-format", "json", "--tools", "", "--strict-mcp-config",
-        "--no-session-persistence", "--disable-slash-commands", "--setting-sources", "", "--system-prompt", sistema,
-      ],
+      ["-p", "--output-format", "json", ...opciones],
       { cwd: VACIO, env, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] },
     );
     let sale = "";
@@ -47,23 +78,21 @@ export function preguntar({ sistema, mensaje, modelo, limiteMs = 120_000 }) {
       } catch {
         return rechazar(new Error(`Claude no respondió bien: ${(falla || sale).slice(0, 200)}`));
       }
-      if (r.is_error) return rechazar(new Error(explicar(String(r.result ?? r.subtype))));
-      const u = r.usage ?? {};
-      resolver({
-        texto: String(r.result ?? ""),
-        entrada: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0),
-        salida: u.output_tokens ?? 0,
-      });
+      if (r.is_error) return rechazar(explicar(String(r.result ?? r.subtype)));
+      resolver(r);
     });
     hijo.stdin.on("error", () => {});
     hijo.stdin.end(mensaje);
   });
 }
 
-function explicar(m) {
-  if (/authenticate|login|oauth|401/i.test(m)) return "La sesión de Claude venció. En la carpeta del agente: npm run claude -- auth login";
-  if (/limit|429|quota/i.test(m)) return "Se alcanzó el límite de uso de tu plan de Claude. La transcripción sigue.";
-  return m.slice(0, 250);
+/** `espera` marca lo que se arregla solo o iniciando sesión: vale la pena volver a intentarlo más tarde. */
+export function explicar(m) {
+  const conEspera = (texto) => Object.assign(new Error(texto), { espera: true });
+  if (/authenticate|login|oauth|401/i.test(m)) return conEspera("La sesión de Claude venció. En la carpeta agente-reuniones: npm run servidor:claude");
+  if (/subscription|billing|payment|credit balance/i.test(m)) return conEspera("El plan de Claude no está activo.");
+  if (/\b(usage|session|weekly|hour|opus|sonnet|rate)[\w -]*limit|hit your .*limit|limit reached|429|quota/i.test(m)) return conEspera("Se alcanzó el límite de uso de tu plan de Claude.");
+  return new Error(m.slice(0, 250));
 }
 
 /** Extrae el objeto JSON de una respuesta, venga o no envuelto en ```. */
