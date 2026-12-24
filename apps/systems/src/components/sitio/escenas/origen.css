@@ -1,0 +1,112 @@
+/* 4:50 p. m. — una persona, la planta detrás y la cámara moviéndose con la lectura */
+
+.sitio .origen {
+  display: grid;
+  grid-template-columns: 58fr 42fr;
+  background: var(--cal);
+}
+
+.sitio .origen__foto {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: #14406f;
+}
+
+/* La foto entera, un poco más alta que su caja: ese sobrante es lo que la cámara recorre. */
+.sitio .origen__foto img {
+  --h: max(112svh, 672px);
+  position: absolute;
+  top: calc(var(--h) * -0.055);
+  left: calc(27vw - var(--h) * 0.78);
+  width: calc(var(--h) * 1.4993);
+  height: var(--h);
+  max-width: none;
+}
+
+.sitio .origen__texto {
+  padding: clamp(80px, 15svh, 170px) var(--margen) clamp(60px, 9svh, 110px) clamp(32px, 4.4vw, 90px);
+}
+
+.sitio .origen__bajada {
+  margin-top: clamp(22px, 2.4vw, 40px);
+  font-size: clamp(1.125rem, 1.45vw, 1.45rem);
+  line-height: 1.5;
+}
+
+.sitio .pilares {
+  display: grid;
+  gap: clamp(52px, 11svh, 120px);
+  margin-top: clamp(64px, 16svh, 170px);
+}
+
+.sitio .pilares h3 {
+  font-size: clamp(1.9rem, 3.2vw, 3.7rem);
+}
+
+.sitio .pilares p {
+  max-width: 24em;
+  margin-top: 12px;
+  font-size: clamp(1.0625rem, 1.3vw, 1.3rem);
+  line-height: 1.42;
+}
+
+.sitio .marcas {
+  margin-top: clamp(72px, 15svh, 160px);
+  padding-top: 20px;
+  border-top: 1px solid rgb(23 24 31 / 0.28);
+}
+
+.sitio .marcas > p {
+  font-size: 1rem;
+}
+
+.sitio .marcas ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 26px;
+  margin-top: 10px;
+}
+
+.sitio .marcas li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  overflow: hidden;
+  font-weight: 560;
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .origen {
+    display: block;
+  }
+
+  .sitio .origen__foto {
+    position: relative;
+    height: 122vw;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .sitio .origen__foto img {
+    --h: 137vw;
+    left: calc(50vw - var(--h) * 0.78);
+  }
+
+  .sitio .origen__texto {
+    padding: 36px var(--margen) 64px;
+  }
+
+  .sitio .pilares {
+    gap: 34px;
+    margin-top: 52px;
+  }
+
+  .sitio .marcas {
+    margin-top: 56px;
+  }
+}

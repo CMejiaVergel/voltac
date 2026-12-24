@@ -33,6 +33,7 @@ export function Amanecer() {
   const img = React.useRef<HTMLImageElement>(null);
   const noche = React.useRef<HTMLDivElement>(null);
   const mas = React.useRef<HTMLSpanElement>(null);
+  const masFrente = React.useRef<HTMLSpanElement>(null);
   const columna = React.useRef<HTMLDivElement>(null);
   const definicion = React.useRef<HTMLDivElement>(null);
   const senales = React.useRef<(HTMLDivElement | null)[]>([]);
@@ -119,16 +120,19 @@ export function Amanecer() {
       sucio = false;
       const escaneo = parte(avance, 0.08, 0.56);
       const vuelo = tramo(avance, 0.3, 1);
-      gemelo.dibujar({ sol: suaveSol, escaneo, vuelo, puntero, luz: mezcla(1, 0.2, tapado) });
+      gemelo.dibujar({ sol: suaveSol, escaneo, vuelo, puntero, luz: mezcla(1, 0.12, tapado) });
 
+      const ventana = window.innerWidth;
       const ver = tramo(avance, 0.6, 0.72) * (1 - tramo(entrada, 0.02, 0.2));
       for (let i = 0; i < SENALES.length; i++) {
         const el = senales.current[i];
         if (!el) continue;
         const s = SENALES[i];
         const p = gemelo.proyectar(s.u, s.v, s.d);
-        el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
-        el.style.opacity = ver.toFixed(3);
+        // En pantallas angostas el letrero se corre lo justo para no cortarse.
+        const x = Math.min(ventana - 150, Math.max(14, p.x));
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+        el.style.opacity = Math.abs(x - p.x) > 60 ? "0" : ver.toFixed(3);
       }
       return sol < 1 || moviendo;
     };
@@ -137,9 +141,10 @@ export function Amanecer() {
       avance = r.avance;
       sucio = true;
       const sube = tramo(avance, 0, 0.3);
-      if (mas.current) {
-        mas.current.style.transform = `translate3d(0, ${(-sube * 26).toFixed(2)}svh, 0)`;
-        mas.current.style.opacity = (1 - tramo(avance, 0.12, 0.27)).toFixed(3);
+      for (const el of [mas.current, masFrente.current]) {
+        if (!el) continue;
+        el.style.transform = `translate3d(0, ${(-sube * 26).toFixed(2)}svh, 0)`;
+        el.style.opacity = (1 - tramo(avance, 0.12, 0.27)).toFixed(3);
       }
       if (columna.current) {
         const fuera = tramo(avance, 0.02, 0.16);
@@ -211,6 +216,11 @@ export function Amanecer() {
           className="amanecer__foto"
         />
 
+        {/* El titular se trenza con la foto: por delante de la grúa, para que se lea, y por detrás del casco. */}
+        <span ref={masFrente} className="amanecer__mas amanecer__mas--frente" aria-hidden="true">
+          Más resultados.
+        </span>
+
         <div ref={columna} className="amanecer__columna">
           <p className="amanecer__menos" aria-hidden="true">
             Menos trabajo manual.
@@ -271,6 +281,16 @@ export function Amanecer() {
           <Link href="/servicios" className="enlace">
             Ver el portafolio
           </Link>
+          <div className="jornada__ayuda">
+            <h3>¿No sabe por dónde empezar?</h3>
+            <p>
+              Empecemos por una conversación de 30 minutos. Le decimos con franqueza si hay algo que
+              valga la pena resolver.
+            </p>
+            <Link href="/cotizar" className="boton">
+              Hablemos
+            </Link>
+          </div>
         </div>
         <ol className="jornada__lista">
           {JORNADA.filter((m) => m.slug).map((m) => {

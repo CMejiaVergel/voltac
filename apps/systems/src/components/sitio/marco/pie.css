@@ -1,0 +1,215 @@
+/* 7:00 p. m. — pie de todas las páginas: la planta encendida de noche */
+
+.sitio .pie {
+  /* El mismo negro que tiene el cielo de la foto */
+  --negro: 3 3 3;
+  position: relative;
+  overflow: clip;
+  background: rgb(var(--negro));
+  color: #f2f0ea;
+}
+
+.sitio .pie__marca {
+  padding: clamp(72px, 9vw, 150px) var(--margen) 0;
+}
+
+/* La hora solo tiene sentido en el inicio, donde la página es una jornada. */
+.sitio .pie__hora {
+  display: none;
+  margin-bottom: 0.1em;
+  font-size: clamp(2.15rem, 4.7vw, 5.4rem);
+  font-stretch: 62%;
+  font-weight: 520;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.sitio:has(.amanecer) .pie__hora {
+  display: block;
+}
+
+.sitio .pie__frase {
+  max-width: 13em;
+  font-size: clamp(2.15rem, 5.4vw, 6.4rem);
+  font-weight: 640;
+  font-stretch: 114%;
+  line-height: 1;
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+}
+
+.sitio .pie__texto {
+  max-width: 34em;
+  margin-top: clamp(18px, 2vw, 32px);
+  color: #c9c6bd;
+}
+
+.sitio .pie__datos {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, max-content));
+  gap: 40px clamp(40px, 6vw, 110px);
+  padding: clamp(44px, 5vw, 84px) var(--margen) 0;
+}
+
+.sitio .pie h2 {
+  margin-bottom: 6px;
+  font-size: 1.0625rem;
+  font-weight: 520;
+  font-stretch: 100%;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: #ffc27a;
+}
+
+.sitio .pie address {
+  font-style: normal;
+  max-width: 21em;
+}
+
+.sitio .pie address p {
+  margin-top: 4px;
+  color: #c9c6bd;
+}
+
+.sitio .pie a {
+  display: inline-block;
+  padding: 9px 0;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s linear;
+}
+
+.sitio .pie a:hover {
+  text-decoration-color: currentColor;
+}
+
+.sitio .planta-noche {
+  position: relative;
+  margin-top: -7vw;
+  overflow: hidden;
+}
+
+.sitio .planta-noche img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* El borde de arriba de la foto se pierde en el negro del pie */
+.sitio .planta-noche::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 9%;
+  background: linear-gradient(180deg, rgb(var(--negro)), rgb(var(--negro) / 0));
+}
+
+.sitio .planta-noche span {
+  display: none;
+}
+
+.sitio[data-movimiento="si"] .planta-noche span {
+  display: block;
+  position: absolute;
+  inset-block: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--negro) / 0),
+    rgb(var(--negro) / 0.94) 22%,
+    rgb(var(--negro) / 0.94) 78%,
+    rgb(var(--negro) / 0)
+  );
+}
+
+/* Prenden como prende una lámpara de planta: dos intentos y se queda. */
+.sitio[data-movimiento="si"] .planta-noche[data-encendida="si"] span {
+  animation: prender 0.75s linear forwards;
+}
+
+@keyframes prender {
+  0% {
+    opacity: 1;
+  }
+  10% {
+    opacity: 0.35;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  38% {
+    opacity: 0.85;
+  }
+  46% {
+    opacity: 0.2;
+  }
+  54% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.sitio .pie__legal {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 36px;
+  margin-top: -3.4vw;
+  padding: 22px var(--margen) 26px;
+  background: linear-gradient(180deg, rgb(var(--negro) / 0), rgb(var(--negro)) 46%);
+  font-size: 0.9375rem;
+}
+
+.sitio .pie__legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  margin-left: auto;
+}
+
+.sitio .pie__logo img {
+  width: auto;
+  height: 46px;
+}
+
+@media (max-width: 900px) {
+  .sitio .pie__datos {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .sitio .pie a {
+    padding: 11px 0;
+  }
+
+  .sitio .planta-noche {
+    margin-top: 0;
+  }
+
+  .sitio .planta-noche img {
+    width: 172%;
+    max-width: none;
+    margin-left: -56%;
+  }
+
+  .sitio .pie__legal {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 0;
+    padding-bottom: 34px;
+  }
+
+  .sitio .pie__legal ul {
+    margin-left: 0;
+    flex-direction: column;
+  }
+}

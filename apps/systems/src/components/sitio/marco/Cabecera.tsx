@@ -56,12 +56,12 @@ export function Cabecera() {
         <Image
           src="/Logo_fondo_oscuro.png"
           alt=""
-          width={180}
-          height={50}
+          width={73}
+          height={44}
           className="cabecera__logo-claro"
           priority
         />
-        <Image src="/Logo_fondo_claro.png" alt="" width={180} height={50} className="cabecera__logo-oscuro" />
+        <Image src="/Logo_fondo_claro.png" alt="" width={73} height={44} className="cabecera__logo-oscuro" />
       </Link>
 
       <nav className="cabecera__nav" aria-label="Principal">
@@ -87,7 +87,7 @@ export function Cabecera() {
 
       <dialog ref={menu} className="menu" aria-label="Menú">
         <div className="menu__arriba">
-          <Image src="/Logo_fondo_oscuro.png" alt="Voltac Systems" width={180} height={50} />
+          <Image src="/Logo_fondo_oscuro.png" alt="Voltac Systems" width={63} height={38} />
           <button type="button" className="cabecera__abrir" onClick={() => menu.current?.close()}>
             Cerrar
           </button>

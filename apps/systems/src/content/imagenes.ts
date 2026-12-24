@@ -103,6 +103,7 @@ export const FOTOS = {
     alt: "Ingeniera con casco azul y gafas de seguridad sonríe en lo alto de una planta industrial",
     autor: "@righteous18g",
     origen: "https://unsplash.com/photos/ZH8Rsiz34t0",
+    prof: "/sitio/ingeniera/prof.webp",
   },
   salida: {
     base: "/sitio/salida/foto",

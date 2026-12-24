@@ -1,0 +1,113 @@
+/* 5:40 p. m. — la salida del turno, con el sol cayendo sobre la pared */
+
+.sitio .cierre {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  min-height: max(100svh, 640px);
+  overflow: clip;
+  background: #150c08;
+  color: #fff3e4;
+}
+
+.sitio .cierre__foto {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  view-timeline: --cierre block;
+}
+
+.sitio .cierre__foto img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: max(100vw, 150svh);
+  max-width: none;
+  height: auto;
+}
+
+/* Deja la mitad derecha lista para leer */
+.sitio .cierre__foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(21 12 8 / 0) 38%, rgb(21 12 8 / 0.8) 62%, rgb(21 12 8 / 0.88));
+}
+
+.sitio .cierre__sombra {
+  display: none;
+}
+
+.sitio .cierre__texto {
+  position: relative;
+  width: min(46vw, 860px);
+  padding: clamp(72px, 12svh, 140px) var(--margen) clamp(72px, 12svh, 140px) 0;
+}
+
+.sitio .cierre__texto p {
+  max-width: 34em;
+  margin: clamp(20px, 2.2vw, 36px) 0 clamp(26px, 2.8vw, 44px);
+  font-size: clamp(1.0625rem, 1.3vw, 1.35rem);
+  line-height: 1.5;
+}
+
+/* La sombra sube por la pared como sube al ponerse el sol. */
+@supports (animation-timeline: view()) {
+  .sitio[data-movimiento="si"] .cierre__sombra {
+    display: block;
+    position: absolute;
+    inset: 0;
+    height: 190%;
+    background: linear-gradient(180deg, rgb(16 9 14 / 0), rgb(16 9 14 / 0.82) 26%, rgb(16 9 14 / 0.94));
+    will-change: transform;
+    animation-name: anochecer;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --cierre;
+    animation-range: cover 44% cover 84%;
+  }
+
+  @keyframes anochecer {
+    from {
+      transform: translate3d(0, 54%, 0);
+    }
+    to {
+      transform: translate3d(0, -26%, 0);
+    }
+  }
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .cierre {
+    display: block;
+    min-height: 0;
+    background: #1b110c;
+  }
+
+  .sitio .cierre__texto {
+    width: auto;
+    padding: 56px var(--margen) 8px;
+  }
+
+  .sitio .cierre__foto {
+    position: relative;
+    inset: auto;
+    height: 118vw;
+  }
+
+  .sitio .cierre {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .sitio .cierre__foto img {
+    width: 178vw;
+    left: -8vw;
+  }
+
+  .sitio .cierre__foto::after {
+    background: linear-gradient(180deg, #1b110c, rgb(27 17 12 / 0) 26%);
+  }
+}

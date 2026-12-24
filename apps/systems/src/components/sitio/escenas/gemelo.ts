@@ -123,6 +123,7 @@ uniform vec3 uPivote;
 uniform vec3 uMueve;
 uniform float uVuelo;
 uniform float uGrueso;
+uniform float uTapa;
 out vec3 vColor;
 out float vLuz;
 float azar(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -148,9 +149,9 @@ void main() {
   vec2 px = uMarco.xy + q * uMarco.zw;
   vec2 ndc = vec2(px.x / uRes.x, 1.0 - px.y / uRes.y) * 2.0 - 1.0;
   if (fuera || v.z < 0.25) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
-  gl_Position = vec4(ndc, clamp(v.z / 12.0, 0.0, 1.0) * 2.0 - 1.0, 1.0);
+  gl_Position = vec4(ndc, clamp((v.z + uTapa) / 12.0, 0.0, 1.0) * 2.0 - 1.0, 1.0);
   float celdaPx = uMarco.z / float(uRejilla.x);
-  gl_PointSize = clamp(celdaPx * uGrueso * mix(1.42, 1.18, uVuelo) * p.z / v.z, 1.0, 9.0);
+  gl_PointSize = clamp(celdaPx * uGrueso * mix(1.42, 1.18, uVuelo) * p.z / v.z, 1.0, 9.0 + uTapa * 200.0);
   vec3 c = foto.rgb / max(foto.a, 0.01);
   float brillo = exp(-edad * 3.2);
   vColor = mix(c * 1.12 + 0.02, vec3(1.0, 0.86, 0.58), brillo * 0.85);
@@ -221,6 +222,7 @@ export class Gemelo {
         "uMueve",
         "uVuelo",
         "uGrueso",
+        "uTapa",
         "uLuz",
       ]),
     ]);
@@ -272,7 +274,7 @@ export class Gemelo {
     if (!this.listo) return;
     const { gl, escala: s, marco: m } = this;
     const v = e.vuelo;
-    this.camara.m = giro(-0.5 * v + e.puntero[0] * 0.03 * v, 0.32 * v + e.puntero[1] * 0.02 * v);
+    this.camara.m = giro(-0.44 * v + e.puntero[0] * 0.03 * v, 0.32 * v + e.puntero[1] * 0.02 * v);
     this.camara.mueve = [0.05 * v, 0.06 * v, 0.6 * v];
 
     gl.viewport(0, 0, this.lienzo.width, this.lienzo.height);
@@ -308,14 +310,25 @@ export class Gemelo {
       gl.disable(gl.BLEND);
       comunes(this.puntos);
       const u = this.puntos.u;
-      gl.uniform2i(u.uRejilla, this.rejilla[0], this.rejilla[1]);
       gl.uniformMatrix3fv(u.uGiro, false, this.camara.m);
       gl.uniform3fv(u.uPivote, this.pivote());
       gl.uniform3fv(u.uMueve, this.camara.mueve);
       gl.uniform1f(u.uVuelo, v);
-      gl.uniform1f(u.uGrueso, 1);
       gl.uniform1f(u.uLuz, e.luz);
-      gl.drawArrays(gl.POINTS, 0, this.rejilla[0] * this.rejilla[1]);
+      // Entre punto y punto se colaba lo de atrás y las personas se veían huecas.
+      // Una pasada invisible, más gruesa y un poco más lejos, tapa esos huecos.
+      const [w, h] = this.rejilla;
+      gl.depthFunc(gl.LEQUAL);
+      gl.colorMask(false, false, false, false);
+      gl.uniform2i(u.uRejilla, w >> 1, h >> 1);
+      gl.uniform1f(u.uGrueso, 2.3);
+      gl.uniform1f(u.uTapa, 0.07);
+      gl.drawArrays(gl.POINTS, 0, (w >> 1) * (h >> 1));
+      gl.colorMask(true, true, true, true);
+      gl.uniform2i(u.uRejilla, w, h);
+      gl.uniform1f(u.uGrueso, 1);
+      gl.uniform1f(u.uTapa, 0);
+      gl.drawArrays(gl.POINTS, 0, w * h);
     }
   }
 
