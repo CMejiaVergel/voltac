@@ -8,12 +8,14 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 
 ## Estado actual
 - Fase / versión:
-- En producción: https://voltac.com.co. Desde 2026-12-23 el servidor corre la rama `feat/meetings`, no `main`; solo se reconstruyó Systems. Falta fusionarla cuando se dé por buena.
+- En producción: https://voltac.com.co. Desde 2026-12-24 el servidor corre `feat/web-interfaz` (51929cd), que incluye todo `feat/meetings` hasta ad62620 y todo `main`, más el diseño nuevo del sitio público.
+- **Antes de desplegar desde aquí: unir `origin/feat/web-interfaz` a esta rama.** Si se pone el servidor en `feat/meetings` sin unirla, el sitio público vuelve al diseño anterior.
+- `apps/systems/src/app/(sitio)` y `apps/systems/src/components/sitio` los trabaja otra sesión: no editarlos desde aquí. Detalle en el `ESTADO.md` de `feat/web-interfaz`, entrada del 24 de diciembre.
 - Funciona: 
 - Roto / pendiente: 
 
 ## Siguiente paso
-Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/meetings` en `main` y volver el servidor a `main`.
+Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, coordinar con `feat/web-interfaz` la fusión en `main` y volver el servidor a `main`.
 
 ## Decisiones tomadas
 - 
@@ -31,7 +33,7 @@ npm install
 - Calendario cada 30 s; sale 45 s después de quedarse solo (contador de Meet) o con «Sacar al asistente». Mide tokens por reunión y el uso del plan (`/usage`, no gasta). Sin cupo o sesión de Claude la transcripción sigue y el acta espera y se reintenta cada 10 min.
 - Asistente instalado en el VPS como servicio `voltac-reuniones` (`/opt/voltac-reuniones`, ver README de `agente-reuniones`). Entra como «Voltac Assistant». Probado en Meet real desde el servidor: detecta el evento al que se invita a su cuenta, entra solo, transcribe, recomienda, sale al quedarse solo y hace el acta con sus pendientes.
 - Meet rechaza a invitados sin cuenta en navegador automatizado: el asistente necesita sesión de Google.
-- Panel desplegado en el VPS. Para volver atrás: `git switch --detach c20050c` en `/var/www/voltac-systems`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-c20050c` y `pm2 restart voltac-systems`.
+- Panel desplegado en el VPS. La copia `/root/voltac-systems-next-c20050c` es anterior al sitio nuevo: ya no sirve para volver atrás sin perder ese diseño.
 - Panel `/admin/meetings` + agente local `agente-reuniones/` (ver su README).
 - Decisiones: transcripción por los subtítulos de la plataforma (el PC no da para Whisper en vivo y así salen los nombres);
   Claude por suscripción con el CLI oficial, sin clave de API; calendario por iCal secreto; datos en `reuniones.db`.
