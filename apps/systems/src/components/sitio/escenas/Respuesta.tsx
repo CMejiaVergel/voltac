@@ -13,6 +13,7 @@ export function Respuesta({
   demo,
   en = "1",
   cel = ["1 2", "2"],
+  titular,
   desde,
   children,
 }: {
@@ -23,7 +24,8 @@ export function Respuesta({
   en?: string;
   /** Paradas en pantallas angostas: el titular y el resto. */
   cel?: [string, string];
-  /** En qué punto del paso aparece el ejemplo, de 0 a 1. */
+  /** En qué punto del paso aparecen el titular y el ejemplo, de 0 a 1. */
+  titular?: number;
   desde?: number;
   children?: ReactNode;
 }) {
@@ -31,7 +33,7 @@ export function Respuesta({
   const [primera] = cel[0].split(" ");
   return (
     <div className="respuesta">
-      <h3 className="respuesta__titulo" data-en={en} data-cel={cel[0]}>
+      <h3 className="respuesta__titulo" data-en={en} data-cel={cel[0]} data-desde={titular}>
         {s.answer}
       </h3>
       {demo && (

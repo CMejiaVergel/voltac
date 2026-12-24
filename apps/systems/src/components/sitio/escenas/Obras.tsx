@@ -54,14 +54,14 @@ export function Obras() {
 
   return (
     <Escena ref={escena} id={CLAVE} className="obras" tintas="oscura clara oscura oscura">
-      <div ref={tela(0)} className="tela tela--rosa">
-        <div className="tela__dentro">
+      <div ref={tela(0)} className="tela tela--rosa" data-mueve>
+        <div className="tela__dentro" data-mueve>
           <Retrato foto={FOTOS.carpeta} sizes="(max-aspect-ratio: 11/10) 80vw, 45vw" className="persona persona--derecha" />
           <h2 className="obras__pregunta">{PREGUNTA}</h2>
         </div>
       </div>
-      <div ref={tela(1)} className="tela tela--roja">
-        <div className="tela__dentro">
+      <div ref={tela(1)} className="tela tela--roja" data-mueve>
+        <div className="tela__dentro" data-mueve>
           <Retrato foto={FOTOS.inspeccion} sizes="(max-aspect-ratio: 11/10) 100vw, 55vw" className="persona persona--izquierda" />
           <div className="obras__frente">
             <h3 data-en="1" style={{ "--i": 1 } as React.CSSProperties}>
@@ -73,8 +73,8 @@ export function Obras() {
           </div>
         </div>
       </div>
-      <div ref={tela(2)} className="tela tela--amarilla">
-        <div className="tela__dentro">
+      <div ref={tela(2)} className="tela tela--amarilla" data-mueve>
+        <div className="tela__dentro" data-mueve>
           <Retrato foto={FOTOS.tableta} sizes="(max-aspect-ratio: 11/10) 90vw, 45vw" className="persona persona--derecha" />
           <Respuesta clave={CLAVE} en="2" cel={["2 3", "3"]} demo={<VistaCliente avance={avanceDe(hechas)} />} />
         </div>

@@ -155,7 +155,7 @@ export function Planta() {
 
   return (
     <Escena ref={escena} id={CLAVE} className="planta" tintas="oscura oscura oscura">
-      <div ref={planta} className="planta__obra">
+      <div ref={planta} className="planta__obra" data-mueve>
         <Retrato foto={FOTOS.tubo} refImg={img} sizes="(max-aspect-ratio: 11/10) 380vw, 115vw" className="planta__foto" />
         <div ref={caja} className="planta__tubo" aria-hidden="true" />
         <button

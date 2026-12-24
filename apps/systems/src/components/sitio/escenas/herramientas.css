@@ -78,6 +78,7 @@
 
 .sitio[data-guia="si"] .losa__piso {
   display: block;
+  opacity: var(--queda, 1);
   position: absolute;
   z-index: 1;
   inset: 69.5% 0 23.5%;
@@ -86,6 +87,7 @@
 .sitio[data-guia="si"] .losa__pregunta {
   top: 70.1%;
   bottom: auto;
+  opacity: var(--queda, 1);
   font-size: calc(var(--aw) * 0.0515);
   line-height: 1.04;
 }
@@ -314,6 +316,12 @@
   .sitio .ficha dl > div {
     grid-template-columns: 7.6em 1fr;
     padding: 0.42em 0;
+  }
+}
+
+@media (max-width: 374px) {
+  .sitio .ficha__placas span {
+    font-stretch: 92%;
   }
 }
 

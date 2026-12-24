@@ -58,6 +58,14 @@
   }
 }
 
+/* Al girar el celular, la página puede pasar a leerse de corrido: lo que movía la
+   guía vuelve a su lugar. */
+.sitio:not([data-guia="si"]) [data-mueve] {
+  --iguala: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+}
+
 /* ── Lo que solo se ve en algunas paradas ─────────────────────────── */
 
 /* Se apaga, no se quita: así el lector de pantalla y el teclado lo encuentran,

@@ -62,6 +62,7 @@ export function Informes() {
       <div
         ref={oficina}
         className="informes__oficina"
+        data-mueve
         style={{ transformOrigin: `${PAPEL.x * 100}% ${PAPEL.y * 100}%` }}
       >
         <Retrato foto={FOTOS.archivo} sizes="(max-aspect-ratio: 11/10) 200vw, 100vw" className="informes__foto" />

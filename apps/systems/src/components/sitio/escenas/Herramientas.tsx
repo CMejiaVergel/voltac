@@ -4,7 +4,7 @@ import * as React from "react";
 import { FOTOS } from "@/content/imagenes";
 import { solucion } from "@/content/portafolio";
 import { Retrato } from "../Retrato";
-import { mezcla, parte } from "../motor/cuadro";
+import { mezcla, parte, tramo } from "../motor/cuadro";
 import { fotoViva } from "../motor/foto-viva";
 import { seguirEscena } from "../motor/guia";
 import { ANGOSTA } from "../motor/modo";
@@ -86,25 +86,39 @@ export function Herramientas() {
     const seccion = escena.current;
     const plano = obra.current;
     const etapa = seccion?.querySelector<HTMLElement>(".etapa");
-    if (!seccion || !plano || !etapa || !piso.current || !img.current) return;
+    const respuesta = seccion?.querySelector(".respuesta");
+    if (!seccion || !plano || !etapa || !respuesta || !piso.current || !img.current) return;
     const angosta = window.matchMedia(ANGOSTA);
     const letrero = () => (angosta.matches ? PARADA : ANCHA);
 
     /* La cámara baja por la losa: de la cuadrilla y la pregunta al concreto limpio. */
     let arriba = 0;
     let abajo = 0;
+    /** Dónde empieza la pregunta dentro de la foto, y en cuánto trecho se borra. */
+    let letra = 0;
+    let trecho = 70;
+    let cabecera = 0;
     const medir = () => {
       const alto = plano.offsetHeight;
       const guia = parseFloat(getComputedStyle(etapa).getPropertyValue("--guia")) || 0;
-      arriba = Math.min(0, etapa.clientHeight - guia - 10 - letrero().piso * alto);
-      abajo = -(letrero().piso + 0.03) * alto;
+      const { esquinas, piso } = letrero();
+      arriba = Math.min(0, etapa.clientHeight - guia - 10 - piso * alto);
+      abajo = -(piso + 0.03) * alto;
+      letra = esquinas[0][1] * alto;
+      trecho = Math.max(70, (esquinas[2][1] - esquinas[0][1]) * alto * 0.7);
+      cabecera = parseFloat(getComputedStyle(respuesta).top) || 0;
     };
     const observador = new ResizeObserver(medir);
     observador.observe(etapa);
     observador.observe(plano);
     medir();
     const quitarCamara = seguirEscena(seccion, (a) => {
-      if (a.visible) plano.style.transform = `translate3d(0, ${mezcla(arriba, abajo, parte(a.paso, 0, 1)).toFixed(1)}px, 0)`;
+      if (!a.visible) return;
+      const y = mezcla(arriba, abajo, parte(a.paso, 0, 1));
+      plano.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+      // La pregunta se borra al llegar arriba, antes de cruzarse con el logo. El titular y
+      // la ficha entran cuando ya pasó: así nunca se lee una cosa sobre otra.
+      plano.style.setProperty("--queda", tramo(y + letra, cabecera, cabecera + trecho).toFixed(3));
     });
 
     let modo = letrero();
@@ -144,12 +158,12 @@ export function Herramientas() {
 
   return (
     <Escena ref={escena} id={CLAVE} className="losa" tintas="clara oscura oscura">
-      <div ref={obra} className="losa__obra">
+      <div ref={obra} className="losa__obra" data-mueve>
         <Retrato foto={FOTOS.losa} refImg={img} sizes="(max-aspect-ratio: 11/10) 205vw, 100vw" className="losa__foto" />
         <div ref={piso} className="losa__piso" aria-hidden="true" />
         <h2 className="losa__pregunta">{PREGUNTA}</h2>
       </div>
-      <Respuesta clave={CLAVE} demo={<FichaHerramienta />} />
+      <Respuesta clave={CLAVE} titular={0.7} desde={0.6} demo={<FichaHerramienta />} />
     </Escena>
   );
 }

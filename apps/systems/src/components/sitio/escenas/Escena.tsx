@@ -8,7 +8,8 @@ import "./escena.css";
  *
  * Lo que solo se ve en ciertas paradas lleva `data-en="0 1"`. Si en pantallas
  * angostas son otras, `data-cel`. `data-desde` dice en qué punto del paso entra,
- * de 0 a 1. Cuando la página se lee de corrido se ve todo, una cosa tras otra.
+ * de 0 a 1. `data-mueve` marca lo que mueve la escena, para devolverlo a su lugar
+ * cuando la página se lee de corrido: ahí se ve todo, una cosa tras otra.
  */
 export function Escena({
   id,

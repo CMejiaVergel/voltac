@@ -33,7 +33,7 @@ export const RECORRIDO: Escena[] = [
     paradas: [
       { nombre: "¿Quién tiene la herramienta?", dura: 1200 },
       { nombre: "Vea la respuesta", dura: 1900 },
-      { nombre: "Cómo funciona y cuánto vale", dura: 850, angosta: true },
+      { nombre: "Cómo es y cuánto vale", dura: 850, angosta: true },
     ],
   },
   {
@@ -41,7 +41,7 @@ export const RECORRIDO: Escena[] = [
     paradas: [
       { nombre: "¿Ya está el informe?", dura: 1200 },
       { nombre: "Vea cómo se hace", dura: 1350 },
-      { nombre: "Cómo funciona y cuánto vale", dura: 850, angosta: true },
+      { nombre: "Cómo es y cuánto vale", dura: 850, angosta: true },
     ],
   },
   {
@@ -49,7 +49,7 @@ export const RECORRIDO: Escena[] = [
     paradas: [
       { nombre: "¿Qué válvula es esta?", dura: 1200 },
       { nombre: "Abra su hoja de vida", dura: 1700 },
-      { nombre: "Cómo funciona y cuánto vale", dura: 850, angosta: true },
+      { nombre: "Cómo es y cuánto vale", dura: 850, angosta: true },
     ],
   },
   {
@@ -66,7 +66,7 @@ export const RECORRIDO: Escena[] = [
     paradas: [
       { nombre: "¿Y si lo nuestro es distinto?", dura: 1200 },
       { nombre: "Vea el conteo", dura: 2700 },
-      { nombre: "Cómo funciona y cuánto vale", dura: 850, angosta: true },
+      { nombre: "Cómo es y cuánto vale", dura: 850, angosta: true },
     ],
   },
   { id: "empieza", paradas: [{ nombre: "Así se empieza", dura: 1150 }] },

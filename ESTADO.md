@@ -36,6 +36,7 @@ npm install
 - Los gestos se interpretan en `motor/gestos.ts` por la velocidad de la mano, no por la distancia. La inercia de un panel táctil cuenta como un solo gesto.
 - Lo de la próxima parada se dibuja antes de pedirla (`dibujar`, en `motor/guia.ts`): sin eso la primera animación de cada escena se trababa.
 - Sin guía (celular acostado, letra ampliada, «reducir movimiento» o sin JavaScript) las mismas escenas se leen de corrido.
+- Al girar el celular se pasa de un modo al otro. Lo que mueve una escena lleva `data-mueve`, para que vuelva a su lugar.
 - `content/partners.ts` quedó sin uso. No se borró: es contenido anterior y trae nombres de empresas.
 - El panel y las API no cambiaron.
 - Pendiente: foto del equipo (hoy hay un retrato provisional), probar en un iPhone real y el proyecto de prueba que sigue publicado en `/proyectos`.

@@ -296,7 +296,8 @@ function vecinas(o: Lugar, d: Lugar): boolean {
 /** Al salir, lo que no sigue se va de una vez; lo que llega espera a que haya espacio. */
 function mostrar(p: Puesta, de: number, a: number, e = 1, umbral = 0) {
   for (const panel of p.paneles) {
-    const k = e >= (panel.desde ?? umbral) ? a : de;
+    // Al devolverse, todo espera por igual: lo que estaba apenas se está yendo.
+    const k = e >= (a > de ? (panel.desde ?? umbral) : umbral) ? a : de;
     const ve = k >= 0 && panel.en.includes(k) && panel.en.includes(a);
     if (ve === panel.ve) continue;
     panel.ve = ve;

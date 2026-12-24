@@ -295,8 +295,18 @@
 
 /* En los celulares más angostos el nombre de lo que sigue ocupa dos renglones */
 @media (max-width: 374px) {
+  .sitio .guia__sigue {
+    margin-top: 5px;
+  }
+
+  .sitio .guia__sigue span {
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+
   .sitio .guia__sigue strong {
     font-size: 0.9375rem;
     font-stretch: 84%;
+    text-wrap: balance;
   }
 }

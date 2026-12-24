@@ -63,6 +63,8 @@ export function Cabecera() {
     }
     let previo = window.scrollY;
     let pedido = 0;
+    // Si la página ya va por la mitad (al recargar o al girar el celular), no tapa lo que se lee.
+    if (previo >= 24) el.dataset.estado = "oculta";
     const revisar = () => {
       pedido = 0;
       const y = window.scrollY;
