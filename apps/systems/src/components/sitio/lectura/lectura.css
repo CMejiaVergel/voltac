@@ -1,0 +1,703 @@
+/* Proyectos, noticias, artículos, documentos legales y error 404 */
+
+/* ── Apertura con foto ────────────────────────────────────────────── */
+
+.sitio .apertura {
+  position: relative;
+  overflow: clip;
+}
+
+.sitio .apertura h1 {
+  font-size: clamp(2.6rem, min(7vw, 12.4svh), 8.6rem);
+  font-stretch: 118%;
+  line-height: 0.95;
+  letter-spacing: -0.032em;
+}
+
+.sitio .apertura__texto {
+  position: relative;
+  z-index: 1;
+}
+
+.sitio .apertura__texto p {
+  max-width: 34em;
+  margin-top: clamp(18px, 2vw, 32px);
+  font-size: clamp(1.0625rem, 1.3vw, 1.35rem);
+  line-height: 1.5;
+}
+
+.sitio .apertura--trabajos {
+  display: grid;
+  align-items: end;
+  min-height: max(88svh, 600px);
+  background: #1b1512;
+  color: #fff6ec;
+  view-timeline: --apertura block;
+}
+
+.sitio .apertura--trabajos .apertura__foto img {
+  position: absolute;
+  top: -4%;
+  left: 0;
+  width: 100%;
+  height: 108%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.sitio .apertura--trabajos::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(20 14 11 / 0.92), rgb(20 14 11 / 0.62) 40%, rgb(20 14 11 / 0) 74%),
+    linear-gradient(180deg, rgb(20 14 11 / 0.6), rgb(20 14 11 / 0) 18%);
+}
+
+.sitio .apertura--trabajos .apertura__texto {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 18px clamp(32px, 6vw, 120px);
+  padding: calc(var(--cab) + 24px) var(--margen) clamp(36px, 5.4svh, 68px);
+}
+
+.sitio .apertura--noticias {
+  min-height: max(80svh, 560px);
+  display: grid;
+  align-items: center;
+  background: #f86ca9;
+  color: #2b0718;
+}
+
+.sitio .apertura--noticias .apertura__texto {
+  width: min(62vw, 1240px);
+  padding: calc(var(--cab) + 20px) 0 clamp(40px, 6svh, 80px) var(--margen);
+}
+
+.sitio .apertura__persona img {
+  position: absolute;
+  right: 5vw;
+  bottom: 0;
+  width: auto;
+  max-width: none;
+  height: min(92%, 52vw);
+}
+
+@supports (animation-timeline: view()) {
+  .sitio[data-movimiento="si"] .apertura--trabajos .apertura__foto img {
+    will-change: transform;
+    animation-name: asentar;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --apertura;
+    animation-range: exit 0% exit 100%;
+  }
+
+  @keyframes asentar {
+    to {
+      transform: translate3d(0, 3.6%, 0);
+    }
+  }
+}
+
+.sitio .vacio {
+  max-width: 21em;
+  padding: clamp(64px, 9vw, 150px) var(--margen);
+  font-size: clamp(1.5rem, 2.6vw, 2.9rem);
+  font-weight: 520;
+  line-height: 1.18;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+/* ── Casos ────────────────────────────────────────────────────────── */
+
+.sitio .caso {
+  padding: clamp(60px, 7vw, 124px) var(--margen) clamp(64px, 7.6vw, 136px);
+  background: var(--fondo, var(--cal));
+}
+
+.sitio .caso--1 {
+  --fondo: var(--contable);
+}
+
+.sitio .caso--2 {
+  --fondo: #f6d3bf;
+}
+
+.sitio .caso--3 {
+  --fondo: #d6d4cd;
+}
+
+.sitio .caso__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 40px;
+}
+
+.sitio .caso h2 {
+  max-width: 14em;
+  font-size: clamp(2.1rem, 4.6vw, 5.4rem);
+  font-stretch: 114%;
+}
+
+.sitio .caso__cabeza > p {
+  font-size: 1.125rem;
+  font-weight: 560;
+}
+
+.sitio .caso__foto {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  margin-top: clamp(24px, 3vw, 52px);
+  overflow: clip;
+}
+
+.sitio .caso__foto img {
+  object-fit: cover;
+}
+
+.sitio .caso__cuerpo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 34px clamp(32px, 4.6vw, 90px);
+  margin-top: clamp(26px, 3vw, 52px);
+}
+
+.sitio .caso h3 {
+  margin-bottom: 10px;
+  font-size: 1.25rem;
+  font-stretch: 104%;
+  letter-spacing: -0.006em;
+}
+
+.sitio .caso__cuerpo p {
+  max-width: 36em;
+  white-space: pre-line;
+}
+
+.sitio .caso dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 0 0 14px;
+}
+
+.sitio .caso dl > div + div {
+  padding-top: 12px;
+  border-top: 1px solid rgb(23 24 31 / 0.3);
+}
+
+.sitio .caso dd {
+  font-size: clamp(2.6rem, 4.6vw, 5.4rem);
+  font-weight: 560;
+  font-stretch: 66%;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+/* ── Llamado de cierre ────────────────────────────────────────────── */
+
+.sitio .llamado {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 28px clamp(32px, 6vw, 120px);
+  padding: clamp(64px, 8vw, 140px) var(--margen);
+}
+
+.sitio .llamado--sol {
+  background: var(--sol);
+  color: #221b04;
+}
+
+.sitio .llamado h2 {
+  font-size: clamp(2.5rem, 6.2vw, 7.2rem);
+  font-stretch: 116%;
+  line-height: 0.97;
+}
+
+.sitio .llamado p {
+  max-width: 28em;
+  margin-bottom: 24px;
+  font-size: clamp(1.0625rem, 1.3vw, 1.35rem);
+}
+
+/* ── Lista de noticias ────────────────────────────────────────────── */
+
+.sitio .noticias ul {
+  padding: clamp(40px, 5vw, 88px) var(--margen) clamp(56px, 7vw, 120px);
+}
+
+.sitio .noticia a {
+  display: grid;
+  grid-template-columns: 22vw minmax(0, 1fr);
+  gap: 20px clamp(24px, 3.4vw, 64px);
+  padding: clamp(20px, 2vw, 34px) 0;
+  border-top: 1px solid rgb(23 24 31 / 0.3);
+}
+
+.sitio .noticia a:not(:has(.noticia__foto)) {
+  grid-template-columns: 1fr;
+}
+
+.sitio .noticia--primera a {
+  grid-template-columns: 54vw minmax(0, 1fr);
+  align-items: end;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.sitio .noticia__foto {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #d6d4cd;
+}
+
+.sitio .noticia__foto img {
+  object-fit: cover;
+}
+
+.sitio .noticia h2 {
+  max-width: 22em;
+  font-size: clamp(1.4rem, 2.1vw, 2.5rem);
+  font-stretch: 108%;
+  line-height: 1.08;
+}
+
+.sitio .noticia--primera h2 {
+  font-size: clamp(1.9rem, 3.3vw, 4rem);
+  line-height: 1.02;
+}
+
+.sitio .noticia__texto p {
+  max-width: 40em;
+  margin-top: 12px;
+}
+
+.sitio .noticia time {
+  display: block;
+  margin-top: 14px;
+  color: #454a49;
+}
+
+.sitio .noticia h2 {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+  transition: text-decoration-color 0.2s linear;
+}
+
+.sitio .noticia a:hover h2 {
+  text-decoration-color: currentColor;
+}
+
+/* ── Texto largo: artículos y documentos ──────────────────────────── */
+
+.sitio .texto {
+  max-width: 42em;
+  font-size: clamp(1.0625rem, 1.15vw, 1.1875rem);
+  line-height: 1.65;
+}
+
+.sitio .texto > :first-child {
+  margin-top: 0;
+}
+
+.sitio .texto :is(p, ul, ol, blockquote, table, figure) {
+  margin-top: 1.05em;
+}
+
+.sitio .texto h2 {
+  margin-top: 1.9em;
+  font-size: 1.65em;
+  font-stretch: 108%;
+  line-height: 1.12;
+}
+
+.sitio .texto h3 {
+  margin-top: 1.6em;
+  font-size: 1.25em;
+  font-stretch: 104%;
+  line-height: 1.2;
+}
+
+.sitio .texto ul,
+.sitio .texto ol {
+  padding-left: 1.3em;
+}
+
+.sitio .texto ul {
+  list-style: disc;
+}
+
+.sitio .texto ol {
+  list-style: decimal;
+}
+
+.sitio .texto li {
+  margin-top: 0.45em;
+  padding-left: 0.2em;
+}
+
+.sitio .texto a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.sitio .texto a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.sitio .texto strong {
+  font-weight: 640;
+}
+
+.sitio .texto blockquote {
+  padding-block: 0.4em;
+  font-size: 1.3em;
+  font-weight: 520;
+  line-height: 1.35;
+}
+
+.sitio .texto img {
+  max-width: 100%;
+  height: auto;
+}
+
+.sitio .texto table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.sitio .texto :is(td, th) {
+  padding: 8px 14px 8px 0;
+  border-top: 1px solid rgb(23 24 31 / 0.3);
+  text-align: left;
+}
+
+/* ── Artículo ─────────────────────────────────────────────────────── */
+
+.sitio .articulo__cabeza {
+  padding: calc(var(--cab) + clamp(24px, 6svh, 80px)) var(--margen) clamp(28px, 3.4vw, 60px);
+}
+
+.sitio .articulo h1 {
+  max-width: 17em;
+  font-size: clamp(2.1rem, 4.7vw, 5.6rem);
+  font-stretch: 114%;
+  line-height: 1;
+}
+
+.sitio .articulo__cabeza time {
+  display: block;
+  margin-top: 20px;
+  font-size: 1.125rem;
+}
+
+.sitio .articulo__foto {
+  position: relative;
+  height: min(72svh, 52vw);
+  overflow: hidden;
+  background: #d6d4cd;
+}
+
+.sitio .articulo__foto img {
+  object-fit: cover;
+}
+
+.sitio .articulo__columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 24vw);
+  gap: 56px clamp(48px, 9vw, 180px);
+  padding: clamp(36px, 5vw, 88px) var(--margen) clamp(64px, 8vw, 140px);
+}
+
+.sitio .articulo__fuentes {
+  max-width: 42em;
+  margin-top: 36px;
+  white-space: pre-line;
+}
+
+.sitio .articulo__compartir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  max-width: 42em;
+  margin-top: 34px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(23 24 31 / 0.3);
+}
+
+.sitio .articulo__temas {
+  max-width: 42em;
+  margin-top: 14px;
+  color: #454a49;
+}
+
+.sitio .articulo aside {
+  position: sticky;
+  top: calc(var(--cab) + 24px);
+  align-self: start;
+}
+
+.sitio .articulo aside h2 {
+  margin-bottom: 14px;
+  font-size: 1.25rem;
+  font-stretch: 104%;
+}
+
+.sitio .articulo aside li a {
+  display: block;
+  padding: 14px 0;
+  border-top: 1px solid rgb(23 24 31 / 0.3);
+}
+
+.sitio .articulo aside li span {
+  display: block;
+  font-weight: 580;
+  line-height: 1.3;
+}
+
+.sitio .articulo aside li a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sitio .articulo aside time {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  color: #454a49;
+}
+
+/* ── Documentos legales ───────────────────────────────────────────── */
+
+.sitio .legal {
+  display: grid;
+  grid-template-columns: minmax(220px, 27vw) minmax(0, 1fr);
+  gap: clamp(36px, 5vw, 80px) clamp(40px, 6vw, 120px);
+  padding: calc(var(--cab) + clamp(24px, 6svh, 80px)) var(--margen) clamp(64px, 8vw, 140px);
+}
+
+.sitio .legal header {
+  grid-column: 1 / -1;
+}
+
+.sitio .legal h1 {
+  max-width: 15em;
+  font-size: clamp(2.1rem, 4.7vw, 5.6rem);
+  font-stretch: 114%;
+}
+
+.sitio .legal header p {
+  max-width: 44em;
+  margin-top: 20px;
+  font-size: clamp(1.0625rem, 1.25vw, 1.3rem);
+}
+
+.sitio .legal header .legal__fecha {
+  margin-top: 12px;
+  font-size: 1rem;
+}
+
+.sitio .legal nav {
+  position: sticky;
+  top: calc(var(--cab) + 20px);
+  align-self: start;
+  max-height: calc(100svh - var(--cab) - 40px);
+  overflow-y: auto;
+}
+
+.sitio .legal nav a {
+  display: block;
+  padding: 9px 0;
+  border-top: 1px solid rgb(23 24 31 / 0.22);
+  line-height: 1.35;
+}
+
+.sitio .legal nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sitio .legal .texto h2 {
+  margin-top: 0;
+}
+
+.sitio .legal .texto section {
+  scroll-margin-top: calc(var(--cab) + 20px);
+}
+
+.sitio .legal .texto section + section {
+  margin-top: 2.6em;
+}
+
+/* ── Página que no existe ─────────────────────────────────────────── */
+
+.sitio .perdida {
+  display: grid;
+  grid-template-columns: 46fr 54fr;
+  min-height: max(100svh, 600px);
+  overflow: clip;
+  background: #0f3b38;
+  color: #f2fbf8;
+}
+
+.sitio .perdida__foto {
+  position: relative;
+  order: 2;
+}
+
+.sitio .perdida__foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+/* Franja oscura para que el menú se lea sobre la foto */
+.sitio .perdida__foto::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 190px;
+  background: linear-gradient(180deg, rgb(6 26 25 / 0.94) 24%, rgb(6 26 25 / 0));
+}
+
+.sitio .perdida__texto {
+  align-self: center;
+  padding: calc(var(--cab) + 24px) clamp(32px, 4vw, 80px) 48px var(--margen);
+}
+
+.sitio .perdida h1 {
+  font-size: clamp(2.6rem, 5.4vw, 6.4rem);
+  font-stretch: 116%;
+}
+
+.sitio .perdida__texto p {
+  max-width: 26em;
+  margin: 20px 0 28px;
+  font-size: clamp(1.0625rem, 1.3vw, 1.35rem);
+}
+
+/* ── Pantallas angostas ───────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .sitio .apertura h1 {
+    font-size: clamp(2.4rem, 11.4vw, 5rem);
+  }
+
+  .sitio .apertura--trabajos .apertura__texto,
+  .sitio .llamado,
+  .sitio .articulo__columnas,
+  .sitio .legal {
+    grid-template-columns: 1fr;
+  }
+
+  .sitio .apertura--trabajos {
+    min-height: 82svh;
+  }
+
+  .sitio .apertura--trabajos .apertura__foto img {
+    object-position: 58% 40%;
+  }
+
+  .sitio .apertura--noticias {
+    display: block;
+    min-height: 0;
+  }
+
+  .sitio .apertura--noticias .apertura__texto {
+    width: auto;
+    padding: calc(var(--cab) + 14px) var(--margen) 0;
+  }
+
+  .sitio .apertura__persona img {
+    position: relative;
+    right: auto;
+    left: 50%;
+    width: 74vw;
+    height: auto;
+    margin: 22px 0 -34vw;
+    transform: translateX(-50%);
+  }
+
+  .sitio .caso__foto {
+    aspect-ratio: 4 / 3;
+    margin-inline: calc(-1 * var(--margen));
+  }
+
+  .sitio .noticia a,
+  .sitio .noticia--primera a {
+    grid-template-columns: 1fr;
+  }
+
+  .sitio .noticia:not(.noticia--primera) a:has(.noticia__foto) {
+    grid-template-columns: 34vw minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .sitio .noticia:not(.noticia--primera) .noticia__texto p {
+    display: none;
+  }
+
+  .sitio .noticia:not(.noticia--primera) h2 {
+    font-size: 1.1875rem;
+    line-height: 1.2;
+  }
+
+  .sitio .noticia--primera .noticia__foto {
+    margin-inline: calc(-1 * var(--margen));
+  }
+
+  .sitio .noticias ul {
+    padding-top: 0;
+  }
+
+  .sitio .articulo__foto {
+    height: 66vw;
+  }
+
+  .sitio .articulo aside,
+  .sitio .legal nav {
+    position: static;
+    max-height: none;
+  }
+
+  .sitio .legal nav a {
+    padding: 12px 0;
+  }
+
+  .sitio .perdida {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    min-height: 0;
+  }
+
+  .sitio .perdida__foto {
+    order: 0;
+    height: 74vw;
+  }
+
+  .sitio .perdida__foto::after {
+    display: none;
+  }
+
+  .sitio .perdida__texto {
+    align-self: auto;
+    padding-right: var(--margen);
+  }
+}

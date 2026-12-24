@@ -107,8 +107,12 @@ export function Automatizacion() {
     );
     setLlenas(i + 1);
     llenasRef.current = i + 1;
-    m.querySelectorAll<HTMLElement>("[data-celda] span").forEach((s) => (s.style.opacity = ""));
   }, []);
+
+  // Cuando React ya marcó la fila como llena, sobra la opacidad puesta a mano.
+  React.useLayoutEffect(() => {
+    mesa.current?.querySelectorAll<HTMLElement>("[data-celda] span").forEach((s) => (s.style.opacity = ""));
+  }, [llenas]);
 
   React.useEffect(() => {
     const m = mesa.current;

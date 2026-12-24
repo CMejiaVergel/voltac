@@ -184,8 +184,8 @@
 }
 
 .sitio .cabecera__logo img {
+  width: 73px;
   height: 44px;
-  width: auto;
 }
 
 .sitio .cabecera__logo-oscuro {
@@ -242,6 +242,16 @@
   display: block;
 }
 
+/* Página partida: logo sobre la mitad oscura, enlaces sobre la clara */
+.sitio:has([data-abre="mitad"]) .cabecera[data-estado="arriba"] .cabecera__nav {
+  color: var(--tinta);
+}
+
+/* En la página de agendar sobra el botón que lleva a ella misma. */
+.sitio:has([data-abre="mitad"]) .cabecera > .boton--barra {
+  display: none;
+}
+
 @media (max-width: 1023px) {
   .sitio .cabecera__nav,
   .sitio .cabecera > .boton--barra {
@@ -254,6 +264,7 @@
   }
 
   .sitio .cabecera__logo img {
+    width: 63px;
     height: 38px;
   }
 }
@@ -290,8 +301,8 @@
 }
 
 .sitio .menu__arriba img {
+  width: 63px;
   height: 38px;
-  width: auto;
 }
 
 .sitio .menu nav {

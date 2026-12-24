@@ -1,7 +1,6 @@
-import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { LegalPage, LegalSection } from "@/components/layout/LegalPage";
+import { LegalPage, LegalSection } from "@/components/sitio/lectura/Legal";
 import { CONTACT } from "@/content/services";
 
 export const metadata: Metadata = {
@@ -59,7 +58,7 @@ export default function TerminosCondicionesPage() {
           La información que registre en los formularios debe ser veraz y encontrarse actualizada.
           Usted es responsable de los datos que suministra y de contar con autorización cuando
           incluya información de terceros. El tratamiento de esos datos se rige por nuestra{" "}
-          <Link href="/politica-de-privacidad" className="text-primary hover:text-accent font-semibold">
+          <Link href="/politica-de-privacidad">
             Política de Privacidad
           </Link>
           .

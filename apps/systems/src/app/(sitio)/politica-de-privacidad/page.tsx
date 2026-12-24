@@ -1,7 +1,6 @@
-import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { LegalPage, LegalSection } from "@/components/layout/LegalPage";
+import { LegalPage, LegalSection } from "@/components/sitio/lectura/Legal";
 import { CONTACT } from "@/content/services";
 
 export const metadata: Metadata = {
@@ -143,7 +142,6 @@ export default function PoliticaPrivacidadPage() {
             href="https://policies.google.com/privacy"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:text-accent font-semibold"
           >
             Política de Privacidad de Google
           </a>
@@ -162,7 +160,7 @@ export default function PoliticaPrivacidadPage() {
           Esta política rige desde su fecha de publicación y puede actualizarse cuando cambien
           nuestras prácticas o la normativa aplicable. Publicaremos la versión vigente en esta misma
           dirección, indicando la fecha de última actualización. Consulte también nuestros{" "}
-          <Link href="/terminos-y-condiciones" className="text-primary hover:text-accent font-semibold">
+          <Link href="/terminos-y-condiciones">
             Términos y Condiciones
           </Link>
           .

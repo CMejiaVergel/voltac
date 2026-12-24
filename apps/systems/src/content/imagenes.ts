@@ -123,7 +123,56 @@ export const FOTOS = {
     autor: "@toowaaw",
     origen: "https://unsplash.com/photos/qObu9oxpjSs",
   },
+  equipo: {
+    base: "/sitio/losa/equipo",
+    anchos: [760, 1200],
+    ancho: 1200,
+    alto: 1500,
+    alt: "Equipo de obra con casco y chaleco conversa sobre una losa; sus sombras se alargan en el concreto",
+    autor: "@sunburned_surveyor",
+    origen: "https://unsplash.com/photos/x-ghf9LjrVg",
+  },
+  reloj: {
+    base: "/sitio/reloj/foto",
+    anchos: [1200, 2200],
+    ancho: 2200,
+    alto: 1650,
+    alt: "Torre del Reloj de Cartagena, amarilla contra el cielo despejado, con gente cruzando la plaza",
+    autor: "@sarmiente",
+    origen: "https://unsplash.com/photos/oY-wv4XitLY",
+  },
+  valvula: {
+    base: "/sitio/valvula/foto",
+    anchos: [1200, 2200],
+    ancho: 2200,
+    alto: 1467,
+    alt: "Una mano gira una válvula roja en una planta",
+    autor: "@ginnta",
+    origen: "https://unsplash.com/photos/RWkyNIg5psk",
+  },
+  aerea: {
+    base: "/sitio/aerea/foto",
+    anchos: [1200, 2200],
+    ancho: 2200,
+    alto: 1467,
+    alt: "Tuberías y ventiladores de una planta vistos desde arriba, como un laberinto",
+    autor: "@chuttersnap",
+    origen: "https://unsplash.com/photos/_EFvjSgbw1c",
+  },
 } satisfies Record<string, Foto>;
+
+/** Recortes verticales del índice de `/servicios`: uno por servicio, 10 de ancho por 11 de alto. */
+export function puerta(clave: string): Foto {
+  return {
+    base: `/sitio/puertas/${clave}`,
+    anchos: [480, 860],
+    ancho: 860,
+    alto: 946,
+    alt: "",
+    autor: "",
+    origen: "",
+  };
+}
 
 export function juego(f: Foto, tipo: "avif" | "webp"): string {
   return f.anchos.map((a) => `${f.base}-${a}.${tipo} ${a}w`).join(", ");
