@@ -11,9 +11,13 @@ let primero: Paso | null = null;
 let pedido = 0;
 let previo = 0;
 
+/** Un cuadro más largo que esto fue una pausa: se retoma desde donde iba, sin saltar. */
+const PAUSA_MS = 120;
+
 function vuelta(ahora: number) {
   pedido = 0;
-  const dt = previo ? Math.min(50, ahora - previo) : 16.7;
+  // Hasta ahí se respeta el reloj: en un equipo lento, las animaciones duran lo mismo.
+  const dt = previo ? Math.min(PAUSA_MS, ahora - previo) : 16.7;
   previo = ahora;
   let seguir = primero?.(ahora, dt) === true;
   for (const paso of pasos) if (paso(ahora, dt)) seguir = true;
