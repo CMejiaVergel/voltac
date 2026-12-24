@@ -66,7 +66,11 @@ const meet = {
     if (!/\/[a-z]{3}-[a-z]{4}-[a-z]{3}/.test(page.url())) return true;
     return visible(boton(page, /^(volver a unirse|rejoin)/i));
   },
-  dentro: (page) => visible(boton(page, /(salir de la llamada|abandonar la llamada|leave call)/i)),
+  /* En la sala de espera ya salen «Abandonar la llamada» y el chat. Estos otros
+     controles solo existen cuando de verdad lo admitieron. */
+  dentro: async (page) =>
+    (await visible(boton(page, /(salir de la llamada|abandonar la llamada|leave call)/i))) &&
+    (await visible(boton(page, /(compartir pantalla|presentar ahora|levantar la mano|bajar la mano|subtítulos|share screen|present now|raise hand|lower hand|captions)/i))),
   rechazado: /(se rechazó tu solicitud|no se te permitió|denied your request|no puedes unirte a esta)/i,
   fin: /(saliste de la reunión|abandonaste la reunión|te quitaron de la reunión|la llamada finalizó|la reunión finalizó|you left the meeting|you've been removed|call has ended)/i,
   async subtitulos(page) {

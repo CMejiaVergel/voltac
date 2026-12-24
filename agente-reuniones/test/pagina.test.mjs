@@ -68,6 +68,20 @@ test("Meet: entra aunque su cuenta ya figure en la llamada", async () => {
   }
 });
 
+test("Meet: la sala de espera no cuenta como estar dentro", async () => {
+  const nav = await chromium.launch({ channel: "chrome", headless: true });
+  try {
+    const page = await nav.newPage();
+    const espera = '<p>Espera a que un anfitrión de la reunión te agregue a la llamada</p><button>Más opciones</button><button aria-label="Abandonar la llamada">x</button><button>Chatear con todos</button>';
+    await page.setContent(espera);
+    assert.equal(await plataformas.meet.dentro(page), false);
+    await page.setContent(espera + '<button aria-label="Levantar la mano (Ctrl + Alt + h)">x</button><button>Subtítulos y traducción</button>');
+    assert.equal(await plataformas.meet.dentro(page), true);
+  } finally {
+    await nav.close();
+  }
+});
+
 test("los enlaces se traducen al cliente web", () => {
   assert.equal(plataformas.zoom.url("https://us02web.zoom.us/j/123456?pwd=Ab.1"), "https://app.zoom.us/wc/123456/join?pwd=Ab.1");
   assert.match(plataformas.meet.url("https://meet.google.com/abc-defg-hij"), /hl=es-419/);
