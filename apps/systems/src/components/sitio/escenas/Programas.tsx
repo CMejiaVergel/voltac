@@ -113,7 +113,13 @@ export function Programas() {
     if (!pista.current || !hayMovimiento()) return;
     const t = telas.current;
     let activa = -1;
-    return seguirRecorrido(pista.current, (r) => {
+    let ancho = pista.current.offsetWidth;
+    const medida = new ResizeObserver(([e]) => (ancho = e.contentRect.width));
+    medida.observe(pista.current);
+    // En píxeles enteros los bordes quedan limpios y la gráfica trabaja menos.
+    const correr = (el: HTMLElement, parte: number) =>
+      (el.style.transform = `translate3d(${Math.round(parte * ancho)}px, 0, 0)`);
+    const quitar = seguirRecorrido(pista.current, (r) => {
       if (!r.cerca) return;
       const pasos = [tramo(r.avance, 0.14, 0.44), tramo(r.avance, 0.6, 0.9)];
       for (let i = 1; i < 3; i++) {
@@ -121,12 +127,12 @@ export function Programas() {
         if (!tela) continue;
         const p = pasos[i - 1];
         // La tela entra desde la derecha y su contenido llega un poco después.
-        tela.style.transform = `translate3d(${((1 - p) * 100).toFixed(3)}%, 0, 0)`;
-        (tela.firstElementChild as HTMLElement).style.transform = `translate3d(${(-(1 - p) * 62).toFixed(3)}%, 0, 0)`;
+        correr(tela, 1 - p);
+        correr(tela.firstElementChild as HTMLElement, -(1 - p) * 0.62);
         tela.style.visibility = p <= 0 ? "hidden" : "visible";
         const anterior = t[i - 1]?.firstElementChild as HTMLElement | null;
         if (anterior && (i > 1 ? pasos[i - 2] >= 1 : true)) {
-          anterior.style.transform = `translate3d(${(-p * 22).toFixed(3)}%, 0, 0)`;
+          correr(anterior, -p * 0.22);
         }
       }
       const cual = pasos[1] > 0.5 ? 2 : pasos[0] > 0.5 ? 1 : 0;
@@ -135,6 +141,10 @@ export function Programas() {
         t.forEach((el, i) => el?.toggleAttribute("inert", i !== cual));
       }
     });
+    return () => {
+      quitar();
+      medida.disconnect();
+    };
   }, []);
 
   const tela = (i: number) => (el: HTMLDivElement | null) => {

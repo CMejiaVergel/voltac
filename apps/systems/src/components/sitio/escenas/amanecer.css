@@ -27,15 +27,19 @@
   inset: 0;
 }
 
+/* Cuatro colores y no más: con cinco o más, muchas gráficas tienen que preparar
+   un dibujo aparte y la primera pantalla tarda. */
 .sitio .amanecer__cielo {
   background:
-    radial-gradient(90% 70% at 8% 92%, rgb(255 190 120 / 0.85), rgb(255 140 92 / 0) 70%),
-    linear-gradient(180deg, #15153a 0%, #232058 16%, #4a2f73 34%, #9c4579 50%, #e5655f 64%, #ff9d62 78%, #ffd199 92%);
+    radial-gradient(90% 70% at 8% 92%, rgb(255 190 120 / 0.85), rgb(255 140 92 / 0)),
+    linear-gradient(180deg, #14143a, #4b2f75 35%, #ea6860 66%, #ffc98c);
 }
 
+/* Color plano y en su propio plano: aclararla u oscurecerla no repinta nada. */
 .sitio .amanecer__noche {
-  background: linear-gradient(180deg, #0d0e22, var(--noche) 60%);
+  background: #101125;
   opacity: 0;
+  will-change: opacity;
 }
 
 .sitio .amanecer__titulo {
@@ -116,6 +120,7 @@
   right: var(--margen);
   bottom: clamp(24px, 5svh, 56px);
   width: min(21.6vw, 430px);
+  will-change: transform, opacity;
 }
 
 .sitio .amanecer__menos {
@@ -163,6 +168,7 @@
   width: 0;
   height: 0;
   opacity: 0;
+  will-change: transform, opacity;
   font-size: 0.9375rem;
   line-height: 1.25;
   white-space: nowrap;
@@ -206,16 +212,9 @@
   bottom: clamp(32px, 7svh, 76px);
   width: min(440px, calc(100vw - 2 * var(--margen)));
   opacity: 0;
+  will-change: transform, opacity;
   font-size: clamp(1.0625rem, 1.3vw, 1.3rem);
   line-height: 1.4;
-}
-
-.sitio .amanecer__definicion::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -90px -160px -120px calc(-1 * var(--margen) - 20px);
-  background: radial-gradient(closest-side, rgb(13 14 34 / 0.92), rgb(13 14 34 / 0.8) 55%, rgb(13 14 34 / 0));
 }
 
 .sitio .amanecer__termino {

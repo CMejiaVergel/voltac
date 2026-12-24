@@ -7,9 +7,9 @@ import { GLOSSARY, SERVICES } from "@/content/services";
 import { JORNADA, horaTexto } from "@/content/jornada";
 import { Retrato } from "../Retrato";
 import { alCuadro, mezcla, parte, tramo } from "../motor/cuadro";
-import { traerMapa } from "../motor/gl";
+import { abrirLienzo, archivoDe, direccion, escalaLienzo, puedeDibujar, type Lienzo } from "../motor/lienzo";
 import { hayMovimiento, seguirRecorrido } from "../motor/recorrido";
-import type { Gemelo } from "./gemelo";
+import { camara, proyectar, type Marco } from "./gemelo-camara";
 import "./amanecer.css";
 
 const DEFINICION = GLOSSARY.find((g) => g.term === "Gemelo digital");
@@ -25,6 +25,7 @@ const SENALES = [
 ];
 
 const SOL_MS = 3000;
+const PROPORCION = FOTOS.puerto.alto / FOTOS.puerto.ancho;
 
 export function Amanecer() {
   const escena = React.useRef<HTMLElement>(null);
@@ -45,67 +46,66 @@ export function Amanecer() {
     if (!seccion || !im || !pista.current || !jornada.current || !fijo.current) return;
     if (!hayMovimiento()) return;
 
-    // El lienzo se crea aquí y no en la página: un lienzo que perdió su contexto no se puede reusar.
-    const cv = document.createElement("canvas");
-    cv.className = "amanecer__lienzo";
-    cv.setAttribute("aria-hidden", "true");
-    im.parentElement?.after(cv);
-
     let vivo = true;
-    let gemelo: Gemelo | null = null;
+    let lienzo: Lienzo<"gemelo"> | null = null;
     let inicioSol = 0;
     let sucio = true;
     let avance = 0;
     let tapado = 0;
     let entrada = 0;
+    let verTexto = 0;
+    let marco: Marco = { x: 0, y: 0, ancho: 1, alto: 1 };
     const meta: [number, number] = [0, 0];
     const puntero: [number, number] = [0, 0];
 
     const acomodar = () => {
-      if (!gemelo || !fijo.current) return;
-      gemelo.ajustar(fijo.current.clientWidth, fijo.current.clientHeight, {
-        x: im.offsetLeft,
-        y: im.offsetTop,
-        ancho: im.offsetWidth,
-        alto: im.offsetHeight,
+      if (!lienzo || !fijo.current) return;
+      const { clientWidth: ancho, clientHeight: alto } = fijo.current;
+      const s = escalaLienzo(ancho, alto);
+      marco = { x: im.offsetLeft, y: im.offsetTop, ancho: im.offsetWidth, alto: im.offsetHeight };
+      const d = definicion.current;
+      const caja = d ? [d.offsetLeft, d.offsetTop, d.offsetWidth, d.offsetHeight] : [0, 0, 1, 1];
+      lienzo.mandar({
+        texto: [(caja[0] + caja[2] / 2) * s, (caja[1] + caja[3] / 2) * s, (caja[2] / 2 + 190) * s, (caja[3] / 2 + 130) * s],
+        ancho: Math.round(ancho * s),
+        alto: Math.round(alto * s),
+        marco: { x: marco.x * s, y: marco.y * s, ancho: marco.ancho * s, alto: marco.alto * s },
       });
       sucio = true;
     };
 
     const preparar = async () => {
       try {
-        const [{ Gemelo: Motor }, prof] = await Promise.all([
-          import("./gemelo"),
-          traerMapa(FOTOS.puerto.prof),
-          im.decode(),
-        ]);
-        const liviano = window.innerWidth < 760;
-        const foto = await createImageBitmap(im, {
-          premultiplyAlpha: "premultiply",
-          colorSpaceConversion: "none",
-        });
+        if (!puedeDibujar()) throw new Error("Sin lienzo aparte");
+        const foto = await archivoDe(im);
         if (!vivo) return;
-        gemelo = await Motor.crear(cv, foto, prof, liviano);
-        foto.close();
-        prof.close();
-        if (!vivo) {
-          gemelo?.cerrar();
-          return;
-        }
-        if (!gemelo) throw new Error("Sin WebGL2");
+        const nuevo = abrirLienzo(
+          "gemelo",
+          { foto, prof: direccion(FOTOS.puerto.prof), liviano: window.innerWidth < 760 },
+          { sol: 0, escaneo: 0, vuelo: 0, puntero: [0, 0], luz: 1, texto: [0, 0, 1, 1], verTexto: 0 },
+        );
+        lienzo = nuevo;
+        nuevo.elemento.className = "amanecer__lienzo";
+        im.parentElement?.after(nuevo.elemento);
         acomodar();
+        await nuevo.listo;
+        if (!vivo) return;
         seccion.dataset.viva = "si";
+        // Los letreros recién ahora ocupan lugar: se vuelve a medir.
+        acomodar();
         inicioSol = performance.now() + 120;
         quitarDibujo = alCuadro(dibujar);
       } catch {
         // Sin gráfica compatible queda la foto fija, que ya está en la página.
+        lienzo?.cerrar();
+        lienzo = null;
         seccion.dataset.viva = "no";
       }
     };
 
     let quitarDibujo = () => {};
     const dibujar = (ahora: number, dt: number) => {
-      if (!gemelo) return false;
+      if (!lienzo) return false;
       const sol = parte(ahora - inicioSol, 0, SOL_MS);
       const suaveSol = 1 - Math.pow(1 - sol, 2.4);
       const k = 1 - Math.exp(-dt / 140);
@@ -120,18 +120,19 @@ export function Amanecer() {
       sucio = false;
       const escaneo = parte(avance, 0.08, 0.56);
       const vuelo = tramo(avance, 0.3, 1);
-      gemelo.dibujar({ sol: suaveSol, escaneo, vuelo, puntero, luz: mezcla(1, 0.12, tapado) });
+      lienzo.mandar({ sol: suaveSol, escaneo, vuelo, puntero, luz: mezcla(1, 0.12, tapado), verTexto });
 
       const ventana = window.innerWidth;
       const ver = tramo(avance, 0.6, 0.72) * (1 - tramo(entrada, 0.02, 0.2));
+      const vista = camara(vuelo, puntero);
       for (let i = 0; i < SENALES.length; i++) {
         const el = senales.current[i];
         if (!el) continue;
         const s = SENALES[i];
-        const p = gemelo.proyectar(s.u, s.v, s.d);
+        const p = proyectar(s.u, s.v, s.d, marco, PROPORCION, vista);
         // En pantallas angostas el letrero se corre lo justo para no cortarse.
         const x = Math.min(ventana - 150, Math.max(14, p.x));
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+        el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(p.y)}px, 0)`;
         el.style.opacity = Math.abs(x - p.x) > 60 ? "0" : ver.toFixed(3);
       }
       return sol < 1 || moviendo;
@@ -140,16 +141,16 @@ export function Amanecer() {
     const quitarPista = seguirRecorrido(pista.current, (r) => {
       avance = r.avance;
       sucio = true;
-      const sube = tramo(avance, 0, 0.3);
+      const sube = Math.round(-tramo(avance, 0, 0.3) * 0.26 * window.innerHeight);
       for (const el of [mas.current, masFrente.current]) {
         if (!el) continue;
-        el.style.transform = `translate3d(0, ${(-sube * 26).toFixed(2)}svh, 0)`;
+        el.style.transform = `translate3d(0, ${sube}px, 0)`;
         el.style.opacity = (1 - tramo(avance, 0.12, 0.27)).toFixed(3);
       }
       if (columna.current) {
         const fuera = tramo(avance, 0.02, 0.16);
         columna.current.style.opacity = (1 - fuera).toFixed(3);
-        columna.current.style.transform = `translate3d(0, ${(-fuera * 28).toFixed(1)}px, 0)`;
+        columna.current.style.transform = `translate3d(0, ${Math.round(-fuera * 28)}px, 0)`;
         columna.current.style.visibility = fuera >= 1 ? "hidden" : "visible";
       }
       if (noche.current) noche.current.style.opacity = tramo(avance, 0.1, 0.46).toFixed(3);
@@ -161,10 +162,10 @@ export function Amanecer() {
         entrada = r.entrada;
         tapado = parte(entrada, 0.05, 0.75);
         sucio = true;
+        verTexto = tramo(avance, 0.58, 0.72) * (1 - tramo(entrada, 0.02, 0.14));
         if (definicion.current) {
-          const ver = tramo(avance, 0.58, 0.72) * (1 - tramo(entrada, 0.02, 0.14));
-          definicion.current.style.opacity = ver.toFixed(3);
-          definicion.current.style.transform = `translate3d(0, ${((1 - tramo(avance, 0.58, 0.72)) * 18).toFixed(1)}px, 0)`;
+          definicion.current.style.opacity = verTexto.toFixed(3);
+          definicion.current.style.transform = `translate3d(0, ${Math.round((1 - tramo(avance, 0.58, 0.72)) * 18)}px, 0)`;
         }
       },
       { fija: false },
@@ -190,8 +191,7 @@ export function Amanecer() {
       quitarJornada();
       observador.disconnect();
       seccion.removeEventListener("pointermove", alMover);
-      gemelo?.cerrar();
-      cv.remove();
+      lienzo?.cerrar();
     };
   }, []);
 

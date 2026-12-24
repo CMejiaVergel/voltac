@@ -5,8 +5,8 @@ export interface Programa {
   u: Record<string, WebGLUniformLocation | null>;
 }
 
-export function abrirContexto(lienzo: HTMLCanvasElement, profundidad: boolean) {
-  return lienzo.getContext("webgl2", {
+export function abrirContexto(lienzo: OffscreenCanvas, profundidad = false): WebGL2RenderingContext {
+  const gl = lienzo.getContext("webgl2", {
     alpha: true,
     antialias: false,
     depth: profundidad,
@@ -15,12 +15,11 @@ export function abrirContexto(lienzo: HTMLCanvasElement, profundidad: boolean) {
     powerPreference: "high-performance",
     preserveDrawingBuffer: false,
   });
+  if (!gl) throw new Error("Sin WebGL2");
+  return gl;
 }
 
-/**
- * Compila sin bloquear. Pedir el resultado justo después de compilar detiene la
- * página hasta que el controlador termina, y eso se siente como un tirón.
- */
+/** Compila sin quedarse esperando al controlador, para no detener lo que ya se está dibujando. */
 export async function crearPrograma(
   gl: WebGL2RenderingContext,
   vertices: string,
@@ -60,29 +59,40 @@ export async function crearPrograma(
 
 export function crearTextura(
   gl: WebGL2RenderingContext,
-  fuente: TexImageSource,
-  { unCanal = false, premultiplicar = false }: { unCanal?: boolean; premultiplicar?: boolean } = {},
+  fuente: ImageBitmap,
+  { unCanal = false, premultiplicar = false, mipmap = false }: { unCanal?: boolean; premultiplicar?: boolean; mipmap?: boolean } = {},
 ): WebGLTexture {
   const t = gl.createTexture() as WebGLTexture;
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiplicar);
   if (unCanal) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, fuente);
   else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, fuente);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  if (mipmap) {
+    gl.generateMipmap(gl.TEXTURE_2D);
+    const an = gl.getExtension("EXT_texture_filter_anisotropic");
+    if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mipmap ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  fuente.close();
   return t;
 }
 
-/** Descarga y decodifica fuera del hilo principal. */
-export async function traerMapa(url: string): Promise<ImageBitmap> {
-  const r = await fetch(url);
+/** Trae una imagen. Si la página ya la bajó, se usa esa misma copia. */
+export async function traerImagen(url: string, opciones: ImageBitmapOptions = {}): Promise<ImageBitmap> {
+  const r = await fetch(url, { cache: "force-cache" });
   if (!r.ok) throw new Error(`No llegó ${url}`);
-  return createImageBitmap(await r.blob(), { colorSpaceConversion: "none" });
+  return createImageBitmap(await r.blob(), { colorSpaceConversion: "none", ...opciones });
 }
 
-/** Tamaño del lienzo: nítido, pero sin pasar de lo que una gráfica modesta pinta a 60 cuadros. */
-export function escalaLienzo(ancho: number, alto: number, tope = 2_300_000): number {
-  return Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(tope / Math.max(1, ancho * alto)));
+/** Cambia el tamaño del lienzo solo si hace falta: hacerlo borra lo dibujado. */
+export function medirLienzo(gl: WebGL2RenderingContext, ancho: number, alto: number) {
+  const { canvas } = gl;
+  if (canvas.width !== ancho || canvas.height !== alto) {
+    canvas.width = ancho;
+    canvas.height = alto;
+  }
+  gl.viewport(0, 0, ancho, alto);
 }

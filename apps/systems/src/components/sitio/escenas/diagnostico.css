@@ -34,9 +34,8 @@
   background: linear-gradient(
     180deg,
     var(--noche) 0%,
-    rgb(18 19 43 / 0.94) 22%,
-    rgb(18 19 43 / 0.74) 52%,
-    rgb(18 19 43 / 0.3) 80%,
+    rgb(18 19 43 / 0.93) 26%,
+    rgb(18 19 43 / 0.6) 63%,
     rgb(18 19 43 / 0) 100%
   );
   pointer-events: none;

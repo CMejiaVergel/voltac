@@ -9,7 +9,6 @@ import { Retrato } from "../Retrato";
 import { Rotulo } from "../Rotulo";
 import { pedirCuadro } from "../motor/cuadro";
 import { fotoViva } from "../motor/foto-viva";
-import { traerMapa } from "../motor/gl";
 import "./operaciones.css";
 
 const SERVICIO = SERVICES.find((s) => s.slug === "operaciones-y-cumplimiento")!;
@@ -77,13 +76,10 @@ export function Operaciones() {
       img: img.current,
       dibujo: DIBUJO,
       uniformes: ["uCorre", "uNivel", "uAlerta", "uPulso"],
-      texturas: async () => {
-        const [mapa, mascara] = await Promise.all([
-          traerMapa("/sitio/tubo/mapa.webp"),
-          traerMapa("/sitio/tubo/mascara.webp"),
-        ]);
-        return { uMapa: { fuente: mapa }, uMascara: { fuente: mascara, unCanal: true } };
-      },
+      texturas: () => ({
+        uMapa: { fuente: "/sitio/tubo/mapa.webp" },
+        uMascara: { fuente: "/sitio/tubo/mascara.webp", unCanal: true },
+      }),
       paso: (r, ahora, dt) => {
         const v = valor.current / 100;
         const k = 1 - Math.exp(-dt / 220);

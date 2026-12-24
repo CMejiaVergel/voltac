@@ -5,7 +5,6 @@ import type { Foto } from "@/content/imagenes";
 import { Retrato } from "../Retrato";
 import { mezcla, pedirCuadro } from "../motor/cuadro";
 import { fotoViva } from "../motor/foto-viva";
-import { traerMapa } from "../motor/gl";
 
 /**
  * La cámara se mueve alrededor de la persona mientras se lee.
@@ -62,7 +61,7 @@ export function CamaraViva({ foto, sizes, className }: { foto: Foto; sizes: stri
       dibujo: DIBUJO,
       uniformes: ["uMov", "uAcerca"],
       anchoFoto: window.innerWidth < 760 ? 1200 : 1800,
-      texturas: async () => ({ uProf: { fuente: await traerMapa(prof), unCanal: true } }),
+      texturas: () => ({ uProf: { fuente: prof, unCanal: true } }),
       paso: (r, _ahora, dt) => {
         const k = 1 - Math.exp(-dt / 160);
         const dx = meta[0] - puntero[0];

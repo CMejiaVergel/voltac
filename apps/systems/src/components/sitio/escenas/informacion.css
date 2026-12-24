@@ -33,6 +33,7 @@
   inset: 0;
   background: var(--fondo);
   opacity: 0;
+  will-change: opacity;
 }
 
 .sitio .informacion__lienzo {
@@ -51,6 +52,7 @@
   padding: 22px var(--margen) 24px 30px;
   background: #0c2038;
   color: #fff;
+  will-change: opacity;
 }
 
 .sitio .pregunta p {
@@ -237,6 +239,7 @@
   width: 44vw;
   margin: 0;
   opacity: 0;
+  will-change: transform, opacity;
 }
 
 /* Sin gráfica o sin movimiento, el conteo va debajo de la foto */

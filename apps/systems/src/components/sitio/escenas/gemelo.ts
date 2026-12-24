@@ -1,4 +1,5 @@
-import { abrirContexto, crearPrograma, crearTextura, escalaLienzo, type Programa } from "../motor/gl";
+import { abrirContexto, crearPrograma, crearTextura, medirLienzo, traerImagen, type Programa } from "../motor/gl";
+import { LEJOS, camara, pivote, type Marco } from "./gemelo-camara";
 
 /**
  * Foto que se ilumina con el amanecer y luego se convierte en su gemelo digital.
@@ -8,14 +9,17 @@ import { abrirContexto, crearPrograma, crearTextura, escalaLienzo, type Programa
  * con eso cada píxel puede volverse un punto en el espacio.
  */
 
-export interface Marco {
-  x: number;
-  y: number;
-  ancho: number;
-  alto: number;
+export interface DatosGemelo {
+  foto: string;
+  prof: string;
+  /** Menos puntos para los celulares. */
+  liviano: boolean;
 }
 
 export interface EstadoGemelo {
+  ancho: number;
+  alto: number;
+  marco: Marco;
   /** 0 = siluetas antes del amanecer, 1 = luz completa. */
   sol: number;
   /** 0 = foto, 1 = todo barrido por el escaneo. */
@@ -23,16 +27,16 @@ export interface EstadoGemelo {
   /** 0 = cámara en la foto, 1 = cámara al otro lado del patio. */
   vuelo: number;
   /** Desplazamiento suave del puntero, de -1 a 1. */
-  puntero: [number, number];
+  puntero: readonly [number, number];
   /** Opacidad general del gemelo. */
   luz: number;
+  /** Dónde va la definición: centro y radios. Ahí los puntos se apagan para que se lea. */
+  texto: readonly [number, number, number, number];
+  verTexto: number;
 }
 
-const LEJOS = 7;
-/** Punto alrededor del que gira la cámara, en coordenadas de la foto. */
-const PIVOTE: [number, number, number] = [0.54, 0.6, 2.05];
 /** De dónde sale el escaneo: la tableta. */
-export const ORIGEN: [number, number] = [0.478, 0.622];
+const ORIGEN: [number, number] = [0.478, 0.622];
 
 const comun = `
 uniform sampler2D uFoto;
@@ -124,6 +128,8 @@ uniform vec3 uMueve;
 uniform float uVuelo;
 uniform float uGrueso;
 uniform float uTapa;
+uniform vec4 uTexto;
+uniform float uVerTexto;
 out vec3 vColor;
 out float vLuz;
 float azar(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -155,7 +161,7 @@ void main() {
   vec3 c = foto.rgb / max(foto.a, 0.01);
   float brillo = exp(-edad * 3.2);
   vColor = mix(c * 1.12 + 0.02, vec3(1.0, 0.86, 0.58), brillo * 0.85);
-  vLuz = 1.0;
+  vLuz = 1.0 - uVerTexto * smoothstep(1.0, 0.62, length((px - uTexto.xy) / uTexto.zw));
 }`;
 
 const FRAG_PUNTOS = `#version 300 es
@@ -167,175 +173,93 @@ out vec4 color;
 void main() {
   vec2 p = gl_PointCoord - 0.5;
   if (dot(p, p) > 0.25) discard;
-  color = vec4(vColor * uLuz, uLuz);
+  float luz = uLuz * vLuz;
+  color = vec4(vColor * luz, luz);
 }`;
 
-function giro(guinada: number, cabeceo: number): number[] {
-  const cy = Math.cos(guinada);
-  const sy = Math.sin(guinada);
-  const cx = Math.cos(cabeceo);
-  const sx = Math.sin(cabeceo);
-  // Por columnas, como lo pide WebGL.
-  return [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
-}
+export async function abrirGemelo(lienzo: OffscreenCanvas, d: DatosGemelo): Promise<(e: EstadoGemelo) => void> {
+  const [mapaFoto, mapaProf] = await Promise.all([
+    traerImagen(d.foto, { premultiplyAlpha: "premultiply" }),
+    traerImagen(d.prof),
+  ]);
+  const prop = mapaFoto.height / mapaFoto.width;
+  const [columnas, filas] = d.liviano ? [408, 272] : [690, 460];
+  const gl = abrirContexto(lienzo, true);
+  const base = ["uFoto", "uProf", "uMarco", "uRes", "uEscaneo", "uOrigen", "uProp"];
+  const [foto, puntos] = await Promise.all([
+    crearPrograma(gl, VERT_FOTO, FRAG_FOTO, [...base, "uSol", "uPuntero"]),
+    crearPrograma(gl, VERT_PUNTOS, FRAG_PUNTOS, [
+      ...base,
+      "uRejilla",
+      "uGiro",
+      "uPivote",
+      "uMueve",
+      "uVuelo",
+      "uGrueso",
+      "uTapa",
+      "uLuz",
+      "uTexto",
+      "uVerTexto",
+    ]),
+  ]);
+  gl.bindVertexArray(gl.createVertexArray());
+  const texturas = [crearTextura(gl, mapaFoto, { premultiplicar: true }), crearTextura(gl, mapaProf, { unCanal: true })];
+  texturas.forEach((t, i) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+  });
+  gl.clearColor(0, 0, 0, 0);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthFunc(gl.LEQUAL);
 
-export class Gemelo {
-  private gl: WebGL2RenderingContext;
-  private foto!: Programa;
-  private puntos!: Programa;
-  private texturas: WebGLTexture[] = [];
-  private rejilla: [number, number];
-  private prop: number;
-  private escala = 1;
-  private camara = { m: giro(0, 0), mueve: [0, 0, 0] as [number, number, number] };
-  marco: Marco = { x: 0, y: 0, ancho: 1, alto: 1 };
-  listo = false;
-
-  private constructor(
-    private lienzo: HTMLCanvasElement,
-    gl: WebGL2RenderingContext,
-    proporcion: number,
-    liviano: boolean,
-  ) {
-    this.gl = gl;
-    this.prop = proporcion;
-    this.rejilla = liviano ? [408, 272] : [690, 460];
-  }
-
-  static async crear(
-    lienzo: HTMLCanvasElement,
-    foto: ImageBitmap,
-    prof: ImageBitmap,
-    liviano: boolean,
-  ): Promise<Gemelo | null> {
-    const gl = abrirContexto(lienzo, true);
-    if (!gl) return null;
-    const g = new Gemelo(lienzo, gl, foto.height / foto.width, liviano);
-    const base = ["uFoto", "uProf", "uMarco", "uRes", "uEscaneo", "uOrigen", "uProp"];
-    const [a, b] = await Promise.all([
-      crearPrograma(gl, VERT_FOTO, FRAG_FOTO, [...base, "uSol", "uPuntero"]),
-      crearPrograma(gl, VERT_PUNTOS, FRAG_PUNTOS, [
-        ...base,
-        "uRejilla",
-        "uGiro",
-        "uPivote",
-        "uMueve",
-        "uVuelo",
-        "uGrueso",
-        "uTapa",
-        "uLuz",
-      ]),
-    ]);
-    g.foto = a;
-    g.puntos = b;
-    // Una subida por cuadro: mandar las dos de golpe se nota.
-    g.texturas.push(crearTextura(gl, foto, { premultiplicar: true }));
-    await new Promise((r) => requestAnimationFrame(r));
-    g.texturas.push(crearTextura(gl, prof, { unCanal: true }));
-    gl.bindVertexArray(gl.createVertexArray());
-    g.listo = true;
-    return g;
-  }
-
-  ajustar(ancho: number, alto: number, marco: Marco) {
-    this.escala = escalaLienzo(ancho, alto);
-    const w = Math.round(ancho * this.escala);
-    const h = Math.round(alto * this.escala);
-    if (this.lienzo.width !== w || this.lienzo.height !== h) {
-      this.lienzo.width = w;
-      this.lienzo.height = h;
-    }
-    this.marco = marco;
-  }
-
-  /** Dónde cae en pantalla un punto de la foto a cierta profundidad. */
-  proyectar(u: number, v: number, d: number): { x: number; y: number; z: number } {
-    const z = 1 / (d * (1 - 1 / LEJOS) + 1 / LEJOS);
-    const p = [(u - 0.5) * z, (v - 0.5) * this.prop * z, z];
-    const piv = this.pivote();
-    const r = [p[0] - piv[0], p[1] - piv[1], p[2] - piv[2]];
-    const m = this.camara.m;
-    const t = this.camara.mueve;
-    const x = m[0] * r[0] + m[3] * r[1] + m[6] * r[2] + piv[0] + t[0];
-    const y = m[1] * r[0] + m[4] * r[1] + m[7] * r[2] + piv[1] + t[1];
-    const zz = m[2] * r[0] + m[5] * r[1] + m[8] * r[2] + piv[2] + t[2];
-    return {
-      x: this.marco.x + (x / zz + 0.5) * this.marco.ancho,
-      y: this.marco.y + (y / zz / this.prop + 0.5) * this.marco.alto,
-      z: zz,
-    };
-  }
-
-  private pivote(): [number, number, number] {
-    return [(PIVOTE[0] - 0.5) * PIVOTE[2], (PIVOTE[1] - 0.5) * this.prop * PIVOTE[2], PIVOTE[2]];
-  }
-
-  dibujar(e: EstadoGemelo) {
-    if (!this.listo) return;
-    const { gl, escala: s, marco: m } = this;
-    const v = e.vuelo;
-    this.camara.m = giro(-0.44 * v + e.puntero[0] * 0.03 * v, 0.32 * v + e.puntero[1] * 0.02 * v);
-    this.camara.mueve = [0.05 * v, 0.06 * v, 0.6 * v];
-
-    gl.viewport(0, 0, this.lienzo.width, this.lienzo.height);
-    gl.clearColor(0, 0, 0, 0);
+  return (e) => {
+    if (!e.ancho) return;
+    medirLienzo(gl, e.ancho, e.alto);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.texturas[0]);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, this.texturas[1]);
-
     const comunes = (p: Programa) => {
       gl.useProgram(p.programa);
       gl.uniform1i(p.u.uFoto, 0);
       gl.uniform1i(p.u.uProf, 1);
-      gl.uniform4f(p.u.uMarco, m.x * s, m.y * s, m.ancho * s, m.alto * s);
-      gl.uniform2f(p.u.uRes, this.lienzo.width, this.lienzo.height);
+      gl.uniform4f(p.u.uMarco, e.marco.x, e.marco.y, e.marco.ancho, e.marco.alto);
+      gl.uniform2f(p.u.uRes, e.ancho, e.alto);
       gl.uniform1f(p.u.uEscaneo, e.escaneo);
       gl.uniform2f(p.u.uOrigen, ORIGEN[0], ORIGEN[1]);
-      gl.uniform1f(p.u.uProp, this.prop);
+      gl.uniform1f(p.u.uProp, prop);
     };
 
     if (e.escaneo < 1) {
       gl.disable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      comunes(this.foto);
-      gl.uniform1f(this.foto.u.uSol, e.sol);
-      gl.uniform2f(this.foto.u.uPuntero, e.puntero[0], e.puntero[1]);
+      comunes(foto);
+      gl.uniform1f(foto.u.uSol, e.sol);
+      gl.uniform2f(foto.u.uPuntero, e.puntero[0], e.puntero[1]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     if (e.escaneo > 0 && e.luz > 0.01) {
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
-      comunes(this.puntos);
-      const u = this.puntos.u;
-      gl.uniformMatrix3fv(u.uGiro, false, this.camara.m);
-      gl.uniform3fv(u.uPivote, this.pivote());
-      gl.uniform3fv(u.uMueve, this.camara.mueve);
-      gl.uniform1f(u.uVuelo, v);
+      comunes(puntos);
+      const { u } = puntos;
+      const c = camara(e.vuelo, e.puntero);
+      gl.uniformMatrix3fv(u.uGiro, false, c.m);
+      gl.uniform3fv(u.uPivote, pivote(prop));
+      gl.uniform3fv(u.uMueve, c.mueve);
+      gl.uniform1f(u.uVuelo, e.vuelo);
       gl.uniform1f(u.uLuz, e.luz);
+      gl.uniform4f(u.uTexto, ...e.texto);
+      gl.uniform1f(u.uVerTexto, e.verTexto);
       // Entre punto y punto se colaba lo de atrás y las personas se veían huecas.
       // Una pasada invisible, más gruesa y un poco más lejos, tapa esos huecos.
-      const [w, h] = this.rejilla;
-      gl.depthFunc(gl.LEQUAL);
       gl.colorMask(false, false, false, false);
-      gl.uniform2i(u.uRejilla, w >> 1, h >> 1);
+      gl.uniform2i(u.uRejilla, columnas >> 1, filas >> 1);
       gl.uniform1f(u.uGrueso, 2.3);
       gl.uniform1f(u.uTapa, 0.07);
-      gl.drawArrays(gl.POINTS, 0, (w >> 1) * (h >> 1));
+      gl.drawArrays(gl.POINTS, 0, (columnas >> 1) * (filas >> 1));
       gl.colorMask(true, true, true, true);
-      gl.uniform2i(u.uRejilla, w, h);
+      gl.uniform2i(u.uRejilla, columnas, filas);
       gl.uniform1f(u.uGrueso, 1);
       gl.uniform1f(u.uTapa, 0);
-      gl.drawArrays(gl.POINTS, 0, w * h);
+      gl.drawArrays(gl.POINTS, 0, columnas * filas);
     }
-  }
-
-  cerrar() {
-    this.listo = false;
-    const { gl } = this;
-    for (const t of this.texturas) gl.deleteTexture(t);
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-  }
+  };
 }

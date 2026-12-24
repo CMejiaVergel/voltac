@@ -8,6 +8,7 @@ import { Retrato } from "../Retrato";
 import { Rotulo } from "../Rotulo";
 import { mezcla, parte } from "../motor/cuadro";
 import { fotoViva } from "../motor/foto-viva";
+import { altoEnRenglones, archivoDeLetra } from "../motor/plantilla";
 import { fotoAPlano, type Cuadrilatero } from "../motor/plano";
 import "./diagnostico.css";
 
@@ -27,63 +28,6 @@ const PARADO = {
   proporcion: 1.071,
   columnas: 13,
 };
-
-/** Parte la frase en renglones parejos sin pasar de cierto número de letras. */
-function renglones(texto: string, columnas: number): string[] {
-  const salida: string[] = [];
-  let linea = "";
-  for (const palabra of texto.split(" ")) {
-    if (linea && (linea + " " + palabra).length > columnas) {
-      salida.push(linea);
-      linea = palabra;
-    } else linea = linea ? `${linea} ${palabra}` : palabra;
-  }
-  if (linea) salida.push(linea);
-  return salida;
-}
-
-/** Dibuja la frase una sola vez: rojo = letra nítida, verde = halo del aerosol. */
-async function plantilla(texto: string, proporcion: number, columnas: number, familia: string) {
-  const alto = proporcion > 1 ? 720 : 1400;
-  const ancho = Math.round(alto * proporcion);
-  const lineas = renglones(texto, columnas);
-  // Queda aire abajo para las letras que bajan del renglón.
-  const paso = alto / (lineas.length + 0.32);
-  const fuente = (px: number) => `720 ${px}px ${familia}`;
-  await document.fonts.load(fuente(80), texto);
-  const nueva = () => {
-    const c = document.createElement("canvas");
-    c.width = ancho;
-    c.height = alto;
-    return c;
-  };
-  const letra = nueva();
-  const x = letra.getContext("2d", { willReadFrequently: false })!;
-  let px = paso * 1.04;
-  x.font = fuente(px);
-  const mayor = Math.max(...lineas.map((l) => x.measureText(l).width));
-  px = Math.min(px, (px * (ancho - 40)) / mayor);
-  x.font = fuente(px);
-  x.textBaseline = "alphabetic";
-  x.fillStyle = "#f00";
-  lineas.forEach((l, i) => x.fillText(l, 12, paso * i + paso / 2 + px * 0.34));
-  const halo = nueva();
-  const h = halo.getContext("2d")!;
-  h.filter = `blur(${Math.round(paso * 0.09)}px)`;
-  h.drawImage(letra, 0, 0);
-  h.filter = "none";
-  h.globalCompositeOperation = "source-in";
-  h.fillStyle = "#0f0";
-  h.fillRect(0, 0, ancho, alto);
-  const junta = nueva();
-  const j = junta.getContext("2d")!;
-  j.fillStyle = "#000";
-  j.fillRect(0, 0, ancho, alto);
-  j.globalCompositeOperation = "lighter";
-  j.drawImage(letra, 0, 0);
-  j.drawImage(halo, 0, 0);
-  return { junta, lineas: lineas.length + 0.32 };
-}
 
 const DIBUJO = `
 uniform sampler2D uFrase;
@@ -129,21 +73,21 @@ export function Diagnostico() {
     let modo = ACOSTADO;
     let matriz = fotoAPlano(modo.esquinas);
     let lineas = 4;
-    let parado = false;
     return fotoViva({
       escena: el,
       caja: piso.current,
       img: img.current,
       dibujo: DIBUJO,
       uniformes: ["uPlano", "uPinta", "uLineas", "uProp"],
-      texturas: async () => {
-        parado = window.matchMedia("(max-aspect-ratio: 11/10)").matches;
-        modo = parado ? PARADO : ACOSTADO;
+      texturas: () => {
+        modo = window.matchMedia("(max-aspect-ratio: 11/10)").matches ? PARADO : ACOSTADO;
         matriz = fotoAPlano(modo.esquinas);
+        lineas = altoEnRenglones(SERVICIO.quote, modo.columnas);
         const familia = getComputedStyle(el).fontFamily.split(",")[0];
-        const frase = await plantilla(SERVICIO.quote, modo.proporcion, modo.columnas, familia);
-        lineas = frase.lineas;
-        return { uFrase: { fuente: frase.junta, mipmap: true } };
+        const { proporcion, columnas } = modo;
+        return {
+          uFrase: { fuente: { texto: SERVICIO.quote, proporcion, columnas, familia, archivo: archivoDeLetra(familia) }, mipmap: true },
+        };
       },
       paso: (r) => {
         // Empieza cuando asoma el primer renglón y termina con la frase a la vista.

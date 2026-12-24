@@ -21,21 +21,28 @@ export function Cartel({ lineas }: { lineas: { nombre: string; texto: string }[]
     if (!ul) return;
     const nombres = [...ul.querySelectorAll<HTMLElement>("h3 span")];
     let previo = 0;
-    const ajustar = () => {
+    let turno = 0;
+    const cuadro = () => new Promise((r) => requestAnimationFrame(r));
+    const ajustar = async () => {
       const tope = nombres[0]?.parentElement?.clientWidth ?? 0;
       if (!tope || Math.abs(tope - previo) < 1) return;
       previo = tope;
+      const mio = ++turno;
       const poner = (v: number[]) => nombres.forEach((n, i) => n.style.setProperty("--ancho", `${v[i].toFixed(2)}%`));
       const leer = () => nombres.map((n) => n.offsetWidth);
       const bajo = nombres.map(() => MIN);
       const alto = nombres.map(() => MAX);
       poner(bajo);
       let wb = leer();
+      await cuadro();
+      if (mio !== turno) return;
       poner(alto);
       let wa = leer();
       let x = bajo;
-      // Regla falsa: en tres vueltas queda a menos de un píxel.
-      for (let k = 0; k < 4; k++) {
+      // Regla falsa: en tres vueltas queda a menos de un píxel. Una por cuadro, para no trabar nada.
+      for (let k = 0; k < 3; k++) {
+        await cuadro();
+        if (mio !== turno) return;
         x = nombres.map((_, i) => {
           const t = (tope - wb[i]) / Math.max(1, wa[i] - wb[i]);
           return Math.min(MAX, Math.max(MIN, bajo[i] + t * (alto[i] - bajo[i])));
@@ -53,10 +60,22 @@ export function Cartel({ lineas }: { lineas: { nombre: string; texto: string }[]
         });
       }
     };
-    void document.fonts.ready.then(ajustar);
+    // Se afina al acercarse: hacerlo al abrir le quitaba tiempo a la portada.
     const observador = new ResizeObserver(ajustar);
-    observador.observe(ul);
-    return () => observador.disconnect();
+    const cerca = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        cerca.disconnect();
+        void document.fonts.ready.then(() => observador.observe(ul));
+      },
+      { rootMargin: "120% 0px" },
+    );
+    cerca.observe(ul);
+    return () => {
+      turno++;
+      cerca.disconnect();
+      observador.disconnect();
+    };
   }, []);
 
   return (
