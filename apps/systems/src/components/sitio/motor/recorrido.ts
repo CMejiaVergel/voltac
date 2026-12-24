@@ -5,6 +5,8 @@ export interface Recorrido {
   avance: number;
   /** Avance exacto del scroll, sin inercia. */
   crudo: number;
+  /** Pantallas que faltan para verla; 0 si está a la vista, negativo si ya quedó atrás. */
+  falta: number;
   /** La escena está a menos de una pantalla de verse. */
   cerca: boolean;
   visible: boolean;
@@ -33,7 +35,7 @@ export function seguirRecorrido(
   let ventana = window.innerHeight;
   let suave = -1;
   let sucio = true;
-  const estado: Recorrido = { avance: 0, crudo: 0, cerca: false, visible: false, entrada: 0 };
+  const estado: Recorrido = { avance: 0, crudo: 0, falta: Infinity, cerca: false, visible: false, entrada: 0 };
 
   const medir = () => {
     const r = escena.getBoundingClientRect();
@@ -57,7 +59,8 @@ export function seguirRecorrido(
     estado.crudo = crudo;
     estado.entrada = (y + ventana - arriba) / ventana;
     estado.visible = y + ventana > arriba && y < arriba + alto;
-    estado.cerca = y + ventana * 2 > arriba && y < arriba + alto + ventana;
+    estado.falta = Math.max(0, arriba - y - ventana) / ventana - Math.max(0, y - arriba - alto) / ventana;
+    estado.cerca = Math.abs(estado.falta) < 1;
     if (suave < 0 || !estado.cerca) suave = crudo;
     const falta = crudo - suave;
     suave = Math.abs(falta) < 0.0004 ? crudo : suave + falta * (1 - Math.exp(-dt / inercia));

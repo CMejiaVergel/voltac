@@ -74,6 +74,7 @@ export function Operaciones() {
       escena: escena.current,
       caja: caja.current,
       img: img.current,
+      luz: "/sitio/tubo/luz.webp",
       dibujo: DIBUJO,
       uniformes: ["uCorre", "uNivel", "uAlerta", "uPulso"],
       texturas: () => ({

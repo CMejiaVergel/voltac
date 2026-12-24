@@ -1,6 +1,7 @@
 import { abrirLienzo, archivoDe, direccion, escalaLienzo, puedeDibujar, type Lienzo } from "./lienzo";
 import type { Textura, Valor } from "./pieza-foto";
 import { hayMovimiento, seguirRecorrido, type Recorrido } from "./recorrido";
+import { vidaDeLienzo } from "./vida";
 
 /**
  * Una foto de la página dibujada con un sombreador propio.
@@ -8,7 +9,6 @@ import { hayMovimiento, seguirRecorrido, type Recorrido } from "./recorrido";
  * La `<img>` sigue en su sitio y siempre se ve: el lienzo solo dibuja encima lo
  * que se mueve (pintura, flujo), casi todo transparente. Así la foto conserva su
  * nitidez y quien no tiene gráfica, o pidió menos movimiento, no pierde nada.
- * El lienzo se crea cuando la escena está por llegar y se libera al alejarse.
  *
  * El color que devuelve `pintar` va premultiplicado: con alfa 0 suma luz, con
  * color 0 oscurece.
@@ -18,6 +18,12 @@ export interface OpcionesFotoViva {
   /** Caja que cubre el lienzo. Puede ser solo la parte de la foto que cambia. */
   caja: HTMLElement;
   img: HTMLImageElement;
+  /**
+   * Versión chica de la foto, si el sombreador solo la usa para saber cómo cae
+   * la luz. Sin ella se usa la misma que está en pantalla, a `anchoFoto`.
+   */
+  luz?: string;
+  anchoFoto?: number;
   /** Cuerpo del sombreador: debe definir `vec4 pintar(vec2 uv, vec2 px)`. */
   dibujo: string;
   uniformes: string[];
@@ -25,8 +31,6 @@ export interface OpcionesFotoViva {
   /** Valores de cada cuadro. Devolver `seguir` pide el siguiente. */
   paso: (r: Recorrido, ahora: number, dt: number) => { valores: Record<string, Valor>; seguir?: boolean };
   fija?: boolean;
-  /** Ancho con que se sube la foto a la gráfica: solo se usa para dar luz. */
-  anchoFoto?: number;
   alCambiar?: (viva: boolean) => void;
 }
 
@@ -43,10 +47,6 @@ function iguales(a: Record<string, Valor>, b: Record<string, Valor>): boolean {
 export function fotoViva(op: OpcionesFotoViva): () => void {
   if (!hayMovimiento() || !puedeDibujar()) return () => {};
   let lienzo: Lienzo<"foto"> | null = null;
-  let abriendo = false;
-  let fallo = false;
-  let terminado = false;
-  let cerca = false;
   let valores: Record<string, Valor> = {};
 
   const medidas = () => {
@@ -62,51 +62,50 @@ export function fotoViva(op: OpcionesFotoViva): () => void {
     };
   };
 
-  const soltar = () => {
-    if (!lienzo) return;
-    lienzo.cerrar();
-    lienzo = null;
-    op.alCambiar?.(false);
-  };
-
-  const abrir = async () => {
-    abriendo = true;
+  const vida = vidaDeLienzo(async (sirve) => {
+    // El lienzo va encima de la foto: hasta que ella no llegue, no hay nada que animar.
+    const enPantalla = await archivoDe(op.img);
+    if (!sirve()) return;
+    const texturas = op.texturas?.() ?? {};
+    for (const t of Object.values(texturas)) if (typeof t.fuente === "string") t.fuente = direccion(t.fuente);
+    const nuevo = abrirLienzo(
+      "foto",
+      {
+        dibujo: op.dibujo,
+        uniformes: op.uniformes,
+        foto: op.luz ? direccion(op.luz) : enPantalla,
+        anchoFoto: op.luz ? undefined : op.anchoFoto,
+        texturas,
+      },
+      { ...medidas(), valores },
+      Object.values(texturas).flatMap((t) => (typeof t.fuente === "string" ? [] : [t.fuente])),
+    );
+    lienzo = nuevo;
+    op.caja.append(nuevo.elemento);
+    const cerrar = () => {
+      nuevo.cerrar();
+      if (lienzo === nuevo) lienzo = null;
+      op.alCambiar?.(false);
+    };
     try {
-      const foto = await archivoDe(op.img);
-      if (terminado || !cerca) return;
-      const texturas = op.texturas?.() ?? {};
-      for (const t of Object.values(texturas)) if (typeof t.fuente === "string") t.fuente = direccion(t.fuente);
-      const nuevo = abrirLienzo(
-        "foto",
-        { dibujo: op.dibujo, uniformes: op.uniformes, foto, anchoFoto: op.anchoFoto ?? 1000, texturas },
-        { ...medidas(), valores },
-      );
-      lienzo = nuevo;
-      op.caja.append(nuevo.elemento);
       await nuevo.listo;
-      if (lienzo === nuevo) op.alCambiar?.(true);
     } catch (e) {
-      // Se queda la foto normal. En desarrollo conviene saber por qué.
-      fallo = true;
-      soltar();
-      if (process.env.NODE_ENV !== "production") console.warn("Foto sin animar:", e);
-    } finally {
-      abriendo = false;
+      cerrar();
+      throw e;
     }
-  };
+    op.alCambiar?.(true);
+    return cerrar;
+  });
 
   const quitar = seguirRecorrido(
     op.escena,
     (r, ahora, dt) => {
-      cerca = r.cerca;
-      if (cerca && !lienzo && !abriendo && !fallo) void abrir();
-      else if (!cerca && lienzo) soltar();
+      vida.seguir(r.falta);
       const paso = op.paso(r, ahora, dt);
       const cambio = !iguales(paso.valores, valores);
       valores = paso.valores;
-      if (!r.visible) return false;
       if (cambio) lienzo?.mandar({ valores });
-      return !!lienzo && !!paso.seguir;
+      return r.visible && !!lienzo && !!paso.seguir;
     },
     { fija: op.fija ?? false },
   );
@@ -116,9 +115,8 @@ export function fotoViva(op: OpcionesFotoViva): () => void {
   observador.observe(op.img);
 
   return () => {
-    terminado = true;
     quitar();
     observador.disconnect();
-    soltar();
+    vida.terminar();
   };
 }

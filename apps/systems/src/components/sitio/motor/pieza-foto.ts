@@ -1,12 +1,10 @@
 import { abrirContexto, crearPrograma, crearTextura, medirLienzo, traerImagen } from "./gl";
-import { dibujarPlantilla, type Letrero } from "./plantilla";
 
 /** Lo que dibuja `foto-viva.ts`, ya dentro del taller. */
 export type Valor = number | readonly number[];
 
 export interface Textura {
-  /** Dirección de una imagen, o un letrero para dibujar aquí mismo. */
-  fuente: string | Letrero;
+  fuente: string | ImageBitmap;
   unCanal?: boolean;
   mipmap?: boolean;
 }
@@ -16,8 +14,8 @@ export interface DatosFoto {
   dibujo: string;
   uniformes: string[];
   foto: string;
-  /** Ancho con que se sube la foto a la gráfica. */
-  anchoFoto: number;
+  /** Ancho con que se sube la foto a la gráfica. Sin él, va completa. */
+  anchoFoto?: number;
   texturas: Record<string, Textura>;
 }
 
@@ -63,10 +61,10 @@ void main() {
 export async function abrirFoto(lienzo: OffscreenCanvas, d: DatosFoto): Promise<(e: EstadoFoto) => void> {
   const nombres = Object.keys(d.texturas);
   const [mapa, ...extras] = await Promise.all([
-    traerImagen(d.foto, { resizeWidth: d.anchoFoto, resizeQuality: "medium" }),
+    traerImagen(d.foto, d.anchoFoto ? { resizeWidth: d.anchoFoto, resizeQuality: "medium" } : {}),
     ...nombres.map((n) => {
       const { fuente } = d.texturas[n];
-      return typeof fuente === "string" ? traerImagen(fuente) : dibujarPlantilla(fuente);
+      return typeof fuente === "string" ? traerImagen(fuente) : fuente;
     }),
   ]);
   const gl = abrirContexto(lienzo);

@@ -9,6 +9,7 @@ import { Rotulo } from "../Rotulo";
 import { parte, tramo } from "../motor/cuadro";
 import { abrirLienzo, archivoDe, escalaLienzo, puedeDibujar, type Lienzo } from "../motor/lienzo";
 import { hayMovimiento, seguirRecorrido } from "../motor/recorrido";
+import { vidaDeLienzo } from "../motor/vida";
 import { COLORES, MURO } from "./muro";
 import "./informacion.css";
 
@@ -41,9 +42,6 @@ export function Informacion() {
     const c = conteo.current;
     if (!pista.current || !f || !im || !c || !hayMovimiento() || !puedeDibujar()) return;
     let lienzo: Lienzo<"pared"> | null = null;
-    let abriendo = false;
-    let fallo = false;
-    let cerca = false;
     let avance = 0;
     const viaje = () => parte(avance, 0.2, 0.74);
 
@@ -79,39 +77,32 @@ export function Informacion() {
       };
     };
 
-    const soltar = () => {
-      lienzo?.cerrar();
-      lienzo = null;
-      f.dataset.viva = "no";
-    };
-
-    const abrir = async () => {
-      abriendo = true;
+    const vida = vidaDeLienzo(async (sirve) => {
+      const foto = await archivoDe(im);
+      if (!sirve()) return;
+      const nuevo = abrirLienzo("pared", { foto });
+      lienzo = nuevo;
+      nuevo.elemento.classList.add("informacion__lienzo");
+      im.closest("picture")?.after(nuevo.elemento);
+      const cerrar = () => {
+        nuevo.cerrar();
+        if (lienzo === nuevo) lienzo = null;
+        f.dataset.viva = "no";
+      };
       try {
-        const foto = await archivoDe(im);
-        if (!cerca) return;
-        const nuevo = abrirLienzo("pared", { foto });
-        lienzo = nuevo;
-        nuevo.elemento.classList.add("informacion__lienzo");
-        im.closest("picture")?.after(nuevo.elemento);
         await nuevo.listo;
-        if (lienzo !== nuevo) return;
-        // Primero se coloca la gráfica: sin eso las barras no tienen medida.
-        f.dataset.viva = "si";
-        nuevo.mandar({ ...medidas(), avance: viaje() });
       } catch (e) {
-        fallo = true;
-        soltar();
-        if (process.env.NODE_ENV !== "production") console.warn("Pared sin animar:", e);
-      } finally {
-        abriendo = false;
+        cerrar();
+        throw e;
       }
-    };
+      // Primero se coloca la gráfica: sin eso las barras no tienen medida.
+      f.dataset.viva = "si";
+      nuevo.mandar({ ...medidas(), avance: viaje() });
+      return cerrar;
+    });
 
     const quitar = seguirRecorrido(pista.current, (r) => {
-      cerca = r.cerca;
-      if (cerca && !lienzo && !abriendo && !fallo) void abrir();
-      else if (!cerca && lienzo) soltar();
+      vida.seguir(r.falta);
       if (!r.visible) return;
       const antes = viaje();
       avance = r.avance;
@@ -135,10 +126,9 @@ export function Informacion() {
     });
     observador.observe(f);
     return () => {
-      cerca = false;
       quitar();
       observador.disconnect();
-      soltar();
+      vida.terminar();
     };
   }, []);
 

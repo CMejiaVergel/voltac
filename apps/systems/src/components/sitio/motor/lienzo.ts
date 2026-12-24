@@ -34,6 +34,7 @@ export function abrirLienzo<C extends Clase>(
   clase: C,
   datos: Piezas[C][0],
   primero: Partial<Piezas[C][1]> = {},
+  traspasar: Transferable[] = [],
 ): Lienzo<C> {
   const elemento = document.createElement("canvas");
   elemento.className = "lienzo";
@@ -47,7 +48,7 @@ export function abrirLienzo<C extends Clase>(
       data.fallo ? mal(new Error(data.fallo)) : bien();
     taller.onerror = (e) => mal(new Error(e.message || "No abrió el taller"));
   });
-  taller.postMessage({ abrir: clase, lienzo, datos, estado: primero }, [lienzo]);
+  taller.postMessage({ abrir: clase, lienzo, datos, estado: primero }, [lienzo, ...traspasar]);
 
   return {
     elemento,

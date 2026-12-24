@@ -26,7 +26,7 @@
 
 .sitio .cartel li {
   display: grid;
-  grid-template-columns: 1fr minmax(0, 27vw);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27vw);
   align-items: center;
   gap: 0 clamp(28px, 4vw, 80px);
   padding: clamp(5px, 0.7vw, 14px) 0;
@@ -34,17 +34,22 @@
 }
 
 .sitio .cartel h3 {
-  /* 100vw menos los márgenes, la columna de texto y la separación */
-  font-size: clamp(2.9rem, 5.15vw, 6.9rem);
+  container-type: inline-size;
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.03em;
   color: #ff9c86;
 }
 
+/* El tamaño va atado al ancho de la columna: con --ancho, cada nombre la llena
+   justo en cualquier pantalla. */
 .sitio .cartel h3 span {
-  display: inline-block;
+  display: block;
+  width: max-content;
+  font-size: calc(5.15vw * var(--tamano, 1));
+  font-size: calc(8.5cqi * var(--tamano, 1));
   font-stretch: var(--ancho, 100%);
+  letter-spacing: -0.03em;
   white-space: nowrap;
 }
 
@@ -82,15 +87,11 @@
 @media (max-width: 900px), (max-aspect-ratio: 11/10) {
   .sitio .sectores__intro,
   .sitio .cartel li {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sitio .cartel li {
     padding: 0 0 26px;
-  }
-
-  .sitio .cartel h3 {
-    font-size: 8.15vw;
   }
 
   .sitio .cartel p {

@@ -8,7 +8,7 @@ import { Retrato } from "../Retrato";
 import { Rotulo } from "../Rotulo";
 import { mezcla, parte } from "../motor/cuadro";
 import { fotoViva } from "../motor/foto-viva";
-import { altoEnRenglones, archivoDeLetra } from "../motor/plantilla";
+import { altoEnRenglones, dibujarPlantilla } from "../motor/plantilla";
 import { fotoAPlano, type Cuadrilatero } from "../motor/plano";
 import "./diagnostico.css";
 
@@ -38,7 +38,9 @@ uniform float uProp;
 vec4 pintar(vec2 uv, vec2 px) {
   vec3 q = uPlano * vec3(uv, 1.0);
   vec2 t = q.xy / q.z;
-  vec2 f = texture(uFrase, t).rg;
+  // La letra nítida y, de las versiones reducidas de la misma plantilla, el halo del aerosol.
+  float letra = texture(uFrase, t).r;
+  float halo = (textureLod(uFrase, t, 3.4).r + textureLod(uFrase, t, 4.6).r) * 0.5;
   if (q.z < 0.0 || t.x < 0.0 || t.x > 1.0 || t.y < 0.0 || t.y > 1.0) return vec4(0.0);
   // El aerosol recorre cada renglón de izquierda a derecha.
   float linea = floor(clamp(t.y, 0.0, 0.999) * uLineas);
@@ -48,11 +50,11 @@ vec4 pintar(vec2 uv, vec2 px) {
   float n2 = ruido(g * 46.0 + 7.0);
   float n3 = azar(floor(g * 520.0));
   float seco = smoothstep(0.0, 0.16, mano + (n2 - 0.5) * 0.10);
-  float cuerpo = smoothstep(0.32, 0.62, f.r + (n1 - 0.5) * 0.34) * (0.80 + 0.20 * n2);
-  float niebla = f.g * (0.10 + 0.16 * step(0.80, n3)) * (1.0 - cuerpo);
+  float cuerpo = smoothstep(0.32, 0.62, letra + (n1 - 0.5) * 0.34) * (0.80 + 0.20 * n2);
+  float niebla = halo * (0.10 + 0.16 * step(0.80, n3)) * (1.0 - cuerpo);
   float cubre = (cuerpo + niebla) * seco;
   // Nube fresca justo donde va la boquilla.
-  float boquilla = exp(-pow((mano - 0.03) * 13.0, 2.0)) * f.g * 0.55 * (0.4 + 0.6 * n3) * step(0.0005, uPinta) * step(uPinta, 0.9995);
+  float boquilla = exp(-pow((mano - 0.03) * 13.0, 2.0)) * halo * 0.55 * (0.4 + 0.6 * n3) * step(0.0005, uPinta) * step(uPinta, 0.9995);
   cubre = clamp(cubre + boquilla, 0.0, 0.94);
   // La pintura toma la luz del piso: donde hay sombra, se oscurece con él.
   float piso = dot(texture(uFoto, uv).rgb, vec3(0.299, 0.587, 0.114));
@@ -77,6 +79,7 @@ export function Diagnostico() {
       escena: el,
       caja: piso.current,
       img: img.current,
+      luz: "/sitio/losa/luz.webp",
       dibujo: DIBUJO,
       uniformes: ["uPlano", "uPinta", "uLineas", "uProp"],
       texturas: () => {
@@ -86,7 +89,7 @@ export function Diagnostico() {
         const familia = getComputedStyle(el).fontFamily.split(",")[0];
         const { proporcion, columnas } = modo;
         return {
-          uFrase: { fuente: { texto: SERVICIO.quote, proporcion, columnas, familia, archivo: archivoDeLetra(familia) }, mipmap: true },
+          uFrase: { fuente: dibujarPlantilla({ texto: SERVICIO.quote, proporcion, columnas, familia }), unCanal: true, mipmap: true },
         };
       },
       paso: (r) => {
