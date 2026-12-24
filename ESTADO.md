@@ -26,6 +26,7 @@ npm install
 
 ## Bitácora
 ### 2026-12-23 — Módulo Meetings (rama `feat/meetings`)
+- **Sin desplegar (las dos líneas siguientes; producción sigue en c20050c). Desplegar antes del 2026-12-28.**
 - El panel reconoce como una sola la reunión escrita a mano y la que llega por invitación.
 - Calendario cada 30 s; sale 45 s después de quedarse solo (contador de Meet) o con «Sacar al asistente». Mide tokens por reunión y el uso del plan (`/usage`, no gasta). Sin cupo o sesión de Claude la transcripción sigue y el acta espera y se reintenta cada 10 min.
 - Asistente instalado en el VPS como servicio `voltac-reuniones` (`/opt/voltac-reuniones`, ver README de `agente-reuniones`). Entra como «Voltac Assistant». Probado en Meet real desde el servidor: detecta el evento al que se invita a su cuenta, entra solo, transcribe, recomienda, sale al quedarse solo y hace el acta con sus pendientes.
