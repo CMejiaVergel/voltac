@@ -8,15 +8,15 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 
 ## Estado actual
 - Fase / versión:
-- En producción: https://voltac.com.co. Desde 2026-12-24 el servidor corre la rama `feat/web-interfaz`, no `main`. Contiene todo `feat/meetings` más el diseño nuevo del sitio público; solo se reconstruyó Systems.
-- **Antes de volver a desplegar desde `feat/meetings`, fusionar en ella `feat/web-interfaz`.** Si no, el sitio público vuelve al diseño anterior.
+- En producción: https://voltac.com.co. Desde 2026-12-24 el servidor corre la rama `feat/web-narrativa`, no `main`. Sale de `feat/web-interfaz`: contiene todo `feat/meetings` más el sitio público nuevo. Solo se reconstruyó Systems.
+- **Antes de volver a desplegar desde `feat/meetings`, fusionar en ella `feat/web-narrativa`** (ya incluye `feat/web-interfaz`). Si no, el sitio público vuelve a una versión anterior.
 - Funciona: 
 - Roto / pendiente: 
 
 ## Siguiente paso
-Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/web-interfaz` (que ya incluye `feat/meetings`) en `main` y volver el servidor a `main`.
+Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/web-narrativa` (que ya incluye `feat/meetings`) en `main` y volver el servidor a `main`.
 
-Sitio público: aprobar la rama `feat/web-narrativa` y publicarla. Después, cambiar las fotos de referencia (primero la del equipo).
+Sitio público: cambiar las fotos de referencia (primero la del equipo) y verlo en un iPhone real.
 
 ## Decisiones tomadas
 - 
@@ -39,6 +39,7 @@ npm install
 - Al girar el celular se pasa de un modo al otro. Lo que mueve una escena lleva `data-mueve`, para que vuelva a su lugar.
 - `content/partners.ts` quedó sin uso. No se borró: es contenido anterior y trae nombres de empresas.
 - El panel y las API no cambiaron.
+- Publicada el 2026-12-24. Para volver atrás: en `/var/www/voltac-systems`, `git switch feat/web-interfaz`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-51929cd` y `pm2 restart voltac-systems`.
 - Pendiente: foto del equipo (hoy hay un retrato provisional), probar en un iPhone real y el proyecto de prueba que sigue publicado en `/proyectos`.
 ### 2026-12-24 — Interfaz del sitio público (rama `feat/web-interfaz`)
 - Diseño nuevo en todas las páginas públicas. El inicio es un turno de trabajo, de 5:50 a. m. a 7:00 p. m., con una escena por servicio. Código en `apps/systems/src/components/sitio` y `apps/systems/src/app/(sitio)`.
