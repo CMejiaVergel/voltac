@@ -31,7 +31,9 @@ const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export function Automatizacion() {
   const mesa = React.useRef<HTMLDivElement>(null);
   const papel = React.useRef<HTMLDivElement>(null);
-  const ocupado = React.useRef(false);
+  // Lo que se pide mientras una factura va en camino espera su turno.
+  const turno = React.useRef<Promise<void>>(Promise.resolve());
+  const enFila = React.useRef(0);
   // En el HTML el registro ya viene lleno: quien no tiene movimiento ve el resultado.
   const [llenas, setLlenas] = React.useState(3);
   const [actual, setActual] = React.useState(2);
@@ -119,13 +121,13 @@ export function Automatizacion() {
     if (!m || !hayMovimiento()) return;
     let vivo = true;
     const vista = new IntersectionObserver(
-      async ([e]) => {
-        if (!e.isIntersecting || ocupado.current) return;
+      ([e]) => {
+        if (!e.isIntersecting) return;
         vista.disconnect();
-        ocupado.current = true;
-        setLlenas(0);
-        for (let i = 0; i < 3 && vivo; i++) await pasar(i);
-        ocupado.current = false;
+        turno.current = turno.current.then(async () => {
+          setLlenas(0);
+          for (let i = 0; i < 3 && vivo; i++) await pasar(i);
+        });
       },
       { threshold: 0.55 },
     );
@@ -136,17 +138,21 @@ export function Automatizacion() {
     };
   }, [pasar]);
 
-  const otra = async () => {
-    if (ocupado.current) return;
-    ocupado.current = true;
-    let i = llenasRef.current;
-    if (i >= FACTURAS.length) {
-      i = 0;
-      setLlenas(0);
-    }
-    await pasar(i);
-    setAviso(`Factura ${FACTURAS[i].numero} registrada por ${pesos(FACTURAS[i].total)} pesos.`);
-    ocupado.current = false;
+  const otra = () => {
+    if (enFila.current >= 3) return;
+    enFila.current++;
+    turno.current = turno.current.then(async () => {
+      let i = llenasRef.current;
+      if (i >= FACTURAS.length) {
+        i = 0;
+        setLlenas(0);
+      }
+      await pasar(i);
+      setAviso(`Factura ${FACTURAS[i].numero} registrada por ${pesos(FACTURAS[i].total)} pesos.`);
+      // Con el registro lleno, un respiro para alcanzar a verlo antes de empezar otro.
+      if (i === FACTURAS.length - 1) await espera(900);
+      enFila.current--;
+    });
   };
 
   const f = FACTURAS[actual];

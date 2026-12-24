@@ -16,11 +16,16 @@ export function CartaSolar() {
   const hora = React.useRef<HTMLSpanElement>(null);
 
   React.useEffect(() => {
+    // Se guardan aquí: al cambiar de página React vacía las referencias antes de
+    // que este efecto se limpie, y el observador alcanza a dispararse en medio.
     const el = caja.current;
-    if (!el || !sol.current || !hora.current) return;
+    const disco = sol.current;
+    const cifra = hora.current;
+    if (!el || !disco || !cifra) return;
     let puntos: { y: number; m: number }[] = [];
     let pedido = 0;
     let dicha = "";
+    let reposo = 0;
 
     const medir = () => {
       puntos = [...document.querySelectorAll<HTMLElement>("[data-momento]")].map((e) => ({
@@ -42,15 +47,18 @@ export function CartaSolar() {
       const texto = horaTexto(Math.round(min / 5) * 5);
       if (texto !== dicha) {
         dicha = texto;
-        hora.current!.textContent = texto;
+        cifra.textContent = texto;
       }
       const g = ((min - ALBA) / (OCASO - ALBA)) * Math.PI;
-      sol.current!.style.transform = `translate(${(36 - 28 * Math.cos(g)).toFixed(2)}px, ${(33 - 25 * Math.sin(g)).toFixed(2)}px)`;
+      disco.style.transform = `translate(${(36 - 28 * Math.cos(g)).toFixed(2)}px, ${(33 - 25 * Math.sin(g)).toFixed(2)}px)`;
       const fin = document.documentElement.scrollHeight - window.innerHeight * 1.35;
       el.dataset.visible = y > window.innerHeight * 0.7 && y < fin ? "si" : "no";
     };
 
     const alMover = () => {
+      if (el.dataset.quieta !== "no") el.dataset.quieta = "no";
+      window.clearTimeout(reposo);
+      reposo = window.setTimeout(() => (el.dataset.quieta = "si"), 1300);
       if (!pedido) pedido = requestAnimationFrame(pintar);
     };
     const observador = new ResizeObserver(medir);
@@ -61,6 +69,7 @@ export function CartaSolar() {
       observador.disconnect();
       window.removeEventListener("scroll", alMover);
       cancelAnimationFrame(pedido);
+      window.clearTimeout(reposo);
     };
   }, []);
 

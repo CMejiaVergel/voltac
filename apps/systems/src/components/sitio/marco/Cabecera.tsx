@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { hayMovimiento } from "../motor/recorrido";
 import { ENLACES } from "./enlaces";
 
 /**
@@ -14,6 +15,14 @@ export function Cabecera() {
   const pathname = usePathname();
   const barra = React.useRef<HTMLElement>(null);
   const menu = React.useRef<HTMLDialogElement>(null);
+
+  React.useEffect(() => {
+    // Quien llega desde el panel sin recargar no pasó por el guion del marco.
+    const sitio = barra.current?.closest<HTMLElement>(".sitio");
+    if (sitio && hayMovimiento()) sitio.dataset.movimiento = "si";
+    // Al cambiar de página se llega arriba de una vez, sin recorrer la anterior.
+    document.documentElement.dataset.scrollBehavior = "smooth";
+  }, []);
 
   React.useEffect(() => {
     const el = barra.current;

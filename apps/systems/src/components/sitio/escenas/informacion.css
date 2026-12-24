@@ -21,10 +21,10 @@
 .sitio .informacion .rotulo {
   position: absolute;
   z-index: 3;
-  top: clamp(36px, 5.4svh, 60px);
+  top: clamp(30px, 4.6svh, 56px);
   left: 31vw;
   max-width: 14em;
-  font-size: clamp(2.15rem, min(4.1vw, 7.4svh), 5rem);
+  font-size: clamp(2.15rem, min(3.7vw, 6.8svh), 4.7rem);
 }
 
 .sitio .informacion__cielo {
@@ -211,7 +211,7 @@
 
 .sitio[data-movimiento="si"] .informacion__foto img {
   position: absolute;
-  bottom: min(0px, calc((100svh - max(100vw, 150svh) * 0.6667) * 0.62));
+  bottom: min(0px, calc((100svh - max(100vw, 150svh) * 0.6667) * 0.8));
   left: calc(50% - max(100vw, 150svh) / 2);
   width: max(100vw, 150svh);
   max-width: none;

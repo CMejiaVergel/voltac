@@ -176,6 +176,12 @@
   margin-left: auto;
 }
 
+.sitio .pie__legal li a {
+  display: inline-block;
+  min-height: 44px;
+  padding-block: 10px;
+}
+
 .sitio .pie__logo img {
   width: 77px;
   height: 46px;

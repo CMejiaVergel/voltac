@@ -408,23 +408,19 @@
   overflow-wrap: anywhere;
 }
 
+/* La letra ocupa menos de lo que necesita un dedo */
+.sitio .directo__datos div > a:not(.copiar) {
+  position: relative;
+}
+
+.sitio .directo__datos div > a:not(.copiar)::after {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
+}
+
 .sitio .directo__nota {
   margin-top: 8px;
-}
-
-.sitio .copiar {
-  display: inline-block;
-  min-height: 44px;
-  padding: 10px 0;
-  font-weight: 540;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
-.sitio .copiar:hover {
-  text-decoration-thickness: 2px;
 }
 
 /* ── Pantallas angostas ───────────────────────────────────────────── */

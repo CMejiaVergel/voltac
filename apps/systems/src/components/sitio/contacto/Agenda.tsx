@@ -57,7 +57,22 @@ export function Agenda() {
     if (!listo) return;
     pagina.current?.style.setProperty("--avance", "1");
     confirmacion.current?.focus({ preventScroll: true });
-    confirmacion.current?.scrollIntoView({ block: "center" });
+    const centrar = () => confirmacion.current?.scrollIntoView({ block: "center", behavior: "instant" });
+    centrar();
+    // Al terminar una acción del servidor, Next devuelve la página arriba y en el
+    // celular la confirmación quedaría cortada. Se corrige en el mismo cuadro.
+    const alVolver = () => {
+      if (window.scrollY > 0) return;
+      quitar();
+      centrar();
+    };
+    const quitar = () => {
+      window.removeEventListener("scroll", alVolver);
+      window.clearTimeout(limite);
+    };
+    const limite = window.setTimeout(quitar, 1500);
+    window.addEventListener("scroll", alVolver, { passive: true });
+    return quitar;
   }, [listo]);
 
   const alEscribir = (e: React.FormEvent<HTMLFormElement>) => {

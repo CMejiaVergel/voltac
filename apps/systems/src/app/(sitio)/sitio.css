@@ -51,6 +51,18 @@
   }
 }
 
+/* En el inicio, los enlaces de la lista saltan directo a su hora: pasar por
+   veinte pantallas a toda velocidad marea y no muestra nada. */
+html:has(.sitio .amanecer) {
+  scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.sitio) {
+    scroll-behavior: auto;
+  }
+}
+
 .sitio *,
 .sitio *::before,
 .sitio *::after {
@@ -179,8 +191,16 @@
 }
 
 .sitio .cabecera__logo {
+  position: relative;
   margin-right: auto;
   flex: none;
+}
+
+/* Área para el dedo: el logo mide menos de 44 px en el celular. */
+.sitio .cabecera__logo::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
 }
 
 .sitio .cabecera__logo img {
@@ -383,6 +403,21 @@
   background: rgb(0 0 0 / 0.16);
 }
 
+.sitio .copiar {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 540;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.sitio .copiar:hover {
+  text-decoration-thickness: 2px;
+}
+
 /* ── Carta solar: hora de la página y vuelta a la lista ───────────── */
 
 .sitio .carta {
@@ -435,6 +470,14 @@
 
 .sitio .carta:hover .carta__ir {
   text-decoration-thickness: 2px;
+}
+
+/* Sin espacio al lado del texto, el reloj solo aparece mientras se avanza: quieto
+   taparía el final de la línea que se está leyendo. */
+@media (max-width: 1023px) {
+  .sitio .carta[data-quieta="si"]:not(:focus-visible) {
+    transform: translateY(-101%);
+  }
 }
 
 @media (max-width: 760px) {
