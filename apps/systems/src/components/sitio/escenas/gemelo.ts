@@ -95,7 +95,7 @@ void main() {
   float k = smoothstep(0.0, 0.42, frente);
   // Los contenedores de la derecha se quedan en sombra: ahí va el texto.
   float derecha = smoothstep(0.700, 0.800, q.x) * (1.0 - smoothstep(0.38, 0.48, d));
-  k *= 1.0 - 0.80 * derecha;
+  k *= 1.0 - 0.88 * derecha;
   float borde = smoothstep(0.0, 0.18, frente) * (1.0 - smoothstep(0.18, 0.75, frente));
   vec3 luz = mix(noche, c, k) + vec3(1.0, 0.46, 0.18) * borde * expuesto * 0.34 * (1.0 - derecha);
 

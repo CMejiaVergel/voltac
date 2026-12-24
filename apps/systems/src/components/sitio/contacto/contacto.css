@@ -17,14 +17,14 @@
   height: 100svh;
   min-height: 640px;
   overflow: clip;
-  background: linear-gradient(180deg, #12132b 0, #1d1b47 34%, #452a63 56%, #8a3d63 75%);
+  background: linear-gradient(180deg, #12132b 0, #1c1e4a 34%, #43355c 56%, #864658 75%);
   color: #fff;
 }
 
 .sitio .alba__dia {
   position: absolute;
   inset: 0 0 var(--mar);
-  background: linear-gradient(180deg, #1b2a63 0, #473a7f 34%, #b3527a 62%, #f0765c 82%, #ffb35c);
+  background: linear-gradient(180deg, #17275a 0, #45406f 34%, #a85a68 60%, #ec7b58 82%, #ffb35c);
   opacity: calc(0.12 + var(--avance) * 0.88);
   transition: opacity 1.2s linear;
 }
@@ -125,7 +125,7 @@
 .sitio .alba__mar {
   position: relative;
   z-index: 2;
-  background: linear-gradient(180deg, #2b2357, #12132b);
+  background: linear-gradient(180deg, #252552, #12132b);
 }
 
 /* El reflejo en el agua */

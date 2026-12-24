@@ -31,8 +31,8 @@
    un dibujo aparte y la primera pantalla tarda. */
 .sitio .amanecer__cielo {
   background:
-    radial-gradient(90% 70% at 8% 92%, rgb(255 190 120 / 0.85), rgb(255 140 92 / 0)),
-    linear-gradient(180deg, #14143a, #4b2f75 35%, #ea6860 66%, #ffc98c);
+    radial-gradient(74% 80% at 6% 92%, rgb(255 190 120 / 0.95), rgb(255 140 92 / 0)),
+    linear-gradient(180deg, #12163a, #3f3a63 35%, #b0575d 68%, #f2a06c);
 }
 
 /* Color plano y en su propio plano: aclararla u oscurecerla no repinta nada. */
@@ -142,7 +142,7 @@
   margin-top: 18px;
   font-size: 0.9375rem;
   line-height: 1.45;
-  color: #f3dccb;
+  color: #fdf1e6;
 }
 
 .sitio .amanecer__nota span {
@@ -310,7 +310,11 @@
   font-size: clamp(1.125rem, 1.62vw, 1.6rem);
   font-weight: 560;
   line-height: 1.2;
-  transition: padding-left 0.45s var(--sale), color 0.2s linear;
+  transition: color 0.2s linear;
+}
+
+.sitio .jornada__lista a > * {
+  transition: transform 0.45s var(--sale);
 }
 
 .sitio .jornada__lista li:last-child a {
@@ -325,8 +329,11 @@
 }
 
 .sitio .jornada__lista a:hover {
-  padding-left: 14px;
   color: #ffd9ae;
+}
+
+.sitio .jornada__lista a:hover > * {
+  transform: translateX(14px);
 }
 
 @media (max-width: 860px) {
@@ -345,7 +352,7 @@
 
 @media (max-aspect-ratio: 11/10) {
   .sitio .amanecer {
-    --fs: min(15.3vw, 11.4svh);
+    --fs: min(14.9vw, 11.4svh);
     --tt: calc(var(--cab) + 0.6svh);
     --fw: 184vw;
     --fx: -42vw;
@@ -384,8 +391,17 @@
     content: "";
     position: absolute;
     z-index: 4;
-    inset: 46% 0 0;
+    /* En pantallas bajas el texto sube: el velo sube con él. */
+    inset: min(46%, calc(100% - 380px)) 0 0;
     background: linear-gradient(180deg, rgb(18 19 43 / 0), rgb(18 19 43 / 0.86) 42%, var(--noche) 78%);
     pointer-events: none;
+  }
+}
+
+/* Celular con la barra del navegador a la vista: la nota se repite más abajo, en
+   «¿Por qué Voltac?», y sin ella el texto no tapa las caras. */
+@media (max-aspect-ratio: 11/10) and (max-height: 700px) {
+  .sitio .amanecer__nota {
+    display: none;
   }
 }

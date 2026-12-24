@@ -474,7 +474,7 @@ html:has(.sitio .amanecer) {
 
 /* Sin espacio al lado del texto, el reloj solo aparece mientras se avanza: quieto
    taparía el final de la línea que se está leyendo. */
-@media (max-width: 1023px) {
+@media (max-width: 1199px) {
   .sitio .carta[data-quieta="si"]:not(:focus-visible) {
     transform: translateY(-101%);
   }
