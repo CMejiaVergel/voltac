@@ -91,10 +91,17 @@ export function Amanecer() {
         acomodar();
         await nuevo.listo;
         if (!vivo) return;
+        // En un equipo lento la foto ya amaneció sola: el dibujo entra con el sol arriba.
+        const sola = im.getAnimations().find((a) => typeof a.effect?.getComputedTiming().progress === "number");
+        if (sola) {
+          await sola.finished;
+          if (!vivo) return;
+          seccion.dataset.sola = "si";
+        }
         seccion.dataset.viva = "si";
         // Los letreros recién ahora ocupan lugar: se vuelve a medir.
         acomodar();
-        inicioSol = performance.now() + 120;
+        inicioSol = performance.now() + (sola ? -SOL_MS : 120);
         quitarDibujo = alCuadro(dibujar);
       } catch {
         lienzo?.cerrar();
