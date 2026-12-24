@@ -8,12 +8,15 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 
 ## Estado actual
 - Fase / versión:
-- En producción: https://voltac.com.co. Desde 2026-12-23 el servidor corre la rama `feat/meetings`, no `main`; solo se reconstruyó Systems. Falta fusionarla cuando se dé por buena.
+- En producción: https://voltac.com.co. Desde 2026-12-24 el servidor corre la rama `feat/web-interfaz`, no `main`. Contiene todo `feat/meetings` más el diseño nuevo del sitio público; solo se reconstruyó Systems.
+- **Antes de volver a desplegar desde `feat/meetings`, fusionar en ella `feat/web-interfaz`.** Si no, el sitio público vuelve al diseño anterior.
 - Funciona: 
 - Roto / pendiente: 
 
 ## Siguiente paso
-Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/meetings` en `main` y volver el servidor a `main`.
+Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/web-interfaz` (que ya incluye `feat/meetings`) en `main` y volver el servidor a `main`.
+
+Sitio público: recoger la revisión del diseño publicado y definir qué información cambia.
 
 ## Decisiones tomadas
 - 
@@ -25,6 +28,14 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-24 — Interfaz del sitio público (rama `feat/web-interfaz`)
+- Diseño nuevo en todas las páginas públicas. El inicio es un turno de trabajo, de 5:50 a. m. a 7:00 p. m., con una escena por servicio. Código en `apps/systems/src/components/sitio` y `apps/systems/src/app/(sitio)`.
+- El panel, las API, `packages/core` y `content/services.ts` no cambiaron. La entrada del panel quedó idéntica, comparada punto por punto.
+- La información es la misma. Salieron las etiquetas pequeñas sobre los títulos, la numeración de los servicios y los enlaces a redes que no existen.
+- Cada escena se dibuja en su propio hilo y se prepara en las pausas (`motor/`). Sin WebGL queda la foto; con «reducir movimiento» no hay animación; sin JavaScript se lee todo.
+- Las fotos son de referencia. Qué debe mostrar cada una está en `Guides/Imagenes_del_sitio.md` y se cambian con `scripts/foto-sitio.mjs`.
+- Para volver atrás: en `/var/www/voltac-systems`, `git switch feat/meetings`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-9d75b4d` y `pm2 restart voltac-systems`.
+- Pendiente: `/proyectos` muestra un proyecto de prueba, `/noticias` está vacía y el sitio no se ha visto en un iPhone real.
 ### 2026-12-23 — Módulo Meetings (rama `feat/meetings`)
 - Meet lo marca «parece ser un bot» en la sala de espera: se admite desde Personas > tres puntos > Admitir ingreso.
 - El panel reconoce como una sola la reunión escrita a mano y la que llega por invitación.
