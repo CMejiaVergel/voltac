@@ -12,6 +12,8 @@ export interface Recorrido {
   visible: boolean;
   /** Pantallas que la escena ha subido desde que asomó por abajo. */
   entrada: number;
+  /** Cuántas pantallas mide de alto. */
+  alto: number;
 }
 
 export function hayMovimiento(): boolean {
@@ -35,7 +37,7 @@ export function seguirRecorrido(
   let ventana = window.innerHeight;
   let suave = -1;
   let sucio = true;
-  const estado: Recorrido = { avance: 0, crudo: 0, falta: Infinity, cerca: false, visible: false, entrada: 0 };
+  const estado: Recorrido = { avance: 0, crudo: 0, falta: Infinity, cerca: false, visible: false, entrada: 0, alto: 0 };
 
   const medir = () => {
     // Una sección que el navegador todavía se salta (`luego.ts`) no se mide: sería
@@ -62,6 +64,7 @@ export function seguirRecorrido(
     const crudo = Math.min(1, Math.max(0, (y - inicio) / tope));
     estado.crudo = crudo;
     estado.entrada = (y + ventana - arriba) / ventana;
+    estado.alto = alto / ventana;
     estado.visible = y + ventana > arriba && y < arriba + alto;
     estado.falta = Math.max(0, arriba - y - ventana) / ventana - Math.max(0, y - arriba - alto) / ventana;
     estado.cerca = Math.abs(estado.falta) < 1;

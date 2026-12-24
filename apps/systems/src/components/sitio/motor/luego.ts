@@ -35,11 +35,7 @@ export function acomodarDeAUna(): () => void {
     if (seccion) seccion.dataset.luego = "listo";
     seguir();
   };
-  const alTocar = (e: MouseEvent) => {
-    if (e.target instanceof Element && e.target.closest('a[href*="#"]')) acomodarTodo();
-  };
 
-  document.addEventListener("click", alTocar, { capture: true });
   // Antes de la letra definitiva no vale la pena: habría que acomodar dos veces.
   const cargada = document.readyState === "complete" ? Promise.resolve() : new Promise((bien) => window.addEventListener("load", bien, { once: true }));
   void cargada.then(() => document.fonts.ready).then(seguir);
@@ -48,6 +44,5 @@ export function acomodarDeAUna(): () => void {
     vivo = false;
     cancelIdleCallback(turno);
     window.clearTimeout(reloj);
-    document.removeEventListener("click", alTocar, { capture: true });
   };
 }

@@ -20,9 +20,9 @@ const archivo = Archivo({
 
 /* Corre antes de pintar. Si la persona no pidió menos movimiento, las escenas
    toman su alto completo desde el primer cuadro y nada salta después. Si recarga,
-   vuelve atrás o llega a un punto de la página, no se aplaza ninguna sección: el
-   navegador necesita las alturas de verdad para ponerla donde iba. */
-const ANTES = `try{const s=document.currentScript.parentElement.dataset;if(!matchMedia("(prefers-reduced-motion: reduce)").matches)s.movimiento="si";if(location.hash||performance.getEntriesByType("navigation")[0]?.type!=="navigate")s.entera="si"}catch(e){}`;
+   vuelve atrás o va a un punto de la página, no se aplaza ninguna sección
+   (`motor/luego.ts`): sin las alturas de verdad quedaría en otro lado. */
+const ANTES = `try{const s=document.currentScript.parentElement.dataset;if(!matchMedia("(prefers-reduced-motion: reduce)").matches)s.movimiento="si";if(location.hash||performance.getEntriesByType("navigation")[0]?.type!=="navigate")s.entera="si";addEventListener("click",e=>{if(e.target.closest?.('a[href*="#"]'))s.entera="si"},true)}catch(e){}`;
 
 export default function SitioLayout({ children }: { children: ReactNode }) {
   return (

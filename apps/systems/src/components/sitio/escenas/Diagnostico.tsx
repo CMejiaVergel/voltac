@@ -94,8 +94,7 @@ export function Diagnostico() {
       },
       paso: (r) => {
         // Empieza cuando asoma el primer renglón y termina con la frase a la vista.
-        const alto = el.offsetHeight / window.innerHeight;
-        const pinta = parte(r.entrada, alto * 0.62 + 0.18, alto * 0.86 + 0.34);
+        const pinta = parte(r.entrada, r.alto * 0.62 + 0.18, r.alto * 0.86 + 0.34);
         return {
           valores: { uPlano: matriz, uPinta: mezcla(0, 1, pinta), uLineas: lineas, uProp: modo.proporcion },
         };

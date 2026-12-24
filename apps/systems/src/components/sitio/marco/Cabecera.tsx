@@ -35,8 +35,10 @@ export function Cabecera() {
   }, []);
 
   React.useLayoutEffect(() => {
-    if (regresa.current || window.location.hash) acomodarTodo();
+    const sitio = barra.current?.closest<HTMLElement>(".sitio");
+    if (regresa.current || window.location.hash || sitio?.dataset.entera) acomodarTodo();
     regresa.current = false;
+    delete sitio?.dataset.entera;
   }, [pathname]);
 
   React.useEffect(acomodarDeAUna, [pathname]);
