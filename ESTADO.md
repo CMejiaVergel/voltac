@@ -31,7 +31,7 @@ npm install
 - Calendario cada 30 s; sale 45 s después de quedarse solo (contador de Meet) o con «Sacar al asistente». Mide tokens por reunión y el uso del plan (`/usage`, no gasta). Sin cupo o sesión de Claude la transcripción sigue y el acta espera y se reintenta cada 10 min.
 - Asistente instalado en el VPS como servicio `voltac-reuniones` (`/opt/voltac-reuniones`, ver README de `agente-reuniones`). Entra como «Voltac Assistant». Probado en Meet real desde el servidor: detecta el evento al que se invita a su cuenta, entra solo, transcribe, recomienda, sale al quedarse solo y hace el acta con sus pendientes.
 - Meet rechaza a invitados sin cuenta en navegador automatizado: el asistente necesita sesión de Google.
-- Panel desplegado en el VPS. Para volver atrás: `git switch main` en `/var/www/voltac-systems`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-c20050c` y `pm2 restart voltac-systems`.
+- Panel desplegado en el VPS. Para volver atrás: `git switch --detach c20050c` en `/var/www/voltac-systems`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-c20050c` y `pm2 restart voltac-systems`.
 - Panel `/admin/meetings` + agente local `agente-reuniones/` (ver su README).
 - Decisiones: transcripción por los subtítulos de la plataforma (el PC no da para Whisper en vivo y así salen los nombres);
   Claude por suscripción con el CLI oficial, sin clave de API; calendario por iCal secreto; datos en `reuniones.db`.
