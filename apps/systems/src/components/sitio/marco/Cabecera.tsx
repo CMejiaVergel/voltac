@@ -7,14 +7,14 @@ import { usePathname } from "next/navigation";
 import { acomodarDeAUna, acomodarTodo } from "../motor/luego";
 import { useGuia } from "../motor/guia";
 import { cabeGuiada, hayMovimiento } from "../motor/modo";
-import { solucion } from "@/content/portafolio";
 import { MAIN_ACTION } from "@/content/services";
 import { ENLACES } from "./enlaces";
 
 /**
  * Se aparta al bajar y vuelve al subir, para dejarle la pantalla a lo que se lee.
- * En el inicio guiado no se mueve: toma la tinta de cada escena y, pasada la
- * portada, recoge los enlaces en el menú.
+ * En el inicio solo van el logo y el menú: quien está leyendo no debería irse antes
+ * de entender qué es lo que hay. Si el inicio va guiado, no se mueve y toma la tinta
+ * de cada escena.
  */
 export function Cabecera() {
   const pathname = usePathname();
@@ -22,10 +22,9 @@ export function Cabecera() {
   const menu = React.useRef<HTMLDialogElement>(null);
   const regresa = React.useRef(false);
   const guiada = useGuia((g) => g.guiada);
-  const enCamino = useGuia((g) => g.lugar > 0);
-  const tema = useGuia((g) => g.tema);
-  // Quien ya escogió su pregunta llega al formulario con ella puesta.
-  const contacto = tema ? `/cotizar?servicio=${solucion(tema).slug}` : "/cotizar";
+  const inicio = pathname === "/";
+  // En el inicio el formulario está al final de la misma página.
+  const contacto = inicio ? "#cierre" : "/cotizar";
 
   React.useEffect(() => {
     // Quien llega desde el panel sin recargar no pasó por el guion del marco.
@@ -58,7 +57,7 @@ export function Cabecera() {
     const el = barra.current;
     if (!el) return;
     if (guiada) {
-      el.dataset.estado = enCamino ? "camino" : "arriba";
+      el.dataset.estado = "arriba";
       return;
     }
     let previo = window.scrollY;
@@ -86,7 +85,7 @@ export function Cabecera() {
       window.removeEventListener("scroll", alMover);
       cancelAnimationFrame(pedido);
     };
-  }, [pathname, guiada, enCamino]);
+  }, [pathname, guiada]);
 
   React.useEffect(() => {
     menu.current?.close();
@@ -96,7 +95,7 @@ export function Cabecera() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header ref={barra} className="cabecera" data-estado="arriba">
+    <header ref={barra} className="cabecera" data-estado="arriba" data-corta={inicio ? "" : undefined}>
       <Link href="/" className="cabecera__logo" aria-label="Voltac Systems, inicio">
         <Image
           src="/Logo_fondo_oscuro.png"
@@ -109,17 +108,20 @@ export function Cabecera() {
         <Image src="/Logo_fondo_claro.png" alt="" width={73} height={44} className="cabecera__logo-oscuro" />
       </Link>
 
-      <nav className="cabecera__nav" aria-label="Principal">
-        {ENLACES.map((e) => (
-          <Link key={e.href} href={e.href} aria-current={activo(e.href) ? "page" : undefined}>
-            {e.nombre}
+      {!inicio && (
+        <>
+          <nav className="cabecera__nav" aria-label="Principal">
+            {ENLACES.map((e) => (
+              <Link key={e.href} href={e.href} aria-current={activo(e.href) ? "page" : undefined}>
+                {e.nombre}
+              </Link>
+            ))}
+          </nav>
+          <Link href={contacto} className="boton boton--barra">
+            {MAIN_ACTION}
           </Link>
-        ))}
-      </nav>
-
-      <Link href={contacto} className="boton boton--barra">
-        {MAIN_ACTION}
-      </Link>
+        </>
+      )}
 
       <button
         type="button"
@@ -137,7 +139,7 @@ export function Cabecera() {
             Cerrar
           </button>
         </div>
-        <nav aria-label="Principal en el celular">
+        <nav aria-label="Páginas del sitio">
           {ENLACES.map((e) => (
             <Link
               key={e.href}

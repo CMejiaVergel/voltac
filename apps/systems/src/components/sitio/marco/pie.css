@@ -36,12 +36,17 @@
   letter-spacing: -0.01em;
 }
 
-.sitio:has(.amanecer) .pie__hora {
+.sitio:has(.frente) .pie__hora {
   display: block;
 }
 
-.sitio:has(.amanecer) .pie__arriba {
+.sitio:has(.frente) .pie__arriba {
   display: inline-block;
+}
+
+/* En el inicio el formulario está justo antes: aquí sobra otro botón que lleve a uno. */
+.sitio:has(.frente) .pie__accion .boton {
+  display: none;
 }
 
 .sitio .pie__frase {
@@ -64,7 +69,7 @@
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, max-content));
+  grid-template-columns: repeat(2, minmax(0, max-content));
   gap: 40px clamp(40px, 6vw, 110px);
   padding: clamp(44px, 5vw, 84px) var(--margen) 0;
 }
@@ -77,16 +82,6 @@
   line-height: 1.4;
   letter-spacing: 0;
   color: #ffc27a;
-}
-
-.sitio .pie address {
-  font-style: normal;
-  max-width: 21em;
-}
-
-.sitio .pie address p {
-  margin-top: 4px;
-  color: #c9c6bd;
 }
 
 .sitio .pie :is(.pie__datos, .pie__legal) a {

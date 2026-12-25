@@ -1,593 +1,876 @@
-/* 5:50 a. m. — amanece, la foto se vuelve su gemelo digital y se escoge una pregunta */
+/*
+ * 5:50 a. m. — cuatro sitios de trabajo y la misma pantalla en la mano
+ *
+ * Cada módulo es un afiche completo: su color, su foto y la frase con su palabra en
+ * letra ancha. Al cambiar, el nuevo se destapa de izquierda a derecha.
+ */
 
-.sitio .amanecer {
+/* El color de cada módulo. Lo usan la portada, su escena y `/servicios`. */
+.sitio [data-modulo="herramientas"] {
+  --c: #ffcf0d;
+  --t: #17181f;
+}
+
+.sitio [data-modulo="mantenimiento"] {
+  --c: #0b5b63;
+  --t: #f3f6f4;
+}
+
+.sitio [data-modulo="planta"] {
+  --c: #d90f45;
+  --t: #fff;
+}
+
+.sitio [data-modulo="obras"] {
+  --c: #ff8a14;
+  --t: #17181f;
+}
+
+.sitio .frente {
   --fondo: var(--noche);
   --letras: #fff;
-  /* La foto y el titular se acomodan juntos: el casco apenas toca las letras. */
-  --fs: min(10.75vw, 24svh);
-  --tt: calc(var(--cab) + 1.4svh);
-  --fw: 103vw;
-  --fx: -3.4vw;
-  --fh: calc(var(--fw) * 0.6667);
-  --ft: calc(var(--tt) + var(--fs) * 0.8 - var(--fh) * 0.1375);
+  /* Lo que mide la frase con su bajada: el botón va justo debajo y no se mueve */
+  --frase: calc(var(--u) * 4.75);
+  --bajada: max(15px, calc(var(--u) * 1.46));
+  --texto: calc(var(--frase) * 1.03 * 6 + var(--u) * 1.5 + var(--bajada) * 1.42 * 2);
+  --boton: clamp(48px, calc(var(--u) * 5), 68px);
+  --arriba: calc(var(--cab) + (var(--primera) - var(--cab) - var(--guia) - var(--texto) - var(--u) * 2 - var(--boton)) * 0.46);
+  --primera: 100svh;
 }
 
-.sitio .amanecer .etapa__cuerpo {
-  isolation: isolate;
-}
-
-.sitio .amanecer__frente {
-  position: relative;
-  height: 100svh;
-  min-height: 600px;
+.sitio .afiche {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  isolation: isolate;
+  background: var(--c);
+  color: var(--t);
 }
 
-.sitio[data-guia="si"] .amanecer__frente {
-  position: absolute;
-  inset: 0;
-  height: auto;
-  min-height: 0;
-  overflow: visible;
-  isolation: auto;
-}
-
-.sitio .amanecer__cielo,
-.sitio .amanecer__noche {
+.sitio .afiche__dentro {
   position: absolute;
   inset: 0;
 }
 
-/* El dibujo del cielo está en `cielo.css`. */
-.sitio .amanecer__cielo {
-  background: #3f3a63 var(--cielo) 0 0 / 100% 100% no-repeat;
-}
-
-/* Color plano y en su propio plano: aclararla u oscurecerla no repinta nada. */
-.sitio .amanecer__noche {
-  background: #101125;
-  opacity: 0;
-  will-change: opacity;
-}
-
-.sitio .amanecer__titulo {
-  position: static;
-}
-
-.sitio .amanecer__mas {
-  position: absolute;
-  z-index: 1;
-  top: var(--tt);
-  left: calc(var(--margen) - 0.06em);
-  font-size: var(--fs);
-  font-weight: 680;
-  font-stretch: 125%;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
-  color: #fff4e6;
-  will-change: transform, opacity;
-}
-
-.sitio .amanecer__mas--frente {
-  z-index: 4;
-  mask: var(--trenza) 0 0 / 45vw 100% no-repeat;
-  pointer-events: none;
-}
-
-.sitio .amanecer__foto img {
-  position: absolute;
-  z-index: 2;
-  top: var(--ft);
-  left: var(--fx);
-  width: var(--fw);
-  height: var(--fh);
-  max-width: none;
-}
-
-.sitio .amanecer__lienzo {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.7s linear;
-  pointer-events: none;
-}
-
-/* La foto espera el sol como silueta. El filtro imita el primer cuadro del dibujo
-   (`noche` en gemelo.ts): cuando llega, el relevo no se nota. Si tarda o no llega,
-   amanece sola. */
-.sitio[data-guia="si"] .amanecer__foto img {
-  filter: contrast(0.608) brightness(0.201) sepia(1) hue-rotate(-141.5deg) saturate(2.316);
-  animation: foto-sola 1.6s 3.2s linear forwards;
-}
-
-.sitio[data-guia="si"] .amanecer[data-sola="si"] .amanecer__foto img {
-  filter: none;
-  animation: none;
-}
-
-/* El dibujo se vuelve transparente al escanear: la foto ya no puede estar debajo. */
-.sitio[data-guia="si"] .amanecer[data-viva="si"] .amanecer__foto img {
+.sitio .afiche[data-ve="no"] {
   visibility: hidden;
-  animation: none;
-  transition: visibility 0s 0.75s;
 }
 
-.sitio[data-guia="si"] .amanecer[data-viva="si"] .amanecer__lienzo {
-  opacity: 1;
+.sitio .afiche[data-ve="entra"] {
+  z-index: 1;
+  animation: destapa 1.05s cubic-bezier(0.7, 0, 0.16, 1) both;
 }
 
-.sitio:not([data-guia="si"]) .amanecer__lienzo {
-  display: none;
+.sitio .afiche[data-ve="entra"] .afiche__dentro {
+  animation: destapa-dentro 1.05s cubic-bezier(0.7, 0, 0.16, 1) both;
 }
 
-/* La foto sola tiene los contenedores claros justo detrás del texto. El dibujo ya
-   los oscurece; aquí lo hace un velo, que empieza debajo del titular para no apagar
-   sus últimas letras. */
-@media (min-aspect-ratio: 11/10) {
-  .sitio .amanecer__frente::after {
-    content: "";
-    position: absolute;
-    z-index: 4;
-    inset: calc(var(--tt) + var(--fs) * 0.92) 0 0 52%;
-    background: radial-gradient(100% 74% at 100% 74%, rgb(18 19 43 / 0.9) 0 56%, rgb(18 19 43 / 0) 100%);
-    pointer-events: none;
-  }
-
-  /* Escondido del todo: así no se pinta mientras no haga falta. */
-  .sitio[data-guia="si"] .amanecer__frente::after {
-    visibility: hidden;
-    animation: velo-solo 1.6s 3.2s linear forwards;
-  }
-
-  .sitio[data-guia="si"] .amanecer[data-viva="si"] .amanecer__frente::after {
-    content: none;
-  }
-
-  /* Ya estaba puesto: se va al paso del dibujo, no de golpe. */
-  .sitio[data-guia="si"] .amanecer[data-sola="si"] .amanecer__frente::after {
-    content: "";
-    animation: velo-fuera 0.7s linear both;
-  }
-}
-
-@keyframes foto-sola {
-  40% {
-    filter: contrast(0.76) brightness(0.42) sepia(0.42) hue-rotate(-52deg) saturate(1.5);
-  }
-  to {
-    filter: none;
-  }
-}
-
-@keyframes velo-solo {
+@keyframes destapa {
   from {
-    visibility: hidden;
-    opacity: 0;
-  }
-  to {
-    visibility: visible;
-    opacity: 1;
+    transform: translate3d(-100%, 0, 0);
   }
 }
 
-@keyframes velo-fuera {
+@keyframes destapa-dentro {
   from {
-    visibility: visible;
-    opacity: 1;
-  }
-  to {
-    visibility: hidden;
-    opacity: 0;
+    transform: translate3d(100%, 0, 0);
   }
 }
 
-.sitio .amanecer__columna {
-  --viene: 0 -14px;
+.sitio .afiche__foto img {
   position: absolute;
-  z-index: 5;
-  right: var(--margen);
-  bottom: clamp(24px, 5svh, 56px);
-  width: clamp(290px, 26vw, 500px);
-}
-
-.sitio[data-guia="si"] .amanecer__columna {
-  bottom: calc(var(--guia) + 2.6svh);
-}
-
-/* La noche se demora un poco más detrás del texto: el cielo que amanece es muy claro para leer encima. */
-@media (min-aspect-ratio: 11/10) {
-  .sitio .amanecer__columna::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    /* Se apaga antes de llegar a sus bordes: arriba queda el titular y a la izquierda, la cara. */
-    inset: -5svh calc(-1 * var(--margen)) calc(-1 * var(--guia, 0px) - 2.6svh) -11vw;
-    background: radial-gradient(74% 66% at 74% 66%, rgb(24 17 46 / 0.9) 0 42%, rgb(24 17 46 / 0.66) 66%, rgb(24 17 46 / 0) 100%);
-    pointer-events: none;
-  }
-}
-
-.sitio .amanecer__menos {
-  margin-bottom: min(2.6svh, 1.6vw);
-  font-size: min(4.15vw, 8.4svh);
-  font-weight: 560;
-  font-stretch: 62%;
-  line-height: 0.92;
-  letter-spacing: -0.02em;
-}
-
-.sitio .amanecer__bajada {
-  margin-bottom: min(3svh, 22px);
-  text-wrap: pretty;
-  font-size: clamp(1rem, 1.18vw, 1.25rem);
-  line-height: 1.42;
-}
-
-.sitio .amanecer__nota {
-  margin-top: min(2.4svh, 16px);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-  color: #fdf1e6;
-}
-
-/* Portátil con la ventana baja: el plazo se repite en «Así se empieza». */
-@media (min-aspect-ratio: 11/10) and (max-height: 610px) {
-  .sitio[data-guia="si"] .amanecer__nota {
-    display: none;
-  }
-}
-
-/* Celular acostado o página muy ampliada: el titular, la frase y el botón caben juntos. */
-@media (min-aspect-ratio: 11/10) and (max-height: 539px) {
-  /* Las dos personas se corren a la izquierda: ninguna queda detrás de la frase. */
-  .sitio .amanecer {
-    --fs: min(10.75vw, 22svh);
-    --fw: 118vw;
-    --fx: -24vw;
-  }
-
-  .sitio .amanecer__frente {
-    min-height: 340px;
-  }
-
-  .sitio .amanecer__menos {
-    font-size: min(4.15vw, 8svh);
-  }
-
-  .sitio .amanecer__frente::after {
-    left: 46%;
-    background: radial-gradient(100% 100% at 100% 100%, rgb(18 19 43 / 0.92) 0 52%, rgb(18 19 43 / 0) 100%);
-  }
-
-  .sitio .amanecer__columna {
-    bottom: 18px;
-  }
-
-  .sitio .amanecer__bajada {
-    margin-bottom: 12px;
-    font-size: 0.9375rem;
-    line-height: 1.36;
-  }
-
-  .sitio .amanecer__nota {
-    display: none;
-  }
-}
-
-/* ── El gemelo ────────────────────────────────────────────────────── */
-
-.sitio .amanecer__senales,
-.sitio .amanecer__definicion {
-  display: none;
-}
-
-.sitio[data-guia="si"] :is(.amanecer__senales, .amanecer__definicion) {
-  display: block;
-}
-
-.sitio .senal {
-  position: absolute;
-  z-index: 4;
   top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  opacity: 0;
-  will-change: transform, opacity;
-  font-size: 0.9375rem;
-  line-height: 1.25;
+  left: 26%;
+  width: 74%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sitio .afiche[data-modulo="herramientas"] img {
+  object-position: 50% 40%;
+}
+
+.sitio .afiche[data-modulo="mantenimiento"] img {
+  object-position: 40% 50%;
+}
+
+.sitio .afiche[data-modulo="planta"] img {
+  object-position: 70% 60%;
+}
+
+.sitio .afiche[data-modulo="obras"] img {
+  object-position: 60% 60%;
+}
+
+/* El color se vuelve foto. Arriba queda un velo para que el menú se lea en las cuatro. */
+.sitio .afiche__tinta {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, transparent), color-mix(in srgb, var(--c) 0%, transparent) calc(var(--cab) * 1.9)),
+    linear-gradient(
+      90deg,
+      var(--c) 27%,
+      color-mix(in srgb, var(--c) 92%, transparent) 38%,
+      color-mix(in srgb, var(--c) 58%, transparent) 50%,
+      color-mix(in srgb, var(--c) 0%, transparent) 74%
+    );
+}
+
+.sitio .afiche__texto {
+  position: absolute;
+  top: var(--arriba);
+  left: var(--margen);
+}
+
+.sitio .afiche__frase {
+  font-size: var(--frase);
+  font-weight: 600;
+  font-stretch: 84%;
+  line-height: 1.03;
+  letter-spacing: -0.018em;
+}
+
+.sitio .afiche__frase span {
+  display: block;
+  width: max-content;
   white-space: nowrap;
 }
 
-.sitio .senal::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 1px;
-  height: 40px;
-  background: #ffc27a;
+.sitio .afiche__frase [data-clave] {
+  cursor: pointer;
 }
 
-.sitio .senal p {
-  position: absolute;
-  left: 0;
-  bottom: 40px;
-  padding: 7px 12px 8px;
-  background: #0b0c1e;
-}
-
-.sitio .senal span,
-.sitio .senal strong {
-  display: block;
-}
-
-.sitio .senal span {
-  color: #ffc27a;
-}
-
-.sitio .senal strong {
-  font-weight: 620;
-}
-
-.sitio .amanecer__definicion {
-  position: absolute;
-  z-index: 5;
-  left: var(--margen);
-  bottom: calc(var(--guia, 0px) + 4svh);
-  width: min(calc(var(--u, 10px) * 42), calc(100vw - 2 * var(--margen)));
-  font-size: calc(var(--cuerpo, 17px) * 1.12);
-  line-height: 1.4;
-}
-
-.sitio .amanecer__termino {
-  margin-bottom: 0.18em;
-  font-size: calc(var(--u, 10px) * 6.4);
-  font-weight: 640;
-  font-stretch: 118%;
-  line-height: 1;
+.sitio .afiche__frase .ancha {
+  font-weight: 760;
+  font-stretch: 125%;
   letter-spacing: -0.03em;
 }
 
-.sitio .amanecer__definicion p {
-  text-wrap: balance;
+.sitio .afiche__bajada {
+  max-width: 27em;
+  margin-top: calc(var(--u) * 1.5);
+  font-size: var(--bajada);
+  font-weight: 500;
+  line-height: 1.42;
 }
 
-.sitio .amanecer__definicion .amanecer__ejemplo {
-  margin-top: 0.7em;
-  font-size: var(--chica, 14px);
-  color: #e2dbe8;
+/* ── La tableta ───────────────────────────────────────────────────── */
+
+.sitio .frente__tableta {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
 }
 
-/* ── La lista de preguntas ────────────────────────────────────────── */
-
-.sitio .lista {
-  position: relative;
-  z-index: 6;
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  align-items: start;
-  gap: 20px clamp(36px, 5vw, 100px);
-  padding: 90px var(--margen) 100px;
+.sitio .tableta {
+  --w: min(43vw, 84svh);
+  position: absolute;
+  top: 17%;
+  right: 9.5vw;
+  width: var(--w);
+  aspect-ratio: 919 / 703;
 }
 
-.sitio[data-guia="si"] .lista {
+.sitio .tableta__mano img {
+  position: absolute;
+  top: 57.33%;
+  left: 54.5%;
+  width: 67.03%;
+  max-width: none;
+  height: auto;
+}
+
+.sitio .tableta__marco {
   position: absolute;
   inset: 0;
-  align-content: center;
-  padding: var(--cab) var(--margen) var(--guia);
-  font-size: var(--cuerpo);
+  border-radius: 3.9% / 5.1%;
+  background: #0a0b0e;
+  box-shadow: inset 0 0 0 1.5px #3b3e45, 0 40px 70px -30px rgb(0 0 0 / 0.55);
 }
 
-.sitio .lista h2 {
-  font-size: clamp(2rem, 3.6vw, 4rem);
-  font-stretch: 114%;
+.sitio .tableta__pantalla {
+  position: absolute;
+  inset: 4.1% 3.2%;
+  overflow: hidden;
+  border-radius: 1.4% / 1.9%;
+  background: #0f0f13;
 }
 
-.sitio[data-guia="si"] .lista h2 {
-  font-size: calc(var(--u) * 4);
+.sitio .tableta__vista,
+.sitio .tableta__vista .ventana {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
 }
 
-.sitio .lista__texto p {
-  max-width: 24em;
-  margin-top: 1em;
-  color: #dcd5e2;
+.sitio .tableta__vista .ventana {
+  aspect-ratio: auto;
 }
 
-.sitio .lista a {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 13.5em;
+/* En la mano se mira de lejos: la letra va un poco más grande. */
+@container vistazo (min-width: 471px) {
+  .sitio .tableta__vista .ventana__todo {
+    font-size: max(13px, 3.05cqw);
+  }
+}
+
+.sitio .tableta__vista[data-ve="no"] {
+  visibility: hidden;
+}
+
+/* La mano levanta la tableta al abrir la página. */
+@media (prefers-reduced-motion: no-preference) {
+  .sitio .tableta {
+    animation: levanta 1.25s 0.1s var(--sale) both;
+  }
+}
+
+@keyframes levanta {
+  from {
+    transform: translate3d(6%, 74%, 0) rotate(5deg);
+  }
+}
+
+/* ── El video y los módulos ───────────────────────────────────────── */
+
+.sitio .frente__accion {
+  --viene: 0 0;
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--arriba) + var(--texto) + var(--u) * 2);
+  left: var(--margen);
+}
+
+.sitio .ver {
+  display: flex;
   align-items: center;
-  gap: 0 24px;
-  padding: calc(var(--u, 11px) * 1.05) 0;
-  border-top: 1px solid rgb(255 255 255 / 0.24);
-  line-height: 1.25;
+  height: var(--boton);
+  padding-right: 24px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #17181f;
+  color: #fff;
+  text-align: left;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.sitio .ver__icono {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: calc(var(--boton) * 1.18);
+  margin-right: 18px;
+  background: #fff;
+  color: #17181f;
+}
+
+.sitio .ver__icono svg {
+  width: 42%;
+  transition: transform 0.35s var(--sale);
+}
+
+.sitio .ver:hover .ver__icono svg {
+  transform: scale(1.22);
+}
+
+.sitio .ver strong {
+  display: block;
+  font-size: max(16px, calc(var(--u) * 1.5));
+  font-weight: 640;
+}
+
+.sitio .ver strong + span {
+  font-size: max(14px, calc(var(--u) * 1.18));
+  color: #cfd0d8;
+}
+
+.sitio .frente__barra {
+  --viene: 0 0;
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(16px, 2.4vw, 44px);
+  height: var(--guia);
+  padding-left: var(--margen);
+  background: var(--noche);
+  color: #fff;
+}
+
+.sitio .frente__barra button {
+  position: relative;
+  padding: 0;
+  color: #c9c6da;
+  font-size: 1rem;
+  font-weight: 540;
+  white-space: nowrap;
+  cursor: pointer;
   transition: color 0.2s linear;
 }
 
-.sitio .lista li:last-child a {
-  border-bottom: 1px solid rgb(255 255 255 / 0.24);
+.sitio .frente__barra button:is(:hover, [aria-pressed="true"]) {
+  color: #fff;
 }
 
-.sitio .lista a > span {
-  transition: transform 0.45s var(--sale);
+.sitio .frente__barra button[aria-pressed="true"] {
+  font-weight: 640;
 }
 
-.sitio .lista__pregunta {
-  grid-row: 1 / span 2;
-  font-size: calc(var(--u, 11px) * 2.55);
-  font-weight: 620;
-  font-stretch: 104%;
-  line-height: 1.06;
-  letter-spacing: -0.016em;
+/* Lo que falta para pasar al siguiente */
+.sitio .frente__barra button:not(.frente__pausa)::before,
+.sitio .frente__barra button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: rgb(255 255 255 / 0.28);
 }
 
-.sitio .lista__que {
-  font-weight: 560;
+.sitio .frente__barra button[aria-pressed="true"]::after {
+  background: var(--sol);
+  transform-origin: 0 50%;
 }
 
-.sitio .lista__precio {
-  color: #ffc27a;
+.sitio .frente__barra button[data-corre]::after {
+  animation: corre var(--cada) linear;
 }
 
-.sitio .lista a:hover {
-  color: #ffd9ae;
+@keyframes corre {
+  from {
+    transform: scaleX(0);
+  }
 }
 
-.sitio .lista a:hover .lista__pregunta {
-  transform: translateX(14px);
+.sitio .frente__barra .frente__pausa {
+  display: grid;
+  place-items: center;
+  width: 44px;
 }
 
-.sitio .lista__nota {
-  grid-column: 2;
-  font-size: var(--chica, 0.9375rem);
-  color: #dcd5e2;
+.sitio .frente__pausa svg {
+  width: 18px;
+  height: 18px;
 }
 
-.sitio[data-guia="si"] .lista__nota {
-  margin-top: calc(var(--u) * -0.4);
+/* ── Las preguntas, cada una con su módulo ────────────────────────── */
+
+.sitio .suite {
+  position: relative;
+  color: var(--tinta);
 }
+
+/* Las mismas cuatro columnas de las franjas */
+.sitio .suite__titulo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  padding: clamp(48px, 6vw, 96px) var(--margen) clamp(18px, 2vw, 30px);
+  background: var(--cal);
+}
+
+.sitio .suite__titulo h2 {
+  font-size: clamp(1.9rem, 3.6vw, 4rem);
+  line-height: 1;
+}
+
+.sitio .suite__titulo p {
+  padding-left: calc(var(--margen) * 0.42);
+}
+
+.sitio .suite__franjas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sitio .franja {
+  position: relative;
+  min-width: 0;
+  background: var(--c);
+  color: var(--t);
+}
+
+.sitio .franja > a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.sitio .franja > a:focus-visible {
+  outline-offset: -6px;
+}
+
+.sitio .franja__texto {
+  position: relative;
+  display: grid;
+  gap: 0.35em;
+  padding: calc(var(--margen) * 0.42) calc(var(--margen) * 0.42) 0 var(--margen);
+}
+
+.sitio .franja + .franja .franja__texto {
+  padding-left: calc(var(--margen) * 0.42);
+}
+
+.sitio .franja__pregunta {
+  font-size: clamp(1.5rem, 2.3vw, 2.7rem);
+  font-weight: 660;
+  font-stretch: 106%;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.sitio .franja .marca-q {
+  margin-top: 0.5em;
+}
+
+.sitio .franja__que {
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.sitio .franja__foto {
+  position: absolute;
+  inset: 37% 0 0;
+  overflow: hidden;
+}
+
+.sitio .franja__foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--sale);
+}
+
+.sitio .franja > a:hover .franja__foto img {
+  transform: scale(1.06);
+}
+
+.sitio .franja__foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--c) 4%, color-mix(in srgb, var(--c) 0%, transparent) 46%);
+}
+
+/* Lo que contesta el programa */
+.sitio .franja__contesta {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1em 0.6em;
+  margin: auto calc(var(--margen) * 0.28) calc(var(--margen) * 0.28);
+  padding: 0.8em 0.95em 0.85em;
+  border-radius: 6px;
+  background: #0f0f13;
+  color: #f1f0f6;
+  line-height: 1.25;
+}
+
+.sitio .franja:first-child .franja__contesta {
+  margin-left: calc(var(--margen) * 0.6);
+}
+
+.sitio .franja__contesta .chapa {
+  --q-ojo: #ffc23c;
+}
+
+.sitio .franja__contesta strong {
+  font-weight: 640;
+}
+
+.sitio .franja__contesta > span:last-child {
+  flex-basis: 100%;
+  color: #b6b4c3;
+}
+
+.sitio .franja--aparte {
+  grid-column: 1 / -1;
+  background: var(--cal);
+  color: var(--tinta);
+}
+
+.sitio .franja--aparte > a {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4em 1.6em;
+  padding: 0 var(--margen);
+}
+
+.sitio .franja--aparte .franja__pregunta {
+  font-size: 1.42em;
+}
+
+.sitio .franja--aparte svg {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  margin-left: auto;
+  transition: transform 0.35s var(--sale);
+}
+
+.sitio .franja--aparte > a:hover svg {
+  transform: translateX(8px);
+}
+
+/* Por paradas: las cuatro franjas suben y tapan la pantalla completa */
+.sitio[data-guia="si"] .suite {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 var(--guia);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: clip;
+  font-size: var(--cuerpo);
+  line-height: 1.4;
+}
+
+/* La mueve la escena: no se desvanece, para que al volver se vea bajar. */
+.sitio[data-guia="si"] .suite[data-en] {
+  opacity: 1;
+  translate: none;
+  transition: none;
+}
+
+.sitio[data-guia="si"] .suite__titulo {
+  z-index: 1;
+  padding: calc(var(--cab) + var(--u) * 0.5) var(--margen) calc(var(--u) * 1.7);
+  transform: translate3d(0, -104%, 0);
+  will-change: transform;
+}
+
+.sitio[data-guia="si"] .suite__titulo h2 {
+  font-size: calc(var(--u) * 3.5);
+}
+
+.sitio[data-guia="si"] .suite__franjas {
+  grid-template-rows: minmax(0, 1fr) calc(var(--u) * 6);
+  min-height: 0;
+}
+
+.sitio[data-guia="si"] .franja {
+  transform: translate3d(0, 104%, 0);
+  will-change: transform;
+}
+
+.sitio[data-guia="si"] .franja--aparte {
+  transform: translate3d(0, 130%, 0);
+}
+
+.sitio[data-guia="si"] .franja__pregunta {
+  font-size: calc(var(--u) * 2.45);
+}
+
+.sitio[data-guia="si"] .franja--aparte .franja__pregunta {
+  font-size: calc(var(--u) * 1.9);
+}
+
+.sitio[data-guia="si"] .franja__contesta {
+  font-size: max(14px, 0.95em);
+}
+
+/* ── De corrido ───────────────────────────────────────────────────── */
+
+.sitio:not([data-guia="si"]) .frente {
+  --guia: 60px;
+  --u: min(1vw, 10px);
+  --primera: max(100svh, 560px);
+}
+
+.sitio:not([data-guia="si"]) .frente__afiches {
+  position: relative;
+  height: var(--primera);
+}
+
+.sitio:not([data-guia="si"]) .frente__tableta {
+  inset: 0 0 auto;
+  height: calc(var(--primera) - var(--guia));
+}
+
+.sitio:not([data-guia="si"]) .frente__barra {
+  position: relative;
+  margin-top: calc(-1 * var(--guia));
+}
+
+.sitio:not([data-guia="si"]) .franja {
+  min-height: 460px;
+}
+
+.sitio:not([data-guia="si"]) .franja--aparte {
+  min-height: 0;
+}
+
+.sitio:not([data-guia="si"]) .franja--aparte > a {
+  flex-wrap: wrap;
+  padding-block: 26px;
+}
+
+/* ── Una sola columna ─────────────────────────────────────────────── */
 
 @media (max-width: 900px), (max-aspect-ratio: 11/10) {
-  .sitio .lista {
+  .sitio .frente {
+    /* «desde una sola pantalla.» es el renglón más largo: marca la medida */
+    --frase: min(calc(var(--u) * 3.84), 5.2svh);
+    --boton: clamp(46px, 7svh, 60px);
+    --modulos: 48px;
+    --arriba: calc(var(--cab) + var(--primera) * 0.012);
+    --texto: calc(var(--frase) * 1.03 * 6);
+    --margen: 5vw;
+  }
+
+  .sitio .afiche__foto img {
+    top: 34%;
+    left: 0;
+    width: 100%;
+    height: 66%;
+  }
+
+  .sitio .afiche__tinta {
+    background: linear-gradient(
+      180deg,
+      var(--c) 38%,
+      color-mix(in srgb, var(--c) 74%, transparent) 50%,
+      color-mix(in srgb, var(--c) 0%, transparent) 72%
+    );
+  }
+
+  /* «su mantenimiento» es la más larga: a todo el ancho se saldría */
+  .sitio .afiche[data-modulo="mantenimiento"] .ancha {
+    font-stretch: 112%;
+  }
+
+  .sitio .afiche__bajada {
+    display: none;
+  }
+
+  .sitio .frente__accion {
+    top: calc(var(--arriba) + var(--texto) + var(--primera) * 0.016);
+  }
+
+  .sitio .ver strong {
+    font-size: 1rem;
+  }
+
+  .sitio .ver strong + span {
+    font-size: 0.875rem;
+  }
+
+  .sitio .ver__icono {
+    margin-right: 14px;
+  }
+
+  .sitio .frente__barra {
+    inset: calc(var(--arriba) + var(--texto) + var(--primera) * 0.022 + var(--boton)) 0 auto;
+    justify-content: space-between;
+    gap: 0;
+    height: var(--modulos);
+    padding: 0 var(--margen);
+    background: none;
+    color: inherit;
+  }
+
+  .sitio .frente__barra button {
+    color: var(--tinta-barra, var(--tinta));
+    font-size: clamp(14px, 3.75vw, 17px);
+    font-stretch: 92%;
+  }
+
+  .sitio .frente__barra button:is(:hover, [aria-pressed="true"]) {
+    color: var(--tinta-barra, var(--tinta));
+  }
+
+  .sitio .frente__barra button:not(.frente__pausa)::before,
+  .sitio .frente__barra button[aria-pressed="true"]::after {
+    inset: auto 0 7px;
+    background: currentColor;
+  }
+
+  .sitio .frente__barra button:not(.frente__pausa)::before {
+    opacity: 0.32;
+  }
+
+  .sitio .frente__barra .frente__pausa {
+    width: 34px;
+    justify-items: end;
+  }
+
+  .sitio .frente__pausa svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .sitio .frente__barra:is([data-cual="mantenimiento"], [data-cual="planta"]) {
+    --tinta-barra: #fff;
+  }
+
+  .sitio .tableta {
+    --w: min(90vw, 62svh);
+    top: calc(var(--arriba) + var(--texto) + var(--primera) * 0.03 + var(--boton) + var(--modulos));
+    right: auto;
+    left: 5vw;
+  }
+
+  .sitio .suite__titulo {
+    display: block;
+  }
+
+  .sitio .suite__titulo p {
+    margin-top: 0.4em;
+    padding: 0;
+  }
+
+  .sitio .suite__franjas,
+  .sitio[data-guia="si"] .suite__franjas {
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-    padding-block: 70px 80px;
+    grid-template-rows: repeat(4, minmax(0, 1fr)) auto;
   }
 
-  .sitio[data-guia="si"] .lista {
-    gap: calc(var(--u) * 1.6);
-    padding-block: var(--cab) calc(var(--guia) + 4px);
+  .sitio[data-guia="si"] .suite__titulo {
+    padding: calc(var(--cab) - 4px) var(--margen) calc(var(--u) * 1.2);
   }
 
-  .sitio[data-guia="si"] .lista h2 {
-    font-size: calc(var(--u) * 3);
+  .sitio[data-guia="si"] .suite__titulo h2 {
+    font-size: calc(var(--u) * 3.05);
   }
 
-  .sitio .lista__texto p {
-    max-width: none;
-    margin-top: 0.5em;
-    line-height: 1.38;
+  .sitio[data-guia="si"] .suite__titulo p {
+    margin-top: 0.3em;
   }
 
-  .sitio .lista a {
-    grid-template-columns: auto 1fr;
-    gap: 3px 12px;
-    padding: calc(var(--u, 10px) * 1.05) 0;
+  .sitio .franja > a {
+    justify-content: center;
   }
 
-  .sitio .lista__pregunta {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    font-size: calc(var(--u, 10px) * 2.12);
-    font-stretch: 98%;
+  .sitio .franja__texto,
+  .sitio .franja + .franja .franja__texto {
+    gap: 0.16em;
+    width: 68%;
+    padding: 0 0 0 var(--margen);
   }
 
-  .sitio :is(.lista__que, .lista__precio) {
-    font-size: var(--chica, 0.9375rem);
+  .sitio[data-guia="si"] .franja__pregunta {
+    font-size: min(calc(var(--u) * 2.2), 3.1svh);
   }
 
-  .sitio .lista__precio {
-    text-align: right;
+  .sitio .franja .marca-q {
+    margin-top: 0.3em;
   }
 
-  .sitio .lista__nota {
-    grid-column: 1;
-  }
-}
-
-/* Celular con muy poco alto: las cinco preguntas y la nota caben sin tocar el logo ni la guía. */
-@media (max-width: 900px) and (max-height: 620px) {
-  .sitio[data-guia="si"] .lista {
-    gap: calc(var(--u) * 1.1);
-    padding-block: calc(var(--cab) + 2px) calc(var(--guia) + 6px);
+  .sitio .franja__que {
+    font-size: 0.94em;
   }
 
-  .sitio[data-guia="si"] .lista h2 {
-    font-size: calc(var(--u) * 2.7);
+  .sitio .franja__foto {
+    inset: 0 0 0 50%;
   }
 
-  .sitio[data-guia="si"] .lista__texto p {
+  .sitio .franja__foto::after {
+    background: linear-gradient(90deg, var(--c) 6%, color-mix(in srgb, var(--c) 0%, transparent) 66%);
+  }
+
+  .sitio .franja__contesta {
     display: none;
   }
 
-  .sitio[data-guia="si"] .lista a {
-    padding: calc(var(--u) * 0.86) 0;
+  .sitio .franja--aparte > a,
+  .sitio[data-guia="si"] .franja--aparte > a {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: calc(var(--u) * 1) var(--margen);
+    gap: 0.1em 0.8em;
   }
 
-  .sitio[data-guia="si"] .lista__nota {
-    margin-top: calc(var(--u) * -0.2);
-  }
-}
-
-/* ── Pantallas verticales ─────────────────────────────────────────── */
-
-@media (max-aspect-ratio: 11/10) {
-  .sitio .amanecer {
-    --fs: min(13.35vw, 11.4svh);
-    --tt: calc(var(--cab) + 0.6svh);
-    --fw: 184vw;
-    --fx: -42vw;
-    --ft: calc(var(--tt) + var(--fs) * 1.66 - var(--fh) * 0.1375);
+  .sitio .franja--aparte .franja__que {
+    display: none;
   }
 
-  .sitio .amanecer__mas {
-    white-space: normal;
-    width: min-content;
-    line-height: 0.86;
+  .sitio[data-guia="si"] .franja--aparte .franja__pregunta {
+    font-size: calc(var(--u) * 1.95);
   }
 
-  .sitio .amanecer__columna {
-    left: var(--margen);
-    right: var(--margen);
-    bottom: 24px;
-    width: auto;
-    max-width: 560px;
+  .sitio:not([data-guia="si"]) .franja {
+    min-height: 168px;
   }
 
-  .sitio[data-guia="si"] .amanecer__columna {
-    bottom: calc(var(--guia) + 1.6svh);
+  .sitio:not([data-guia="si"]) .franja--aparte {
+    min-height: 0;
   }
 
-  .sitio .amanecer__menos {
-    margin-bottom: 1.4svh;
-    font-size: min(10.4vw, 6.2svh);
-    font-stretch: 66%;
-    line-height: 0.95;
+  .sitio:not([data-guia="si"]) .frente {
+    --u: min(2.56vw, 14px);
+    --primera: max(100svh, 640px);
   }
 
-  .sitio .amanecer__bajada {
-    margin-bottom: 1.8svh;
-    font-size: clamp(0.9375rem, 2.45svh, 1.1875rem);
-  }
-
-  .sitio .amanecer__nota {
-    margin-top: 1.5svh;
-  }
-
-  .sitio .amanecer__frente::after {
-    content: "";
+  .sitio:not([data-guia="si"]) .frente__barra {
     position: absolute;
-    z-index: 4;
-    /* En pantallas bajas el texto sube: el velo sube con él. */
-    inset: min(42%, calc(100% - 400px)) 0 0;
-    background: var(--velo) 0 0 / 100% 100% no-repeat;
-    /* No se ve, pero hace falta: si la capa solo tiene una imagen, Chrome la estira
-       a su manera y el velo empieza con un borde recto. */
-    border-bottom: 1px solid var(--noche);
-    pointer-events: none;
+    margin: 0;
   }
 }
 
-/* Celular con la barra del navegador a la vista: sin el plazo el texto no tapa las
-   caras, y se repite en «Así se empieza». */
-@media (max-aspect-ratio: 11/10) and (max-height: 760px) {
-  .sitio .amanecer__nota {
-    display: none;
+/* ── El video ─────────────────────────────────────────────────────── */
+
+.sitio .pelicula {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #08080c;
+  color: #fff;
+}
+
+.sitio .pelicula[open] {
+  display: grid;
+  place-items: center;
+}
+
+.sitio .pelicula::backdrop {
+  background: #08080c;
+}
+
+.sitio .pelicula video {
+  display: block;
+  width: min(100vw, calc((100dvh - 120px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: #08080c;
+}
+
+.sitio .pelicula .pelicula__alta {
+  width: min(100vw, calc((100dvh - 60px) * 9 / 16));
+  aspect-ratio: 9 / 16;
+}
+
+.sitio .pelicula__cerrar {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: var(--margen);
+  min-height: 44px;
+  padding: 0 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sitio .pelicula[open] video {
+    animation: abre-video 0.6s var(--sale);
+  }
+}
+
+@keyframes abre-video {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
   }
 }

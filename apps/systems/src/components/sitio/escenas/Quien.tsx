@@ -5,7 +5,7 @@ import { Escena } from "./Escena";
 import "./quien.css";
 
 /**
- * 4:50 p. m. Quiénes hacen todo esto y desde dónde.
+ * 4:50 p. m. Quiénes hacen todo esto.
  *
  * El retrato es provisional: en ese sitio va la foto del equipo completo
  * (medidas en `Guides/Imagenes_del_sitio.md`).
@@ -13,7 +13,7 @@ import "./quien.css";
 export function Quien() {
   return (
     <Escena id="quien" className="quien" tintas="oscura">
-      <Retrato foto={FOTOS.reloj} sizes="(max-aspect-ratio: 11/10) 100vw, 48vw" className="quien__ciudad" />
+      <Retrato foto={FOTOS.aerea} sizes="(max-aspect-ratio: 11/10) 150vw, 72vw" className="quien__lugar" />
       <figure className="quien__retrato" data-en="0" style={{ "--i": 2 } as React.CSSProperties}>
         <picture>
           <source type="image/avif" srcSet="/sitio/equipo/carlos-480.avif" />
@@ -28,7 +28,7 @@ export function Quien() {
           />
         </picture>
         <figcaption>
-          <strong>Carlos Mejía</strong> Voltac Systems, Cartagena
+          <strong>Carlos Mejía</strong> Voltac Systems
         </figcaption>
       </figure>
       <div className="quien__texto">
@@ -38,10 +38,7 @@ export function Quien() {
             Somos profesionales forjados en distintas áreas de la industria y la tecnología. Por eso empezamos por
             entender cómo trabaja su gente.
           </p>
-          <p>
-            Trabajamos desde Cartagena. La costa puede competir con Bogotá, Medellín, Cali y cualquier ciudad del mundo,
-            y queremos demostrarlo empresa por empresa.
-          </p>
+          <p>Hacemos Quantycs y construimos programas a la medida para empresas de todo el país.</p>
           <p>Este año el control de herramientas ganó un reto empresarial.</p>
         </div>
       </div>

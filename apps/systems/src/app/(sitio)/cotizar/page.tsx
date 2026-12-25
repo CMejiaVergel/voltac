@@ -8,7 +8,7 @@ import { CONTACT } from "@/content/services";
 export const metadata: Metadata = {
   title: "Contacto",
   description:
-    "¿Qué es lo que más le toca preguntar en el día? Cuéntenoslo: en 30 minutos ve algo parecido funcionando. Sin costo y sin compromiso.",
+    "¿Qué es lo que más le toca preguntar en el día? Cuéntenoslo: en 30 minutos vemos qué módulo le sirve y cuánto cuesta.",
   alternates: { canonical: "/cotizar" },
 };
 
@@ -19,7 +19,7 @@ export default function CotizarPage() {
 
       <section className="directo" data-luego="">
         <div className="directo__foto">
-          <Retrato foto={FOTOS.reloj} sizes="(max-width: 1000px) 120vw, 62vw" />
+          <Retrato foto={FOTOS.bodega} sizes="(max-width: 1000px) 120vw, 62vw" />
         </div>
         <div className="directo__datos">
           <div>
@@ -35,9 +35,8 @@ export default function CotizarPage() {
             </a>
           </div>
           <div>
-            <h2>Dónde estamos</h2>
-            <p>Cartagena, Sincelejo y Barranquilla</p>
-            <p className="directo__nota">Trabajamos con empresas de todo el país.</p>
+            <h2>Atendemos en todo el país</h2>
+            <p>La primera conversación es por videollamada.</p>
           </div>
         </div>
       </section>

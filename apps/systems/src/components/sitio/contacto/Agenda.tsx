@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import { createManualLead } from "@/app/admin/leads/actions";
-import { BUDGET_RANGES, CONTACT, OPENING_QUESTION, PROCESS_STEPS, SERVICES, serviceBySlug } from "@/content/services";
+import { CONTACT, OPENING_QUESTION, PROCESS_STEPS, SERVICES, serviceBySlug, serviceName } from "@/content/services";
 import { guardarPregunta, leerPregunta } from "./pregunta";
 import "./cielo.css";
 import "./contacto.css";
 
 /* En el orden en que se leen: así el primer error es el de más arriba. */
-const CAMPOS = ["requirement", "projectType", "fullName", "company", "email", "phone", "budget"] as const;
+const CAMPOS = ["requirement", "projectType", "fullName", "company", "email", "phone"] as const;
 type Campo = (typeof CAMPOS)[number];
 type Errores = Partial<Record<Campo, string>>;
 
@@ -21,7 +21,6 @@ function revisar(form: HTMLFormElement): Errores {
   if (!de("fullName").value.trim()) e.fullName = "Escriba su nombre.";
   if (!de("email").value.trim()) e.email = "Escriba su correo.";
   else if (!de("email").validity.valid) e.email = "Revise el correo. Debe verse así: nombre@empresa.com";
-  if (!de("budget").value) e.budget = "Elija un rango, aunque sea aproximado.";
   if (!de("requirement").value.trim()) e.requirement = "Escriba la pregunta, aunque sea en una frase.";
   return e;
 }
@@ -111,7 +110,8 @@ export function Agenda() {
         email: fd.get("email"),
         phone: fd.get("phone"),
         projectType: elegida?.title ?? "Aún no lo sé",
-        budget: fd.get("budget"),
+        // El panel pide un rango: aquí ya no se pregunta.
+        budget: "por-definir",
         requirement: fd.get("requirement"),
         source: "Web",
         stage: "Nuevo Prospecto",
@@ -149,7 +149,7 @@ export function Agenda() {
             <p>
               {elegida?.steps
                 ? `Son 30 minutos. ${pasos[0].description}`
-                : "En 30 minutos ve algo parecido funcionando y sale con un precio y una fecha."}{" "}
+                : "En 30 minutos vemos qué módulo le sirve y cuánto cuesta."}{" "}
               Sin costo y sin compromiso.
             </p>
           </div>
@@ -205,7 +205,7 @@ export function Agenda() {
                 <textarea
                   {...con("requirement")}
                   rows={3}
-                  placeholder="Ej. ¿Ya está el informe del mes? Lo armamos entre tres personas y nos toma dos días."
+                  placeholder="Ej. ¿Quién tiene el taladro? Hay tres bodegas y nadie sabe qué salió para cada obra."
                   required
                 />
                 {error("requirement")}
@@ -216,7 +216,7 @@ export function Agenda() {
                   <option value="">Todavía no lo sé</option>
                   {SERVICES.map((s) => (
                     <option key={s.slug} value={s.slug}>
-                      {s.shortQuestion} ({s.title})
+                      {s.shortQuestion} ({serviceName(s)})
                     </option>
                   ))}
                 </select>
@@ -239,29 +239,6 @@ export function Agenda() {
               <div className="campo">
                 <label htmlFor="phone">Teléfono o WhatsApp</label>
                 <input {...con("phone")} type="tel" autoComplete="tel" placeholder="+57 300 000 0000" />
-              </div>
-
-              <div className="campo campo--ancho">
-                <label htmlFor="budget">Inversión que tiene considerada</label>
-                <select
-                  {...con("budget")}
-                  aria-describedby={errores.budget ? "budget-error budget-nota" : "budget-nota"}
-                  defaultValue=""
-                  required
-                >
-                  <option value="" disabled>
-                    Seleccione un rango aproximado
-                  </option>
-                  {BUDGET_RANGES.map((r) => (
-                    <option key={r.value} value={r.value}>
-                      {r.label}
-                    </option>
-                  ))}
-                </select>
-                {error("budget")}
-                <p id="budget-nota" className="campo__nota">
-                  Nos sirve para proponerle algo realista. No lo compromete a nada.
-                </p>
               </div>
 
               <div className="formulario__envio">

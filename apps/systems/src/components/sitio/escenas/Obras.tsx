@@ -6,21 +6,22 @@ import { solucion } from "@/content/portafolio";
 import { Retrato } from "../Retrato";
 import { parte } from "../motor/cuadro";
 import { seguirEscena } from "../motor/guia";
-import { avanceDe, Frente, VistaCliente } from "./AvanceObra";
+import { AL_COMENZAR, VistaProyectos } from "../vistazos/VistaProyectos";
 import { Escena } from "./Escena";
-import { Respuesta } from "./Respuesta";
+import { Frente } from "./Frente";
+import { Modulo } from "./Modulo";
 import "./obras.css";
 
 const CLAVE = "obras";
 /** En dos renglones: la tela tiene espacio a la izquierda de la persona. */
 const PREGUNTA = solucion(CLAVE).question.replace(" la ", "\nla ");
 
-/** 12:00 m. Tres personas y tres telas: quien pregunta, quien está en la obra y quien recibe la respuesta. */
+/** 12:00 m. Tres personas y tres telas: quien pregunta, quien reporta desde la obra y quien ve cómo va. */
 export function Obras() {
   const escena = React.useRef<HTMLElement>(null);
   const telas = React.useRef<(HTMLDivElement | null)[]>([]);
-  // Lo que se marca en la obra es lo mismo que ve el cliente.
-  const [hechas, setHechas] = React.useState([true, true, true, false]);
+  // Lo que se marca en la obra es lo mismo que se ve en la oficina.
+  const [hechas, setHechas] = React.useState(AL_COMENZAR);
 
   React.useEffect(() => {
     const seccion = escena.current;
@@ -53,7 +54,7 @@ export function Obras() {
   };
 
   return (
-    <Escena ref={escena} id={CLAVE} className="obras" tintas="oscura clara oscura oscura">
+    <Escena ref={escena} id={CLAVE} className="obras" tintas="oscura clara oscura">
       <div ref={tela(0)} className="tela tela--rosa" data-mueve>
         <div className="tela__dentro" data-mueve>
           <Retrato foto={FOTOS.carpeta} sizes="(max-aspect-ratio: 11/10) 80vw, 45vw" className="persona persona--derecha" />
@@ -76,7 +77,7 @@ export function Obras() {
       <div ref={tela(2)} className="tela tela--amarilla" data-mueve>
         <div className="tela__dentro" data-mueve>
           <Retrato foto={FOTOS.tableta} sizes="(max-aspect-ratio: 11/10) 90vw, 45vw" className="persona persona--derecha" />
-          <Respuesta clave={CLAVE} en="2" cel={["2 3", "3"]} demo={<VistaCliente avance={avanceDe(hechas)} />} />
+          <Modulo clave={CLAVE} en={2} ventana={(paso) => <VistaProyectos paso={paso} tactil hechas={hechas} cambiar={setHechas} />} />
         </div>
       </div>
     </Escena>

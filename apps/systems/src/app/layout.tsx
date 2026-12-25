@@ -3,7 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Marco } from "@/components/sitio/marco/Marco";
 import { AnalyticsTracker } from "@voltac/core/analytics/Tracker";
-import { SERVICES, CONTACT } from "@/content/services";
+import { SERVICES, CONTACT, serviceName } from "@/content/services";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -16,16 +16,15 @@ export const metadata: Metadata = {
     default: "Voltac Systems | Software para plantas, obras y bodegas",
     template: "%s | Voltac Systems"
   },
-  description: "Le construimos el software que su empresa necesita: quién tiene cada herramienta, qué hay en la planta y cómo va la obra. En dos semanas lo tiene andando.",
+  description: "Quantycs controla las herramientas, el mantenimiento, la planta y los proyectos de su empresa desde una sola pantalla. También hacemos programas a la medida.",
   keywords: [
-    "software para plantas industriales",
-    "control de herramientas y equipos",
+    "quantycs",
+    "software de control de herramientas",
     "inventario de herramientas",
-    "gemelo digital",
-    "avance de obras",
+    "software de mantenimiento de equipos",
+    "gemelo digital de planta",
+    "software de avance de obras",
     "software a la medida",
-    "taller de inteligencia artificial para empresas",
-    "cartagena",
     "colombia",
     "voltac systems",
   ],
@@ -34,7 +33,7 @@ export const metadata: Metadata = {
     locale: 'es_CO',
     url: 'https://voltac.com.co',
     siteName: 'Voltac Systems',
-    images: [{ url: '/og-voltac.jpg?v=2', width: 1200, height: 630, alt: 'Voltac Systems. Le construimos el software que su empresa necesita.' }],
+    images: [{ url: '/og-voltac.jpg?v=3', width: 1200, height: 630, alt: 'Controle sus herramientas, su mantenimiento, su planta y sus proyectos desde una sola pantalla.' }],
   },
   twitter: { card: 'summary_large_image' },
   alternates: { canonical: '/' },
@@ -53,8 +52,8 @@ export const metadata: Metadata = {
  *
  * Se declara como ProfessionalService (subtipo de LocalBusiness) ademas de
  * Organization: eso habilita el panel de negocio local en Google y le da a los
- * asistentes de IA los datos con los que responden a "quien hace esto en
- * Cartagena" - direccion, telefono, cobertura y horario.
+ * asistentes de IA los datos con los que responden a "quien hace esto" -
+ * direccion, telefono, cobertura (todo el pais) y horario.
  */
 const organizationSchema = {
   "@context": "https://schema.org",
@@ -64,13 +63,13 @@ const organizationSchema = {
   "taxID": "901.734.603",
   "url": "https://voltac.com.co",
   "logo": "https://voltac.com.co/Logo_fondo_oscuro.png",
-  "description": "Compañía colombiana de tecnología con sede en Cartagena. Hace software para plantas, obras y bodegas: control de herramientas y equipos, avance de obras, planos convertidos en un mapa de la planta y programas a la medida.",
+  "description": "Compañía colombiana de software. Hace Quantycs, un programa con cuatro módulos para bodegas, talleres, plantas y obras: herramientas, mantenimiento, planta digital y proyectos. También construye programas a la medida. Trabaja con empresas de todo el país.",
   "foundingDate": "2024",
   "foundingLocation": "Colombia",
   "areaServed": "Colombia",
   "knowsLanguage": "es",
-  "image": "https://voltac.com.co/og-voltac.jpg?v=2",
-  "priceRange": "$$",
+  "image": "https://voltac.com.co/og-voltac.jpg?v=3",
+  "brand": { "@type": "Brand", "name": "Quantycs" },
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "Urbanizacion Britania",
@@ -96,7 +95,7 @@ const organizationSchema = {
       "@type": "Offer",
       "itemOffered": {
         "@type": "Service",
-        "name": svc.title,
+        "name": svc.product ? `${serviceName(svc)}: ${svc.title.toLowerCase()}` : svc.title,
         "description": svc.description,
         "url": `https://voltac.com.co/servicios#${svc.slug}`,
       },

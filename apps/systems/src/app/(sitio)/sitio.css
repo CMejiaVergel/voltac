@@ -290,16 +290,6 @@ html:has(.sitio[data-guia="si"]) {
   transition: color 0.25s linear;
 }
 
-.sitio[data-guia="si"] .cabecera > .boton--barra {
-  background: transparent;
-  color: inherit;
-  box-shadow: inset 0 0 0 2px currentColor;
-}
-
-.sitio[data-guia="si"] .cabecera > .boton--barra:hover {
-  background: rgb(127 127 127 / 0.2);
-}
-
 .sitio[data-guia="si"][data-tinta="oscura"] .cabecera {
   color: var(--tinta);
 }
@@ -312,11 +302,8 @@ html:has(.sitio[data-guia="si"]) {
   display: block;
 }
 
-.sitio .cabecera[data-estado="camino"] .cabecera__nav {
-  display: none;
-}
-
-.sitio .cabecera[data-estado="camino"] .cabecera__abrir {
+/* El inicio no tiene enlaces a la vista: están en el menú. */
+.sitio .cabecera[data-corta] .cabecera__abrir {
   display: inline-flex;
   align-items: center;
 }
@@ -431,14 +418,6 @@ html:has(.sitio[data-guia="si"]) {
       opacity: 0.35;
     }
   }
-}
-
-.sitio .cita {
-  font-size: clamp(1.25rem, 1.75vw, 1.75rem);
-  font-weight: 520;
-  line-height: 1.3;
-  letter-spacing: -0.008em;
-  text-wrap: balance;
 }
 
 /* Botón secundario: solo línea, toma la tinta de la escena */

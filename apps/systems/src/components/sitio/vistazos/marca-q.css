@@ -1,0 +1,24 @@
+/* El logo es una máscara: se pinta con la tinta de lo que lo rodea. */
+.sitio .marca-q {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: 1.12em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sitio .marca-q__logo {
+  flex: none;
+  width: 5.54em;
+  height: 1em;
+  background: currentColor;
+  mask: url("/quantycs.webp") 0 50% / contain no-repeat;
+  -webkit-mask: url("/quantycs.webp") 0 50% / contain no-repeat;
+}
+
+.sitio .marca-q__modulo {
+  font-weight: 640;
+  font-stretch: 106%;
+  letter-spacing: -0.01em;
+}

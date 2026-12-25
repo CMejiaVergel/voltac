@@ -1,0 +1,339 @@
+/* 8:30 a. m. — un motor que se abre pieza por pieza */
+
+.sitio .taller {
+  --fondo: #0b5b63;
+  --letras: #f3f6f4;
+}
+
+/* De corrido: la foto con su etiqueta, el motor abierto y la pantalla */
+.sitio .taller__foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sitio .taller__fondo {
+  display: none;
+}
+
+/* La etiqueta que le amarran a una máquina: cartón amarillo, ojal y alambre */
+.sitio .etiqueta {
+  position: relative;
+  z-index: 2;
+  width: min(420px, calc(100% - 2 * var(--margen)));
+  margin: -90px 0 0 var(--margen);
+}
+
+.sitio .etiqueta__cuelga {
+  position: relative;
+  padding: 1.5em 1.3em 1.35em;
+  background: radial-gradient(circle at 50% 21px, transparent 0 8px, #b98d00 8.5px 10px, #ffcf2e 10.5px);
+  clip-path: polygon(26px 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%, 0 26px);
+  color: #17181f;
+}
+
+.sitio .etiqueta h2 {
+  margin-top: 0.35em;
+  font-size: clamp(2.1rem, 5vw, 3.2rem);
+  font-stretch: 96%;
+  font-weight: 700;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.sitio .taller__despiece {
+  padding: clamp(48px, 6vw, 90px) var(--margen) 0;
+}
+
+.sitio .taller__titulo {
+  font-size: clamp(2rem, 4vw, 4.2rem);
+  font-stretch: 112%;
+}
+
+.sitio .taller__abierto {
+  margin: clamp(20px, 3vw, 40px) 0;
+}
+
+.sitio .taller__abierto img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sitio .taller__notas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px 28px;
+}
+
+.sitio .taller__notas li {
+  line-height: 1.32;
+}
+
+.sitio .taller__notas span {
+  display: block;
+}
+
+.sitio .taller__notas strong {
+  display: block;
+  font-size: 1.22em;
+  font-weight: 660;
+  line-height: 1.2;
+}
+
+.sitio .taller__notas em {
+  display: table;
+  margin-top: 0.4em;
+  padding: 0.22em 0.55em 0.24em;
+  border-radius: 3px;
+  background: #ffe0dc;
+  color: #a10e22;
+  font-style: normal;
+  font-weight: 660;
+}
+
+/* ── Por paradas ──────────────────────────────────────────────────── */
+
+.sitio[data-guia="si"] .taller {
+  --aw: max(100vw, 150svh);
+}
+
+.sitio[data-guia="si"] .taller__foto {
+  position: absolute;
+  top: calc((100svh - var(--guia) - var(--aw) / 1.5) * 0.12);
+  left: calc((100vw - var(--aw)) * 0.4);
+  width: var(--aw);
+  transform-origin: 37% 29%;
+}
+
+/* La cabecera y la guía piden un fondo parejo */
+.sitio[data-guia="si"] .taller__foto::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--cab) * 2.4);
+  background: linear-gradient(180deg, rgb(6 28 32 / 0.86), rgb(6 28 32 / 0.5) 52%, rgb(6 28 32 / 0));
+}
+
+.sitio[data-guia="si"] .taller__fondo {
+  display: block;
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: radial-gradient(ellipse 70% 62% at 50% 46%, #14727a, rgb(11 91 99 / 0) 100%), var(--fondo);
+}
+
+.sitio[data-guia="si"] .etiqueta {
+  --viene: 0 0;
+  position: absolute;
+  top: 0;
+  right: calc(var(--margen) + var(--u) * 5.4);
+  width: calc(var(--u) * 25);
+  margin: 0;
+}
+
+.sitio[data-guia="si"] .etiqueta__cuelga {
+  margin-top: calc(var(--cab) + var(--u) * 5.4);
+  transform-origin: 50% calc(var(--u) * -14);
+  rotate: 2.2deg;
+}
+
+/* El alambre del que cuelga */
+.sitio[data-guia="si"] .etiqueta::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(50% + 6px);
+  width: 2px;
+  height: calc(var(--cab) + var(--u) * 5.4 + 16px);
+  background: #e9e4d6;
+  rotate: 2.2deg;
+  transform-origin: 50% 40%;
+}
+
+.sitio[data-guia="si"] .etiqueta[data-ve="si"] .etiqueta__cuelga {
+  animation: mece 3.4s 0.1s cubic-bezier(0.36, 0, 0.3, 1) both;
+}
+
+@keyframes mece {
+  0% {
+    rotate: -9deg;
+  }
+  26% {
+    rotate: 8deg;
+  }
+  50% {
+    rotate: -1.4deg;
+  }
+  72% {
+    rotate: 4deg;
+  }
+  100% {
+    rotate: 2.2deg;
+  }
+}
+
+.sitio[data-guia="si"] .etiqueta h2 {
+  font-size: calc(var(--u) * 5.1);
+}
+
+.sitio[data-guia="si"] .taller__despiece {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  font-size: var(--cuerpo);
+  pointer-events: none;
+}
+
+.sitio[data-guia="si"] .taller__titulo {
+  position: absolute;
+  top: calc(var(--cab) + var(--u) * 0.6);
+  left: var(--margen);
+  font-size: calc(var(--u) * 4.5);
+}
+
+.sitio[data-guia="si"] .taller__abierto {
+  --viene: 0 0;
+  position: absolute;
+  margin: 0;
+}
+
+.sitio .taller[data-viva="si"] .taller__abierto {
+  visibility: hidden;
+}
+
+/* Azul sobre verde se pierde: aquí el botón es del amarillo de la guía */
+.sitio .taller .boton {
+  background: var(--sol);
+  color: #17181f;
+}
+
+.sitio .taller .boton:hover {
+  background: #fff;
+}
+
+.sitio .taller__lienzo {
+  z-index: 3;
+  opacity: 0;
+}
+
+.sitio[data-guia="si"] .taller .modulo {
+  z-index: 2;
+}
+
+/* La pantalla no se corre al entrar: el motor llega justo a su puesto. */
+.sitio[data-guia="si"] .taller .modulo__ventana {
+  --viene: 0 0;
+}
+
+.sitio .taller[data-viva="si"] .motor-q img {
+  visibility: hidden;
+}
+
+.sitio[data-guia="si"] .taller__notas {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: block;
+  padding: 0 var(--margen);
+}
+
+.sitio[data-guia="si"] .taller__notas li {
+  --viene: 0 10px;
+  position: absolute;
+  width: max-content;
+  padding: 0.3em 0 calc(var(--u) * 1.3);
+}
+
+.sitio[data-guia="si"] .taller__notas li::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: var(--corre, 0);
+  width: 2px;
+  height: var(--largo, 0);
+  background: linear-gradient(currentColor, currentColor) 0 0 / 2px 100% no-repeat;
+  transform-origin: 50% 100%;
+}
+
+.sitio[data-guia="si"] .taller__notas li::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + var(--largo, 0px) - 5px);
+  left: calc(var(--corre, 0px) - 4px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sitio .taller__notas li[data-mal]::before,
+.sitio .taller__notas li[data-mal]::after {
+  background: #ff5a68;
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio[data-guia="si"] .taller {
+    --alto: calc(100svh - var(--guia));
+    --aw: calc(var(--alto) * 1.5);
+  }
+
+  .sitio[data-guia="si"] .taller__foto {
+    top: 0;
+    left: calc(50vw - var(--aw) * 0.56);
+  }
+
+  .sitio[data-guia="si"] .etiqueta {
+    top: auto;
+    right: var(--margen);
+    bottom: calc(var(--guia) + var(--u) * 3.4);
+    left: var(--margen);
+    width: auto;
+  }
+
+  .sitio[data-guia="si"] .etiqueta::before {
+    display: none;
+  }
+
+  .sitio[data-guia="si"] .etiqueta__cuelga {
+    margin: 0;
+    padding: 1.3em 1.2em 1.1em;
+    transform-origin: 50% 21px;
+  }
+
+  .sitio[data-guia="si"] .etiqueta h2 {
+    font-size: calc(var(--u) * 5.2);
+  }
+
+  .sitio[data-guia="si"] .taller__titulo {
+    font-size: calc(var(--u) * 3.9);
+  }
+
+  .sitio[data-guia="si"] .taller__notas em {
+    text-wrap: balance;
+  }
+
+  .sitio[data-guia="si"] .taller__notas li {
+    --viene: 14px 0;
+    padding: 0;
+    translate: var(--viene);
+    margin-top: -0.72em;
+  }
+
+  .sitio[data-guia="si"] .taller__notas li::before {
+    top: 0.72em;
+    right: calc(100% + 8px);
+    bottom: auto;
+    left: auto;
+    width: var(--largo, 0);
+    height: 2px;
+    background: currentColor;
+  }
+
+  .sitio[data-guia="si"] .taller__notas li::after {
+    top: calc(0.72em - 4px);
+    right: calc(100% + 8px + var(--largo, 0px) - 5px);
+    bottom: auto;
+    left: auto;
+  }
+}

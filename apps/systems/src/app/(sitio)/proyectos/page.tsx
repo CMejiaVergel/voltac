@@ -97,7 +97,7 @@ export default async function ProyectosPage() {
       <section className="llamado llamado--sol">
         <h2>¿Y en su empresa?</h2>
         <div>
-          <p>En 30 minutos ve algo parecido funcionando y sale con un precio y una fecha. Sin costo y sin compromiso.</p>
+          <p>Cuéntenos cómo trabajan hoy. En 30 minutos vemos qué les sirve y cuánto cuesta.</p>
           <Link href="/cotizar" className="boton">
             {MAIN_ACTION}
           </Link>

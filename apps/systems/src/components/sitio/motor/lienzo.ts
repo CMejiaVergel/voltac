@@ -1,6 +1,7 @@
 import type { DatosFoto, EstadoFoto } from "./pieza-foto";
-import type { DatosGemelo, EstadoGemelo } from "../escenas/gemelo";
+import type { DatosMotor, EstadoMotor } from "../escenas/motor3d";
 import type { DatosPared, EstadoPared } from "../escenas/pared";
+import type { DatosValvula, EstadoValvula } from "../vistazos/valvula3d";
 
 /**
  * Lienzos que se dibujan en su propio hilo.
@@ -12,8 +13,9 @@ import type { DatosPared, EstadoPared } from "../escenas/pared";
  */
 export interface Piezas {
   foto: [DatosFoto, EstadoFoto];
-  gemelo: [DatosGemelo, EstadoGemelo];
+  motor: [DatosMotor, EstadoMotor];
   pared: [DatosPared, EstadoPared];
+  valvula: [DatosValvula, EstadoValvula];
 }
 export type Clase = keyof Piezas;
 

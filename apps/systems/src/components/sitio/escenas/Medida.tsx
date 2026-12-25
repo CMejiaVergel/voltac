@@ -11,7 +11,7 @@ import { ANGOSTA, hayMovimiento } from "../motor/modo";
 import { vidaDeLienzo } from "../motor/vida";
 import { Escena } from "./Escena";
 import { COLORES, MURO } from "./muro";
-import { Respuesta } from "./Respuesta";
+import "./modulo.css";
 import "./medida.css";
 
 const CLAVE = "medida";
@@ -167,11 +167,11 @@ export function Medida() {
           ))}
         </div>
       </div>
-      <Respuesta
-        clave={CLAVE}
-        desde={0.72}
-        demo={
-          <>
+      <div className="modulo modulo--medida">
+        <div className="modulo__dice" data-en="1" data-cel="1 2">
+          <h3>{S.answer}</h3>
+        </div>
+        <div className="modulo__ventana" data-en="1" data-desde={0.72}>
             <dl ref={conteo} className="conteo">
               {CONTEO.map((c) => (
                 <div key={c.color}>
@@ -190,9 +190,23 @@ export function Medida() {
               </strong>{" "}
               Contar contenedores es el problema de un patio. ¿Cuál es el suyo?
             </p>
-          </>
-        }
-      />
+        </div>
+        <div className="modulo__como" data-en="1" data-cel="2">
+          <ol className="pasos pasos--lista">
+            {S.how?.map((p) => (
+              <li key={p.verb}>
+                <strong>{p.verb}</strong> <span>{p.text}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="modulo__sigue">
+            <a href="#empieza" data-tema={CLAVE} className="boton">
+              Me interesa
+            </a>
+            {S.proof && <p>{S.proof}</p>}
+          </div>
+        </div>
+      </div>
     </Escena>
   );
 }

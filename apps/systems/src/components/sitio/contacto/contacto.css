@@ -391,7 +391,7 @@
   letter-spacing: 0;
 }
 
-.sitio .directo__datos div > :is(a, p):not(.copiar, .directo__nota) {
+.sitio .directo__datos div > :is(a, p):not(.copiar) {
   display: block;
   font-size: clamp(1.4rem, 2.15vw, 2.4rem);
   font-weight: 620;
@@ -410,10 +410,6 @@
   content: "";
   position: absolute;
   inset: -10px 0;
-}
-
-.sitio .directo__nota {
-  margin-top: 8px;
 }
 
 /* ── Pantallas angostas ───────────────────────────────────────────── */

@@ -94,7 +94,7 @@ export function GuiaDia() {
         <span className="solo-lector">Volver a la parada anterior</span>
       </button>
       <button type="button" className="guia__baja" disabled={lugares.length > 0 && !sigue} onClick={() => avanzar(1)}>
-        <span className="guia__sigue">
+        <span className="guia__sigue" data-larga={(sigue?.nombre.length ?? 0) > 24 ? "" : undefined}>
           {lugar > 0 && <span>Siguiente</span>} <strong>{sigue?.nombre ?? "Empezar el recorrido"}</strong>
         </span>
         <span className="guia__flecha">

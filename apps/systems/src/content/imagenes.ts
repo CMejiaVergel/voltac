@@ -149,6 +149,33 @@ export const FOTOS = {
     autor: "@chuttersnap",
     origen: "https://unsplash.com/photos/_EFvjSgbw1c",
   },
+  bodega: {
+    base: "/sitio/bodega/foto",
+    anchos: [1000, 1800],
+    ancho: 1800,
+    alto: 1200,
+    alt: "Pasillo de una bodega con repuestos y materiales ordenados en gavetas amarillas",
+    autor: "@sulyok_imaging",
+    origen: "https://images.unsplash.com/photo-1586528116493-a029325540fa",
+  },
+  taller: {
+    base: "/sitio/taller/foto",
+    anchos: [1000, 1800],
+    ancho: 1800,
+    alto: 1200,
+    alt: "Un mecánico de brazos fuertes trabaja en un motor eléctrico en el piso de un taller",
+    autor: "@handora",
+    origen: "https://images.unsplash.com/photo-1649038780045-235e4b6e40b4",
+  },
+  obra: {
+    base: "/sitio/obra/foto",
+    anchos: [1000, 1800],
+    ancho: 1800,
+    alto: 1311,
+    alt: "Dos obreros con casco y arnés amarran la varilla de una torre en construcción",
+    autor: "@jramos10",
+    origen: "https://images.unsplash.com/photo-1531834685032-c34bf0d84c77",
+  },
 } satisfies Record<string, Foto>;
 
 /** Recortes verticales del índice de `/servicios`: uno por solución, 10 de ancho por 11 de alto. */

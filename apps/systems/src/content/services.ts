@@ -2,9 +2,12 @@
  * Fuente única de lo que Voltac ofrece. Todo el sitio público lee de aquí: el
  * inicio, `/servicios`, `/cotizar`, los datos estructurados y `llms.txt` (a mano).
  *
- * Cada solución entra por una pregunta que la empresa ya oye todos los días y se
- * responde con una frase que empieza por «Sepa». Quien visita la página no tiene
- * que saber qué es un gemelo digital: reconoce su pregunta.
+ * Voltac tiene un programa, Quantycs, con cuatro módulos, y además construye
+ * programas a la medida. Cada cosa entra por una pregunta que la empresa ya oye
+ * todos los días y dice, sin rodeos, qué hace y cómo funciona.
+ *
+ * No hay precios: dependen de los módulos y del tamaño de la operación, y se
+ * dicen en la primera conversación.
  */
 
 export interface Step {
@@ -13,10 +16,18 @@ export interface Step {
   description: string;
 }
 
+/** Un paso de «Cómo funciona»: el verbo y lo que pasa. */
+export interface How {
+  verb: string;
+  text: string;
+}
+
 export interface Service {
   /** Ancla de `/servicios` y valor de `?servicio=` en `/cotizar`. */
   slug: string;
-  /** Nombre de lo que se contrata. También es lo que recibe el panel con cada prospecto. */
+  /** Módulo de Quantycs. Sin él, es un programa a la medida o un taller. */
+  product?: string;
+  /** Qué es, en español y sin nombre propio. También es lo que recibe el panel con cada prospecto. */
   title: string;
   /** La pregunta completa. */
   question: string;
@@ -24,14 +35,12 @@ export interface Service {
   shortQuestion: string;
   answer: string;
   description: string;
+  /** Cómo funciona, en tres pasos. En el inicio van a la par con la pantalla. */
+  how?: How[];
   /** Qué recibe quien la contrata. */
   includes: string[];
   /** Título de esa lista cuando no es «Qué incluye». */
   includesTitle?: string;
-  /** Precio corto, para comparar de un vistazo. */
-  price: string;
-  /** Qué cubre ese precio. */
-  priceDetail: string;
   /** Lo que ya se hizo y se puede contar. */
   proof?: string;
   /** Invitación aparte, para quien no es una empresa. */
@@ -39,17 +48,31 @@ export interface Service {
   audience: string;
   /** Cómo se empieza, cuando no es igual al camino general. */
   steps?: Step[];
-  /** Texto del botón de interés. */
-  action: string;
   /** Anclas de la página anterior: todavía hay enlaces que llegan con ellas. */
   formerly?: string[];
 }
+
+/** El nombre del programa. Los módulos llevan el suyo en inglés: «Quantycs Tools». */
+export const PRODUCT = "Quantycs";
+
+/** La frase de la portada, por renglones: lo que va en `clave` se ilumina con su módulo. */
+export const HEADLINE: { texto: string; clave?: string }[] = [
+  { texto: "Controle sus" },
+  { texto: "herramientas,", clave: "herramientas" },
+  { texto: "su mantenimiento,", clave: "mantenimiento" },
+  { texto: "su planta", clave: "planta" },
+  { texto: "y sus proyectos", clave: "obras" },
+  { texto: "desde una sola pantalla." },
+];
+
+export const TAGLINE =
+  "Quantycs es el software de Voltac para bodegas, talleres, plantas y obras.";
 
 /** El camino general, de la primera charla a la decisión. */
 export const PROCESS_STEPS: Step[] = [
   {
     time: "30 minutos",
-    description: "Nos cuenta cómo trabaja, ve algo parecido funcionando y sale con un precio y una fecha.",
+    description: "Nos cuenta cómo trabaja y vemos qué módulo le sirve. Ahí mismo le decimos cuánto cuesta.",
   },
   {
     time: "Dos semanas",
@@ -57,37 +80,161 @@ export const PROCESS_STEPS: Step[] = [
   },
   {
     time: "30 días",
-    description: "Su gente lo usa y nosotros lo ajustamos con ella. Usted solo ha pagado la implementación.",
+    description: "Su gente lo usa y nosotros lo ajustamos con ella.",
   },
   {
     time: "Usted decide",
-    description: "Si le sirvió, empieza la mensualidad. Si no, no la paga y se lleva sus datos.",
+    description: "Si le sirvió, sigue. Si no, se lleva sus datos.",
   },
 ];
 
 export const SERVICES: Service[] = [
   {
     slug: "herramientas-y-equipos",
-    title: "Herramientas y equipos",
+    product: "Tools",
+    title: "Control de herramientas y equipos",
     question: "¿Quién tiene la herramienta?",
     shortQuestion: "¿Quién tiene la herramienta?",
     answer: "Sepa qué tiene, dónde está y quién lo tiene.",
     description:
       "Cada herramienta lleva una placa. Quien la recibe la lee con el celular, firma y toma una foto. Cuando alguien pregunte, la respuesta ya está escrita.",
+    how: [
+      { verb: "Se registra", text: "Cada herramienta queda con una placa y un código." },
+      { verb: "Se entrega", text: "Quien la recibe lee la placa con el celular y firma." },
+      { verb: "Se sabe", text: "En la oficina se ve quién la tiene, dónde está y cuándo la devuelve." },
+    ],
     includes: [
       "Una placa con código para cada herramienta, equipo o andamio",
       "Entrega y devolución con firma y foto, desde el celular",
       "En qué bodega u obra está cada cosa y quién responde por ella",
       "Aviso de lo que se vence: certificados, calibraciones y revisiones",
       "El historial de cada herramienta, desde que entró hasta hoy",
-      "Todos los usuarios que necesite, sin cobro por persona",
+      "Todos los usuarios que necesite",
     ],
-    price: "Desde $890.000 al mes",
-    priceDetail:
-      "Sin límite de usuarios y con el mantenimiento incluido. La implementación va desde $5.000.000 e incluye las placas, el cargue del inventario, la capacitación y el acompañamiento.",
     audience: "Contratistas, metalmecánicas y constructoras",
-    action: "Me interesa",
     formerly: ["operaciones-y-cumplimiento"],
+  },
+  {
+    slug: "mantenimiento-de-equipos",
+    product: "Maintenance",
+    title: "Mantenimiento de equipos",
+    question: "¿Cuándo se revisó este motor?",
+    shortQuestion: "¿Cuándo se revisó este motor?",
+    answer: "Sepa qué toca revisar y cómo quedó.",
+    description:
+      "Cada equipo tiene su plan. El técnico recibe la orden en el celular, sigue la lista, anota las medidas y firma, aunque no haya señal. Todo queda en la historia del equipo.",
+    how: [
+      { verb: "Se programa", text: "Cada equipo tiene su plan: qué se revisa y cada cuánto." },
+      { verb: "Se revisa", text: "El técnico sigue la lista en el celular, anota la medida y firma, también sin señal." },
+      { verb: "Se sabe", text: "Si una medida se sale de su rango, queda marcada. La próxima revisión se programa sola." },
+    ],
+    includes: [
+      "El plan de cada equipo: qué se revisa, cada cuánto y quién lo hace",
+      "Las órdenes de trabajo en el celular, con lista y firma, también sin señal",
+      "Aviso cuando una medida se sale de su rango",
+      "Los repuestos que se usaron en cada orden",
+      "La historia completa de cada equipo",
+      "Por qué fallan los equipos y cuáles fallan seguido",
+    ],
+    audience: "Plantas, talleres y empresas con equipos que no pueden parar",
+  },
+  {
+    slug: "planta-en-una-pantalla",
+    product: "Digital Twins",
+    title: "Su planta en un mapa",
+    question: "¿Qué válvula es esta y cuándo se revisó?",
+    shortQuestion: "¿Qué válvula es esta?",
+    answer: "Sepa qué hay en su planta sin salir a buscarlo.",
+    description:
+      "Pasamos sus planos a un mapa de la planta. Usted toca un equipo y ve su ficha, su plano y su historial. A eso le llaman gemelo digital, y empieza con los planos que ya tiene.",
+    how: [
+      { verb: "Se dibuja", text: "Pasamos sus planos a un mapa, con cada equipo y cada tubería." },
+      { verb: "Se toca", text: "Cada equipo abre su ficha, su plano y lo que le han hecho." },
+      { verb: "Se encuentra", text: "En campo, el código pegado al equipo abre la misma ficha en el celular." },
+    ],
+    includes: [
+      "Un mapa de su planta que se puede tocar",
+      "La ficha de cada equipo: qué es, de qué medida y en qué plano está",
+      "El historial de revisiones y cambios",
+      "La lista completa de equipos y líneas",
+      "Un código en cada equipo, para abrir su ficha desde el celular",
+    ],
+    proof: "Ya lo hicimos con una estación de 336 equipos y 442 líneas.",
+    audience: "Plantas de proceso, estaciones y tratamiento de agua",
+    steps: [
+      {
+        time: "30 minutos",
+        description: "Nos cuenta cómo trabaja y ve una planta parecida en la pantalla. El precio sale después de ver sus planos.",
+      },
+      { time: "Dos semanas", description: "Le dejamos andando un área de la planta." },
+      PROCESS_STEPS[2],
+      PROCESS_STEPS[3],
+    ],
+  },
+  {
+    slug: "avance-de-obras",
+    product: "Projects",
+    title: "Avance de obras y proyectos",
+    question: "¿Cómo va la obra?",
+    shortQuestion: "¿Cómo va la obra?",
+    answer: "Sepa cómo va la obra antes de que el cliente pregunte.",
+    description:
+      "Cada frente reporta su avance y sus fotos desde el celular. El programa lo compara con el cronograma y dice cuántos días va atrasada la obra y por qué.",
+    how: [
+      { verb: "Se planea", text: "Qué va, cuándo y quién responde." },
+      { verb: "Se reporta", text: "Cada frente marca su avance y sube sus fotos desde el celular." },
+      { verb: "Se compara", text: "Cuántos días va atrasada la obra y por qué. Su cliente recibe un reporte sin costos." },
+    ],
+    includes: [
+      "Cronograma, responsables y costos de la obra",
+      "El avance de cada frente, reportado desde el celular y con fotos",
+      "Cuántos días va atrasada, por qué y cuándo terminaría a este ritmo",
+      "La bitácora de la obra, día por día",
+      "Un reporte para su cliente, sin los costos",
+    ],
+    audience: "Contratistas, constructoras y firmas de ingeniería",
+    steps: [
+      { time: "30 minutos", description: "Nos cuenta de una obra que esté andando y ve cómo quedaría en la pantalla." },
+      { time: "Dos semanas", description: "Cargamos esa obra con sus datos y su cronograma." },
+      { time: "30 días", description: "Su gente reporta el avance y nosotros lo ajustamos con ella." },
+      PROCESS_STEPS[3],
+    ],
+  },
+  {
+    slug: "programas-a-la-medida",
+    title: "Programas a la medida",
+    question: "¿Y si lo nuestro es distinto?",
+    shortQuestion: "¿Y si lo nuestro es distinto?",
+    answer: "Le construimos un programa para eso.",
+    description:
+      "Escogemos un solo proceso de su empresa y en dos semanas tiene en la mano una primera versión. La usa treinta días con su gente y ahí decide.",
+    how: [
+      { verb: "Se escoge", text: "Un solo proceso, el que más tiempo le quita." },
+      { verb: "Se construye", text: "En dos semanas tiene en la mano una primera versión." },
+      { verb: "Se decide", text: "La usa treinta días con su gente y ahí decide si seguimos." },
+    ],
+    includes: [
+      "La contabilidad de varios clientes",
+      "La contratación y la seguridad social",
+      "Las cotizaciones y sus clientes, en un solo sitio",
+    ],
+    includesTitle: "Ejemplos",
+    proof:
+      "Prototipos que ya hicimos: entrenamiento en realidad virtual, simulación de patios de contenedores y tiempos de cirugía para clínicas.",
+    audience: "Cualquier empresa con una forma propia de trabajar",
+    steps: [
+      { time: "30 minutos", description: "Nos cuenta cómo trabaja y sale con un precio y una fecha." },
+      { time: "Dos semanas", description: "Tiene en la mano una primera versión, de un solo proceso." },
+      { time: "30 días", description: "La usa con su gente y nosotros la vamos ajustando." },
+      { time: "Usted decide", description: "Si le sirve, seguimos con lo que falta. Si no, ahí termina." },
+    ],
+    formerly: [
+      "programas-y-aplicaciones-a-la-medida",
+      "automatizacion-trabajo-repetitivo",
+      "informacion-ordenada-para-decidir",
+      "atencion-automatica-clientes",
+      "presencia-digital-y-clientes",
+    ],
   },
   {
     slug: "taller-de-informes",
@@ -104,119 +251,24 @@ export const SERVICES: Service[] = [
       "Qué información se puede subir y cuál no",
       "Cada persona sale con su primer informe hecho",
     ],
-    price: "Desde $1.500.000 la sesión",
-    priceDetail: "Cada sesión dura cuatro horas.",
     invitation: "¿Representa a una cámara de comercio o a un gremio? Hagamos una sesión gratuita para sus empresas.",
     audience: "Equipos que entregan informes cada semana o cada mes",
     steps: [
-      {
-        time: "30 minutos",
-        description: "Nos muestra el informe que más tiempo le quita y sale con un precio y una fecha.",
-      },
+      { time: "30 minutos", description: "Nos muestra el informe que más tiempo le quita y sale con un precio y una fecha." },
       { time: "Cuatro horas", description: "Su equipo lo arma con nosotros, con el formato y el logo de su empresa." },
       { time: "Ese mismo día", description: "Cada persona sale con su primer informe hecho." },
       { time: "Usted decide", description: "Si quiere seguir con otro informe o con otra área, ponemos la fecha." },
     ],
-    action: "Me interesa",
     formerly: ["diagnostico-consultoria-formacion"],
   },
-  {
-    slug: "planta-en-una-pantalla",
-    title: "La planta en una pantalla",
-    question: "¿Qué válvula es esta y cuándo se revisó?",
-    shortQuestion: "¿Qué válvula es esta?",
-    answer: "Sepa qué hay en su planta sin salir a buscarlo.",
-    description:
-      "Pasamos sus planos a un mapa de la planta. Usted toca un equipo y ve su ficha, su plano y su historial. A eso le llaman gemelo digital, y empieza con los planos que ya tiene.",
-    includes: [
-      "Un mapa de su planta que se puede tocar",
-      "La ficha de cada equipo: qué es, de qué medida y en qué plano está",
-      "El historial de revisiones y cambios",
-      "La lista completa de equipos y líneas",
-      "Todo desde el computador o el celular",
-    ],
-    price: "Según sus planos",
-    priceDetail: "El precio sale después de ver sus planos.",
-    proof: "Ya lo hicimos con una estación de 336 equipos y 442 líneas.",
-    audience: "Plantas de proceso, estaciones y tratamiento de agua",
-    steps: [
-      {
-        time: "30 minutos",
-        description: "Nos cuenta cómo trabaja y ve una planta parecida en la pantalla. El precio sale después de ver sus planos.",
-      },
-      { time: "Dos semanas", description: "Le dejamos andando un área de la planta." },
-      PROCESS_STEPS[2],
-      PROCESS_STEPS[3],
-    ],
-    action: "Me interesa",
-  },
-  {
-    slug: "avance-de-obras",
-    title: "Avance de obras",
-    question: "¿Cómo va la obra?",
-    shortQuestion: "¿Cómo va la obra?",
-    answer: "Sepa cómo va la obra antes de que el cliente pregunte.",
-    description:
-      "Cada frente sube su avance y sus fotos. Su cliente entra y lo ve, sin llamar ni citar a nadie. El informe de la semana sale listo para enviar.",
-    includes: [
-      "Avance, cronograma y costo de cada frente",
-      "Fotos desde la obra, con su fecha",
-      "Una vista para su cliente",
-      "El informe de la semana, listo para enviar",
-    ],
-    price: "Plan piloto",
-    priceDetail: "Estamos en plan piloto. ¿Quiere probarlo gratis con sus datos?",
-    audience: "Contratistas, constructoras y firmas de ingeniería",
-    steps: [
-      { time: "30 minutos", description: "Nos cuenta de una obra que esté andando y ve cómo quedaría en la pantalla." },
-      { time: "Dos semanas", description: "Cargamos esa obra con sus datos. Probarlo no le cuesta." },
-      { time: "30 días", description: "Su gente sube el avance, su cliente lo mira y nosotros lo ajustamos." },
-      { time: "Usted decide", description: "Si le sirvió, hablamos de precio. Si no, se lleva sus datos." },
-    ],
-    action: "Quiero probarlo",
-  },
-  {
-    slug: "programas-a-la-medida",
-    title: "Programas a la medida",
-    question: "¿Y si lo nuestro es distinto?",
-    shortQuestion: "¿Y si lo nuestro es distinto?",
-    answer: "Sepa si le sirve antes de pagarlo todo.",
-    description:
-      "Escogemos un solo proceso de su empresa y en dos semanas tiene en la mano una primera versión. La usa treinta días con su gente y ahí decide.",
-    includes: [
-      "La contabilidad de varios clientes",
-      "La contratación y la seguridad social",
-      "Las cotizaciones y sus clientes, en un solo sitio",
-    ],
-    includesTitle: "Ejemplos",
-    price: "Desde $8.000.000",
-    priceDetail: "El precio y la fecha salen de la primera conversación.",
-    proof:
-      "Prototipos que ya hicimos: entrenamiento en realidad virtual, simulación de patios de contenedores y tiempos de cirugía para clínicas.",
-    audience: "Cualquier empresa con una forma propia de trabajar",
-    steps: [
-      PROCESS_STEPS[0],
-      { time: "Dos semanas", description: "Tiene en la mano una primera versión, de un solo proceso." },
-      { time: "30 días", description: "La usa con su gente y nosotros la vamos ajustando." },
-      { time: "Usted decide", description: "Si le sirve, seguimos con lo que falta. Si no, ahí termina." },
-    ],
-    action: "Me interesa",
-    formerly: [
-      "programas-y-aplicaciones-a-la-medida",
-      "automatizacion-trabajo-repetitivo",
-      "informacion-ordenada-para-decidir",
-      "atencion-automatica-clientes",
-      "presencia-digital-y-clientes",
-    ],
-  },
 ];
+
+/** El nombre con el que se presenta: «Quantycs Tools», o lo que es si no tiene módulo. */
+export const serviceName = (s: Service): string => (s.product ? `${PRODUCT} ${s.product}` : s.title);
 
 export function serviceBySlug(slug?: string | null): Service | undefined {
   return slug ? SERVICES.find((s) => s.slug === slug || s.formerly?.includes(slug)) : undefined;
 }
-
-/** El programa de herramientas ya tiene nombre propio. */
-export const TOOLS_PRODUCT = "Quantycs Tools, de Voltac";
 
 /** Lo que se le promete a todo cliente sobre su información. */
 export const PROMISES = [
@@ -227,7 +279,8 @@ export const PROMISES = [
 
 /** La última pregunta del recorrido y la primera del formulario. */
 export const OPENING_QUESTION = "¿Qué es lo que más le toca preguntar en el día?";
-export const MAIN_ACTION = "Véalo funcionando";
+/** Lo que dice el botón que lleva a la conversación. Solo aparece al final, cuando ya se entendió. */
+export const MAIN_ACTION = "Cuéntenos de su empresa";
 
 /**
  * Rangos de inversión del formulario de contacto.
@@ -274,24 +327,24 @@ export function budgetLabel(value?: string | null): string {
 /** Glosario rápido: solo palabras que aparecen en esta página. */
 export const GLOSSARY = [
   {
+    term: "Quantycs",
+    definition: "El software de Voltac. Tiene cuatro módulos y se puede empezar con uno solo.",
+  },
+  {
+    term: "Módulo",
+    definition: "Una parte del programa que resuelve una cosa: herramientas, mantenimiento, planta o proyectos.",
+  },
+  {
     term: "Placa",
     definition: "La etiqueta con código que lleva cada herramienta. Se lee con la cámara del celular.",
   },
   {
-    term: "Implementación",
-    definition: "Lo que se hace una sola vez para dejarlo andando: placas, cargue del inventario, capacitación y acompañamiento.",
-  },
-  {
-    term: "Mensualidad",
-    definition: "Lo que se paga cada mes por usar el programa. Incluye el mantenimiento.",
+    term: "Orden de trabajo",
+    definition: "Lo que recibe el técnico: qué equipo revisar, qué mirar y qué medir.",
   },
   {
     term: "Gemelo digital",
     definition: "La planta en una pantalla. Se toca un equipo y aparece su ficha, su plano y su historial.",
-  },
-  {
-    term: "Plan piloto",
-    definition: "Una prueba con sus propios datos, antes de decidir si se contrata.",
   },
   {
     term: "Prototipo",
@@ -310,10 +363,9 @@ export const CONTACT = {
   phoneHref: "+573052461088",
   site: "https://voltac.com.co",
   address: "Urbanización Britania, Cartagena de Indias, Bolívar",
-  cities: "Cartagena, Sincelejo, Barranquilla y Medellín",
   /** Enlace directo a WhatsApp con el mensaje ya escrito. */
   whatsapp:
-    "https://wa.me/573052461088?text=" + encodeURIComponent("Hola, quiero verlo funcionando. ¿Cuándo podemos hablar 30 minutos?"),
+    "https://wa.me/573052461088?text=" + encodeURIComponent("Hola, vi la página de Voltac y quiero contarles de mi empresa. ¿Cuándo podemos hablar 30 minutos?"),
   mapsLink:
     "https://www.google.com/maps/search/?api=1&query=Urbanizaci%C3%B3n+Britania%2C+Cartagena+de+Indias%2C+Bol%C3%ADvar%2C+Colombia",
 };
@@ -336,16 +388,20 @@ export const LEGAL_LINKS = [
  */
 export const FAQ = [
   {
+    q: "¿Qué es Quantycs?",
+    a: "Es el software de Voltac para bodegas, talleres, plantas y obras. Tiene cuatro módulos: Quantycs Tools, para herramientas y equipos; Quantycs Maintenance, para el mantenimiento; Quantycs Digital Twins, para ver la planta en un mapa; y Quantycs Projects, para el avance de obras y proyectos.",
+  },
+  {
+    q: "¿Tengo que contratar los cuatro módulos?",
+    a: "No. Puede empezar con uno y sumar los demás cuando los necesite.",
+  },
+  {
     q: "¿Cuánto cuesta?",
-    a: "Herramientas y equipos va desde $890.000 al mes, más una implementación desde $5.000.000. El taller de informes, desde $1.500.000 la sesión. Los programas a la medida, desde $8.000.000. La planta se cotiza después de ver los planos, y el avance de obras está en plan piloto y se puede probar gratis. Son precios antes de IVA.",
+    a: "Depende de los módulos y del tamaño de su operación. Se lo decimos en la primera conversación, que dura 30 minutos y no tiene costo.",
   },
   {
-    q: "¿En cuánto tiempo lo veo funcionando?",
-    a: "En la primera conversación, de 30 minutos, ya ve algo parecido funcionando. En dos semanas lo tiene andando en una bodega, una obra o un área de la planta.",
-  },
-  {
-    q: "¿Y si no me sirve?",
-    a: "Su gente lo usa 30 días y hasta ahí usted solo ha pagado la implementación. Si no le sirvió, no paga la mensualidad y se lleva sus datos.",
+    q: "¿En cuánto tiempo queda andando?",
+    a: "En dos semanas lo dejamos andando en una bodega, una obra o un área de la planta. Durante 30 días su gente lo usa y nosotros lo ajustamos con ella.",
   },
   {
     q: "¿Qué pasa con mi información?",
@@ -353,19 +409,19 @@ export const FAQ = [
   },
   {
     q: "¿Mi gente tiene que saber de tecnología?",
-    a: "No. En la bodega se usa con el celular: se lee la placa, se firma y se toma una foto. La capacitación está incluida en la implementación.",
+    a: "No. En campo se usa con el celular: se lee la placa, se marca la lista y se firma. La capacitación está incluida.",
+  },
+  {
+    q: "¿Funciona sin señal?",
+    a: "Sí. Lo que se marca en campo queda guardado en el celular y se envía cuando vuelve la señal.",
   },
   {
     q: "¿Se conecta con los programas que ya tengo?",
     a: "Depende del programa. Cuéntenos cuál usa y en la primera conversación le decimos si se puede y cómo.",
   },
   {
-    q: "¿Trabajan con empresas fuera de Cartagena?",
-    a: "Sí. Estamos en Cartagena y trabajamos con empresas de todo el país. Las conversaciones también se hacen a distancia.",
-  },
-  {
-    q: "¿La primera conversación tiene costo?",
-    a: "No. Son 30 minutos, sin costo y sin compromiso.",
+    q: "¿Y si lo que necesito no está en Quantycs?",
+    a: "Le construimos un programa a la medida. Empezamos por un solo proceso y en dos semanas tiene una primera versión.",
   },
 ];
 

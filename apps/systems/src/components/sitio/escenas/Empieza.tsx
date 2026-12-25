@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { MAIN_ACTION, PROCESS_STEPS } from "@/content/services";
 import { solucion } from "@/content/portafolio";
+import { PROCESS_STEPS, serviceName } from "@/content/services";
 import { useGuia } from "../motor/guia";
 import { Cartel } from "./Cartel";
 import { Escena } from "./Escena";
@@ -17,17 +16,11 @@ export function Empieza() {
     <Escena id="empieza" className="empieza" tintas="clara">
       <div className="empieza__todo">
         <h2 data-en="0">
-          Así se empieza
-          {s && <span>: {s.title.charAt(0).toLowerCase() + s.title.slice(1)}</span>}
+          Así se empieza{s && <span> con {s.product ? serviceName(s) : "un programa a la medida"}</span>}
         </h2>
         <div className="empieza__cartel" data-en="0">
           <Cartel key={tema} lineas={pasos.map((p) => ({ nombre: p.time, texto: p.description }))} />
         </div>
-        <p className="empieza__accion" data-en="0">
-          <Link href={s ? `/cotizar?servicio=${s.slug}` : "/cotizar"} className="boton">
-            {MAIN_ACTION}
-          </Link>
-        </p>
       </div>
     </Escena>
   );

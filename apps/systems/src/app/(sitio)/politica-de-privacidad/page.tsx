@@ -20,7 +20,7 @@ export default function PoliticaPrivacidadPage() {
       <LegalSection title="1. Responsable del tratamiento">
         <p>
           <strong>{CONTACT.legalName}</strong>, identificada con NIT {CONTACT.nit}, sociedad
-          domiciliada en Colombia, con presencia en {CONTACT.cities}, es la responsable del
+          domiciliada en {CONTACT.address}, Colombia, es la responsable del
           tratamiento de los datos personales recolectados a través de {CONTACT.site}.
         </p>
         <p>

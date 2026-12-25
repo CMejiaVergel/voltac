@@ -79,10 +79,6 @@
   color: #241302;
 }
 
-.sitio:not([data-guia="si"]) .medida .respuesta {
-  padding-block: 48px 80px;
-}
-
 /* ── La gráfica: cada contenedor llega a la barra de su color ─────── */
 
 .sitio .conteo {
@@ -206,18 +202,15 @@
   font-size: calc(var(--cuerpo) * 1.12);
 }
 
-.sitio .medida .respuesta__demo {
-  z-index: 3;
-}
-
 /* Las barras las llenan los contenedores dibujados: no se pueden correr de su sitio. */
-.sitio[data-guia="si"] .medida .respuesta__demo {
+.sitio[data-guia="si"] .medida .modulo__ventana {
   --viene: 0 0;
+  z-index: 3;
 }
 
 .sitio[data-guia="si"] .conteo {
   /* 13 pisos de contenedores, 4 separaciones y dos renglones de texto */
-  --celda: min(calc((100svh - var(--cab) - var(--guia) - var(--cuerpo) * 5.4) / 15), calc((55vw - var(--margen) - var(--u) * 14) / 18 / 0.84));
+  --celda: min(calc((100svh - var(--cab) - var(--guia) - var(--cuerpo) * 6.6) / 15), calc((55vw - var(--margen) - var(--u) * 14) / 18 / 0.84));
 }
 
 .sitio[data-guia="si"] .medida[data-viva="si"] .barra {
@@ -286,13 +279,51 @@
     display: none;
   }
 
+  /* Barras más altas y más cortas: 11 columnas de a 5 en la más larga, 19 pisos en total */
   .sitio .conteo {
+    --filas: 5;
     --lado: 5.9em;
-    --celda: calc((100vw - 2 * var(--margen) - 5.9em - 44px) / 18 / 0.84);
+    --celda: calc((100vw - 2 * var(--margen) - 5.9em - 46px) / 11 / 0.84);
   }
 
   .sitio[data-guia="si"] .conteo {
-    --celda: min(calc((100vw - 2 * var(--margen) - 5.9em - 44px) / 18 / 0.84), calc((100svh - var(--cab) - var(--guia) - var(--u) * 28) / 15));
+    --celda: min(calc((100vw - 2 * var(--margen) - 5.9em - 46px) / 11 / 0.84), calc((100svh - var(--cab) - var(--guia) - var(--u) * 18.5) / 20.6));
+  }
+
+  .sitio .medida .modulo__ventana {
+    width: 100%;
+    max-height: none;
+    margin: 0;
+  }
+
+  /* Primero la gráfica y luego los pasos, los dos en el mismo lugar */
+  .sitio[data-guia="si"] .modulo--medida {
+    grid-template: "dice" auto "ventana" minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .sitio[data-guia="si"] .modulo--medida .modulo__ventana {
+    height: auto;
+  }
+
+  .sitio[data-guia="si"] .modulo--medida .modulo__como {
+    grid-area: ventana;
+    display: grid;
+    align-self: stretch;
+    align-content: space-evenly;
+  }
+
+  .sitio .modulo--medida .pasos--lista strong {
+    font-size: 1.62em;
+    font-stretch: 108%;
+  }
+
+  .sitio .modulo--medida .pasos--lista span {
+    margin-top: 0.2em;
+    font-size: 1.08em;
+  }
+
+  .sitio[data-guia="si"] .modulo--medida .pasos--lista li {
+    padding-block: min(1.4svh, 14px);
   }
 
   .sitio .conteo dt {

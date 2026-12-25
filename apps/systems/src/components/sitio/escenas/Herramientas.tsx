@@ -11,8 +11,8 @@ import { ANGOSTA } from "../motor/modo";
 import { altoEnRenglones, dibujarPlantilla } from "../motor/plantilla";
 import { fotoAPlano, type Cuadrilatero } from "../motor/plano";
 import { Escena } from "./Escena";
-import { FichaHerramienta } from "./FichaHerramienta";
-import { Respuesta } from "./Respuesta";
+import { VistaTools } from "../vistazos/VistaTools";
+import { Modulo } from "./Modulo";
 import "./herramientas.css";
 
 const CLAVE = "herramientas";
@@ -86,7 +86,7 @@ export function Herramientas() {
     const seccion = escena.current;
     const plano = obra.current;
     const etapa = seccion?.querySelector<HTMLElement>(".etapa");
-    const respuesta = seccion?.querySelector(".respuesta");
+    const respuesta = seccion?.querySelector(".modulo");
     if (!seccion || !plano || !etapa || !respuesta || !piso.current || !img.current) return;
     const angosta = window.matchMedia(ANGOSTA);
     const letrero = () => (angosta.matches ? PARADA : ANCHA);
@@ -117,7 +117,7 @@ export function Herramientas() {
       const y = mezcla(arriba, abajo, parte(a.paso, 0, 1));
       plano.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
       // La pregunta se borra al llegar arriba, antes de cruzarse con el logo. El titular y
-      // la ficha entran cuando ya pasó: así nunca se lee una cosa sobre otra.
+      // la pantalla entran cuando ya pasó: así nunca se lee una cosa sobre otra.
       plano.style.setProperty("--queda", tramo(y + letra, cabecera, cabecera + trecho).toFixed(3));
     });
 
@@ -157,13 +157,13 @@ export function Herramientas() {
   }, []);
 
   return (
-    <Escena ref={escena} id={CLAVE} className="losa" tintas="clara oscura oscura">
+    <Escena ref={escena} id={CLAVE} className="losa" tintas="clara oscura">
       <div ref={obra} className="losa__obra" data-mueve>
         <Retrato foto={FOTOS.losa} refImg={img} sizes="(max-aspect-ratio: 11/10) 205vw, 100vw" className="losa__foto" />
         <div ref={piso} className="losa__piso" aria-hidden="true" />
         <h2 className="losa__pregunta">{PREGUNTA}</h2>
       </div>
-      <Respuesta clave={CLAVE} titular={0.7} desde={0.6} demo={<FichaHerramienta />} />
+      <Modulo clave={CLAVE} en={1} titular={0.7} desde={0.6} ventana={(paso) => <VistaTools paso={paso} tactil />} />
     </Escena>
   );
 }

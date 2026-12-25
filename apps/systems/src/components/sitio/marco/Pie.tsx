@@ -22,7 +22,7 @@ export function Pie() {
             {horaTexto(momento("noche").minutos)}
           </p>
           <h2 className="pie__frase">Software para plantas, obras y bodegas.</h2>
-          <p className="pie__texto">Si una pregunta se repite todos los días en su empresa, cuéntenosla.</p>
+          <p className="pie__texto">Quantycs y programas a la medida, para empresas de todo el país.</p>
           <p className="pie__accion">
             <Link href="/cotizar" className="boton">
               {MAIN_ACTION}
@@ -63,13 +63,6 @@ export function Pie() {
               </li>
             </ul>
           </div>
-          <address>
-            <h3>Ubicación</h3>
-            <a href={CONTACT.mapsLink} target="_blank" rel="noopener noreferrer">
-              {CONTACT.address}
-            </a>
-            <p>Servicios en Cartagena y el resto del país.</p>
-          </address>
         </div>
       </div>
 

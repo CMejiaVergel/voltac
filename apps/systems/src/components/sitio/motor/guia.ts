@@ -79,7 +79,6 @@ interface Puesta {
   primera: number;
   arriba: number;
   paneles: Panel[];
-  tintas: string[];
   corrida: number;
   avance: Avance;
 }
@@ -174,6 +173,12 @@ export function seguirEscena(el: HTMLElement, alAvanzar: Oyente): () => void {
   };
 }
 
+/** Una escena cambió de tinta sin moverse: que la cabecera se entere. */
+export function refrescarTinta() {
+  sucio = true;
+  pedirCuadro();
+}
+
 /** Avisa por dónde va el día: posición en `JORNADA` (con decimales) y minutos. */
 export function seguirDia(alMover: (momento: number, minutos: number) => void): () => void {
   delDia.add(alMover);
@@ -204,7 +209,7 @@ function altura(l: Lugar): number {
 
 /** Una dirección de la página, como `#planta`, dicha en paradas. */
 function destinoDe(ancla: string): Destino | null {
-  if (ancla === "preguntas" || ancla === "servicios") return { escena: "portada", k: 2 };
+  if (ancla === "preguntas" || ancla === "servicios") return { escena: "portada", k: 1 };
   return RECORRIDO.some((e) => e.id === ancla) ? { escena: ancla } : null;
 }
 
@@ -235,7 +240,6 @@ function reconocer() {
           desde: p.dataset.desde ? Number(p.dataset.desde) : undefined,
           ve: previa?.paneles.find((x) => x.el === p)?.ve ?? null,
         })),
-        tintas: (el.dataset.tintas ?? "").split(" "),
         corrida: previa?.corrida ?? 0,
         avance: previa?.avance ?? { paso: -9, sale: 0, falta: 9, visible: false, k: -1 },
       },
@@ -350,7 +354,10 @@ function mirar(ahora: number, dt: number): boolean {
         p.corrida = a.sale;
         p.cuerpo.style.transform = a.sale ? `translate3d(0, ${(a.sale * alto * 0.32).toFixed(1)}px, 0)` : "";
       }
-      if (p.arriba <= linea) tinta = p.tintas[Math.max(0, a.k)] || p.tintas[0] || "clara";
+      if (p.arriba <= linea) {
+        const tintas = (p.el.dataset.tintas ?? "").split(" ");
+        tinta = tintas[Math.max(0, a.k)] || tintas[0] || "clara";
+      }
       if (p.arriba <= pos + 1) hoy = p;
       else sigue ??= p;
     }
@@ -445,7 +452,7 @@ function llegar(ahora: number) {
   armar();
   recordar();
   if (foco) {
-    const cual = d.escena === "portada" ? ["h1", ".amanecer__definicion", "#preguntas h2"][d.k] : "h2";
+    const cual = d.escena === "portada" ? ["h1", "#preguntas h2"][d.k] : "h2";
     const titulo = puestaDe(d.escena)?.el.querySelector<HTMLElement>(cual);
     titulo?.setAttribute("tabindex", "-1");
     titulo?.focus({ preventScroll: true });
@@ -475,8 +482,8 @@ function alistar() {
       const l = estado.lugares[estado.lugar + j];
       if (l) void preparar(l.escena);
     }
-    // Después de que termine de entrar lo de ahora; en la portada, después del amanecer.
-    alistando = window.setTimeout(dibujar, Math.max(840, 4200 - performance.now()));
+    // Después de que termine de entrar lo de ahora.
+    alistando = window.setTimeout(dibujar, Math.max(840, 2000 - performance.now()));
   }, 260);
 }
 

@@ -9,8 +9,8 @@ import { fotoViva } from "../motor/foto-viva";
 import { ir, seguirEscena } from "../motor/guia";
 import { ANGOSTA } from "../motor/modo";
 import { Escena } from "./Escena";
-import { HojaDeVida } from "./HojaDeVida";
-import { Respuesta } from "./Respuesta";
+import { VistaPlanta } from "../vistazos/VistaPlanta";
+import { Modulo } from "./Modulo";
 import "./planta.css";
 
 const CLAVE = "planta";
@@ -64,7 +64,7 @@ export function Planta() {
     const seccion = escena.current;
     const p = planta.current;
     const etapa = seccion?.querySelector<HTMLElement>(".etapa");
-    const demo = seccion?.querySelector<HTMLElement>(".vida");
+    const demo = seccion?.querySelector<HTMLElement>(".ventana");
     if (!seccion || !p || !etapa || !demo || !caja.current || !img.current || !hilo.current) return;
     const angosta = window.matchMedia(ANGOSTA);
     const linea = hilo.current;
@@ -95,7 +95,7 @@ export function Planta() {
         lejos = { x: w - W, y: alto * 0.085, s: 1 };
         const s = Math.max(w / W, (alto * 1.6) / H);
         // La marca queda siempre al lado de la ficha, nunca debajo.
-        const marca = Math.min(w - 108, Math.max(w * 0.822, borde + 40));
+        const marca = Math.min(w - 96, Math.max(w * 0.822, borde + 58));
         cerca = {
           s,
           x: Math.min(0, Math.max(w - W * s, marca - W * s * MARCA.x)),
@@ -154,7 +154,7 @@ export function Planta() {
   }, []);
 
   return (
-    <Escena ref={escena} id={CLAVE} className="planta" tintas="oscura oscura oscura">
+    <Escena ref={escena} id={CLAVE} className="planta" tintas="oscura oscura">
       <div ref={planta} className="planta__obra" data-mueve>
         <Retrato foto={FOTOS.tubo} refImg={img} sizes="(max-aspect-ratio: 11/10) 380vw, 115vw" className="planta__foto" />
         <div ref={caja} className="planta__tubo" aria-hidden="true" />
@@ -169,13 +169,12 @@ export function Planta() {
         </button>
       </div>
       <div className="planta__cielo" aria-hidden="true" />
-      <div className="planta__velo" data-en="1" data-cel="1" aria-hidden="true" />
-      <div className="planta__velo planta__velo--todo" data-en="" data-cel="2" aria-hidden="true" />
+      <div className="planta__velo" data-en="1" aria-hidden="true" />
       <h2 className="planta__pregunta" data-en="0" data-desde="0">
         {S.shortQuestion}
       </h2>
-      <div ref={hilo} className="planta__hilo" data-en="1" data-cel="1" aria-hidden="true" />
-      <Respuesta clave={CLAVE} demo={<HojaDeVida alVencer={alVencer} />} />
+      <div ref={hilo} className="planta__hilo" data-en="1" aria-hidden="true" />
+      <Modulo clave={CLAVE} en={1} cada={5600} ventana={(paso) => <VistaPlanta paso={paso} tactil alVencer={alVencer} />} />
     </Escena>
   );
 }

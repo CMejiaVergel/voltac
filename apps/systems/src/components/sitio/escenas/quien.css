@@ -1,4 +1,4 @@
-/* 4:50 p. m. — la gente que hace todo esto, y la ciudad desde donde lo hace */
+/* 4:50 p. m. — la gente que hace todo esto */
 
 .sitio .quien {
   --fondo: var(--cal);
@@ -10,23 +10,32 @@
   grid-template-columns: 53fr 47fr;
 }
 
-.sitio .quien__ciudad {
+.sitio .quien__lugar {
   position: relative;
   grid-area: 1 / 2;
   min-height: 620px;
   overflow: hidden;
 }
 
-.sitio .quien__ciudad img {
+.sitio .quien__lugar img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 30% 0;
+  object-position: 40% 50%;
 }
 
-/* Una copia en papel, puesta sobre la foto de la ciudad */
+/* La cabecera pasa por encima de la foto: arriba va del color del papel de al lado */
+.sitio .quien__lugar::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--cab) * 1.9);
+  background: linear-gradient(180deg, var(--cal) 34%, color-mix(in srgb, var(--cal) 0%, transparent));
+}
+
+/* Una copia en papel, puesta sobre la foto de la planta */
 .sitio .quien__retrato {
   position: absolute;
   z-index: 2;
@@ -80,7 +89,7 @@
   padding-bottom: var(--guia);
 }
 
-.sitio[data-guia="si"] .quien__ciudad {
+.sitio[data-guia="si"] .quien__lugar {
   min-height: 0;
 }
 
@@ -117,7 +126,7 @@
     font-size: clamp(1.9rem, 8.4vw, 3.6rem);
   }
 
-  .sitio .quien__ciudad {
+  .sitio .quien__lugar {
     grid-area: 2 / 1;
     min-height: 92vw;
   }
@@ -146,7 +155,7 @@
     margin-top: 0.65em;
   }
 
-  /* Cabe en lo que queda de foto: no sube hasta el texto ni tapa la torre. */
+  /* Cabe en lo que queda de foto: no sube hasta el texto. */
   .sitio[data-guia="si"] .quien__retrato {
     bottom: calc(var(--guia) + var(--u) * 1.4);
     width: calc(var(--u) * 13.4);

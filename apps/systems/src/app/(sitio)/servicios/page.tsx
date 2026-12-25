@@ -1,24 +1,23 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SERVICES, CONTACT, FAQ, MAIN_ACTION } from "@/content/services";
+import { CONTACT, FAQ, MAIN_ACTION, SERVICES, serviceBySlug, serviceName } from "@/content/services";
 import { PORTAFOLIO } from "@/content/portafolio";
 import { Puertas } from "@/components/sitio/servicios/Puertas";
 import { Servicio } from "@/components/sitio/servicios/Servicio";
-import { Precios } from "@/components/sitio/servicios/Precios";
 import { Glosario, Preguntas, Proceso } from "@/components/sitio/servicios/Apoyo";
 import "@/components/sitio/servicios/servicios.css";
 
 export const metadata: Metadata = {
   title: "Servicios",
   description:
-    "Control de herramientas y equipos, taller de informes con inteligencia artificial, la planta en una pantalla, avance de obras y programas a la medida. Qué incluye cada uno y cuánto vale.",
+    "Quantycs controla herramientas, mantenimiento, plantas y proyectos desde una sola pantalla. Cómo funciona cada módulo y qué incluye. También hacemos programas a la medida.",
   keywords: [
-    "control de herramientas y equipos",
+    "software de control de herramientas",
     "inventario de herramientas para contratistas",
+    "software de mantenimiento de equipos",
     "gemelo digital de planta",
-    "seguimiento de avance de obra",
+    "software de avance de obra",
     "software a la medida Colombia",
-    "taller de inteligencia artificial para empresas",
   ],
   alternates: { canonical: "/servicios" },
 };
@@ -27,13 +26,13 @@ const serviceCatalogSchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   name: "Servicios de Voltac Systems",
-  description: "Software para plantas, obras y bodegas.",
+  description: "Quantycs, el software para bodegas, talleres, plantas y obras, y programas a la medida.",
   itemListElement: SERVICES.map((svc, i) => ({
     "@type": "ListItem",
     position: i + 1,
     item: {
       "@type": "Service",
-      name: svc.title,
+      name: svc.product ? `${serviceName(svc)}: ${svc.title.toLowerCase()}` : svc.title,
       description: `${svc.question} ${svc.answer} ${svc.description}`,
       url: `${CONTACT.site}/servicios#${svc.slug}`,
       areaServed: "Colombia",
@@ -56,6 +55,9 @@ const faqSchema = {
     acceptedAnswer: { "@type": "Answer", text: item.a },
   })),
 };
+
+/** Se ofrece aparte: no es un programa. */
+const taller = serviceBySlug("taller-de-informes")!;
 
 const breadcrumbSchema = {
   "@context": "https://schema.org",
@@ -84,8 +86,8 @@ export default function ServiciosPage() {
 
       <section className="portada" data-abre="claro">
         <div className="portada__texto">
-          <h1>Cada servicio responde una pregunta.</h1>
-          <p>Escoja la que más le toca hacer. Ahí están la respuesta, lo que incluye y cuánto vale.</p>
+          <h1>Un programa para cada pregunta.</h1>
+          <p>Quantycs tiene cuatro módulos que trabajan juntos. Si lo suyo es distinto, se lo construimos.</p>
         </div>
         <Puertas />
       </section>
@@ -94,7 +96,7 @@ export default function ServiciosPage() {
         <Servicio key={entrada.clave} {...entrada} />
       ))}
 
-      <Precios />
+      <Servicio clave="informes" servicio={taller} />
       <Proceso />
       <Glosario />
       <Preguntas />
@@ -103,8 +105,8 @@ export default function ServiciosPage() {
         <h2>¿Su pregunta no está aquí?</h2>
         <div className="invita__resto">
           <p>
-            Cuéntenosla. En 30 minutos ve algo parecido funcionando y sale con un precio y una fecha. Sin
-            costo y sin compromiso.
+            Cuéntenosla. En una conversación de 30 minutos vemos si hay un módulo que le sirva o si toca
+            construirlo, y cuánto cuesta.
           </p>
           <div>
             <Link href="/cotizar" className="boton">

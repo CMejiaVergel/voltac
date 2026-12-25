@@ -1,4 +1,4 @@
-/* 12:00 m. — tres personas, tres telas: la pregunta, la obra y lo que ve el cliente */
+/* 12:00 m. — tres personas, tres telas: la pregunta, la obra y la oficina */
 
 .sitio .obras {
   --fondo: #f4e063;
@@ -84,12 +84,6 @@
   line-height: 1.02;
 }
 
-.sitio:not([data-guia="si"]) .tela--amarilla .respuesta {
-  position: relative;
-  min-height: 640px;
-  padding-block: 48px;
-}
-
 /* Por paradas: las telas entran por la derecha */
 .sitio[data-guia="si"] .tela {
   position: absolute;
@@ -116,184 +110,56 @@
   font-size: calc(var(--u) * 12);
 }
 
+/* El celular a un lado y, junto a él, lo que está pasando */
 .sitio[data-guia="si"] .obras__frente {
   position: absolute;
-  inset: var(--cab) 0 var(--guia) 50vw;
-  gap: calc(var(--u) * 2.2);
+  inset: 0 0 var(--guia) 43.8vw;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: calc(var(--u) * 4);
   min-height: 0;
   margin: 0;
   padding: 0 var(--margen) 0 0;
 }
 
+/* La ventana le deja un lado a quien la está mirando */
+@media (min-width: 901px) and (min-aspect-ratio: 11/10) {
+  .sitio .obras__frente h3 {
+    order: 1;
+  }
+
+  .sitio .ventana--celular {
+    width: 300px;
+    rotate: -2deg;
+  }
+
+  .sitio[data-guia="si"] .ventana--celular {
+    width: calc((100svh - var(--guia) - var(--u) * 5.4) * 0.53);
+  }
+
+  .sitio[data-guia="si"] .tela--amarilla {
+    --alta: min(calc(100svh - var(--guia) - var(--cab) * 0.96), 62vw);
+    --w: min(43vw, calc((100svh - var(--cab) - var(--guia) - var(--u) * 3) * 4 / 3));
+    --lado: calc(100vw - var(--margen) - 31vw - var(--u) * 4 - var(--w));
+  }
+
+  .sitio[data-guia="si"] .tela--amarilla .modulo {
+    grid-template-columns: 31vw var(--w);
+    column-gap: calc(var(--u) * 4);
+    justify-content: start;
+  }
+
+  .sitio[data-guia="si"] .tela--amarilla .modulo__dice h3 {
+    font-size: calc(var(--u) * 3.25);
+  }
+
+  .sitio[data-guia="si"] .tela--amarilla .persona {
+    right: calc(var(--lado) / 2 - var(--alta) * 0.379);
+  }
+}
+
 .sitio[data-guia="si"] .obras__frente h3 {
   font-size: calc(var(--u) * 4.25);
-}
-
-/* ── Lo que marca la cuadrilla y lo que ve el cliente ─────────────── */
-
-.sitio .app {
-  max-width: 27em;
-  padding: 1.15em 1.35em 0.95em;
-  border-radius: 6px;
-  background: #fff;
-  color: #1b1d24;
-  font-size: 1.0625rem;
-  line-height: 1.35;
-  box-shadow: 0 30px 60px -26px rgb(40 8 4 / 0.55);
-}
-
-.sitio[data-guia="si"] .app {
-  font-size: calc(var(--cuerpo) * 1.03);
-}
-
-.sitio .app__titulo {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 1.28em;
-  font-weight: 640;
-  font-stretch: 106%;
-}
-
-.sitio .app__titulo output {
-  font-size: 1.3em;
-  font-stretch: 84%;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.sitio .app__avance {
-  height: 8px;
-  margin: 0.6em 0 0.35em;
-  background: #e4e6ea;
-  overflow: hidden;
-}
-
-.sitio .app__avance span {
-  display: block;
-  height: 100%;
-  background: #1d7a45;
-  transform-origin: 0 50%;
-  transition: transform 0.6s var(--sale);
-}
-
-.sitio .app__lista {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 1.4em;
-}
-
-.sitio .app__lista label {
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-  min-height: max(44px, 2.8em);
-  border-bottom: 1px solid #e4e6ea;
-  cursor: pointer;
-}
-
-.sitio .app__lista input {
-  appearance: none;
-  -webkit-appearance: none;
-  flex: none;
-  width: 1.5em;
-  height: 1.5em;
-  margin: 0;
-  border: 2px solid #6b707b;
-  border-radius: 4px;
-  background: #fff;
-  cursor: pointer;
-  transition: background-color 0.15s linear, border-color 0.15s linear;
-}
-
-.sitio .app__lista input:checked {
-  border-color: #1d7a45;
-  background: #1d7a45
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='m5 11.5 4 4 8-9'/%3E%3C/svg%3E")
-    center / 92% no-repeat;
-}
-
-.sitio .hoy {
-  display: flex;
-  align-items: center;
-  gap: 0.9em;
-  margin-top: 0.85em;
-}
-
-.sitio .hoy img {
-  display: block;
-  width: 7.4em;
-  height: auto;
-  border-radius: 3px;
-}
-
-.sitio .hoy strong {
-  display: block;
-  font-weight: 620;
-}
-
-.sitio .app .hoy {
-  transition: opacity 0.35s linear, transform 0.8s var(--sale);
-}
-
-.sitio .app[data-foto="no"] .hoy {
-  opacity: 0;
-  transform: translateY(18px) scale(0.92);
-  transition-duration: 0s;
-}
-
-.sitio .app .ejemplo {
-  margin-top: 0.7em;
-  color: #565b66;
-}
-
-.sitio .app--cliente {
-  max-width: 21.5em;
-}
-
-.sitio .app--cliente dl {
-  margin-top: 0.5em;
-}
-
-.sitio .app--cliente dl > div {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  padding: 0.45em 0 0.8em;
-}
-
-.sitio .app--cliente dd {
-  font-weight: 640;
-  font-variant-numeric: tabular-nums;
-}
-
-.sitio .app--cliente dl > div::before,
-.sitio .app--cliente dl > div::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0.35em;
-  height: 6px;
-  background: #e4e6ea;
-}
-
-.sitio .app--cliente dl > div::after {
-  background: #1d7a45;
-  transform: scaleX(var(--p));
-  transform-origin: 0 50%;
-  transition: transform 1s calc(0.25s + var(--k) * 0.12s) var(--sale);
-}
-
-.sitio[data-guia="si"] [data-en]:not([data-ve="si"]) .app--cliente dl > div::after {
-  transform: scaleX(0);
-  transition: none;
-}
-
-.sitio .app__visto {
-  margin-top: 0.8em;
-  padding-top: 0.7em;
-  border-top: 1px solid #e4e6ea;
-  font-weight: 560;
 }
 
 @media (max-width: 900px), (max-aspect-ratio: 11/10) {
@@ -341,62 +207,37 @@
 
   .sitio[data-guia="si"] .obras__frente {
     inset: var(--cab) 0 var(--guia);
+    grid-template-columns: minmax(0, 1fr);
     align-content: space-between;
-    padding: calc(var(--u) * 0.8) var(--margen) calc(var(--u) * 1.8);
+    padding: calc(var(--u) * 0.8) 10px calc(var(--u) * 1.4);
+  }
+
+  .sitio .obras__frente h3 {
+    padding-inline: calc(var(--margen) - 10px);
+  }
+
+  .sitio .ventana--celular {
+    justify-self: center;
+    width: min(100%, 620px);
+    height: clamp(296px, 38svh, 465px);
+    aspect-ratio: auto;
+    box-shadow: 0 -1px 0 rgb(255 255 255 / 0.14), 0 -30px 60px -20px rgb(40 8 4 / 0.6);
   }
 
   .sitio[data-guia="si"] .obras__frente h3 {
-    font-size: calc(var(--u) * 3.5);
+    font-size: calc(var(--u) * 3.1);
+    text-wrap: balance;
   }
 
   /* La cara queda entre el titular y la ficha */
   .sitio[data-guia="si"] .tela--roja .persona {
-    top: calc(var(--cab) + var(--u) * 11.6);
+    top: calc(var(--cab) + var(--u) * 8.2);
     bottom: auto;
     left: 50%;
     height: 62svh;
     transform: translateX(-46%);
   }
 
-  .sitio[data-guia="si"] .tela--amarilla .persona {
-    display: block;
-    top: calc(var(--cab) + var(--u) * 11.4);
-    right: -6vw;
-    bottom: auto;
-    height: 60svh;
-    transition: opacity 0.3s linear;
-  }
-
-  .sitio[data-guia="si"] .obras[data-paso="3"] .tela--amarilla .persona {
-    opacity: 0;
-  }
-
-  .sitio[data-guia="si"] .tela--amarilla .respuesta__demo {
-    align-self: end;
-  }
-
-  .sitio .app,
-  .sitio .app--cliente {
-    max-width: none;
-    padding: 0.9em 1em 0.7em;
-  }
-
-  .sitio .hoy {
-    margin-top: 0.6em;
-  }
-
-  .sitio .hoy img {
-    width: 5.6em;
-  }
-
-  /* La foto ya se vio en la parada anterior: aquí le deja el sitio a la cara. */
-  .sitio[data-guia="si"] .app--cliente .hoy {
-    display: none;
-  }
-
-  .sitio .app .ejemplo {
-    margin-top: 0.45em;
-  }
 }
 
 /* Celular acostado: se lee de corrido y el ancho alcanza para la persona y su pantalla. */

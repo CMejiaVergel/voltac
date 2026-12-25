@@ -1,14 +1,14 @@
-/** Utilidades mínimas de WebGL2. Sin librerías: el sitio solo dibuja fotos y puntos. */
+/** Utilidades mínimas de WebGL2. Sin librerías: el sitio solo dibuja fotos y dos equipos. */
 
 export interface Programa {
   programa: WebGLProgram;
   u: Record<string, WebGLUniformLocation | null>;
 }
 
-export function abrirContexto(lienzo: OffscreenCanvas, profundidad = false): WebGL2RenderingContext {
+export function abrirContexto(lienzo: OffscreenCanvas, profundidad = false, bordes = false): WebGL2RenderingContext {
   const gl = lienzo.getContext("webgl2", {
     alpha: true,
-    antialias: false,
+    antialias: bordes,
     depth: profundidad,
     stencil: false,
     premultipliedAlpha: true,

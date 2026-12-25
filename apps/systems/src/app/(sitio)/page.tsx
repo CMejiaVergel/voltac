@@ -2,7 +2,7 @@ import { Cierre } from "@/components/sitio/escenas/Cierre";
 import { Empieza } from "@/components/sitio/escenas/Empieza";
 import { Herramientas } from "@/components/sitio/escenas/Herramientas";
 import { Informacion } from "@/components/sitio/escenas/Informacion";
-import { Informes } from "@/components/sitio/escenas/Informes";
+import { Mantenimiento } from "@/components/sitio/escenas/Mantenimiento";
 import { Medida } from "@/components/sitio/escenas/Medida";
 import { Obras } from "@/components/sitio/escenas/Obras";
 import { Planta } from "@/components/sitio/escenas/Planta";
@@ -19,7 +19,7 @@ export default function Inicio() {
     <>
       <Portada />
       <Herramientas />
-      <Informes />
+      <Mantenimiento />
       <Planta />
       <Obras />
       <Medida />

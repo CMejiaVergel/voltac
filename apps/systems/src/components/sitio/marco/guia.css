@@ -188,7 +188,8 @@
   pointer-events: none;
 }
 
-/* Portada: todavía no hay línea que recorrer, solo por dónde empezar */
+/* Portada: todavía no hay línea que recorrer. En su lugar van los módulos, que son de
+   la escena y quedan detrás (`frente__barra`). */
 .sitio[data-guia="si"] .guia[data-abre="si"] {
   background: transparent;
   pointer-events: none;
@@ -245,6 +246,10 @@
 }
 
 @media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio[data-guia="si"] .guia[data-abre="si"] {
+    background: var(--noche);
+  }
+
   .sitio .guia__hora {
     width: auto;
     font-size: 1.125rem;
@@ -285,6 +290,12 @@
   .sitio .guia__sigue strong {
     font-size: 0.9375rem;
     font-stretch: 86%;
+    text-wrap: balance;
+  }
+
+  /* Un nombre de dos renglones va solo: tres no caben */
+  .sitio .guia__sigue[data-larga] > span {
+    display: none;
   }
 
   .sitio .guia[data-abre="si"] .guia__sigue strong {

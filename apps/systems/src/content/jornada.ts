@@ -2,7 +2,7 @@
  * La página de inicio se recorre como un día de trabajo.
  *
  * Aquí viven solo las horas y a qué solución corresponde cada una. Los textos
- * siguen saliendo de `services.ts`: cambiar un precio no obliga a tocar este
+ * siguen saliendo de `services.ts`: cambiar una frase no obliga a tocar este
  * archivo.
  */
 export interface Momento {
@@ -17,10 +17,10 @@ export interface Momento {
 
 export const JORNADA: Momento[] = [
   { id: "portada", minutos: 5 * 60 + 50 },
-  { id: "herramientas", minutos: 7 * 60, slug: "herramientas-y-equipos", corto: "Herramientas" },
-  { id: "informes", minutos: 8 * 60 + 30, slug: "taller-de-informes", corto: "Informes" },
-  { id: "planta", minutos: 10 * 60, slug: "planta-en-una-pantalla", corto: "Planta" },
-  { id: "obras", minutos: 12 * 60, slug: "avance-de-obras", corto: "Obras" },
+  { id: "herramientas", minutos: 7 * 60, slug: "herramientas-y-equipos", corto: "Tools" },
+  { id: "mantenimiento", minutos: 8 * 60 + 30, slug: "mantenimiento-de-equipos", corto: "Maintenance" },
+  { id: "planta", minutos: 10 * 60, slug: "planta-en-una-pantalla", corto: "Digital Twins" },
+  { id: "obras", minutos: 12 * 60, slug: "avance-de-obras", corto: "Projects" },
   { id: "medida", minutos: 14 * 60 + 30, slug: "programas-a-la-medida", corto: "A la medida" },
   { id: "empieza", minutos: 15 * 60 + 30, corto: "Cómo se empieza" },
   { id: "informacion", minutos: 16 * 60 + 10 },

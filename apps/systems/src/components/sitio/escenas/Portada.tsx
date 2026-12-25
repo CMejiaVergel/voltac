@@ -1,286 +1,283 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { FOTOS } from "@/content/imagenes";
-import { MAIN_ACTION } from "@/content/services";
-import { PORTAFOLIO } from "@/content/portafolio";
-import { Retrato } from "../Retrato";
-import { mezcla, parte, pedirCuadro, tramo } from "../motor/cuadro";
-import { seguirEscena } from "../motor/guia";
-import { abrirLienzo, archivoDe, direccion, escalaLienzo, puedeDibujar, type Lienzo } from "../motor/lienzo";
-import { ANGOSTA, hayMovimiento } from "../motor/modo";
+import { FOTOS, juego, type Foto } from "@/content/imagenes";
+import { PORTAFOLIO, solucion } from "@/content/portafolio";
+import { HEADLINE, TAGLINE } from "@/content/services";
+import { mezcla, parte } from "../motor/cuadro";
+import { refrescarTinta, seguirEscena, useAqui } from "../motor/guia";
+import { hayMovimiento } from "../motor/modo";
+import { MarcaQuantycs } from "../vistazos/MarcaQuantycs";
+import { VistaMantenimiento } from "../vistazos/VistaMantenimiento";
+import { VistaPlanta } from "../vistazos/VistaPlanta";
+import { VistaProyectos } from "../vistazos/VistaProyectos";
+import { VistaTools } from "../vistazos/VistaTools";
+import type { PropsVista } from "../vistazos/Ventana";
 import { Escena } from "./Escena";
-import { camara, proyectar, type Marco } from "./gemelo-camara";
-import "./cielo.css";
+import { Pelicula } from "./Pelicula";
 import "./portada.css";
 
-/** Lugares de la foto que el gemelo señala: posición y profundidad. */
-const SENALES = [
-  { u: 0.262, v: 0.075, d: 0.27, texto: "Grúa", valor: "Revisión al día" },
-  { u: 0.8, v: 0.462, d: 0.3, texto: "Patio", valor: "62 % ocupado" },
-  { u: 0.4, v: 0.455, d: 0.24, texto: "Contenedor", valor: "Entró hoy, 5:20\u00a0a.\u00a0m." },
+interface Lugar {
+  clave: string;
+  foto: Foto;
+  /** La misma foto recortada a lo alto, para el celular y para su franja. */
+  alta: string;
+  Vista: (p: PropsVista) => React.ReactNode;
+  /** El momento de la pantalla que mejor contesta la pregunta. */
+  paso: number;
+}
+
+/** Cuatro sitios de trabajo y la misma pantalla en la mano. */
+const LUGARES: Lugar[] = [
+  { clave: "herramientas", foto: FOTOS.bodega, alta: "/sitio/bodega/alta", Vista: VistaTools, paso: 2 },
+  { clave: "mantenimiento", foto: FOTOS.taller, alta: "/sitio/taller/alta", Vista: VistaMantenimiento, paso: 1 },
+  { clave: "planta", foto: FOTOS.tubo, alta: "/sitio/tubo/alta", Vista: VistaPlanta, paso: 1 },
+  { clave: "obras", foto: FOTOS.obra, alta: "/sitio/obra/alta", Vista: VistaProyectos, paso: 2 },
 ];
+const CADA = 5200;
+const VUELTAS = 2;
+const FRASE = HEADLINE.map((r) => r.texto).join(" ");
+const APARTE = PORTAFOLIO.find((e) => !e.servicio.product)!;
 
-/** Alto de la cabecera. */
-const CABECERA = 70;
-const SOL_MS = 3000;
-const PROPORCION = FOTOS.puerto.alto / FOTOS.puerto.ancho;
+function FotoDeLugar({ lugar, prioridad, sizes }: { lugar: Lugar; prioridad: boolean; sizes: string }) {
+  const alta = (tipo: string) => [600, 1100].map((w) => `${lugar.alta}-${w}.${tipo} ${w}w`).join(", ");
+  return (
+    <picture className="afiche__foto">
+      <source media="(max-aspect-ratio: 11/10)" type="image/avif" srcSet={alta("avif")} sizes="100vw" />
+      <source type="image/avif" srcSet={juego(lugar.foto, "avif")} sizes={sizes} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={`${lugar.foto.base}-${lugar.foto.anchos[0]}.webp`}
+        width={lugar.foto.ancho}
+        height={lugar.foto.alto}
+        alt=""
+        decoding="async"
+        loading={prioridad ? "eager" : "lazy"}
+        fetchPriority={prioridad ? "high" : "auto"}
+      />
+    </picture>
+  );
+}
 
-/** Amanece, la foto se vuelve su gemelo digital y ahí se escoge una pregunta. */
+/** Lo que contesta el programa, en un solo renglón. */
+const CONTESTA: Record<string, React.ReactNode> = {
+  herramientas: (
+    <>
+      <span className="chapa">0147</span> <strong>La tiene Luis R.</strong> <span>Frente norte</span>
+    </>
+  ),
+  mantenimiento: (
+    <>
+      <span className="chapa">Motor 3</span> <strong>Hoy, 10:20&nbsp;a.&nbsp;m.</strong> <span>Lo revisó Marta P.</span>
+    </>
+  ),
+  planta: (
+    <>
+      <span className="chapa">V-204</span> <strong>De compuerta, 6&nbsp;pulgadas</strong> <span>Plano 014, hoja 3</span>
+    </>
+  ),
+  obras: (
+    <>
+      <span className="chapa">72&nbsp;%</span> <strong>Va 7 días atrasada</strong> <span>Por lluvia y material</span>
+    </>
+  ),
+};
+
+/**
+ * Qué es Quantycs, en una pantalla: la misma tableta en cuatro sitios de trabajo.
+ *
+ * Cada sitio es un afiche completo, con la frase ya escrita y su palabra en letra
+ * ancha. Al cambiar, el afiche nuevo se destapa de izquierda a derecha: primero
+ * cambia la palabra, luego lo de atrás. La mano y la tableta no se mueven.
+ */
 export function Portada() {
   const escena = React.useRef<HTMLElement>(null);
-  const img = React.useRef<HTMLImageElement>(null);
-  const noche = React.useRef<HTMLDivElement>(null);
-  const titular = React.useRef<HTMLSpanElement>(null);
-  const titularFrente = React.useRef<HTMLSpanElement>(null);
-  const definicion = React.useRef<HTMLDivElement>(null);
-  const senales = React.useRef<(HTMLDivElement | null)[]>([]);
+  const tableta = React.useRef<HTMLDivElement>(null);
+  const suite = React.useRef<HTMLDivElement>(null);
+  const [cual, setCual] = React.useState(0);
+  const [previo, setPrevio] = React.useState<number | null>(null);
+  const [solo, setSolo] = React.useState(true);
+  const [viendo, setViendo] = React.useState(false);
+  /** Los afiches de atrás se arman cuando la página ya está en pie. */
+  const [armada, setArmada] = React.useState(false);
+  const cambios = React.useRef(0);
+  const aqui = useAqui("portada", 0);
+  const corre = aqui && solo && !viendo && armada;
+
+  React.useEffect(refrescarTinta, [cual]);
 
   React.useEffect(() => {
+    const t = window.setTimeout(() => setArmada(true), 900);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  const pasar = React.useCallback(
+    (i: number) => {
+      if (i === cual) return;
+      setPrevio(hayMovimiento() ? cual : null);
+      setCual(i);
+    },
+    [cual],
+  );
+  const escoger = (i: number) => {
+    setArmada(true);
+    setSolo(false);
+    pasar(i);
+  };
+
+  React.useEffect(() => {
+    if (!corre || !hayMovimiento()) return;
+    const t = window.setTimeout(() => {
+      if (document.hidden) return;
+      cambios.current += 1;
+      pasar((cual + 1) % LUGARES.length);
+      if (cambios.current >= LUGARES.length * VUELTAS) setSolo(false);
+    }, CADA);
+    return () => window.clearTimeout(t);
+  }, [corre, cual, pasar]);
+
+  /* La tableta baja y los cuatro sitios suben, uno tras otro, hasta quedar lado a lado. */
+  React.useEffect(() => {
     const seccion = escena.current;
-    const im = img.current;
-    const etapa = seccion?.querySelector<HTMLElement>(".etapa__cuerpo");
-    if (!seccion || !im || !etapa || !hayMovimiento()) return;
-
-    let vivo = true;
-    let lienzo: Lienzo<"gemelo"> | null = null;
-    let viva = false;
-    let inicioSol = 0;
-    let foto: Marco = { x: 0, y: 0, ancho: 1, alto: 1 };
-    let corre = [0, 0];
-    let escala = 1;
-    let dicho = "";
-    const meta: [number, number] = [0, 0];
-    const puntero: [number, number] = [0, 0];
-
-    const acomodar = () => {
-      const { clientWidth: ancho, clientHeight: alto } = etapa;
-      const s = escalaLienzo(ancho, alto);
-      escala = s;
-      foto = { x: im.offsetLeft, y: im.offsetTop, ancho: im.offsetWidth, alto: im.offsetHeight };
-      const angosta = window.matchMedia(ANGOSTA).matches;
-      corre = angosta ? [-0.055, -0.01] : [0.13, -0.03];
-      const d = definicion.current;
-      const caja = d ? [d.offsetLeft, d.offsetTop, d.offsetWidth, d.offsetHeight] : [0, 0, 1, 1];
-      lienzo?.mandar({
-        texto: [(caja[0] + caja[2] / 2) * s, (caja[1] + caja[3] / 2) * s, (caja[2] / 2 + 190) * s, (caja[3] / 2 + (angosta ? 64 : 130)) * s],
-        ancho: Math.round(ancho * s),
-        alto: Math.round(alto * s),
-      });
-      dicho = "";
-      pedirCuadro();
-    };
-
-    const preparar = async () => {
-      try {
-        if (!puedeDibujar()) throw new Error("Sin lienzo aparte");
-        const archivo = await archivoDe(im);
-        if (!vivo) return;
-        const nuevo = abrirLienzo(
-          "gemelo",
-          { foto: archivo, prof: direccion(FOTOS.puerto.prof), liviano: window.innerWidth < 760 },
-          { marco: foto, sol: 0, escaneo: 0, vuelo: 0, puntero: [0, 0], luz: 1, texto: [0, 0, 1, 1], verTexto: 0 },
-        );
-        lienzo = nuevo;
-        nuevo.elemento.className = "amanecer__lienzo";
-        im.parentElement?.after(nuevo.elemento);
-        acomodar();
-        await nuevo.listo;
-        if (!vivo) return;
-        // En un equipo lento la foto ya amaneció sola: el dibujo entra con el sol arriba.
-        const sola = im.getAnimations().find((a) => typeof a.effect?.getComputedTiming().progress === "number");
-        if (sola) {
-          await sola.finished;
-          if (!vivo) return;
-          seccion.dataset.sola = "si";
-        }
-        im.style.opacity = "";
-        seccion.dataset.viva = "si";
-        inicioSol = performance.now() + (sola ? -SOL_MS : 120);
-        viva = true;
-        pedirCuadro();
-      } catch {
-        // Sin gráfica compatible queda la foto, que se apaga al pasar a la siguiente parada.
-        lienzo?.cerrar();
-        lienzo = null;
-        // No hay dibujo que esperar: la foto y su velo amanecen de una vez.
-        if (vivo) {
-          for (const a of seccion.getAnimations({ subtree: true })) {
-            const espera = a.effect?.getComputedTiming().delay ?? 0;
-            if (a instanceof CSSAnimation && /^(foto-sola|velo-solo)$/.test(a.animationName) && Number(a.currentTime) < espera) a.currentTime = espera;
-          }
-        }
-        if (vivo) seccion.dataset.viva = "no";
-      }
-    };
-
-    const quitar = seguirEscena(seccion, (a, ahora, dt) => {
+    const t = tableta.current;
+    const s = suite.current;
+    if (!seccion || !t || !s) return;
+    const franjas = [...s.querySelectorAll<HTMLElement>("[data-sube]")];
+    const titulo = s.querySelector<HTMLElement>(".suite__titulo");
+    return seguirEscena(seccion, (a) => {
       if (!a.visible) return;
-      const avance = parte(a.paso, 0, 1);
-      const lista = parte(a.paso, 1, 2);
-
-      const sol = viva ? parte(ahora - inicioSol, 0, SOL_MS) : 0;
-      const dx = meta[0] - puntero[0];
-      const dy = meta[1] - puntero[1];
-      const moviendo = Math.abs(dx) + Math.abs(dy) > 0.002;
-      if (moviendo) {
-        const k = 1 - Math.exp(-dt / 140);
-        puntero[0] += dx * k;
-        puntero[1] += dy * k;
-      }
-
-      const estado = `${avance.toFixed(4)} ${lista.toFixed(4)} ${sol.toFixed(3)} ${puntero[0].toFixed(4)} ${puntero[1].toFixed(4)} ${foto.ancho}`;
-      if (estado === dicho) return moviendo || (viva && sol < 1);
-      dicho = estado;
-
-      const sube = Math.round(-tramo(avance, 0, 0.34) * 0.26 * window.innerHeight);
-      for (const el of [titular.current, titularFrente.current]) {
-        if (!el) continue;
-        el.style.transform = `translate3d(0, ${sube}px, 0)`;
-        el.style.opacity = (1 - tramo(avance, 0.08, 0.27)).toFixed(3);
-      }
-      if (noche.current) noche.current.style.opacity = tramo(avance, 0.1, 0.46).toFixed(3);
-
-      // La cámara se corre al volar: el texto queda a un lado y las dos personas al otro.
-      const viaja = tramo(avance, 0.3, 1);
-      const vuelo = viaja * 0.42 + lista * 0.5;
-      const marco = { ...foto, x: foto.x + corre[0] * viaja * foto.ancho, y: foto.y + corre[1] * viaja * foto.alto };
-      const verTexto = tramo(avance, 0.62, 0.86) * (1 - tramo(lista, 0, 0.4));
-      if (viva) {
-        lienzo?.mandar({
-          sol: 1 - Math.pow(1 - sol, 2.4),
-          escaneo: parte(avance, 0.08, 0.56),
-          vuelo,
-          puntero,
-          marco: { x: marco.x * escala, y: marco.y * escala, ancho: marco.ancho * escala, alto: marco.alto * escala },
-          luz: mezcla(1, 0.12, tramo(lista, 0, 0.8)),
-          verTexto,
-        });
-      } else im.style.opacity = (mezcla(1, 0.2, tramo(avance, 0.1, 0.6)) * mezcla(1, 0.5, lista)).toFixed(3);
-
-      const ancho = etapa.clientWidth;
-      const ver = tramo(avance, 0.74, 0.9) * (1 - tramo(lista, 0, 0.3));
-      const vista = camara(viva ? vuelo : 0, puntero);
-      for (let i = 0; i < SENALES.length; i++) {
-        const el = senales.current[i];
-        if (!el) continue;
-        const s = SENALES[i];
-        const p = proyectar(s.u, s.v, s.d, marco, PROPORCION, vista);
-        // En pantallas angostas el letrero se corre lo justo para no cortarse ni subirse al logo.
-        const x = Math.min(ancho - 176, Math.max(14, p.x));
-        const y = Math.max(CABECERA + 84, p.y);
-        el.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
-        el.style.opacity = Math.abs(x - p.x) > 60 ? "0" : ver.toFixed(3);
-      }
-      return moviendo || (viva && sol < 1);
+      const p = Math.max(0, a.paso);
+      t.style.transform = `translate3d(0, ${(parte(p, 0, 0.72) * 112).toFixed(2)}svh, 0)`;
+      franjas.forEach((f, i) => {
+        const e = parte(p, 0.08 + i * 0.07, 0.68 + i * 0.07);
+        f.style.transform = e < 1 ? `translate3d(0, ${mezcla(i < 4 ? 104 : 130, 0, e).toFixed(2)}%, 0)` : "none";
+      });
+      if (titulo) titulo.style.transform = `translate3d(0, ${mezcla(-104, 0, parte(p, 0.36, 0.94)).toFixed(2)}%, 0)`;
     });
-
-    const observador = new ResizeObserver(acomodar);
-    for (const el of [etapa, im, definicion.current]) if (el) observador.observe(el);
-
-    const alMover = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      meta[0] = (e.clientX / window.innerWidth) * 2 - 1;
-      meta[1] = (e.clientY / window.innerHeight) * 2 - 1;
-      pedirCuadro();
-    };
-    seccion.addEventListener("pointermove", alMover, { passive: true });
-    void preparar();
-
-    return () => {
-      vivo = false;
-      quitar();
-      observador.disconnect();
-      seccion.removeEventListener("pointermove", alMover);
-      lienzo?.cerrar();
-    };
   }, []);
 
   return (
-    <Escena ref={escena} id="portada" className="amanecer" tintas="clara clara clara">
-      <div className="amanecer__frente">
-        <div className="amanecer__cielo" aria-hidden="true" />
-        <div ref={noche} className="amanecer__noche" aria-hidden="true" />
+    <Escena ref={escena} id="portada" className="frente" tintas={cual === 0 || cual === 3 ? "oscura oscura" : "clara oscura"}>
+      <h1 className="solo-lector">{FRASE}</h1>
+      <p className="solo-lector">{TAGLINE}</p>
 
-        <h1 className="amanecer__titulo">
-          <span ref={titular} className="amanecer__mas">
-            Le construimos
-          </span>{" "}
-          <span className="solo-lector">el software que su empresa necesita.</span>
-        </h1>
+      <div className="frente__afiches" aria-hidden="true">
+        {LUGARES.map((l, i) => {
+          if (i && !armada) return null;
+          const estado = i === cual ? (previo === null ? "si" : "entra") : i === previo ? "queda" : "no";
+          return (
+            <div
+              key={l.clave}
+              className="afiche"
+              data-modulo={l.clave}
+              data-ve={estado}
+              onAnimationEnd={(e) => {
+                if (e.target === e.currentTarget && i === cual) setPrevio(null);
+              }}
+            >
+              <div className="afiche__dentro">
+                <FotoDeLugar lugar={l} prioridad={!i} sizes="75vw" />
+                <div className="afiche__tinta" />
+                <div className="afiche__texto">
+                  <p className="afiche__frase">
+                    {HEADLINE.map((r) => {
+                      const n = LUGARES.findIndex((x) => x.clave === r.clave);
+                      return (
+                        <span key={r.texto} className={n === i ? "ancha" : undefined} data-clave={r.clave} onClick={n < 0 ? undefined : () => escoger(n)}>
+                          {r.texto}
+                        </span>
+                      );
+                    })}
+                  </p>
+                  <p className="afiche__bajada">{TAGLINE}</p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
-        <Retrato
-          foto={FOTOS.puerto}
-          refImg={img}
-          prioridad
-          sizes="(max-aspect-ratio: 11/10) 178vw, 100vw"
-          className="amanecer__foto"
-        />
-
-        {/* El titular se trenza con la foto: por delante de la grúa, para que se lea, y por detrás del casco. */}
-        <span ref={titularFrente} className="amanecer__mas amanecer__mas--frente" aria-hidden="true">
-          Le construimos
-        </span>
-
-        <div className="amanecer__columna" data-en="0" data-desde="0" data-ve="si">
-          <p className="amanecer__menos" aria-hidden="true">
-            el software que su empresa necesita.
-          </p>
-          <p className="amanecer__bajada">
-            Abre una pantalla y ahí está: quién tiene cada herramienta, qué hay en la planta y cómo va la obra.
-          </p>
-          <div className="acciones">
-            <Link href="/cotizar" className="boton">
-              {MAIN_ACTION}
-            </Link>
+      <div ref={tableta} className="frente__tableta" data-mueve aria-hidden="true">
+        <div className="tableta">
+          <picture className="tableta__mano">
+            <source type="image/avif" srcSet="/sitio/mano/mano-420.avif 420w, /sitio/mano/mano-820.avif 820w" sizes="(max-aspect-ratio: 11/10) 58vw, 30vw" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/sitio/mano/mano-820.webp" width={616} height={859} alt="" decoding="async" fetchPriority="high" />
+          </picture>
+          <div className="tableta__marco" />
+          <div className="tableta__pantalla">
+            {LUGARES.map((l, i) =>
+              i && !armada ? null : (
+                <div key={l.clave} className="tableta__vista" data-ve={i === cual ? "si" : "no"} inert>
+                  <l.Vista paso={i === cual ? l.paso : -1} />
+                </div>
+              ),
+            )}
           </div>
-          <p className="amanecer__nota">En dos semanas lo tiene andando en una bodega, una obra o un área.</p>
         </div>
       </div>
 
-      <div className="amanecer__senales" aria-hidden="true">
-        {SENALES.map((s, i) => (
-          <div
-            key={s.texto}
-            ref={(el) => {
-              senales.current[i] = el;
-            }}
-            className="senal"
-          >
-            <p>
-              <span>{s.texto}</span>
-              <strong>{s.valor}</strong>
-            </p>
-          </div>
+      <div className="frente__accion" data-en="0" data-desde="0">
+        <Pelicula alAbrir={() => setViendo(true)} alCerrar={() => setViendo(false)} />
+      </div>
+
+      <div
+        className="frente__barra"
+        data-en="0"
+        data-desde="0"
+        data-cual={LUGARES[cual].clave}
+        role="group"
+        aria-label="Módulos de Quantycs"
+        style={{ "--cada": `${CADA}ms` } as React.CSSProperties}
+      >
+        {LUGARES.map((l, i) => (
+          <button key={l.clave} type="button" aria-pressed={i === cual} data-corre={i === cual && corre ? "" : undefined} onClick={() => escoger(i)}>
+            <span>{solucion(l.clave).product}</span>
+          </button>
         ))}
+        <button type="button" className="frente__pausa" aria-label={solo ? "Detener el cambio de módulos" : "Seguir mostrando los módulos"} onClick={() => setSolo((x) => (cambios.current = 0, !x))}>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d={solo ? "M5 3h3.6v14H5zM11.4 3H15v14h-3.6z" : "M5 2.5v15L17 10z"} fill="currentColor" />
+          </svg>
+        </button>
       </div>
 
-      <div ref={definicion} className="amanecer__definicion" data-en="1" data-desde="0.7">
-        <p className="amanecer__termino">Ahí está.</p>
-        <p>
-          Toda la operación en una pantalla: qué hay, dónde está y quién lo tiene. A eso le llaman gemelo digital.
-        </p>
-        <p className="amanecer__ejemplo">Los datos son de ejemplo.</p>
-      </div>
-
-      <div className="lista" id="preguntas" data-en="2">
-        <div className="lista__texto">
+      <div ref={suite} className="suite" id="preguntas" data-en="1" data-desde="0">
+        <div className="suite__titulo" data-mueve>
           <h2>¿Cuál de estas preguntas oye todos los días?</h2>
-          <p>Escoja la suya y le mostramos cómo se resuelve. Si oye varias, siga bajando.</p>
+          <p>Escoja la suya y le mostramos cómo se responde.</p>
         </div>
-        <ol>
-          {PORTAFOLIO.map(({ clave, servicio }) => (
-            <li key={clave}>
-              <a href={`#${clave}`} data-tema={clave}>
-                <span className="lista__pregunta">{servicio.shortQuestion}</span>
-                <span className="lista__que">{servicio.title}</span>
-                <span className="lista__precio">{servicio.price}</span>
-              </a>
-            </li>
-          ))}
+        <ol className="suite__franjas">
+          {LUGARES.map((l) => {
+            const s = solucion(l.clave);
+            return (
+              <li key={l.clave} className="franja" data-modulo={l.clave} data-sube data-mueve>
+                <a href={`#${l.clave}`} data-tema={l.clave}>
+                  <picture className="franja__foto">
+                    <source type="image/avif" srcSet={`${l.alta}-600.avif 600w, ${l.alta}-1100.avif 1100w`} sizes="(max-width: 900px) 44vw, 25vw" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`${l.alta}-600.webp`} width={600} height={833} alt="" loading="lazy" decoding="async" />
+                  </picture>
+                  <span className="franja__texto">
+                    <strong className="franja__pregunta">{s.shortQuestion}</strong>
+                    <MarcaQuantycs modulo={s.product} />
+                    <span className="franja__que">{s.title}</span>
+                  </span>
+                  <span className="franja__contesta">{CONTESTA[l.clave]}</span>
+                </a>
+              </li>
+            );
+          })}
+          <li className="franja franja--aparte" data-sube data-mueve>
+            <a href={`#${APARTE.clave}`} data-tema={APARTE.clave}>
+              <strong className="franja__pregunta">{APARTE.servicio.shortQuestion}</strong>
+              <span className="franja__que">{APARTE.servicio.answer}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12h17M12.5 4.5 20 12l-7.5 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
+              </svg>
+            </a>
+          </li>
         </ol>
-        <p className="lista__nota">Precios antes de IVA.</p>
       </div>
     </Escena>
   );

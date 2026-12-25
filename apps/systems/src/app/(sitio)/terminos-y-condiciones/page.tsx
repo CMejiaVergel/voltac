@@ -20,7 +20,7 @@ export default function TerminosCondicionesPage() {
       <LegalSection title="1. Identificación y objeto">
         <p>
           Este sitio es operado por <strong>{CONTACT.legalName}</strong>, NIT {CONTACT.nit}, con
-          presencia en {CONTACT.cities}, Colombia. Su objeto es dar a conocer los servicios de la
+          domicilio en {CONTACT.address}, Colombia. Su objeto es dar a conocer los servicios de la
           compañía y habilitar un canal de contacto comercial.
         </p>
       </LegalSection>

@@ -8,7 +8,7 @@ export interface Entrada {
   servicio: Service;
 }
 
-/** Las soluciones en el orden del día. Los textos salen de `services.ts`. */
+/** Lo que se cuenta en el inicio, en el orden del día. Los textos salen de `services.ts`. */
 export const PORTAFOLIO: Entrada[] = JORNADA.flatMap(({ id, minutos, slug }) => {
   const servicio = SERVICES.find((s) => s.slug === slug);
   return servicio ? [{ clave: id, minutos, servicio }] : [];

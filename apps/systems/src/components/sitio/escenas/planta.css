@@ -48,10 +48,6 @@
   font-stretch: 114%;
 }
 
-.sitio:not([data-guia="si"]) .planta .respuesta {
-  padding-block: 24px 80px;
-}
-
 /* Por paradas: la cámara se acerca al codo del tubo */
 .sitio[data-guia="si"] .planta__obra {
   position: absolute;
@@ -110,10 +106,6 @@
 
 .sitio .planta__marca {
   transition: opacity 0.3s linear;
-}
-
-.sitio .planta[data-paso="2"] .planta__marca {
-  opacity: 0;
 }
 
 .sitio .planta__marca::before {
@@ -176,10 +168,6 @@
   background: linear-gradient(90deg, #dfe6e5 38%, rgb(223 230 229 / 0.82) 47%, rgb(223 230 229 / 0) 68%);
 }
 
-.sitio[data-guia="si"] .planta__velo--todo {
-  background: rgb(223 230 229 / 0.96);
-}
-
 .sitio[data-guia="si"] .planta__hilo {
   --viene: 0 0;
   display: block;
@@ -193,174 +181,6 @@
 .sitio[data-guia="si"] .planta__hilo[data-ve="si"] {
   scale: 1 1;
   transition: opacity 0.1s linear, scale 0.5s 0.16s var(--sale);
-}
-
-/* ── La hoja de vida ──────────────────────────────────────────────── */
-
-.sitio .vida {
-  position: relative;
-  max-width: 24.5em;
-  padding: 1.1em 1.25em 0.9em;
-  background: #fff;
-  font-size: 1.0625rem;
-  line-height: 1.35;
-  box-shadow: 0 1px 1px rgb(23 24 31 / 0.2), 0 26px 46px -22px rgb(23 24 31 / 0.55);
-}
-
-.sitio[data-guia="si"] .vida {
-  font-size: calc(var(--cuerpo) * 1.03);
-}
-
-.sitio .vida__equipo {
-  display: grid;
-  grid-template-columns: 6.6em 1fr;
-  gap: 1em;
-  align-items: center;
-  margin: -1.1em 0 1em -1.25em;
-}
-
-.sitio .vida__equipo picture {
-  height: 6.8em;
-  overflow: hidden;
-}
-
-/* De la foto hace falta la válvula y la mano que la gira */
-.sitio .vida__equipo img {
-  display: block;
-  width: 14.4em;
-  max-width: none;
-  height: auto;
-  margin: -1.6em 0 0 -4.3em;
-}
-
-.sitio .vida h4 {
-  font-size: 1.42em;
-  font-weight: 660;
-  font-stretch: 104%;
-  line-height: 1.1;
-  letter-spacing: -0.014em;
-}
-
-.sitio .vida__lectura {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 0.8em;
-  border-top: 1px solid #cfd8d6;
-}
-
-.sitio .vida__lectura label {
-  color: #475352;
-}
-
-.sitio .vida__lectura output {
-  font-size: 1.2em;
-  font-weight: 640;
-  font-stretch: 84%;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.sitio .vida__control {
-  --largo: calc(100% - 48px);
-  --tramo: var(--tubo);
-  position: relative;
-  height: 48px;
-  margin: 0.25em 0 0.35em;
-}
-
-.sitio .vida[data-vencida] .vida__control {
-  --tramo: #f08a00;
-}
-
-/* La guía es un tubo: se llena hasta donde está la rueda. */
-.sitio .vida__control input {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  width: 100%;
-  height: 48px;
-  margin: 0;
-  appearance: none;
-  -webkit-appearance: none;
-  background: transparent;
-  cursor: grab;
-  touch-action: pan-y;
-}
-
-.sitio .vida__control input:active {
-  cursor: grabbing;
-}
-
-.sitio .vida__control input::-webkit-slider-thumb {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-}
-
-.sitio .vida__control input::-moz-range-thumb {
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-}
-
-.sitio .vida__control::before {
-  content: "";
-  position: absolute;
-  top: 18px;
-  left: 0;
-  width: 100%;
-  height: 12px;
-  background:
-    linear-gradient(var(--tramo), var(--tramo)) 0 50% / calc(var(--largo) * var(--v) + 24px) 100% no-repeat,
-    #c3cecc;
-}
-
-/* Cada cosa que se le ha hecho */
-.sitio .vida__control i {
-  position: absolute;
-  z-index: 1;
-  top: 12px;
-  left: calc(var(--largo) * var(--en) + 23px);
-  width: 2px;
-  height: 24px;
-  background: var(--tinta);
-}
-
-.sitio .vida__control svg {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: calc(var(--largo) * var(--v));
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #fff;
-  transform: rotate(calc(var(--v) * 540deg));
-  pointer-events: none;
-}
-
-.sitio .vida__estado strong {
-  display: block;
-  font-size: 1.2em;
-  font-weight: 640;
-  line-height: 1.2;
-}
-
-.sitio .vida[data-vencida] .vida__estado strong {
-  color: #a33c00;
-}
-
-.sitio .vida .ejemplo {
-  margin-top: 0.5em;
-  color: #475352;
 }
 
 @media (max-width: 900px), (max-aspect-ratio: 11/10) {
@@ -386,39 +206,16 @@
     line-height: 0.98;
   }
 
-  .sitio[data-guia="si"] .planta__velo:not(.planta__velo--todo) {
-    background: linear-gradient(180deg, #dfe6e5 24%, rgb(223 230 229 / 0.7) 30%, rgb(223 230 229 / 0) 40%);
+  /* Aquí el texto va sobre la foto: el tubo se va y queda el color del cielo */
+  .sitio[data-guia="si"] .planta__velo {
+    background: rgb(223 230 229 / 0.965);
   }
 
   .sitio[data-guia="si"] .planta__hilo {
-    scale: 1 0;
-    transform-origin: 50% 0;
+    display: none;
   }
 
-  .sitio[data-guia="si"] .planta .respuesta__demo {
-    align-self: end;
-  }
-
-  .sitio .vida {
-    max-width: none;
-    padding: 0.9em 1em 0.7em;
-  }
-
-  .sitio .vida__equipo {
-    grid-template-columns: 6em 1fr;
-    margin: -0.9em 0 0.7em -1em;
-  }
-
-  .sitio .vida__equipo picture {
-    height: 5.8em;
-  }
-
-  .sitio .vida__equipo img {
-    width: 13em;
-    margin: -1.4em 0 0 -3.9em;
-  }
-
-  .sitio .vida__lectura {
-    padding-top: 0.6em;
+  .sitio[data-guia="si"] .planta[data-paso="1"] .planta__marca {
+    opacity: 0;
   }
 }

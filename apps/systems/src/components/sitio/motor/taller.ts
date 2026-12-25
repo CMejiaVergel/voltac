@@ -1,13 +1,15 @@
 /** Hilo de dibujo. Atiende un solo lienzo; ver `lienzo.ts`. */
 import { abrirPared } from "../escenas/pared";
-import { abrirGemelo } from "../escenas/gemelo";
+import { abrirMotor } from "../escenas/motor3d";
+import { abrirValvula } from "../vistazos/valvula3d";
 import { abrirFoto } from "./pieza-foto";
 
 type Dibujo = (estado: never) => void;
 const PIEZAS: Record<string, (lienzo: OffscreenCanvas, datos: never) => Promise<Dibujo>> = {
   foto: abrirFoto,
-  gemelo: abrirGemelo,
+  motor: abrirMotor,
   pared: abrirPared,
+  valvula: abrirValvula,
 };
 
 interface Mensaje {
