@@ -647,6 +647,13 @@ async function abrir(): Promise<Database> {
     if (!projCols.includes('gallery')) alterQueries.push("ALTER TABLE projects ADD COLUMN gallery TEXT DEFAULT '[]';");
     const newsCols = (await db.all("PRAGMA table_info(news_entries)")).map((c: any) => c.name);
     if (!newsCols.includes('fuentes')) alterQueries.push("ALTER TABLE news_entries ADD COLUMN fuentes TEXT;");
+    // Lo que necesitan los buscadores y los asistentes de IA para citar un artículo, y con qué
+    // color y sobre qué tema sale. Lo que ya estaba publicado sigue igual con todo esto vacío.
+    for (const col of ['resumen', 'descripcion', 'portada_alt', 'tono', 'tema', 'tipo']) {
+      if (!newsCols.includes(col)) alterQueries.push(`ALTER TABLE news_entries ADD COLUMN ${col} TEXT;`);
+    }
+    // La vista previa de lo que se está escribiendo, sin guardarlo: una por persona.
+    alterQueries.push("CREATE TABLE IF NOT EXISTS news_previas (usuario TEXT PRIMARY KEY, datos TEXT NOT NULL, creada DATETIME DEFAULT CURRENT_TIMESTAMP);");
 
     for (const q of alterQueries) {
       await db.exec(q);
