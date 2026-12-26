@@ -23,16 +23,19 @@ export default function LeadCreateModal({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-secondary/80 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white rounded-[2rem] max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative border border-border p-8 md:p-12">
-        <button onClick={onClose} className="absolute top-6 right-6 p-2 bg-muted rounded-full hover:bg-border transition-colors text-secondary/50">
-          <X size={20}/>
-        </button>
+    <div className="pnl-fondo fixed inset-0 z-[100] flex items-center justify-center p-4 bg-secondary/80 backdrop-blur-sm">
+      <div className="pnl-hoja bg-white rounded-[2rem] max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative border border-border">
+        <div className="pnl-hoja-cab flex items-start justify-between gap-4 p-6">
+          <div>
+            <h2 className="text-3xl font-black text-secondary tracking-tight">Agregar lead</h2>
+            <p className="text-secondary/60 text-sm mt-1">Para clientes que llegan por otro medio: WhatsApp, un referido, una llamada.</p>
+          </div>
+          <button data-cerrar aria-label="Cerrar" onClick={onClose} className="p-2 bg-muted rounded-full hover:bg-border transition-colors text-secondary/50">
+            <X size={20}/>
+          </button>
+        </div>
 
-        <h2 className="text-3xl font-black text-secondary tracking-tight mb-2">Ingresar Lead Manual</h2>
-        <p className="text-secondary/60 text-sm mb-8">Captura clientes de otros medios (WhatsApp, Referidos) al pipeline.</p>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="pnl-hoja-cuerpo p-6 space-y-6">
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label className="text-xs font-bold uppercase text-secondary/70">Nombre Completo *</label>
@@ -74,17 +77,19 @@ export default function LeadCreateModal({ onClose }: { onClose: () => void }) {
 
           <div className="space-y-2">
             <label className="text-xs font-bold uppercase text-secondary/70">Detalles o Requerimiento</label>
-            <textarea rows={3} value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})} className="w-full border border-border p-3 rounded-xl bg-background outline-none focus:ring-2 focus:ring-primary/20 text-sm resize-none" placeholder="El lead busca bajar su recibo de 2 millones..."/>
+            <textarea rows={3} value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})} className="w-full border border-border p-3 rounded-xl bg-background outline-none focus:ring-2 focus:ring-primary/20 text-sm resize-none" placeholder="Ej.: quiere saber quién tiene cada herramienta de su bodega"/>
           </div>
 
           <div className="space-y-2 p-5 bg-primary/5 border border-primary/20 rounded-xl">
             <label className="text-xs font-bold uppercase text-primary">Agregar Nota Inicial al Historial (Opcional)</label>
-            <input value={formData.note} onChange={e => setFormData({...formData, note: e.target.value})} className="w-full border-none p-3 rounded-lg shadow-sm text-sm outline-none" placeholder="Escribe el primer tracking del historial..."/>
+            <input value={formData.note} onChange={e => setFormData({...formData, note: e.target.value})} className="w-full border-none p-3 rounded-lg shadow-sm text-sm outline-none" placeholder="Ej.: prefiere que lo llamen en la tarde"/>
           </div>
 
-          <Button type="submit" size="lg" className="w-full h-14" disabled={isSubmitting}>
-             {isSubmitting ? "Registrando..." : <><Send className="mr-2" size={18}/> Iniciar Pipeline</>}
-          </Button>
+          <div className="pnl-hoja-pie">
+            <Button type="submit" size="lg" className="w-full h-14" disabled={isSubmitting}>
+               {isSubmitting ? "Registrando..." : <><Send className="mr-2" size={18}/> Guardar lead</>}
+            </Button>
+          </div>
         </form>
       </div>
     </div>

@@ -123,8 +123,8 @@ export default function SalaPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <Link href="/admin/meetings" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-2">
+      <div className="pnl-cartel pnl-cartel--detalle">
+        <Link href="/admin/meetings" className="pnl-atras inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-2">
           <ArrowLeft size={15} /> Meetings
         </Link>
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
@@ -380,7 +380,7 @@ function Chat({ mensajes, onPreguntar, className }: { mensajes: Mensaje[]; onPre
       <h2 className="px-4 py-3 text-sm font-semibold border-b border-border shrink-0">Pregúntale a la reunión</h2>
       <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
         {!mensajes.length && (
-          <div className="flex flex-wrap gap-2">
+          <div className="pnl-sugerencias flex flex-wrap gap-2">
             {["¿Qué fue lo último que dijeron?", "¿Qué me recomiendas responder?", "¿Qué hemos acordado?"].map((q) => (
               <button key={q} onClick={() => enviar(q)} className="rounded-lg border border-border bg-white px-3 py-2 text-sm text-left hover:border-primary/50">
                 {q}

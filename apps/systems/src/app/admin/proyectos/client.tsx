@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Plus, Edit2, Trash2, Globe, EyeOff, MapPin, Briefcase } from "lucide-react";
+import { Plus, Edit2, Trash2, Globe, EyeOff, MapPin, Briefcase, X } from "lucide-react";
 import Image from "next/image";
 import { createProject, updateProject, deleteProject, toggleProjectStatus } from "./actions";
 
@@ -77,20 +77,20 @@ export default function ProyectosClient({ initialData }: { initialData: any[] })
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl border border-border shadow-sm">
+    <div className="space-y-6">
+      <div className="pnl-cartel flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-secondary">Portafolio Tech</h1>
-          <p className="text-secondary/60 text-sm mt-1">Sube y publica los casos de éxito de desarrollo e IA.</p>
+          <h1 className="text-3xl font-black tracking-tight text-secondary">Proyectos</h1>
+          <p className="text-secondary/60 text-sm mt-1">Los trabajos que se ven en la página pública.</p>
         </div>
         <button className="flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl font-bold shadow-md hover:bg-primary/90 transition-all uppercase text-sm tracking-wider" onClick={() => handleOpen()}>
-          <Plus size={18}/> Nuevo Proyecto
+          <Plus size={18}/> Nuevo proyecto
         </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {proyectos.map((p) => (
-          <div key={p.id} className={`bg-white rounded-2xl overflow-hidden border transition-all ${p.isPublished ? 'border-border shadow-md' : 'border-dashed border-secondary/30 opacity-75'}`}>
+          <div key={p.id} className={`pnl-proyecto bg-white rounded-2xl overflow-hidden border transition-all ${p.isPublished ? 'border-border shadow-md' : 'border-dashed border-secondary/30 opacity-75'}`}>
             <div className="h-48 relative bg-muted group">
               <Image src={p.imageUrl || '/Voltac_enviroment.png'} alt={p.title} fill className="object-cover transition-transform group-hover:scale-105" />
               <div className="absolute top-4 right-4 flex gap-2">
@@ -132,15 +132,15 @@ export default function ProyectosClient({ initialData }: { initialData: any[] })
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/80 backdrop-blur animate-in fade-in">
-          <div className="bg-background rounded-3xl w-full max-w-5xl max-h-[95vh] overflow-hidden flex flex-col shadow-2xl relative border border-border">
-            <div className="p-6 border-b border-border bg-white flex justify-between items-center shrink-0">
-               <h2 className="text-2xl font-black">{editingData ? 'Editar Proyecto' : 'Nuevo Proyecto'}</h2>
-               <button type="button" onClick={() => setModalOpen(false)} className="p-2 bg-muted rounded-full hover:bg-secondary/10">X</button>
+        <div className="pnl-fondo fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/80 backdrop-blur">
+          <div className="pnl-hoja pnl-hoja--alta bg-background rounded-3xl w-full max-w-5xl max-h-[95vh] overflow-hidden flex flex-col shadow-2xl relative border border-border">
+            <div className="pnl-hoja-cab p-6 border-b border-border bg-white flex justify-between items-center shrink-0">
+               <h2 className="text-2xl font-black">{editingData ? 'Editar proyecto' : 'Nuevo proyecto'}</h2>
+               <button type="button" data-cerrar aria-label="Cerrar" onClick={() => setModalOpen(false)} className="p-2 bg-muted rounded-full hover:bg-secondary/10"><X size={20}/></button>
             </div>
             
             <form onSubmit={handleSave} className="flex flex-col flex-1 overflow-hidden">
-               <div className="p-6 overflow-y-auto flex-1 space-y-6">
+               <div className="pnl-hoja-cuerpo p-6 overflow-y-auto flex-1 space-y-6">
                  <div className="grid md:grid-cols-2 gap-6">
                    <div className="space-y-4">
                      <div>
@@ -184,18 +184,18 @@ export default function ProyectosClient({ initialData }: { initialData: any[] })
                  </div>
                </div>
 
-               <div className="p-6 border-t border-border bg-muted/30 flex justify-between items-center shrink-0 mt-auto">
+               <div className="pnl-hoja-pie p-6 border-t border-border bg-muted/30 flex flex-wrap justify-between items-center gap-4 shrink-0 mt-auto">
                  <div className="flex items-center gap-2">
                    <input type="checkbox" id="isPub" checked={formData.isPublished} onChange={e => setFormData({...formData, isPublished: e.target.checked})} className="w-4 h-4 accent-primary" />
                    <label htmlFor="isPub" className="text-sm font-bold text-secondary cursor-pointer">Publicar directamente en el portafolio</label>
                  </div>
-                 <div className="flex gap-4">
+                 <div className="flex gap-3">
                    <button type="button" onClick={() => setModalOpen(false)} className="px-6 py-2 font-bold text-secondary/60 hover:bg-muted rounded-full" disabled={isSubmitting}>Cancelar</button>
-                   <button type="submit" className="px-6 py-2 bg-secondary text-primary font-bold rounded-full hover:bg-secondary/90 shadow-md" disabled={isSubmitting}>Guardar Proyecto</button>
+                   <button type="submit" className="px-6 py-2 bg-primary text-white font-bold rounded-full hover:bg-primary/90" disabled={isSubmitting}>Guardar</button>
                  </div>
                </div>
             </form>
-            {isSubmitting && <div className="absolute inset-0 bg-white/50 backdrop-blur-sm flex items-center justify-center font-bold text-xl z-50">Guardando y Comprimiendo...</div>}
+            {isSubmitting && <div className="absolute inset-0 bg-white/50 backdrop-blur-sm flex items-center justify-center font-bold text-xl z-50">Guardando…</div>}
           </div>
         </div>
       )}

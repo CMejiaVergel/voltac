@@ -51,8 +51,8 @@ export function AnalyticsTable({ events }: { events: AnalyticsEvent[] }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-border mt-8 overflow-hidden shadow-sm">
-      <div className="p-4 border-b border-border flex flex-wrap gap-3 justify-between items-center bg-secondary/5">
+    <div className="pnl-marco bg-white rounded-2xl border border-border mt-8 overflow-hidden shadow-sm">
+      <div className="pnl-filtrar p-4 border-b border-border flex flex-wrap gap-3 justify-between items-center bg-secondary/5">
         <div className="relative">
           <Search
             className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary/40"
@@ -74,7 +74,7 @@ export function AnalyticsTable({ events }: { events: AnalyticsEvent[] }) {
       </div>
 
       <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
-        <table className="w-full text-left border-collapse text-sm">
+        <table className="pnl-tabla w-full text-left border-collapse text-sm">
           <thead className="sticky top-0 bg-white shadow-sm z-10">
             <tr className="text-secondary/60 text-xs uppercase tracking-wider">
               <th className="p-4 border-b">Fecha/Hora</th>
@@ -96,8 +96,8 @@ export function AnalyticsTable({ events }: { events: AnalyticsEvent[] }) {
             ) : (
               filtered.map((e) => (
                 <tr key={e.id} className="hover:bg-muted/50 transition-colors">
-                  <td className="p-4 font-medium text-secondary/80 whitespace-nowrap">{e.at}</td>
-                  <td className="p-4">
+                  <td data-t="Fecha" className="p-4 font-medium text-secondary/80 whitespace-nowrap">{e.at}</td>
+                  <td data-rol="estado" className="p-4">
                     <span
                       className={`px-2 py-1 rounded text-xs font-bold ${
                         e.event === "page_view"
@@ -110,11 +110,11 @@ export function AnalyticsTable({ events }: { events: AnalyticsEvent[] }) {
                       {e.event}
                     </span>
                   </td>
-                  <td className="p-4 font-mono text-xs">{e.path}</td>
-                  <td className="p-4 text-xs text-secondary/60 max-w-[220px] truncate">
+                  <td data-rol="titulo" className="p-4 font-mono text-xs">{e.path}</td>
+                  <td data-t="Procedencia" className="p-4 text-xs text-secondary/60 max-w-[220px] truncate">
                     {e.referrer || "directa"}
                   </td>
-                  <td className="p-4">{e.duration ? e.duration + "s" : "-"}</td>
+                  <td data-t="Permanencia" className="p-4">{e.duration ? e.duration + "s" : "-"}</td>
                 </tr>
               ))
             )}

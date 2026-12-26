@@ -92,22 +92,22 @@ export function RichTextEditor({ content, onChange }: { content: string, onChang
              <option value="3">Título 3 (H3)</option>
          </select>
          <div className="w-px h-6 bg-border mx-1 my-auto"></div>
-         <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleBold().run()} className={editor.isActive('bold') ? 'bg-primary/20 text-primary' : ''}><Bold size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleItalic().run()} className={editor.isActive('italic') ? 'bg-primary/20 text-primary' : ''}><Italic size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleUnderline().run()} className={editor.isActive('underline') ? 'bg-primary/20 text-primary' : ''}><UnderlineIcon size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleStrike().run()} className={editor.isActive('strike') ? 'bg-primary/20 text-primary' : ''}><Strikethrough size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Negrilla" onClick={() => editor.chain().focus().toggleBold().run()} className={editor.isActive('bold') ? 'bg-primary/20 text-primary' : ''}><Bold size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Cursiva" onClick={() => editor.chain().focus().toggleItalic().run()} className={editor.isActive('italic') ? 'bg-primary/20 text-primary' : ''}><Italic size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Subrayado" onClick={() => editor.chain().focus().toggleUnderline().run()} className={editor.isActive('underline') ? 'bg-primary/20 text-primary' : ''}><UnderlineIcon size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Tachado" onClick={() => editor.chain().focus().toggleStrike().run()} className={editor.isActive('strike') ? 'bg-primary/20 text-primary' : ''}><Strikethrough size={16}/></Button>
          <div className="w-px h-6 bg-border mx-1 my-auto"></div>
-         <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().setTextAlign('left').run()} className={editor.isActive({ textAlign: 'left' }) ? 'bg-primary/20 text-primary' : ''}><AlignLeft size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().setTextAlign('center').run()} className={editor.isActive({ textAlign: 'center' }) ? 'bg-primary/20 text-primary' : ''}><AlignCenter size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().setTextAlign('right').run()} className={editor.isActive({ textAlign: 'right' }) ? 'bg-primary/20 text-primary' : ''}><AlignRight size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().setTextAlign('justify').run()} className={editor.isActive({ textAlign: 'justify' }) ? 'bg-primary/20 text-primary' : ''}><AlignJustify size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Alinear a la izquierda" onClick={() => editor.chain().focus().setTextAlign('left').run()} className={editor.isActive({ textAlign: 'left' }) ? 'bg-primary/20 text-primary' : ''}><AlignLeft size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Centrar" onClick={() => editor.chain().focus().setTextAlign('center').run()} className={editor.isActive({ textAlign: 'center' }) ? 'bg-primary/20 text-primary' : ''}><AlignCenter size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Alinear a la derecha" onClick={() => editor.chain().focus().setTextAlign('right').run()} className={editor.isActive({ textAlign: 'right' }) ? 'bg-primary/20 text-primary' : ''}><AlignRight size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Justificar" onClick={() => editor.chain().focus().setTextAlign('justify').run()} className={editor.isActive({ textAlign: 'justify' }) ? 'bg-primary/20 text-primary' : ''}><AlignJustify size={16}/></Button>
          <div className="w-px h-6 bg-border mx-1 my-auto"></div>
-         <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleBulletList().run()} className={editor.isActive('bulletList') ? 'bg-primary/20 text-primary' : ''}><List size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={editor.isActive('orderedList') ? 'bg-primary/20 text-primary' : ''}><ListOrdered size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={editor.isActive('blockquote') ? 'bg-primary/20 text-primary' : ''}><Quote size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Lista" onClick={() => editor.chain().focus().toggleBulletList().run()} className={editor.isActive('bulletList') ? 'bg-primary/20 text-primary' : ''}><List size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Lista numerada" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={editor.isActive('orderedList') ? 'bg-primary/20 text-primary' : ''}><ListOrdered size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Cita" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={editor.isActive('blockquote') ? 'bg-primary/20 text-primary' : ''}><Quote size={16}/></Button>
          <div className="w-px h-6 bg-border mx-1 my-auto"></div>
-         <Button type="button" variant="ghost" size="sm" onClick={toggleLink} className={editor.isActive('link') ? 'bg-primary/20 text-primary' : ''}><LinkIcon size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" onClick={addImage}><ImageIcon size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Enlace" onClick={toggleLink} className={editor.isActive('link') ? 'bg-primary/20 text-primary' : ''}><LinkIcon size={16}/></Button>
+         <Button type="button" variant="ghost" size="sm" title="Imagen" onClick={addImage}><ImageIcon size={16}/></Button>
       </div>
 
       <div className="flex-1 overflow-y-auto max-h-[500px]">

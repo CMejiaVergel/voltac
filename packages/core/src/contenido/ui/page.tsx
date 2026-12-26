@@ -190,13 +190,13 @@ export default function CalendarioContenidoPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="pnl-cartel flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1
-            className="text-3xl font-bold text-primary"
+            className="text-3xl font-bold text-primary uppercase"
             style={{ fontFamily: "Akira Expanded, sans-serif" }}
           >
-            CALENDARIO DE CONTENIDO
+            Calendario de contenido
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
             Grabaciones, publicaciones, reuniones y campañas de las dos marcas.
@@ -249,10 +249,11 @@ export default function CalendarioContenidoPage() {
           </button>
         </div>
 
-        <div className="flex items-center gap-1 bg-muted rounded-xl p-1">
+        <div className="pnl-segmentos flex items-center gap-1 bg-muted rounded-xl p-1">
           {(["todas", ...MARCAS] as const).map((m) => (
             <button
               key={m}
+              aria-pressed={filtroMarca === m}
               onClick={() => setFiltroMarca(m)}
               className={cn(
                 "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors",
@@ -267,7 +268,7 @@ export default function CalendarioContenidoPage() {
 
       <div className="grid lg:grid-cols-[1fr_22rem] gap-6 items-start">
         {/* Rejilla del mes */}
-        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+        <div className="pnl-mes bg-card border border-border rounded-xl overflow-hidden shadow-sm">
           <div className="grid grid-cols-7 bg-muted/50 border-b border-border">
             {DIAS.map((d) => (
               <div
@@ -289,6 +290,8 @@ export default function CalendarioContenidoPage() {
               return (
                 <button
                   key={texto}
+                  aria-pressed={diaSeleccionado === texto}
+                  data-hoy={esHoy || undefined}
                   onClick={() => setDiaSeleccionado(texto)}
                   className={cn(
                     "min-h-[5.5rem] border-b border-r border-border p-1.5 text-left align-top transition-colors",
@@ -435,16 +438,16 @@ function ModalActividad({
   const campo = "w-full border border-border rounded-xl px-4 py-2.5 bg-background text-sm";
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-secondary/70 backdrop-blur-sm">
-      <div className="bg-card rounded-2xl w-full max-w-lg shadow-2xl border border-border max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-5 border-b border-border sticky top-0 bg-card">
+    <div className="pnl-fondo fixed inset-0 z-[200] flex items-center justify-center p-4 bg-secondary/70 backdrop-blur-sm">
+      <div className="pnl-hoja bg-card rounded-2xl w-full max-w-lg shadow-2xl border border-border max-h-[90vh] overflow-y-auto">
+        <div className="pnl-hoja-cab flex items-center justify-between p-5 border-b border-border sticky top-0 bg-card">
           <h3 className="font-bold">{esNueva ? "Nueva actividad" : "Editar actividad"}</h3>
-          <button onClick={onCerrar} className="p-1 rounded-lg hover:bg-muted transition-colors">
+          <button data-cerrar aria-label="Cerrar" onClick={onCerrar} className="p-1 rounded-lg hover:bg-muted transition-colors">
             <X size={18} />
           </button>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="pnl-hoja-cuerpo p-5 space-y-4">
           <label className="block space-y-1">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Título</span>
             <input
@@ -556,7 +559,7 @@ function ModalActividad({
           </label>
         </div>
 
-        <div className="flex items-center gap-2 p-5 border-t border-border sticky bottom-0 bg-card">
+        <div className="pnl-hoja-pie flex items-center gap-2 p-5 border-t border-border sticky bottom-0 bg-card">
           {onBorrar && (
             <button
               onClick={onBorrar}

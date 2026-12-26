@@ -1,13 +1,13 @@
 export default function PreviewPage() {
   return (
-    <div className="space-y-6 h-[calc(100vh-6rem)] flex flex-col">
-      <div className="flex items-center justify-between shrink-0">
+    <div className="pnl-previa space-y-6 h-[calc(100vh-6rem)] flex flex-col">
+      <div className="pnl-cartel flex items-center justify-between gap-4 shrink-0">
         <div>
-          <h1 className="text-3xl font-black text-secondary tracking-tight">Preview en Vivo</h1>
-          <p className="text-secondary/60">Visualización de la página de Proyectos para corroborar modificaciones sin salir del panel.</p>
+          <h1 className="text-3xl font-black text-secondary tracking-tight">Vista previa</h1>
+          <p className="text-secondary/60">La página de Proyectos, para revisar los cambios sin salir del panel.</p>
         </div>
-        <a href="/proyectos" target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-secondary text-white rounded-lg text-sm font-semibold hover:bg-secondary/90 transition-colors">
-          Tab Nueva
+        <a href="/proyectos" target="_blank" rel="noopener noreferrer" className="px-4 py-2 bg-primary text-white rounded-lg shrink-0 text-sm font-semibold hover:bg-secondary/90 transition-colors">
+          Abrir aparte
         </a>
       </div>
       

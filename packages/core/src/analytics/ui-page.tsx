@@ -7,7 +7,7 @@ export default async function AnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="pnl-cartel flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black text-secondary tracking-tight">Analytics</h1>
           <p className="text-secondary/60 mt-1">Monitoreo de comportamiento, tráfico web y métricas de Google Analytics.</p>
@@ -26,7 +26,7 @@ export default async function AnalyticsPage() {
       {/* Internal Stats */}
       <div>
         <h2 className="text-sm font-semibold uppercase tracking-wider text-secondary/40 mb-3">Datos Internos del Sitio</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="pnl-cifras grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
             { label: "Visitantes Únicos", value: stats?.uniqueVisitors || 0, icon: <Users size={24} className="text-primary" /> },
             { label: "T. Promedio", value: (stats?.avgTimeSeconds || 0) + 's', icon: <Clock size={24} className="text-primary" /> },
@@ -49,7 +49,7 @@ export default async function AnalyticsPage() {
       {/* Google Analytics Section */}
       <div>
         <h2 className="text-sm font-semibold uppercase tracking-wider text-secondary/40 mb-3">Google Analytics (GTM-N9XQCHD4)</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="pnl-fichas grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {[
             {
               label: "Usuarios Activos",
@@ -104,7 +104,7 @@ export default async function AnalyticsPage() {
         </div>
 
         {/* GTM Status Banner */}
-        <div className="bg-gradient-to-r from-[#F9820B]/10 to-[#F9820B]/5 border border-[#F9820B]/20 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+        <div className="pnl-plano bg-gradient-to-r from-[#F9820B]/10 to-[#F9820B]/5 border border-[#F9820B]/20 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex items-center gap-3 flex-1">
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse flex-shrink-0" />
             <div>

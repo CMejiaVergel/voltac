@@ -724,7 +724,7 @@ export default function Configuracion({ disponible }: { disponible: boolean }) {
       </section>
 
       {/* Barra de guardado */}
-      <div className="fixed bottom-0 left-0 right-0 md:left-64 bg-card border-t border-border p-4 flex items-center justify-between gap-3 z-40">
+      <div className="pnl-guardar fixed bottom-0 left-0 right-0 md:left-64 bg-card border-t border-border p-4 flex items-center justify-between gap-3 z-40">
         <button
           onClick={() => void restaurar()}
           className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-destructive transition-colors"

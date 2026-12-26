@@ -130,23 +130,23 @@ export default function LeadsClient({
 
   return (
     <div className="space-y-8 pb-12">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="pnl-cartel flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black text-secondary tracking-tight">Leads & CRM</h1>
           <p className="text-secondary/60">Gestiona prospectos tecnológicos, agentes IA y aplicaciones B2B.</p>
         </div>
-        <div className="flex gap-2 shrink-0 overflow-x-auto pb-2 md:pb-0">
+        <div className="flex gap-2 shrink-0">
           <Button variant="outline" onClick={handleExportCSV} className="gap-2">
              <Download size={18}/> Exportar CSV
           </Button>
           <Button onClick={() => setIsCreateOpen(true)} className="gap-2">
-            <Plus size={18}/> Agregar Lead Manual
+            <Plus size={18}/> Agregar lead
           </Button>
         </div>
       </div>
 
       {/* Analytics Dashboard */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+      <div className="pnl-cifras grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-border shadow-sm flex flex-col justify-between">
            <div className="flex items-center gap-2 text-secondary/50 mb-4"><Activity size={18}/><span className="text-xs font-bold uppercase tracking-wider">Activos</span></div>
            <div className="text-3xl font-black text-secondary">{activeLeads.length}</div>
@@ -160,7 +160,6 @@ export default function LeadsClient({
            <div className="text-3xl font-black text-secondary">{proposalLeads.length}</div>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-red-500/20 shadow-sm flex flex-col justify-between relative overflow-hidden">
-           <div className="absolute top-0 right-0 w-16 h-16 bg-red-500/5 rounded-bl-full" />
            <div className="flex items-center gap-2 text-red-500 mb-4"><AlertTriangle size={18}/><span className="text-xs font-bold uppercase tracking-wider">Vencidos</span></div>
            <div className="text-3xl font-black text-red-600">{overdueFollowUps.length}</div>
          </div>
@@ -170,9 +169,9 @@ export default function LeadsClient({
          </div>
       </div>
 
-      <div className="bg-white border border-border rounded-3xl shadow-sm overflow-hidden flex flex-col">
+      <div className="pnl-marco bg-white border border-border rounded-3xl shadow-sm overflow-hidden flex flex-col">
         {/* Filters */}
-        <div className="p-4 border-b border-border flex flex-col lg:flex-row gap-4 items-center justify-between bg-muted/30">
+        <div className="pnl-filtrar p-4 border-b border-border flex flex-col lg:flex-row gap-4 items-center justify-between bg-muted/30">
           <div className="flex flex-wrap items-center gap-3 w-full">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary/40 w-5 h-5" />
@@ -186,7 +185,7 @@ export default function LeadsClient({
             </div>
             
             <select className="px-3 py-2 border border-border rounded-xl text-sm bg-white outline-none cursor-pointer text-secondary/70 shrink-0"
-              value={filterStage} onChange={e => setFilterStage(e.target.value)}>
+              aria-label="Filtrar por etapa" value={filterStage} onChange={e => setFilterStage(e.target.value)}>
               <option value="Todas">Etapas</option>
               <option value="Nuevo Prospecto">Nuevo Prospecto</option>
               <option value="Reunión Agendada">Reunión Agendada</option>
@@ -196,7 +195,7 @@ export default function LeadsClient({
             </select>
             
             <select className="px-3 py-2 border border-border rounded-xl text-sm bg-white outline-none cursor-pointer text-secondary/70 shrink-0"
-              value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+              aria-label="Filtrar por estado" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
               <option value="Todos">Estados</option>
               <option value="Pendiente de contacto">Pdte. contacto</option>
               <option value="Esperando respuesta">En espera</option>
@@ -205,13 +204,13 @@ export default function LeadsClient({
             </select>
             
             <select className="px-3 py-2 border border-border rounded-xl text-sm bg-white outline-none cursor-pointer text-secondary/70 shrink-0"
-              value={filterPriority} onChange={e => setFilterPriority(e.target.value)}>
+              aria-label="Filtrar por prioridad" value={filterPriority} onChange={e => setFilterPriority(e.target.value)}>
               <option value="Todas">Prioridad</option>
               <option value="Alta">Alta</option><option value="Media">Media</option><option value="Baja">Baja</option>
             </select>
             
             <select className="px-3 py-2 border border-border rounded-xl text-sm bg-white outline-none cursor-pointer text-secondary/70 shrink-0"
-              value={filterProject} onChange={e => setFilterProject(e.target.value)}>
+              aria-label="Filtrar por tipo de lead" value={filterProject} onChange={e => setFilterProject(e.target.value)}>
               <option value="Todos">Tipo de Lead</option>
               <option value="Desarrollo Web">Desarrollo Web</option>
               <option value="IA / Agentes">IA / Agentes</option>
@@ -222,11 +221,11 @@ export default function LeadsClient({
             <div className="flex items-center gap-4 border border-border px-4 py-2 rounded-xl bg-white shrink-0 ml-auto">
               <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer text-secondary/70 hover:text-secondary">
                 <input type="checkbox" checked={onlyOverdue} onChange={e=>setOnlyOverdue(e.target.checked)} className="accent-red-500 w-4 h-4 rounded text-red-500"/>
-                Vencidos🚨
+                Vencidos
               </label>
               <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer text-secondary/70 hover:text-secondary">
                 <input type="checkbox" checked={onlyUncontacted} onChange={e=>setOnlyUncontacted(e.target.checked)} className="accent-primary w-4 h-4 rounded text-primary"/>
-                Incontactados
+                Sin contactar
               </label>
             </div>
           </div>
@@ -234,7 +233,7 @@ export default function LeadsClient({
         
         {/* Selection Execution Bar */}
         {selectedIds.length > 0 && (
-          <div className="bg-primary/10 border-b border-primary/20 px-6 py-3 flex items-center justify-between animate-in fade-in slide-in-from-top-2">
+          <div className="pnl-seleccion bg-primary/10 border-b border-primary/20 px-6 py-3 flex items-center justify-between animate-in fade-in slide-in-from-top-2">
              <span className="text-sm font-bold text-primary">{selectedIds.length} lead(s) seleccionado(s)</span>
              <Button variant="default" size="sm" onClick={() => setIsDeleting(true)} className="gap-2 h-8 bg-red-500 hover:bg-red-600 border-none text-white shadow-md">
                <Trash2 size={14}/> Eliminar Selección
@@ -244,11 +243,11 @@ export default function LeadsClient({
 
         {/* Table */}
         <div className="overflow-x-auto min-h-[400px]">
-          <table className="w-full text-left text-sm whitespace-nowrap">
+          <table className="pnl-tabla w-full text-left text-sm whitespace-nowrap">
             <thead className="bg-secondary/5 text-secondary/60 uppercase tracking-widest text-[#10px] sm:text-xs font-bold border-b border-border">
               <tr>
                 <th className="px-6 py-4 w-10 text-center">
-                  <input type="checkbox" className="accent-primary w-4 h-4 rounded cursor-pointer" 
+                  <input type="checkbox" aria-label="Seleccionar todos" className="accent-primary w-4 h-4 rounded cursor-pointer" 
                     checked={filteredLeads.length > 0 && selectedIds.length === filteredLeads.length}
                     onChange={handleSelectAll} 
                   />
@@ -268,20 +267,20 @@ export default function LeadsClient({
                 
                 return (
                   <tr key={lead.id} className={`hover:bg-muted/30 transition-colors group cursor-pointer ${selectedIds.includes(lead.id) ? 'bg-primary/5' : ''}`} onClick={() => setActiveLead(lead)}>
-                    <td className="px-6 py-4 text-center" onClick={e => e.stopPropagation()}>
-                       <input type="checkbox" className="accent-primary w-4 h-4 rounded cursor-pointer"
+                    <td data-rol="marcar" className="px-6 py-4 text-center" onClick={e => e.stopPropagation()}>
+                       <input type="checkbox" aria-label={`Seleccionar a ${lead.fullName}`} className="accent-primary w-4 h-4 rounded cursor-pointer"
                          checked={selectedIds.includes(lead.id)}
                          onChange={() => {}} 
                          onClick={(e) => handleSelectOne(e, lead.id)}
                        />
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-rol="clave" className="px-6 py-4">
                       <div className="font-bold text-secondary">{new Date(lead.createdAt).toLocaleDateString('es-CO')}</div>
                       <div className="text-xs text-secondary/50 font-medium">#{lead.id} · {lead.source}</div>
-                      {isUrgentNew && <div className="text-[10px] font-bold text-red-500 uppercase mt-1">Stale Lead</div>}
+                      {isUrgentNew && <div className="text-[10px] font-bold text-red-500 uppercase mt-1">Más de 7 días sin mover</div>}
                     </td>
                     
-                    <td className="px-6 py-4">
+                    <td data-rol="titulo" className="px-6 py-4">
                       <div className="font-black text-secondary flex items-center gap-2">
                         {lead.fullName} 
                         {lead.priority === 'Alta' && <span className="w-2 h-2 rounded-full bg-red-500 shadow" title="Prioridad Alta"/>}
@@ -289,8 +288,9 @@ export default function LeadsClient({
                       <div className="text-xs text-secondary/70">{lead.phone}</div>
                     </td>
                     
-                    <td className="px-6 py-4" onClick={e => e.stopPropagation()}>
+                    <td data-rol="ancho" className="px-6 py-4" onClick={e => e.stopPropagation()}>
                        <select 
+                         aria-label="Etapa"
                          className="bg-primary/5 border border-primary/20 text-primary font-bold text-xs rounded-lg px-2 py-1 outline-none cursor-pointer"
                          value={lead.stage}
                          onChange={(e) => updateLeadStage(lead.id, e.target.value, lead.status)}
@@ -305,14 +305,14 @@ export default function LeadsClient({
                        <div className="text-[10px] text-secondary/50 mt-1 uppercase tracking-wider">{lead.status}</div>
                     </td>
                     
-                    <td className="px-6 py-4">
+                    <td data-t="Empresa" className="px-6 py-4">
                        <div className="flex flex-col items-start gap-1">
                           <span className="text-xs font-bold text-secondary truncate max-w-[150px]">{lead.company || "Independiente"}</span>
                           <span className="text-[10px] uppercase font-semibold text-secondary/60 bg-muted px-2 py-0.5 rounded">{budgetLabel(lead.budget) || "Sin estimar"}</span>
                        </div>
                     </td>
 
-                    <td className="px-6 py-4">
+                    <td data-t="Seguimiento" className="px-6 py-4">
                        {lead.followUpDate ? (
                          <div className={`flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-md border ${isOverdue ? 'bg-red-50 border-red-200 text-red-600' : 'bg-secondary/5 border-border text-secondary/70'}`}>
                            <Calendar size={14}/> {new Date(lead.followUpDate).toLocaleDateString('es-CO')}
@@ -320,9 +320,9 @@ export default function LeadsClient({
                        ) : <span className="text-secondary/30 text-xs">—</span>}
                     </td>
 
-                    <td className="px-6 py-4 text-center">
+                    <td data-rol="acciones" className="px-6 py-4 text-center">
                       <Button variant="ghost" size="sm" className="font-semibold text-primary group-hover:bg-primary group-hover:text-white transition-colors" onClick={(e) => { e.stopPropagation(); setActiveLead(lead); }}>
-                        Ver Tablero
+                        Abrir
                       </Button>
                     </td>
                   </tr>
@@ -344,8 +344,8 @@ export default function LeadsClient({
       
       {/* Delete Modal */}
       {isDeleting && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-secondary/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl relative border border-border text-center">
+        <div className="pnl-fondo fixed inset-0 z-[150] flex items-center justify-center p-4 bg-secondary/80 backdrop-blur-sm">
+          <div className="pnl-hoja pnl-hoja--aviso bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl relative border border-border text-center">
             <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4"><Trash2 size={32}/></div>
             <h3 className="text-xl font-black text-secondary tracking-tight mb-2">Confirmar Eliminación</h3>
             <p className="text-sm text-secondary/60 mb-6">Vas a eliminar permanentemente <b>{selectedIds.length} lead(s)</b> de la base de datos local junto con sus notas. Esta acción es irreversible.</p>

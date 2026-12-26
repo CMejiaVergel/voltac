@@ -75,21 +75,21 @@ export function ThirdPartyModal({ isOpen, onClose, onSuccess, type, initialData 
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-      <div className="bg-card w-full max-w-2xl rounded-2xl border border-border shadow-2xl flex flex-col max-h-[90vh]">
+    <div className="pnl-fondo fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+      <div className="pnl-hoja bg-card w-full max-w-2xl rounded-2xl border border-border shadow-2xl flex flex-col max-h-[90vh]">
         
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border shrink-0">
+        <div className="pnl-hoja-cab flex items-center justify-between p-6 border-b border-border shrink-0">
           <h3 className="text-xl font-bold text-foreground">
             {isEditing ? "Editar" : "Nuevo"} {isSupplier ? "Proveedor" : "Cliente"}
           </h3>
-          <button onClick={onClose} className="p-2 hover:bg-secondary/10 rounded-full transition-colors">
+          <button data-cerrar aria-label="Cerrar" onClick={onClose} className="p-2 hover:bg-secondary/10 rounded-full transition-colors">
             <X size={20} className="text-muted-foreground" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 overflow-y-auto">
+        <div className="pnl-hoja-cuerpo p-6 overflow-y-auto">
           <form id="third-party-form" onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               
@@ -169,7 +169,7 @@ export function ThirdPartyModal({ isOpen, onClose, onSuccess, type, initialData 
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-border shrink-0 flex justify-end gap-3 bg-secondary/5 rounded-b-2xl">
+        <div className="pnl-hoja-pie p-6 border-t border-border shrink-0 flex justify-end gap-3 bg-secondary/5 rounded-b-2xl">
           <button onClick={onClose} type="button" className="px-4 py-2 text-sm font-medium border border-border rounded-lg hover:bg-background transition-colors text-foreground">
             Cancelar
           </button>

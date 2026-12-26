@@ -96,14 +96,14 @@ export default function CalendarioPage() {
   return (
     <div className="space-y-0">
       {/* ─── Top bar ─── */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="pnl-encabezado flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <button onClick={()=>{ setWeekStart(getMondayOf(today)); setSelectedDay(toDateStr(today)); }}
             className="px-3 py-1.5 text-xs font-semibold border border-border rounded-lg hover:bg-secondary/5 text-foreground transition-colors">
             Hoy
           </button>
-          <button onClick={()=>setWeekStart(d=>addDays(d,-7))} className="p-1.5 hover:bg-secondary/10 rounded-lg text-muted-foreground"><ChevronLeft size={16}/></button>
-          <button onClick={()=>setWeekStart(d=>addDays(d,7))}  className="p-1.5 hover:bg-secondary/10 rounded-lg text-muted-foreground"><ChevronRight size={16}/></button>
+          <button aria-label="Semana anterior" onClick={()=>setWeekStart(d=>addDays(d,-7))} className="p-1.5 hover:bg-secondary/10 rounded-lg text-muted-foreground"><ChevronLeft size={16}/></button>
+          <button aria-label="Semana siguiente" onClick={()=>setWeekStart(d=>addDays(d,7))}  className="p-1.5 hover:bg-secondary/10 rounded-lg text-muted-foreground"><ChevronRight size={16}/></button>
           <span className="text-sm font-semibold text-foreground">
             {DAYS_ES[weekStart.getDay()]} {weekStart.getDate()} — {DAYS_ES[addDays(weekStart,6).getDay()]} {addDays(weekStart,6).getDate()} {MONTHS_ES[weekStart.getMonth()]} {weekStart.getFullYear()}
           </span>
@@ -116,14 +116,14 @@ export default function CalendarioPage() {
 
       {/* ─── Week grid header ─── */}
       <div className="bg-background border border-border rounded-xl overflow-hidden mb-3">
-        <div className="grid grid-cols-7 border-b border-border">
+        <div className="pnl-semana grid grid-cols-7 border-b border-border">
           {weekDays.map(d=>{
             const ds = toDateStr(d);
             const isToday = ds===toDateStr(today);
             const isSel = ds===selectedDay;
             const total = countsByDay(ds,"all");
             return (
-              <button key={ds} onClick={()=>setSelectedDay(isSel?null:ds)}
+              <button key={ds} aria-pressed={isSel} data-hoy={isToday||undefined} onClick={()=>setSelectedDay(isSel?null:ds)}
                 className={cn("p-3 text-left border-r border-border last:border-0 transition-colors hover:bg-secondary/5",
                   isSel?"bg-primary/5 border-b-2 border-b-primary":"")}>
                 <div className="flex items-center gap-1.5 mb-2">
@@ -149,9 +149,9 @@ export default function CalendarioPage() {
         </div>
 
         {/* ─── Filter tabs ─── */}
-        <div className="flex gap-0 border-b border-border overflow-x-auto">
+        <div className="pnl-filtros flex gap-0 border-b border-border overflow-x-auto">
           {typeFilters.map(t=>(
-            <button key={t} onClick={()=>setFilter(t)}
+            <button key={t} aria-pressed={filter===t} onClick={()=>setFilter(t)}
               className={cn("px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors border-b-2",
                 filter===t
                   ? t==="Tributario" ? "border-red-500 text-red-700 bg-red-50/50" : "border-primary text-primary"
@@ -162,7 +162,7 @@ export default function CalendarioPage() {
         </div>
 
         {/* ─── Event list ─── */}
-        <div className="max-h-[520px] overflow-y-auto">
+        <div className="pnl-corrido max-h-[520px] overflow-y-auto">
           {Object.keys(grouped).length===0 ? (
             <div className="py-12 text-center text-muted-foreground text-sm">
               {selectedDay ? "Sin eventos este día." : "Sin eventos esta semana."}
@@ -265,13 +265,13 @@ export default function CalendarioPage() {
 
       {/* ─── New Event Modal ─── */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-card w-full max-w-md rounded-2xl border border-border shadow-2xl">
-            <div className="flex items-center justify-between p-5 border-b border-border">
+        <div className="pnl-fondo fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="pnl-hoja bg-card w-full max-w-md rounded-2xl border border-border shadow-2xl">
+            <div className="pnl-hoja-cab flex items-center justify-between p-5 border-b border-border">
               <h3 className="font-bold text-foreground">Nuevo Evento</h3>
-              <button onClick={()=>setShowModal(false)} className="p-1.5 hover:bg-secondary/10 rounded-full"><X size={18}/></button>
+              <button data-cerrar aria-label="Cerrar" onClick={()=>setShowModal(false)} className="p-1.5 hover:bg-secondary/10 rounded-full"><X size={18}/></button>
             </div>
-            <div className="p-5 space-y-4">
+            <div className="pnl-hoja-cuerpo p-5 space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-1">Título *</label>
                 <input value={form.title} onChange={e=>setForm(f=>({...f,title:e.target.value}))}
@@ -317,7 +317,7 @@ export default function CalendarioPage() {
                   rows={2} className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm focus:outline-none resize-none"/>
               </div>
             </div>
-            <div className="p-5 border-t border-border flex justify-end gap-3 bg-secondary/5 rounded-b-2xl">
+            <div className="pnl-hoja-pie p-5 border-t border-border flex justify-end gap-3 bg-secondary/5 rounded-b-2xl">
               <button onClick={()=>setShowModal(false)} className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-background transition-colors text-foreground">Cancelar</button>
               <button onClick={handleSave} disabled={isSaving||!form.title||!form.date}
                 className="px-5 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-60">

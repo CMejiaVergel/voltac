@@ -40,13 +40,13 @@ export default function AccountingDashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="pnl-encabezado">
         <h2 className="text-2xl font-bold text-secondary">Dashboard Financiero</h2>
         <p className="text-muted-foreground text-sm mt-1">Resumen ejecutivo del estado financiero de Voltac Systems.</p>
       </div>
 
       {/* KPIs Row 1 */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="pnl-cifras grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-background border border-border rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2"><TrendingUp size={13} className="text-green-500" />Ingresos Totales</div>
           <p className="text-2xl font-bold text-green-600">{fmt(cashflow?.income)}</p>
@@ -66,7 +66,7 @@ export default function AccountingDashboard() {
       </div>
 
       {/* KPIs Row 2 */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="pnl-cifras grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
           { label: "Facturas Cobradas", val: fmt(invoices?.paid), sub: "", color: "text-blue-600", bg: "bg-blue-100", Icon: FileText, border: "border-border" },
           { label: "Cuentas por Cobrar", val: fmt(invoices?.pending), sub: `${pending_invoices||0} pendiente(s)`, color: "text-amber-600", bg: "bg-amber-100", Icon: FileText, border: "border-amber-200" },

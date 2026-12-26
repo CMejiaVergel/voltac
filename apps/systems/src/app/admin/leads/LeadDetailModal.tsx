@@ -36,24 +36,24 @@ export default function LeadDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-background rounded-[2rem] max-w-6xl w-full h-[90vh] flex flex-col overflow-hidden shadow-2xl relative border border-border">
+    <div className="pnl-fondo fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/80 backdrop-blur-sm">
+      <div className="pnl-hoja pnl-hoja--alta bg-background rounded-[2rem] max-w-6xl w-full h-[90vh] flex flex-col overflow-hidden shadow-2xl relative border border-border">
         
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border bg-white shrink-0">
+        <div className="pnl-hoja-cab flex items-center justify-between p-6 border-b border-border bg-white shrink-0">
           <div>
-            <h2 className="text-2xl font-black text-secondary tracking-tight">Lead #{lead.id} — {lead.fullName}</h2>
-            <div className="flex gap-3 text-xs font-semibold text-secondary/50 mt-1 uppercase tracking-wider">
-              <span>{lead.source}</span> • <span>{new Date(lead.createdAt).toLocaleString('es-CO')}</span> • <span>{lead.modality}</span>
+            <h2 className="text-2xl font-black text-secondary tracking-tight">{lead.fullName}</h2>
+            <div className="flex flex-wrap gap-x-3 text-xs font-semibold text-secondary/50 mt-1 uppercase tracking-wider">
+              <span>Lead #{lead.id}</span> • <span>{lead.source}</span> • <span>{new Date(lead.createdAt).toLocaleString('es-CO')}</span>{lead.modality && <> • <span>{lead.modality}</span></>}
             </div>
           </div>
-          <button onClick={onClose} className="p-2 bg-muted rounded-full hover:bg-border text-secondary/60 transition-colors">
+          <button data-cerrar aria-label="Cerrar" onClick={onClose} className="p-2 bg-muted rounded-full hover:bg-border text-secondary/60 transition-colors">
             <X size={20}/>
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto md:overflow-hidden flex flex-col md:flex-row bg-muted/20">
+        <div className="pnl-ficha-lead flex-1 overflow-y-auto md:overflow-hidden flex flex-col md:flex-row bg-muted/20">
           
           {/* Left Column: Info & Edit */}
           <div className="w-full md:w-3/5 p-6 space-y-8 bg-white md:overflow-y-auto border-r border-border">
@@ -104,7 +104,7 @@ export default function LeadDetailModal({
                  </div>
 
                  <div className="space-y-2">
-                   <label className="text-xs font-bold text-secondary/60 uppercase">Próximo Segumiento</label>
+                   <label className="text-xs font-bold text-secondary/60 uppercase">Próximo seguimiento</label>
                    {isEditing ? (
                      <input type="date" className="w-full form-input p-2 rounded-lg border bg-muted/50 outline-none text-sm" value={formData.followUpDate ? formData.followUpDate.split('T')[0] : ''} onChange={e => setFormData({...formData, followUpDate: e.target.value})} />
                    ) : <div className="text-sm font-semibold flex gap-2 items-center"><Calendar size={14}/> {lead.followUpDate ? new Date(lead.followUpDate).toLocaleDateString() : 'No asignado'}</div>}
@@ -184,7 +184,7 @@ export default function LeadDetailModal({
                    className="w-full resize-none rounded-xl border border-border p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                  />
                </div>
-               <Button onClick={submitNote} disabled={savingNote || !newNote.trim()} className="shrink-0 h-[68px] w-[68px] rounded-xl">
+               <Button aria-label="Guardar nota" onClick={submitNote} disabled={savingNote || !newNote.trim()} className="shrink-0 h-[68px] w-[68px] rounded-xl">
                  <Send size={20} className={savingNote ? 'animate-pulse' : ''}/>
                </Button>
             </div>

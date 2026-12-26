@@ -1,23 +1,14 @@
 import type { ReactNode } from "react";
-import { Archivo } from "next/font/google";
 import { Cabecera } from "@/components/sitio/marco/Cabecera";
 import { Pie } from "@/components/sitio/marco/Pie";
+import { letra } from "@/components/letra";
 import { GUIADA, LETRA_MAXIMA } from "@/components/sitio/motor/modo";
 import "./sitio.css";
 
 /**
- * Marco del sitio público. El panel no pasa por aquí: ni la letra, ni los
- * estilos, ni la cabecera de este archivo llegan a `/admin`.
- *
- * Archivo es una letra variable con eje de ancho: la misma familia va de muy
- * angosta a muy ancha, como el logotipo.
+ * Marco del sitio público. El panel no pasa por aquí: ni los estilos ni la cabecera de
+ * este archivo llegan a `/admin`. Lo único que comparten es la letra.
  */
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--letra",
-  display: "swap",
-});
 
 /* Corre antes de pintar, para que nada salte después.
    En el inicio, si la pantalla da, las escenas quedan por paradas desde el primer
@@ -30,7 +21,7 @@ const ANTES = `try{const s=document.currentScript.parentElement.dataset;s.primer
 
 export default function SitioLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={`sitio ${archivo.variable}`} suppressHydrationWarning>
+    <div className={`sitio ${letra.variable}`} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: ANTES }} />
       <a href="#contenido" className="salto">
         Saltar al contenido

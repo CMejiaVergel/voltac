@@ -20,7 +20,8 @@
  * siempre salen de la red. Si no hay red, se dice.
  */
 
-const VERSION = "v1";
+/* Subir este número cuando cambie un archivo que conserva su nombre, como los iconos. */
+const VERSION = "v2";
 const CACHE = `voltac-panel-${VERSION}`;
 
 /* Lo minimo para que la pantalla sin conexion se pinte sin pedir nada. */
@@ -46,15 +47,20 @@ const OFFLINE = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sin conexión</title>
 <style>
- body{margin:0;height:100dvh;display:grid;place-items:center;padding:2rem;
-      font-family:system-ui,sans-serif;background:#0a0f1e;color:#fff;text-align:center}
- h1{font-size:1.25rem;margin:0 0 .5rem}
- p{margin:0;color:#ffffff99;font-size:.9rem;line-height:1.5;max-width:22rem}
+ body{margin:0;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;
+      padding:calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 32px);
+      font-family:system-ui,sans-serif;background:#12132b;color:#fff}
+ img{width:64px;height:64px;margin:0 0 auto -11px}
+ h1{font-size:2.5rem;line-height:1;letter-spacing:-.03em;margin:0 0 .75rem;color:#ffcf0d}
+ p{margin:0 0 1.75rem;font-size:1.0625rem;line-height:1.5;max-width:24rem}
+ button{align-self:start;min-height:50px;padding:0 24px;border:0;border-radius:5px;background:#ffcf0d;color:#12132b;font:600 1rem system-ui,sans-serif}
 </style></head>
-<body><div>
+<body>
+ <img src="/icons/icon-192.png" alt="">
  <h1>Sin conexión</h1>
- <p>El panel necesita internet para mostrar datos actualizados. En cuanto vuelva la señal, recarga.</p>
-</div></body></html>`;
+ <p>El panel necesita internet para mostrar datos actualizados. En cuanto vuelva la señal, vuelve a intentarlo.</p>
+ <button onclick="location.reload()">Volver a intentar</button>
+</body></html>`;
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;

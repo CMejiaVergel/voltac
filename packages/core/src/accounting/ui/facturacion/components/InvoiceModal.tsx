@@ -126,16 +126,16 @@ export function InvoiceModal({ isOpen, onClose, onSuccess, initialType = "emitte
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex items-start justify-center p-4 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-card w-full max-w-4xl rounded-2xl border border-border shadow-2xl my-4">
+    <div className="pnl-fondo fixed inset-0 bg-black/60 z-50 flex items-start justify-center p-4 backdrop-blur-sm overflow-y-auto">
+      <div className="pnl-hoja bg-card w-full max-w-4xl rounded-2xl border border-border shadow-2xl my-4">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border">
+        <div className="pnl-hoja-cab flex items-center justify-between p-6 border-b border-border">
           <h3 className="text-xl font-bold text-foreground">{isEditing?"Editar":"Nueva"} Factura {watchedType==="emitted"?"Emitida":"Recibida"}</h3>
-          <button onClick={onClose} className="p-2 hover:bg-secondary/10 rounded-full"><X size={20} className="text-muted-foreground"/></button>
+          <button data-cerrar aria-label="Cerrar" onClick={onClose} className="p-2 hover:bg-secondary/10 rounded-full"><X size={20} className="text-muted-foreground"/></button>
         </div>
 
         <form id="invoice-form" onSubmit={handleSubmit(onSubmit)}>
-          <div className="p-6 space-y-6">
+          <div className="pnl-hoja-cuerpo p-6 space-y-6">
             {/* Top row */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div>
@@ -232,7 +232,7 @@ export function InvoiceModal({ isOpen, onClose, onSuccess, initialType = "emitte
                 </button>
               </div>
               <div className="border border-border rounded-xl overflow-hidden">
-                <table className="w-full text-sm">
+                <table className="pnl-items w-full text-sm">
                   <thead className="bg-secondary/5 border-b border-border text-muted-foreground text-xs">
                     <tr>
                       <th className="px-3 py-2.5 text-left">Descripción</th>
@@ -253,17 +253,17 @@ export function InvoiceModal({ isOpen, onClose, onSuccess, initialType = "emitte
                       const lineTotal = qty * price * (1 - dto/100) * (1 + taxRate/100);
                       return (
                         <tr key={field.id} className="border-b border-border last:border-0">
-                          <td className="px-3 py-2"><input {...register(`items.${idx}.description`,{required:true})} placeholder="Ej. Desarrollo App" className="w-full bg-transparent focus:outline-none text-foreground"/></td>
-                          <td className="px-3 py-2"><input type="number" min="0.01" step="0.01" {...register(`items.${idx}.quantity`)} className="w-full bg-transparent focus:outline-none text-right text-foreground"/></td>
-                          <td className="px-3 py-2"><input type="number" min="0" step="100" {...register(`items.${idx}.unit_price`)} className="w-full bg-transparent focus:outline-none text-right text-foreground"/></td>
-                          <td className="px-3 py-2"><input type="number" min="0" max="100" {...register(`items.${idx}.discount_pct`)} className="w-full bg-transparent focus:outline-none text-right text-foreground"/></td>
-                          <td className="px-3 py-2">
+                          <td data-t="Descripción" className="px-3 py-2"><input {...register(`items.${idx}.description`,{required:true})} placeholder="Ej. Desarrollo App" className="w-full bg-transparent focus:outline-none text-foreground"/></td>
+                          <td data-t="Cant." className="px-3 py-2"><input type="number" min="0.01" step="0.01" {...register(`items.${idx}.quantity`)} className="w-full bg-transparent focus:outline-none text-right text-foreground"/></td>
+                          <td data-t="Precio unitario" className="px-3 py-2"><input type="number" min="0" step="100" {...register(`items.${idx}.unit_price`)} className="w-full bg-transparent focus:outline-none text-right text-foreground"/></td>
+                          <td data-t="Dto. %" className="px-3 py-2"><input type="number" min="0" max="100" {...register(`items.${idx}.discount_pct`)} className="w-full bg-transparent focus:outline-none text-right text-foreground"/></td>
+                          <td data-t="Impuesto" className="px-3 py-2">
                             <select {...register(`items.${idx}.tax_id`)} className="w-full bg-transparent focus:outline-none text-sm text-foreground">
                               {TAX_OPTIONS.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}
                             </select>
                           </td>
-                          <td className="px-3 py-2 text-right font-medium text-foreground">{fmt(lineTotal)}</td>
-                          <td className="px-3 py-2">{fields.length>1&&<button type="button" onClick={()=>remove(idx)} className="text-destructive hover:bg-destructive/10 p-1 rounded"><Trash2 size={14}/></button>}</td>
+                          <td data-t="Subtotal" className="px-3 py-2 text-right font-medium text-foreground">{fmt(lineTotal)}</td>
+                          <td data-rol="quitar" className="px-3 py-2">{fields.length>1&&<button type="button" aria-label="Quitar ítem" onClick={()=>remove(idx)} className="text-destructive hover:bg-destructive/10 p-1 rounded"><Trash2 size={14}/></button>}</td>
                         </tr>
                       );
                     })}
@@ -274,7 +274,7 @@ export function InvoiceModal({ isOpen, onClose, onSuccess, initialType = "emitte
 
             {/* Totals */}
             <div className="flex justify-end">
-              <div className="w-72 space-y-2">
+              <div className="pnl-total w-72 space-y-2">
                 <div className="flex justify-between text-sm text-muted-foreground"><span>Subtotal</span><span>{fmt(subtotal)}</span></div>
                 <div className="flex justify-between text-sm text-muted-foreground items-center">
                   <span>Descuento global (%)</span>
@@ -306,7 +306,7 @@ export function InvoiceModal({ isOpen, onClose, onSuccess, initialType = "emitte
           )}
 
           {/* Footer */}
-          <div className="p-6 border-t border-border flex justify-end gap-3 bg-secondary/5 rounded-b-2xl">
+          <div className="pnl-hoja-pie p-6 border-t border-border flex justify-end gap-3 bg-secondary/5 rounded-b-2xl">
             <button onClick={onClose} type="button" className="px-4 py-2 text-sm font-medium border border-border rounded-lg hover:bg-background transition-colors text-foreground">Cancelar</button>
             <button type="submit" disabled={isSubmitting||(submittedRef.current&&!saveError)}
               className="flex items-center gap-2 px-6 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-70">

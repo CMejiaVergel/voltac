@@ -1,0 +1,1991 @@
+/*
+ * 3 ── Las piezas que se repiten en todas las pantallas del panel.
+ *
+ * Cada una se reconoce por su clase `pnl-*`, que en Energy no significa nada. Este archivo va
+ * fuera de las capas de Tailwind a propósito: así manda sobre las utilidades que traen las
+ * pantallas compartidas sin tener que tocarlas.
+ */
+
+/* ── Para que todo se lea ───────────────────────────────────────────── */
+
+/* Los grises claros de siempre no alcanzaban a leerse sobre cal. */
+.pnl-raiz :is(p, span, div, h2, h3, td, th, tr, label, button):is(.text-secondary\/30, .text-secondary\/40, .text-secondary\/50, .text-secondary\/55, .text-secondary\/60, .text-secondary\/70, .text-muted-foreground\/60, .text-muted-foreground\/70) {
+  color: var(--gris);
+}
+
+/* Un dibujo no se aplasta cuando el texto de al lado es largo. */
+.pnl-raiz :is(button, a, p, span, h2, h3, label) > svg,
+.pnl-raiz div:is(.w-8, .w-9, .w-10, .w-11, .w-12, .w-14, .w-16):is(.h-8, .h-9, .h-10, .h-11, .h-12, .h-14, .h-16) {
+  flex-shrink: 0;
+}
+
+.pnl-raiz :is(button, a):is(.rounded-lg, .rounded-xl, .rounded-2xl) {
+  border-radius: 4px;
+}
+
+/* ── Cartel: el nombre de la sección sobre su color ─────────────────── */
+
+.pnl-cartel,
+.pnl-pestanas {
+  position: relative;
+  margin: 0 calc(var(--pad) * -1) 28px;
+  background: var(--sec);
+  color: var(--sec-tinta);
+}
+
+.pnl-cartel {
+  gap: 18px 32px;
+  padding: clamp(30px, 3.6vw, 50px) var(--pad) 28px;
+}
+
+.pnl-cartel:has(+ .pnl-pestanas) {
+  margin-bottom: 0;
+  padding-bottom: 22px;
+}
+
+.pnl-raiz .pnl-cartel h1 {
+  color: inherit;
+  font-family: inherit !important;
+  font-size: clamp(2.125rem, 4.3vw, 3.5rem);
+  font-weight: 650;
+  font-stretch: 112%;
+  letter-spacing: -0.024em;
+  line-height: 1;
+}
+
+.pnl-raiz .pnl-cartel :is(p, .text-muted-foreground, .text-secondary, .text-foreground) {
+  color: inherit;
+}
+
+.pnl-cartel h1 ~ p {
+  max-width: 78ch;
+  margin-top: 10px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.pnl-cartel h1 ~ div {
+  margin-top: 10px;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+/* Un problema se lee en rojo sobre blanco en cualquier color de sección. */
+.pnl-raiz .pnl-cartel p.text-destructive {
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--sale-plata);
+}
+
+.pnl-cartel span:is(.w-2, .w-1\.5).rounded-full {
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+}
+
+.pnl-cartel span:is(.bg-muted-foreground\/40, .bg-slate-400).rounded-full {
+  background: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* Sobre el cartel, la acción principal es el negativo del color de la sección. */
+.pnl-cartel :is(a, button):not(.pnl-atras) {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+  color: inherit;
+  font-size: 0.9688rem;
+  font-weight: 600;
+}
+
+.pnl-cartel a:not(.pnl-atras) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pnl-cartel :is(a, button):is(.bg-primary, .bg-secondary) {
+  background: var(--sec-tinta);
+  box-shadow: none;
+  color: var(--sec);
+}
+
+.pnl-cartel :is(a, button):disabled {
+  opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .pnl-cartel :is(a, button):not(.pnl-atras, :disabled):hover {
+    font-stretch: 107%;
+    background: var(--sec-tinta);
+    color: var(--sec);
+  }
+
+  .pnl-cartel :is(a, button):is(.bg-primary, .bg-secondary):hover {
+    opacity: 1;
+  }
+}
+
+.pnl-cartel--detalle {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .pnl-cartel--detalle > div {
+    flex-wrap: wrap;
+  }
+
+  .pnl-cartel--detalle > div > :has(h1) {
+    flex: 1 1 520px;
+  }
+}
+
+.pnl-raiz .pnl-cartel--detalle h1 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.06;
+}
+
+/* Dentro de una frase, un enlace es un enlace y no un botón. */
+.pnl-cartel--detalle span ~ a:not(.pnl-atras) {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pnl-cartel--detalle span.border {
+  background: #fff;
+}
+
+.pnl-raiz .pnl-atras {
+  gap: 6px;
+  height: 36px;
+  margin: 0 0 10px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.9688rem;
+  font-weight: 600;
+}
+
+.pnl-ficha {
+  flex: none;
+  align-self: flex-start;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: inherit;
+}
+
+.pnl-ficha :is(.text-secondary, .text-primary) {
+  color: inherit;
+  font-size: 0.9375rem;
+}
+
+/* ── Pestañas: como las de un archivador, la abierta es parte de la hoja ── */
+
+.pnl-pestanas {
+  padding: 0;
+  border: 0;
+}
+
+.pnl-pestanas nav {
+  display: flex;
+  gap: 2px;
+  padding: 0 34px 0 calc(var(--pad) - 14px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+}
+
+.pnl-pestanas nav > * {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  gap: 8px;
+  height: 46px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.9375rem;
+  font-weight: 540;
+}
+
+.pnl-pestanas nav > *::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 5px 5px 0 0;
+  background: var(--cal);
+  translate: 0 101%;
+  transition: translate 0.42s var(--sale);
+}
+
+.pnl-pestanas nav > * {
+  overflow: hidden;
+}
+
+.pnl-pestanas nav > [aria-current] {
+  color: var(--tinta);
+  font-weight: 640;
+}
+
+.pnl-pestanas nav > [aria-current]::before {
+  translate: 0 0;
+}
+
+.pnl-pestanas nav > a > span {
+  display: none;
+}
+
+@media (hover: hover) {
+  .pnl-pestanas a:not([aria-current]):hover {
+    font-stretch: 105%;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+}
+
+/* Con muchas pestañas, primero se van los dibujos: el nombre es lo que se busca. */
+@media (min-width: 768px) and (max-width: 1500px) {
+  .pnl-pestanas nav:has(> :nth-child(8)) > * {
+    padding: 0 11px;
+    font-size: 0.9063rem;
+    font-stretch: 96%;
+  }
+
+  .pnl-pestanas nav:has(> :nth-child(8)) svg {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .pnl-cartel :is(a, button),
+  .pnl-encabezado :is(a, button) {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .pnl-cifras:has(> :nth-child(5):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .pnl-tabla td:is([data-t="Emisión"], [data-t="Vencimiento"], [data-t="Fecha"], [data-t="Creada"]) {
+    white-space: nowrap;
+  }
+}
+
+/* En una tableta la tabla se desliza, pero lo que se puede hacer con cada fila sigue a la mano. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .pnl-cifras:has(> :nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pnl-tabla :is(th:last-child, td[data-rol="acciones"]) {
+    position: sticky;
+    z-index: 1;
+    right: 0;
+    background: #fff;
+    box-shadow: -14px 0 14px -12px rgb(18 19 43 / 0.2);
+  }
+
+  .pnl-tabla td[data-rol="titulo"]:has(> .w-12) {
+    min-width: 19rem;
+  }
+
+  .pnl-tabla :is(th, td) {
+    padding-inline: 12px;
+  }
+
+  .pnl-tabla td[data-rol="clave"] {
+    white-space: nowrap;
+  }
+
+  .pnl-tabla td[data-rol="estado"] span {
+    display: inline-block;
+    line-height: 1.25;
+    white-space: normal;
+  }
+}
+
+/* ── La hoja de trabajo ─────────────────────────────────────────────── */
+
+.pnl-lienzo {
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.pnl-encabezado {
+  gap: 14px 24px;
+}
+
+.pnl-raiz .pnl-encabezado h2 {
+  color: var(--tinta);
+  font-size: 1.75rem;
+  font-weight: 640;
+  line-height: 1.1;
+}
+
+.pnl-encabezado :is(a, button) {
+  min-height: 42px;
+}
+
+/* Planos blancos sobre cal: el contraste ya los separa, no necesitan borde. */
+.pnl-raiz :is(section, article, aside, form, div, details):is(.bg-card, .bg-background, .bg-white).border:is(.rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-\[2rem\]) {
+  border-color: transparent;
+}
+
+.pnl-raiz .border-dashed {
+  border-width: 2px;
+}
+
+.pnl-raiz .group-hover\:opacity-100:not(.absolute) {
+  opacity: 1;
+}
+
+.pnl-raiz span:is(.px-1\.5, .px-2, .px-2\.5, .px-3):is(.rounded-full, .rounded, .rounded-md):is(.text-xs, .text-\[10px\], .text-\[11px\]) {
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+/* ── Cifras: un solo renglón partido por líneas, como en un libro de cuentas ── */
+
+.pnl-cifras {
+  gap: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.pnl-cifras > * {
+  position: relative;
+  container-type: inline-size;
+  min-width: 0;
+  padding: 20px 22px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px var(--linea);
+}
+
+.pnl-cifras :is(.text-3xl, .text-2xl, .text-xl, .text-lg) {
+  font-size: clamp(1.1875rem, 12.4cqi, 2.125rem);
+  font-weight: 640;
+  font-stretch: 98%;
+  letter-spacing: -0.028em;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.pnl-cifras :is(p, div, span):is(.text-xs, .text-\[10px\], .text-\[11px\]) {
+  font-size: 0.875rem;
+}
+
+/* El número dice más que el dibujo en su cajita. */
+.pnl-cifras > .flex > :is(.shrink-0.rounded-xl, .p-3.bg-muted) {
+  display: none;
+}
+
+/* Lo que espera a alguien: el mismo renglón, pero cada casilla lleva a su pantalla. */
+.pnl-fichas {
+  gap: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.pnl-fichas > a {
+  gap: 14px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px var(--linea);
+}
+
+.pnl-fichas > a > :is(.rounded-xl, .shrink-0.w-11) {
+  display: none;
+}
+
+.pnl-fichas .text-2xl {
+  font-size: 2.5rem;
+  font-weight: 640;
+  font-stretch: 98%;
+  letter-spacing: -0.04em;
+}
+
+.pnl-fichas p {
+  white-space: normal;
+}
+
+.pnl-fichas .text-2xl + p {
+  margin-top: 7px;
+  color: var(--tinta);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.pnl-fichas > a > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--tinta);
+}
+
+@media (hover: hover) {
+  .pnl-fichas > a:hover {
+    background: #f1f5f2;
+  }
+
+  .pnl-fichas > a:hover > svg {
+    translate: 4px 0;
+  }
+}
+
+.pnl-plano {
+  border-color: transparent;
+  background: #fff;
+}
+
+/* ── Botones por grupos: el que está puesto es una ficha blanca ──────── */
+
+.pnl-segmentos {
+  width: fit-content;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
+  overflow: auto hidden;
+  border: 0;
+  border-radius: 6px;
+  background: #d3dbd6;
+  scrollbar-width: none;
+}
+
+.pnl-segmentos button {
+  flex: 1 0 auto;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #3d4441;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.pnl-segmentos button[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(18 19 43 / 0.2);
+  color: var(--tinta);
+  font-weight: 640;
+}
+
+.pnl-segmentos button > span.absolute {
+  display: none;
+}
+
+.pnl-filtros {
+  gap: 0;
+  padding: 0 8px;
+  scrollbar-width: none;
+}
+
+.pnl-filtros button {
+  min-height: 46px;
+  color: var(--gris);
+  font-weight: 560;
+}
+
+.pnl-filtros button[aria-pressed="true"] {
+  border-color: var(--tinta);
+  background: none;
+  color: var(--tinta);
+  font-weight: 640;
+}
+
+/* ── Listas ─────────────────────────────────────────────────────────── */
+
+.pnl-marco {
+  overflow-x: auto;
+  border-radius: 6px;
+}
+
+.pnl-tabla {
+  font-variant-numeric: tabular-nums;
+}
+
+.pnl-tabla thead {
+  border: 0;
+  background: none;
+}
+
+.pnl-tabla :is(thead tr, tbody tr) {
+  background: none;
+}
+
+.pnl-tabla th {
+  padding: 16px 14px 11px;
+  border-bottom: 2px solid var(--tinta);
+  color: var(--gris);
+  font-size: 0.875rem;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.pnl-tabla td {
+  padding: 14px;
+}
+
+.pnl-tabla :is(th, td):first-child {
+  padding-left: 20px;
+}
+
+.pnl-tabla :is(th, td):last-child {
+  padding-right: 20px;
+}
+
+.pnl-tabla td[data-rol="ancho"] select {
+  max-width: 13rem;
+}
+
+.pnl-tabla td[data-rol="titulo"] .truncate {
+  max-width: 34rem;
+  white-space: normal;
+}
+
+.pnl-tabla tbody tr {
+  border-bottom: 1px solid var(--linea);
+  transition: background-color 0.18s;
+}
+
+.pnl-tabla tbody tr:last-child {
+  border-bottom: 0;
+}
+
+@media (hover: hover) {
+  .pnl-tabla tbody tr:hover {
+    background: #f1f5f2;
+  }
+}
+
+.pnl-tabla td[data-rol="clave"] {
+  color: var(--gris);
+  font-size: 0.9375rem;
+  font-weight: 540;
+}
+
+.pnl-tabla td[data-rol="titulo"] {
+  color: var(--tinta);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.pnl-tabla td[data-rol="valor"] {
+  color: var(--tinta);
+  font-size: 1rem;
+  font-weight: 640;
+  white-space: nowrap;
+}
+
+.pnl-tabla td[data-rol="acciones"] :is(a, button):has(> svg:only-child):not(.gap-1, .gap-1\.5, .gap-2) {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 4px;
+}
+
+.pnl-raiz input[type="checkbox"].w-4 {
+  width: 18px;
+  height: 18px;
+}
+
+.pnl-cuadro th {
+  color: var(--gris);
+  font-weight: 560;
+}
+
+.pnl-cuadro {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Las preguntas sugeridas entran sin tener que bajar. */
+.pnl-sugerencias button {
+  min-height: 34px;
+  padding: 5px 12px;
+}
+
+.pnl-filtrar {
+  background: none;
+}
+
+.pnl-filtrar:not(.border-b) {
+  padding: 0;
+  border: 0;
+}
+
+/* Los proyectos: el pie siempre abajo, aunque un título ocupe dos renglones. */
+.pnl-proyecto {
+  display: flex;
+  flex-direction: column;
+}
+
+.pnl-proyecto > :last-child {
+  margin-top: auto;
+  padding: 0;
+  background: none;
+}
+
+.pnl-proyecto > :last-child button {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 20px;
+  color: var(--tinta);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.pnl-proyecto button.rounded-full {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+
+.pnl-seleccion {
+  border: 0;
+  background: var(--tinta);
+  color: #fff;
+}
+
+.pnl-seleccion :is(span, p) {
+  color: inherit;
+}
+
+/* ── Calendarios ────────────────────────────────────────────────────── */
+
+.pnl-mes {
+  border-radius: 6px;
+}
+
+.pnl-mes > .grid:first-child {
+  border-bottom: 2px solid var(--tinta);
+  background: none;
+}
+
+.pnl-mes > .grid:first-child > * {
+  color: var(--gris);
+  font-size: 0.875rem;
+  font-weight: 560;
+}
+
+.pnl-mes button > span:first-child {
+  width: 28px;
+  height: 28px;
+  font-size: 0.875rem;
+}
+
+/* En celular, Meetings pone un solo punto por día: toma el color de la sección. */
+.pnl-mes button > span.bg-primary:not(:first-child) {
+  background: var(--sec);
+}
+
+.pnl-mes button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--sec) 16%, #fff);
+  --tw-ring-color: var(--sec);
+  box-shadow: inset 0 0 0 2px var(--sec);
+}
+
+.pnl-raiz .pnl-mes button[data-hoy] > span:first-child {
+  background: var(--sec);
+  color: var(--sec-tinta);
+}
+
+.pnl-semana button {
+  min-width: 0;
+}
+
+.pnl-semana button[aria-pressed="true"] {
+  border-bottom-color: transparent;
+  background: color-mix(in srgb, var(--sec) 34%, #fff);
+  box-shadow: inset 0 -3px 0 var(--sec-tinta);
+}
+
+.pnl-raiz .pnl-semana button[data-hoy] .rounded-full {
+  width: 28px;
+  height: 28px;
+  background: var(--sec-tinta);
+  color: var(--sec);
+  font-size: 0.875rem;
+}
+
+/* ── Ventanas ───────────────────────────────────────────────────────── */
+
+.pnl-fondo {
+  background: rgb(18 19 43 / 0.66);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+dialog.pnl-hoja::backdrop {
+  background: rgb(18 19 43 / 0.66);
+}
+
+.pnl-hoja {
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 26px 80px rgb(6 7 22 / 0.42);
+  scrollbar-width: thin;
+}
+
+.pnl-raiz .pnl-hoja-cab {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  padding: 18px 24px;
+  border: 0;
+  background: var(--sec);
+  color: var(--sec-tinta);
+}
+
+.pnl-raiz .pnl-hoja-cab :is(h2, h3, h4, p, span, div, svg, .text-xs) {
+  color: inherit;
+}
+
+/* Las que no se desplazan por dentro también recortan sus esquinas. */
+.pnl-hoja:not([class*="overflow"]) {
+  max-height: calc(100dvh - 40px);
+  overflow: hidden auto;
+}
+
+.pnl-raiz dialog.pnl-hoja {
+  height: fit-content;
+}
+
+.pnl-raiz .pnl-hoja-cab :is(h2, h3),
+.pnl-raiz h3.pnl-hoja-cab {
+  color: inherit;
+  font-size: 1.375rem;
+  font-weight: 640;
+  font-stretch: 110%;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.pnl-hoja-cab [data-cerrar] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -7px -12px -7px 0;
+  padding: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .pnl-hoja-cab [data-cerrar]:hover {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+}
+
+.pnl-hoja-cuerpo {
+  padding: 24px;
+}
+
+/* La cabecera puede venir dentro del cuerpo: se estira hasta los bordes. */
+.pnl-hoja-cuerpo > .pnl-hoja-cab {
+  margin: -24px -24px 22px;
+}
+
+.pnl-hoja--suelta {
+  padding: 0 24px 24px;
+}
+
+.pnl-hoja--suelta > .pnl-hoja-cab {
+  margin: 0 -24px 22px;
+}
+
+.pnl-raiz .pnl-hoja-pie {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  padding: 16px 24px;
+  border-top: 1px solid var(--linea);
+  background: #f4f7f5;
+}
+
+.pnl-hoja-pie :is(button, a) {
+  min-height: 46px;
+  border-radius: 4px;
+}
+
+.pnl-hoja--suelta > .pnl-hoja-pie,
+.pnl-hoja-cuerpo > .pnl-hoja-pie {
+  margin: 22px -24px -24px;
+}
+
+.pnl-hoja--aviso {
+  padding: 32px 28px 28px;
+}
+
+.pnl-fondo--lado > .pnl-hoja {
+  border-radius: 0;
+}
+
+.pnl-hoja :is(.bg-secondary\/5, .bg-muted\/20, .bg-muted\/30):is(.border, .rounded-xl, .rounded-2xl) {
+  background: #f4f7f5;
+}
+
+/* Ficha de un lead: los datos a la izquierda y lo que ha pasado a la derecha. */
+.pnl-ficha-lead {
+  background: #f4f7f5;
+}
+
+.pnl-ficha-lead > :last-child,
+.pnl-ficha-lead > :last-child > .bg-muted\/20 {
+  background: none;
+}
+
+.pnl-ficha-lead label {
+  color: var(--gris);
+  font-weight: 460;
+}
+
+.pnl-ficha-lead > :last-child .rounded-2xl {
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.pnl-ficha-lead > :first-child > :first-child button {
+  min-height: 42px;
+  padding-inline: 16px;
+  border-width: 2px;
+}
+
+/* ── Bandeja del asistente y otras piezas sueltas ───────────────────── */
+
+.pnl-bandeja {
+  height: calc(100dvh - 262px);
+  min-height: 30rem;
+}
+
+.pnl-guardar {
+  left: var(--lado);
+  padding: 12px var(--pad);
+  border-top: 2px solid var(--tinta);
+  background: #fff;
+}
+
+.pnl-guardar button {
+  min-height: 46px;
+  font-size: 0.9375rem;
+}
+
+.pnl-previa {
+  height: calc(100dvh - 56px);
+}
+
+.pnl-boveda {
+  position: relative;
+  margin-top: 56px;
+}
+
+/* ── Gráficas: los colores de la marca, comprobados para daltonismo ──── */
+
+.pnl-raiz .recharts-text {
+  fill: var(--gris);
+  font-size: 0.8125rem;
+}
+
+.pnl-raiz .recharts-cartesian-grid line {
+  stroke: #dfe5e1;
+  stroke-dasharray: none;
+}
+
+.pnl-raiz .recharts-default-tooltip {
+  padding: 10px 14px !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: var(--tinta) !important;
+  color: #fff !important;
+  font-size: 0.875rem !important;
+}
+
+.pnl-raiz .recharts-default-tooltip :is(li, p, span) {
+  color: #fff !important;
+}
+
+/* Entra en verde y sale en coral: el rojo y el verde de antes eran el mismo tono para quien
+   no los distingue. Sin degradados: el área es un plano, como el resto. */
+.pnl-raiz .recharts-surface stop {
+  stop-opacity: 0.16;
+}
+
+.pnl-raiz [fill="#10b981"] {
+  fill: #1d6b41;
+}
+
+.pnl-raiz [stroke="#10b981"] {
+  stroke: #1d6b41;
+}
+
+.pnl-raiz [stop-color="#10b981"] {
+  stop-color: #1d6b41;
+}
+
+.pnl-raiz [fill="#ef4444"] {
+  fill: #f4604a;
+}
+
+.pnl-raiz [stroke="#ef4444"] {
+  stroke: #f4604a;
+}
+
+.pnl-raiz [stop-color="#ef4444"] {
+  stop-color: #f4604a;
+}
+
+.pnl-raiz .recharts-pie [fill="#ef4444"] {
+  fill: #e8386a;
+}
+
+.pnl-raiz [fill="#2563eb"] {
+  fill: #0a57f5;
+}
+
+.pnl-raiz [stroke="#2563eb"] {
+  stroke: #0a57f5;
+}
+
+.pnl-raiz [stop-color="#2563eb"] {
+  stop-color: #0a57f5;
+}
+
+.pnl-raiz [fill="#f59e0b"] {
+  fill: #ff9d1f;
+}
+
+.pnl-raiz [stroke="#f59e0b"] {
+  stroke: #ff8a14;
+}
+
+.pnl-raiz [fill="#16a34a"] {
+  fill: #1d8a5b;
+}
+
+.pnl-raiz [fill="#8b5cf6"] {
+  fill: #8f7ff5;
+}
+
+.pnl-raiz [fill="#ec4899"] {
+  fill: #f86ca9;
+}
+
+.pnl-raiz [fill="#06b6d4"] {
+  fill: #565d5a;
+}
+
+.pnl-raiz .recharts-legend-item-text {
+  color: var(--tinta) !important;
+}
+
+.pnl-raiz span[style*="background"][style*="16, 185, 129"] {
+  background-color: #1d6b41 !important;
+}
+
+.pnl-raiz span[style*="background"][style*="245, 158, 11"] {
+  background-color: #ff9d1f !important;
+}
+
+.pnl-raiz span[style*="background"][style*="239, 68, 68"] {
+  background-color: #e8386a !important;
+}
+
+/* ── Celular: cada pantalla como en una aplicación ──────────────────── */
+
+.pnl-tablero button:is(.w-full, .flex-1) {
+  min-height: 36px;
+}
+
+@media (max-width: 767px) {
+  .pnl-cartel {
+    padding-block: 18px 20px;
+  }
+
+  .pnl-cartel:has(+ .pnl-pestanas) {
+    padding-bottom: 14px;
+  }
+
+  .pnl-cartel h1 ~ p {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+  }
+
+  .pnl-cartel:not(.pnl-cartel--detalle, .pnl-saludo) {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .pnl-cartel > :is(a, button) {
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* Las acciones de una reunión: las secundarias en pareja y la principal debajo, con la papelera al lado. */
+  .pnl-cartel--detalle .shrink-0 > :is(a, button) {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: center;
+    padding-inline: 6px;
+    font-size: 0.9375rem;
+    font-stretch: 92%;
+  }
+
+  .pnl-cartel--detalle .shrink-0 > .bg-primary {
+    flex-basis: 60%;
+    order: 2;
+  }
+
+  .pnl-cartel--detalle .shrink-0 > [aria-label] {
+    flex: 0 0 56px;
+    order: 3;
+  }
+
+  .pnl-raiz .pnl-items select:not([multiple]) {
+    padding-right: 2.1rem;
+    background-position: right 0.8rem center;
+  }
+
+  .pnl-mapa__cuenta {
+    padding-bottom: calc(14px + var(--seg-inf));
+  }
+
+  .pnl-cartel > .flex > :is(a, button) {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: 14px;
+    white-space: nowrap;
+  }
+
+  /* Con pestañas debajo, la frase sobra: la pantalla es para el trabajo. */
+  .pnl-cartel:has(+ .pnl-pestanas) {
+    gap: 12px;
+  }
+
+  .pnl-cartel:has(+ .pnl-pestanas) h1 ~ p {
+    display: none;
+  }
+
+  .pnl-ficha {
+    width: fit-content;
+    padding: 6px 12px;
+  }
+
+  a.pnl-atras {
+    display: none;
+  }
+
+  .pnl-pestanas {
+    margin-bottom: 20px;
+  }
+
+  .pnl-pestanas nav {
+    padding-left: 6px;
+  }
+
+  .pnl-pestanas svg {
+    display: none;
+  }
+
+  .pnl-pestanas nav > * {
+    padding: 0 13px;
+    font-size: 1rem;
+  }
+
+  /* La pestaña ya dice dónde se está: el título repetido solo gastaba pantalla. */
+  .pnl-lienzo .pnl-encabezado > div:first-child:has(> h2),
+  .pnl-lienzo .pnl-encabezado > h2,
+  .pnl-lienzo .pnl-encabezado > h2 + p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pnl-encabezado:not(:has(a, button, input, select)) {
+    position: absolute;
+  }
+
+  .pnl-raiz .pnl-encabezado .hidden.sm\:inline {
+    display: inline;
+  }
+
+  .pnl-encabezado > .flex {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .pnl-encabezado > .flex > :is(a, button) {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 46px;
+    white-space: nowrap;
+  }
+
+  .pnl-encabezado {
+    flex-wrap: wrap;
+  }
+
+  .pnl-encabezado > .flex > span {
+    order: -1;
+    flex-basis: 100%;
+    font-size: 1.0625rem;
+  }
+
+  /* Entrar y sacar plata van juntos y primero; el archivo de Excel, debajo. */
+  .pnl-encabezado > .flex > :is(.bg-green-500, .bg-red-500) {
+    order: -1;
+    flex-basis: 40%;
+  }
+
+  .pnl-encabezado > .flex > .bg-green-500 {
+    order: -2;
+  }
+
+  .pnl-encabezado > .flex > .p-1\.5 {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    background: #fff;
+  }
+
+  .pnl-encabezado > :is(a, button) {
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .pnl-encabezado > .flex > .bg-primary {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .pnl-cifras > * {
+    padding: 14px 16px;
+  }
+
+  .pnl-cifras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pnl-cifras > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .pnl-cifras > :last-child:nth-child(odd) :is(.text-3xl, .text-2xl, .text-xl, .text-lg) {
+    font-size: 1.5rem;
+  }
+
+  .pnl-fichas > a {
+    padding: 13px 16px;
+  }
+
+  .pnl-fichas .text-2xl {
+    float: left;
+    min-width: 1.5em;
+    font-size: 2rem;
+  }
+
+  .pnl-fichas .text-2xl + p {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+    margin: 0;
+  }
+
+  .pnl-segmentos {
+    display: flex;
+    width: 100%;
+  }
+
+  .pnl-segmentos button {
+    min-height: 42px;
+    padding: 0 12px;
+  }
+
+  /* Cada renglón de una tabla se vuelve una ficha: nada queda por fuera de la pantalla. */
+  .pnl-marco {
+    overflow: hidden;
+  }
+
+  .pnl-marco > .overflow-x-auto {
+    overflow: visible;
+  }
+
+  .pnl-tabla,
+  .pnl-tabla tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .pnl-tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pnl-tabla tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 15px 16px;
+  }
+
+  .pnl-tabla tbody tr + tr {
+    border-top: 0;
+  }
+
+  .pnl-tabla td {
+    display: block;
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .pnl-tabla td[colspan] {
+    padding: 26px 8px;
+    text-align: center;
+  }
+
+  .pnl-tabla td[data-rol="marcar"] {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+    padding: 2px 14px 14px 0;
+  }
+
+  .pnl-raiz .pnl-tabla td[data-rol="marcar"] input {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pnl-tabla td[data-rol="titulo"] {
+    grid-area: 1 / 2 / 2 / 3;
+    padding: 0 12px 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.25;
+  }
+
+  .pnl-tabla td.flex[data-rol="titulo"] {
+    display: flex;
+  }
+
+  .pnl-tabla td[data-rol="valor"] {
+    grid-area: 1 / 3 / 2 / 4;
+    align-self: start;
+    font-size: 1.0625rem;
+    line-height: 1.25;
+    text-align: right;
+  }
+
+  .pnl-tabla td[data-rol="clave"] {
+    grid-area: 2 / 2 / 3 / 3;
+    margin-top: 5px;
+  }
+
+  .pnl-tabla td[data-rol="estado"] {
+    grid-area: 2 / 3 / 3 / 4;
+    margin-top: 5px;
+    text-align: right;
+  }
+
+  .pnl-tabla tr:not(:has([data-rol="valor"])) td[data-rol="estado"] {
+    grid-row: 1;
+    align-self: start;
+    margin-top: 0;
+  }
+
+  .pnl-tabla td[data-t] {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    margin-top: 7px;
+    font-size: 0.9375rem;
+  }
+
+  .pnl-tabla td[data-rol="clave"] ~ td[data-t]:not([data-t] ~ [data-t]) {
+    margin-top: 12px;
+  }
+
+  .pnl-tabla td[data-t]::before {
+    content: attr(data-t);
+    flex: none;
+    color: var(--gris);
+  }
+
+  .pnl-tabla td[data-t] > * {
+    min-width: 0;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .pnl-tabla td[data-rol="ancho"] {
+    margin-top: 12px;
+  }
+
+  .pnl-tabla td[data-rol="ancho"] select {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .pnl-tabla td[data-rol="acciones"] {
+    margin-top: 12px;
+    padding: 0;
+  }
+
+  .pnl-raiz .pnl-tabla td[data-rol="ancho"] > select {
+    width: 100%;
+    min-height: 46px;
+    padding-left: 12px;
+    font-size: 1rem;
+  }
+
+  .pnl-tabla td[data-rol="acciones"] > div {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .pnl-tabla td[data-rol="acciones"] :is(a, button) {
+    min-width: 46px;
+    min-height: 44px;
+    border-radius: 4px;
+    background: #edf1ee;
+  }
+
+  .pnl-tabla td[data-rol="acciones"] > :is(a, button):only-child {
+    width: 100%;
+  }
+
+  /* Ventanas: suben desde abajo, se arrastran y se cierran con el pulgar. */
+  .pnl-fondo {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .pnl-raiz .pnl-hoja {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: calc(100dvh - env(safe-area-inset-top) - 20px);
+    margin: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .pnl-raiz .pnl-hoja--alta {
+    height: calc(100dvh - env(safe-area-inset-top) - 20px);
+  }
+
+  .pnl-raiz dialog.pnl-hoja {
+    height: fit-content;
+    margin: auto 0 0;
+  }
+
+  .pnl-raiz .pnl-hoja-cab {
+    padding: 24px 18px 15px;
+    touch-action: none;
+  }
+
+  .pnl-hoja-cab::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 40px;
+    height: 5px;
+    margin-left: -20px;
+    border-radius: 3px;
+    background: currentColor;
+    opacity: 0.4;
+  }
+
+  .pnl-hoja-cuerpo {
+    padding: 20px 18px;
+    overscroll-behavior: contain;
+  }
+
+  .pnl-hoja-cuerpo > .pnl-hoja-cab {
+    margin: -20px -18px 20px;
+  }
+
+  .pnl-hoja--suelta {
+    padding: 0 18px;
+  }
+
+  .pnl-hoja--suelta > .pnl-hoja-cab {
+    margin: 0 -18px 20px;
+  }
+
+  .pnl-raiz .pnl-hoja-pie {
+    gap: 10px;
+    padding: 12px 18px calc(12px + var(--seg-inf));
+  }
+
+  .pnl-hoja--suelta > .pnl-hoja-pie,
+  .pnl-hoja-cuerpo > .pnl-hoja-pie {
+    margin: 20px -18px -20px;
+  }
+
+  .pnl-hoja--suelta > .pnl-hoja-pie {
+    margin-bottom: 0;
+  }
+
+  .pnl-hoja-pie > :is(button, a) {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 50px;
+    font-size: 1rem;
+  }
+
+  .pnl-hoja--aviso {
+    padding: 30px 20px calc(20px + var(--seg-inf));
+  }
+
+  /* Dentro de una ventana los campos largos van solos: un nombre de empresa o una fecha con
+     hora no caben en media pantalla. */
+  .pnl-hoja .md\:col-span-2,
+  .pnl-hoja .grid-cols-2 > :has(> input[type="datetime-local"]) {
+    grid-column: 1 / -1;
+  }
+
+  .pnl-hoja .grid-cols-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pnl-hoja .grid-cols-3 > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .pnl-hoja-pie > div:has(> button + button) {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .pnl-hoja-pie > div > button {
+    flex: 1 1 auto;
+    min-height: 50px;
+    font-size: 1rem;
+  }
+
+  .pnl-hoja-pie > div > button:not(.bg-primary) {
+    border: 1px solid var(--linea);
+  }
+
+  /* La X de arriba ya cancela: abajo quedan solo las acciones. */
+  .pnl-solo-ancho {
+    display: none;
+  }
+
+  .pnl-botonera > :is(a, button) {
+    flex: 1 1 40%;
+    justify-content: center;
+    min-height: 48px;
+    padding-inline: 10px;
+  }
+
+  .pnl-sugerencias button {
+    min-height: 44px;
+  }
+
+  .pnl-cuadro :is(th, td) {
+    padding-inline: 8px;
+  }
+
+  .pnl-cuadro :is(th, td):first-child {
+    padding-left: 16px;
+  }
+
+  .pnl-cuadro :is(th, td):last-child {
+    padding-right: 16px;
+  }
+
+  /* Los renglones de una factura: una ficha por ítem, con cada campo rotulado. */
+  .pnl-items,
+  .pnl-items tbody {
+    display: block;
+  }
+
+  .pnl-items thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pnl-items tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 14px 16px;
+  }
+
+  .pnl-items td {
+    display: block;
+    grid-column: span 4;
+    padding: 0;
+    text-align: left;
+  }
+
+  .pnl-items td:is([data-t="Cant."], [data-t="Dto. %"]) {
+    grid-column: span 2;
+  }
+
+  .pnl-items td:is([data-t="Descripción"], [data-t="Subtotal"]) {
+    grid-column: 1 / -1;
+  }
+
+  .pnl-items td[data-t="Subtotal"] {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.0625rem;
+    font-weight: 640;
+  }
+
+  .pnl-items td[data-t]::before {
+    content: attr(data-t);
+    display: block;
+    margin-bottom: 5px;
+    color: var(--gris);
+    font-size: 0.875rem;
+    font-weight: 460;
+  }
+
+  .pnl-raiz .pnl-items :is(input, select) {
+    padding: 0 12px;
+    border: 1px solid var(--input);
+    text-align: left;
+  }
+
+  .pnl-items td[data-rol="quitar"] {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+  }
+
+  .pnl-items td[data-rol="quitar"] button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 34px;
+  }
+
+  .pnl-total {
+    width: 100%;
+  }
+
+  .pnl-raiz .pnl-hoja :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select) {
+    min-height: 48px;
+  }
+
+  .pnl-fondo--lado {
+    flex-direction: column;
+  }
+
+  .pnl-raiz .pnl-fondo--lado > .pnl-hoja {
+    border-radius: 20px 20px 0 0;
+  }
+
+  .pnl-guardar {
+    left: 0;
+    bottom: var(--abajo);
+  }
+
+  .pnl-previa {
+    height: calc(100dvh - var(--arriba) - var(--abajo) - 18px);
+  }
+
+  .pnl-boveda {
+    margin-top: 24px;
+  }
+
+  /* Calendarios de mes: el día y un punto por cada cosa. El detalle sale debajo. */
+  .pnl-mes button {
+    min-height: 54px;
+    padding: 5px 2px;
+    text-align: center;
+  }
+
+  .pnl-mes button > div:not(.hidden) {
+    display: flex;
+    gap: 3px;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .pnl-mes button > div > div {
+    width: 7px;
+    height: 7px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .pnl-mes button > div > div > *,
+  .pnl-mes button > div > p {
+    display: none;
+  }
+
+  .pnl-semana button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 74px;
+    padding: 9px 0;
+    border-right: 0;
+  }
+
+  .pnl-semana button > div:first-child {
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+  }
+
+  .pnl-semana button > div:not(:first-child) {
+    margin: 0;
+  }
+
+  .pnl-semana button > div:not(:first-child) span:first-child,
+  .pnl-semana button > span {
+    display: none;
+  }
+
+  .pnl-semana button > div:not(:first-child) span {
+    display: grid;
+    place-items: center;
+    min-width: 19px;
+    height: 19px;
+    border-radius: 3px;
+    background: var(--sec-tinta);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 640;
+  }
+
+  .pnl-corrido {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .pnl-tablero {
+    margin-inline: calc(var(--pad) * -1);
+    padding-inline: var(--pad);
+    scroll-padding-inline: var(--pad);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .pnl-tablero > * {
+    width: 82%;
+    scroll-snap-align: start;
+  }
+
+  .pnl-tablero button:is(.w-full, .flex-1) {
+    min-height: 44px;
+    font-size: 0.9375rem;
+  }
+
+  .pnl-ficha-lead > :first-child > :first-child {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pnl-ficha-lead > div {
+    padding-inline: 18px;
+  }
+
+  .pnl-ficha-lead > :last-child > div {
+    padding-inline: 0;
+  }
+
+  .pnl-ficha-lead > :last-child {
+    padding-bottom: var(--seg-inf);
+  }
+
+  .pnl-tablero .group :is(button[title]) {
+    display: grid;
+    place-items: center;
+    min-width: 42px;
+    min-height: 42px;
+  }
+
+  .pnl-dona {
+    flex-direction: column;
+  }
+
+  .pnl-filtrar,
+  .pnl-filtrar > .flex-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .pnl-filtrar > *,
+  .pnl-filtrar > .flex-wrap > :is(.relative, .ml-auto),
+  .pnl-filtrar > .flex-wrap > select:only-of-type {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+  }
+
+  .pnl-filtrar .ml-auto {
+    justify-content: space-around;
+    margin: 0;
+  }
+
+  .pnl-filtrar :is(input:not([type="checkbox"]), select) {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .pnl-filtrar label {
+    min-height: 34px;
+  }
+
+  .pnl-seleccion {
+    flex-wrap: wrap;
+  }
+
+  .pnl-seleccion button {
+    min-height: 42px;
+  }
+}
+
+/* Bandeja: en una pantalla angosta, primero la lista y después la conversación completa. */
+@media (max-width: 1023px) {
+  .pnl-bandeja {
+    height: auto;
+    min-height: 0;
+  }
+
+  .pnl-bandeja:not([data-abierta]) > section {
+    display: none;
+  }
+
+  .pnl-raiz .pnl-bandeja[data-abierta] > section {
+    position: fixed;
+    z-index: 45;
+    inset: 0;
+    padding: env(safe-area-inset-top) 0 var(--seg-inf);
+    border-width: 0;
+    border-radius: 0;
+    background: linear-gradient(var(--noche) env(safe-area-inset-top), #fff 0);
+  }
+
+  /* La cabecera de la conversación es la misma barra oscura del resto de la app. */
+  .pnl-bandeja[data-abierta] > section > header {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px 14px 12px;
+    border: 0;
+    background: var(--noche);
+    color: #fff;
+  }
+
+  .pnl-bandeja[data-abierta] > section > header > div {
+    flex: 1 1 60%;
+  }
+
+  .pnl-raiz .pnl-bandeja[data-abierta] > section > header :is(h2, p, a, button) {
+    color: inherit;
+  }
+
+  .pnl-raiz .pnl-bandeja[data-abierta] > section > header p {
+    color: #c3c8df;
+  }
+
+  .pnl-raiz .pnl-bandeja[data-abierta] > section > header a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .pnl-bandeja[data-abierta] > section > header > :last-child {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -4px -8px -4px auto;
+  }
+
+  .pnl-bandeja .pnl-volver {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -10px;
+  }
+}
+
+/* ── Movimiento: poco y rápido. Este panel se abre todos los días. ───── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .pnl-cartel h1 {
+    animation: pnl-titulo 0.6s var(--sale) backwards;
+  }
+
+  .pnl-cartel > :not(h1, :first-child),
+  .pnl-cartel h1 ~ * {
+    animation: pnl-entra 0.45s 0.06s var(--sale) backwards;
+  }
+
+  .pnl-lienzo > * > *,
+  .pnl-pagina > * > :not(.pnl-cartel, .pnl-pestanas, .pnl-lienzo, .pnl-fondo, dialog) {
+    animation: pnl-entra 0.45s 0.04s var(--sale) backwards;
+  }
+
+  .pnl-lienzo > * > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .pnl-lienzo > * > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+
+  .pnl-lienzo > * > :nth-child(n + 4) {
+    animation-delay: 0.16s;
+  }
+
+  .pnl-lienzo > * > .pnl-fondo {
+    animation: none;
+  }
+
+  @keyframes pnl-titulo {
+    from {
+      opacity: 0;
+      font-stretch: 84%;
+      letter-spacing: -0.05em;
+    }
+  }
+
+  @keyframes pnl-entra {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+
+  .pnl-fondo,
+  dialog.pnl-hoja::backdrop {
+    animation: pnl-velo 0.22s linear;
+  }
+
+  .pnl-hoja {
+    animation: pnl-abre 0.38s var(--sale);
+  }
+
+  .pnl-fondo--lado > .pnl-hoja {
+    animation-name: pnl-lado;
+  }
+
+  @keyframes pnl-velo {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pnl-abre {
+    from {
+      opacity: 0;
+      transform: translateY(26px) scale(0.985);
+    }
+  }
+
+  @keyframes pnl-lado {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .pnl-raiz .pnl-hoja {
+      animation: pnl-sube 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    @keyframes pnl-sube {
+      from {
+        transform: translateY(100%);
+      }
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .pnl-bandeja[data-abierta] > section {
+      animation: pnl-lado 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+}
+
+/* ── El aviso para instalar la aplicación ───────────────────────────── */
+
+.pnl-raiz [aria-label="Instalar la aplicación"] {
+  padding: 14px 6px 14px 16px;
+  border-color: transparent;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 14px 34px -12px rgb(18 19 43 / 0.45);
+}
+
+.pnl-raiz [aria-label="Instalar la aplicación"] .text-xs {
+  font-size: 0.875rem;
+}
+
+.pnl-raiz [aria-label="Ahora no"] {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  color: var(--tinta);
+}

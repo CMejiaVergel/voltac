@@ -63,7 +63,7 @@ export default function ClientesProveedoresPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pnl-encabezado flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-secondary">Directorio de Terceros</h2>
           <p className="text-muted-foreground text-sm mt-1">
@@ -88,8 +88,9 @@ export default function ClientesProveedoresPage() {
         </div>
       </div>
 
-      <div className="flex border-b border-border">
+      <div className="pnl-segmentos flex border-b border-border">
         <button
+          aria-pressed={activeTab === "clientes"}
           onClick={() => { setActiveTab("clientes"); setSearchTerm(""); }}
           className={`flex items-center gap-2 px-4 py-3 font-medium text-sm transition-colors relative ${
             activeTab === "clientes" ? "text-primary" : "text-muted-foreground hover:text-foreground"
@@ -102,6 +103,7 @@ export default function ClientesProveedoresPage() {
           )}
         </button>
         <button
+          aria-pressed={activeTab === "proveedores"}
           onClick={() => { setActiveTab("proveedores"); setSearchTerm(""); }}
           className={`flex items-center gap-2 px-4 py-3 font-medium text-sm transition-colors relative ${
             activeTab === "proveedores" ? "text-primary" : "text-muted-foreground hover:text-foreground"
@@ -132,8 +134,8 @@ export default function ClientesProveedoresPage() {
         </button>
       </div>
 
-      <div className="bg-background border border-border rounded-xl overflow-hidden shadow-sm">
-        <table className="w-full text-sm text-left">
+      <div className="pnl-marco bg-background border border-border rounded-xl overflow-hidden shadow-sm">
+        <table className="pnl-tabla w-full text-sm text-left">
           <thead className="bg-secondary/5 text-muted-foreground font-medium border-b border-border">
             <tr>
               <th className="px-4 py-3">Nombre / Razón Social</th>
@@ -159,18 +161,18 @@ export default function ClientesProveedoresPage() {
             ) : (
               filteredData.map((item) => (
                 <tr key={item.id} className="border-b border-border hover:bg-secondary/5 transition-colors group">
-                  <td className="px-4 py-3 font-medium text-foreground">{item.name}</td>
-                  <td className="px-4 py-3 text-muted-foreground">
+                  <td data-rol="titulo" className="px-4 py-3 font-medium text-foreground">{item.name}</td>
+                  <td data-rol="clave" className="px-4 py-3 text-muted-foreground">
                     {item.document_type} {item.document_number}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-rol="ancho" className="px-4 py-3">
                     <div className="text-foreground">{item.email}</div>
                     <div className="text-xs text-muted-foreground">{item.phone}</div>
                   </td>
                   {activeTab === "proveedores" && (
-                    <td className="px-4 py-3 text-muted-foreground">{item.category || "-"}</td>
+                    <td data-t="Categoría" className="px-4 py-3 text-muted-foreground">{item.category || "-"}</td>
                   )}
-                  <td className="px-4 py-3 text-right">
+                  <td data-rol="acciones" className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button onClick={() => openEditModal(item)} className="p-1.5 hover:bg-secondary/10 rounded-lg text-secondary transition-colors" title="Editar">
                         <Edit size={16} />

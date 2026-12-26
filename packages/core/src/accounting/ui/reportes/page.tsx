@@ -67,13 +67,13 @@ export default function ReportesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pnl-encabezado flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-secondary">Reportes Financieros</h2>
           <p className="text-muted-foreground text-sm mt-1">Análisis detallado del desempeño financiero de Voltac Systems.</p>
         </div>
         <div className="flex items-center gap-2">
-          <select value={year} onChange={e => setYear(Number(e.target.value))}
+          <select aria-label="Año" value={year} onChange={e => setYear(Number(e.target.value))}
             className="border border-border rounded-lg px-3 py-1.5 text-sm bg-background text-foreground focus:outline-none">
             {[2024, 2025, 2026, 2027].map(y => <option key={y}>{y}</option>)}
           </select>
@@ -81,7 +81,7 @@ export default function ReportesPage() {
       </div>
 
       {/* Quick Export Buttons */}
-      <div className="flex flex-wrap gap-2">
+      <div className="pnl-botonera flex flex-wrap gap-2">
         {[
           { label: "Exportar Transacciones", entity: "transactions" },
           { label: "Exportar Facturas", entity: "invoices" },
@@ -96,7 +96,7 @@ export default function ReportesPage() {
       </div>
 
       {/* Summary KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="pnl-cifras grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: "Total Facturado", value: fmt(totalFact), color: "text-foreground", icon: <FileText size={16} className="text-primary" /> },
           { label: "Total Cobrado", value: fmt(totalCobrado), color: "text-green-600", icon: <TrendingUp size={16} className="text-green-500" /> },
@@ -151,11 +151,11 @@ export default function ReportesPage() {
       </div>
 
       {/* Invoice Status Table */}
-      <div className="bg-background border border-border rounded-xl overflow-hidden shadow-sm">
+      <div className="pnl-marco bg-background border border-border rounded-xl overflow-hidden shadow-sm">
         <div className="px-5 py-4 border-b border-border">
           <h3 className="font-semibold text-foreground text-sm">Estado de Cartera — Facturas Emitidas</h3>
         </div>
-        <table className="w-full text-sm">
+        <table className="pnl-cuadro w-full text-sm">
           <thead className="bg-secondary/5 text-muted-foreground text-xs font-medium border-b border-border">
             <tr>
               <th className="px-4 py-3 text-left">Estado</th>

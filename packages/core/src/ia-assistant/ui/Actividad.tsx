@@ -114,10 +114,11 @@ export default function Actividad({ disponible }: { disponible: boolean }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex gap-1 bg-muted rounded-lg p-1">
+        <div className="pnl-segmentos flex gap-1 bg-muted rounded-lg p-1">
           {PERIODOS.map((d) => (
             <button
               key={d}
+              aria-pressed={dias === d}
               onClick={() => setDias(d)}
               className={cn(
                 "px-3 py-1.5 rounded-md text-xs font-semibold transition-colors",
@@ -144,7 +145,7 @@ export default function Actividad({ disponible }: { disponible: boolean }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="pnl-cifras grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Tarjeta
           icono={<Coins size={14} />}
           valor={usd(m.costoUsd)}
@@ -176,7 +177,7 @@ export default function Actividad({ disponible }: { disponible: boolean }) {
         />
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="pnl-cifras grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Tarjeta
           icono={<Clock size={14} />}
           valor={`${(m.msPromedio / 1000).toFixed(1)} s`}

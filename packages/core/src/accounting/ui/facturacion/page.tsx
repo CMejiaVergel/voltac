@@ -138,7 +138,7 @@ export default function FacturacionPage() {
       <input ref={fileInputRef} type="file" accept=".pdf" className="hidden" onChange={handleFileChange}/>
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pnl-encabezado flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-secondary">Facturación</h2>
           <p className="text-muted-foreground text-sm mt-1">Gestión de facturas emitidas y recibidas.</p>
@@ -238,7 +238,7 @@ export default function FacturacionPage() {
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="pnl-cifras grid grid-cols-3 gap-4">
         {[
           {label:"Total Facturado",val:fmt(totalAmount),color:"text-foreground"},
           {label:"Cobrado / Pagado",val:fmt(totalPaid),color:"text-green-600"},
@@ -252,9 +252,9 @@ export default function FacturacionPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-border">
+      <div className="pnl-segmentos flex border-b border-border">
         {([["emitted","Emitidas"],["received","Recibidas"]] as const).map(([val,label])=>(
-          <button key={val} onClick={()=>{setActiveTab(val);setSearch("");}}
+          <button key={val} aria-pressed={activeTab===val} onClick={()=>{setActiveTab(val);setSearch("");}}
             className={cn("flex items-center gap-2 px-4 py-3 font-medium text-sm transition-colors relative",
               activeTab===val?"text-primary":"text-muted-foreground hover:text-foreground")}>
             <FileText size={16}/>{label}
@@ -271,8 +271,8 @@ export default function FacturacionPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-background border border-border rounded-xl overflow-hidden shadow-sm">
-        <table className="w-full text-sm">
+      <div className="pnl-marco bg-background border border-border rounded-xl overflow-hidden shadow-sm">
+        <table className="pnl-tabla w-full text-sm">
           <thead className="bg-secondary/5 text-muted-foreground font-medium border-b border-border text-xs">
             <tr>
               <th className="px-4 py-3 text-left">Número</th>
@@ -289,15 +289,15 @@ export default function FacturacionPage() {
             :filtered.length===0?(<tr><td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">No hay facturas registradas.</td></tr>)
             :filtered.map(inv=>(
               <tr key={inv.id} className="border-b border-border hover:bg-secondary/5 transition-colors group">
-                <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">{inv.number}</td>
-                <td className="px-4 py-3 font-medium text-foreground">{inv.third_party_name}</td>
-                <td className="px-4 py-3 text-muted-foreground">{inv.issue_date?.slice(0,10)}</td>
-                <td className="px-4 py-3 text-muted-foreground">{inv.due_date?.slice(0,10)}</td>
-                <td className="px-4 py-3 text-right font-semibold text-foreground">{fmt(inv.total)}</td>
-                <td className="px-4 py-3 text-center">
+                <td data-rol="clave" className="px-4 py-3 font-mono text-xs font-semibold text-primary">{inv.number}</td>
+                <td data-rol="titulo" className="px-4 py-3 font-medium text-foreground">{inv.third_party_name}</td>
+                <td data-t="Emisión" className="px-4 py-3 text-muted-foreground">{inv.issue_date?.slice(0,10)}</td>
+                <td data-t="Vence" className="px-4 py-3 text-muted-foreground">{inv.due_date?.slice(0,10)}</td>
+                <td data-rol="valor" className="px-4 py-3 text-right font-semibold text-foreground">{fmt(inv.total)}</td>
+                <td data-rol="estado" className="px-4 py-3 text-center">
                   <span className={cn("px-2.5 py-1 rounded-full text-xs font-medium border",STATUS_COLORS[inv.status]||"")}>{inv.status}</span>
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td data-rol="acciones" className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                     <a href={`/api/accounting/invoices/${inv.id}/pdf`} target="_blank" rel="noreferrer" title="Descargar PDF"
                       className="p-1.5 hover:bg-blue-100 rounded-lg text-blue-600 transition-colors"><FileDown size={15}/></a>
@@ -305,8 +305,8 @@ export default function FacturacionPage() {
                       <button onClick={()=>openPayPanel(inv)} title="Registrar pago"
                         className="p-1.5 hover:bg-green-100 rounded-lg text-green-600 transition-colors"><CreditCard size={15}/></button>
                     )}
-                    <button onClick={()=>{setEditingItem(inv);setIsModalOpen(true);}} className="p-1.5 hover:bg-secondary/10 rounded-lg text-secondary transition-colors"><Edit size={15}/></button>
-                    <button onClick={()=>handleDelete(inv.id)} className="p-1.5 hover:bg-destructive/10 rounded-lg text-destructive transition-colors"><Trash2 size={15}/></button>
+                    <button onClick={()=>{setEditingItem(inv);setIsModalOpen(true);}} title="Editar" className="p-1.5 hover:bg-secondary/10 rounded-lg text-secondary transition-colors"><Edit size={15}/></button>
+                    <button onClick={()=>handleDelete(inv.id)} title="Eliminar" className="p-1.5 hover:bg-destructive/10 rounded-lg text-destructive transition-colors"><Trash2 size={15}/></button>
                   </div>
                 </td>
               </tr>
@@ -319,17 +319,17 @@ export default function FacturacionPage() {
 
       {/* Payment Panel */}
       {payPanel.isOpen && payPanel.invoice && (
-        <div className="fixed inset-0 z-50 flex">
+        <div className="pnl-fondo pnl-fondo--lado fixed inset-0 z-50 flex">
           <div className="flex-1 bg-black/40 backdrop-blur-sm" onClick={()=>setPayPanel(p=>({...p,isOpen:false}))}/>
-          <div className="w-full max-w-md bg-card border-l border-border shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
+          <div className="pnl-hoja w-full max-w-md bg-card border-l border-border shadow-2xl flex flex-col overflow-hidden">
+            <div className="pnl-hoja-cab flex items-center justify-between px-6 py-4 border-b border-border shrink-0">
               <div>
                 <h3 className="font-bold text-foreground">Pagos — {payPanel.invoice.number}</h3>
                 <p className="text-xs text-muted-foreground">Total: {fmt(payPanel.invoice.total)}</p>
               </div>
-              <button onClick={()=>setPayPanel(p=>({...p,isOpen:false}))} className="p-2 hover:bg-secondary/10 rounded-full"><X size={18}/></button>
+              <button data-cerrar aria-label="Cerrar" onClick={()=>setPayPanel(p=>({...p,isOpen:false}))} className="p-2 hover:bg-secondary/10 rounded-full"><X size={18}/></button>
             </div>
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className="pnl-hoja-cuerpo flex-1 overflow-y-auto p-6 space-y-6">
               <div>
                 <h4 className="text-sm font-semibold mb-3">Historial de Pagos</h4>
                 {payPanel.isLoading?(<p className="text-sm text-muted-foreground">Cargando...</p>)

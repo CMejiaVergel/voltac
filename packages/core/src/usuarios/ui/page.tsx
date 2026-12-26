@@ -109,12 +109,12 @@ export default function UsuariosPage() {
 
   return (
     <div className="space-y-8">
-      <div>
+      <div className="pnl-cartel">
         <h1
-          className="text-3xl font-bold text-primary"
+          className="text-3xl font-bold text-primary uppercase"
           style={{ fontFamily: "Akira Expanded, sans-serif" }}
         >
-          USUARIOS
+          Usuarios
         </h1>
         <p className="text-muted-foreground mt-1 text-sm">
           Quién entra al panel y hasta dónde llega. Las cuentas son comunes a las dos marcas.
@@ -236,9 +236,9 @@ export default function UsuariosPage() {
         </button>
       </form>
 
-      <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+      <div className="pnl-marco bg-card border border-border rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="pnl-tabla w-full text-sm">
             <thead className="bg-muted/50 text-left">
               <tr>
                 <th className="px-6 py-3 font-semibold">Usuario</th>
@@ -258,11 +258,11 @@ export default function UsuariosPage() {
               )}
               {usuarios.map((u) => (
                 <tr key={u.id} className="border-t border-border">
-                  <td className="px-6 py-4">
+                  <td data-rol="titulo" className="px-6 py-4">
                     <p className="font-semibold">{u.usuario}</p>
                     {u.nombre && <p className="text-xs text-muted-foreground">{u.nombre}</p>}
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-t="Rol" className="px-6 py-4">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
                       {u.rol === "propietario" && <ShieldCheck size={14} />}
                       {ROL_ETIQUETA[u.rol]}
@@ -273,8 +273,8 @@ export default function UsuariosPage() {
                       </p>
                     )}
                   </td>
-                  <td className="px-6 py-4 text-muted-foreground">{u.ultimo_acceso ?? "nunca"}</td>
-                  <td className="px-6 py-4">
+                  <td data-t="Último acceso" className="px-6 py-4 text-muted-foreground">{u.ultimo_acceso ?? "nunca"}</td>
+                  <td data-rol="estado" className="px-6 py-4">
                     <span
                       className={cn(
                         "text-xs font-semibold px-2.5 py-1 rounded-full border",
@@ -286,7 +286,7 @@ export default function UsuariosPage() {
                       {u.activo ? "Activa" : "Desactivada"}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-rol="acciones" className="px-6 py-4">
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => restablecer(u)}

@@ -1,0 +1,807 @@
+/*
+ * El panel de Voltac Systems, con la misma cara de la página.
+ *
+ * Todo vive bajo `.pnl-raiz`: Energy usa las mismas pantallas y no carga este archivo. Se
+ * hace en tres pasos, de lo general a lo particular:
+ *   1. los colores, la letra y las esquinas de siempre cambian de valor aquí;
+ *   2. el armazón: barra lateral, barras del celular y hoja de secciones;
+ *   3. en `piezas.css`, lo que se repite (cartel, pestañas, listas, ventanas) por su clase `pnl-*`.
+ */
+
+.pnl-raiz {
+  --noche: #12132b;
+  --cal: #e9edea;
+  --sol: #ffcf0d;
+  --tinta: #17181f;
+  --linea: #cbd3ce;
+  --gris: #565d5a;
+  --entra: #17693c;
+  --sale-plata: #c70f41;
+  --sale: cubic-bezier(0.22, 1, 0.36, 1);
+  --resorte: cubic-bezier(0.34, 1.46, 0.64, 1);
+
+  /* Celular. El iPhone pide 34 px abajo; con 22 basta para no chocar con su raya. */
+  --seg-inf: max(8px, min(env(safe-area-inset-bottom), 22px));
+  --arriba: calc(env(safe-area-inset-top) + 54px);
+  --abajo: calc(60px + var(--seg-inf));
+  --pad: 18px;
+
+  /* 1 ── Los nombres de siempre, con otros valores */
+  --background: #ffffff;
+  --foreground: var(--tinta);
+  --card: #ffffff;
+  --card-foreground: var(--tinta);
+  --popover: #ffffff;
+  --popover-foreground: var(--tinta);
+  --primary: #0a57f5;
+  --primary-foreground: #ffffff;
+  --secondary: var(--tinta);
+  --secondary-foreground: #ffffff;
+  --muted: #e3e9e5;
+  --muted-foreground: var(--gris);
+  --accent: var(--sol);
+  --accent-foreground: var(--tinta);
+  --destructive: var(--sale-plata);
+  --destructive-foreground: #ffffff;
+  --border: var(--linea);
+  --input: #a9b3ad;
+  --ring: #0a57f5;
+  --ink: var(--noche);
+
+  --radius: 4px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --font-weight-medium: 520;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 640;
+  --font-weight-extrabold: 680;
+  --font-weight-black: 680;
+  --tracking-wide: 0;
+  --tracking-wider: 0;
+  --tracking-widest: 0;
+
+  --color-red-50: #fdeaee;
+  --color-red-100: #fad5dd;
+  --color-red-200: #f3b0bf;
+  --color-red-300: #e97f97;
+  --color-red-400: #dd456a;
+  --color-red-500: #c70f41;
+  --color-red-600: #b80c3a;
+  --color-red-700: #970930;
+  --color-red-800: #760725;
+  --color-green-50: #e3f2e6;
+  --color-green-100: #cde7d3;
+  --color-green-200: #a9d8b4;
+  --color-green-300: #7fc291;
+  --color-green-500: #1f8a4f;
+  --color-green-600: #17693c;
+  --color-green-700: #12552f;
+  --color-green-800: #0f3b2e;
+  --color-emerald-50: #e3f2e6;
+  --color-emerald-100: #cde7d3;
+  --color-emerald-300: #7fc291;
+  --color-emerald-600: #17693c;
+  --color-emerald-700: #12552f;
+  --color-amber-50: #fff3da;
+  --color-amber-100: #ffe5b0;
+  --color-amber-200: #ffd27a;
+  --color-amber-300: #ffbe45;
+  --color-amber-400: #ff9d1f;
+  --color-amber-500: #e87400;
+  --color-amber-600: #a14f00;
+  --color-amber-700: #874200;
+  --color-amber-800: #693300;
+  --color-amber-900: #4c2500;
+  --color-amber-950: #331900;
+  --color-orange-200: #ffcfae;
+  --color-orange-500: #ff7a4d;
+  --color-orange-700: #9a3512;
+  --color-yellow-500: #ffcf0d;
+  --color-blue-50: #e6eefe;
+  --color-blue-100: #d2e0fd;
+  --color-blue-200: #a9c5fb;
+  --color-blue-300: #7ba4f8;
+  --color-blue-400: #3f77f4;
+  --color-blue-500: #0a57f5;
+  --color-blue-600: #0a57f5;
+  --color-blue-700: #0647cf;
+  --color-blue-800: #0539a6;
+  --color-blue-900: #1b2e63;
+  --color-sky-50: #e4f0fb;
+  --color-sky-300: #93c3ee;
+  --color-sky-700: #1d4f80;
+  --color-purple-50: #efecff;
+  --color-purple-100: #e0daff;
+  --color-purple-200: #c8bfff;
+  --color-purple-300: #a294ff;
+  --color-purple-400: #8f7ff5;
+  --color-purple-700: #45349f;
+  --color-violet-50: #efecff;
+  --color-violet-100: #e0daff;
+  --color-violet-600: #5b48c9;
+  --color-violet-700: #45349f;
+  --color-rose-50: #fee9f2;
+  --color-rose-300: #f86ca9;
+  --color-rose-700: #9c1757;
+  --color-slate-50: #f1f4f2;
+  --color-slate-300: #b4beb8;
+  --color-slate-400: #8b9590;
+  --color-slate-500: #565d5a;
+  --color-slate-600: #474e4b;
+  --color-gray-100: #e3e9e5;
+  --color-gray-200: var(--linea);
+  --color-gray-600: #474e4b;
+
+  font-family: var(--letra), "Archivo", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 430;
+  color: var(--tinta);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (min-width: 768px) {
+  .pnl-raiz {
+    --pad: clamp(24px, 2.8vw, 44px);
+  }
+}
+
+/* Ningún borde de la pantalla puede verse de otro color: ni al arrastrar de más, ni en la
+   franja que el iPhone deja al arrancar. */
+html:has(.pnl-raiz),
+html:has(.pnl-raiz) body {
+  background: #12132b;
+}
+
+/* En el iPhone, instalada y con la barra translúcida, la ventana queda más corta que la
+   pantalla mientras el documento sea más bajo que ella (WebKit 301108). Con el documento
+   del alto de la pantalla, la ventana llega hasta abajo. */
+@media (display-mode: standalone) {
+  html:has(.pnl) {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
+  }
+}
+
+.pnl-raiz :where(h1, h2, h3, h4) {
+  font-stretch: 108%;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+.pnl-raiz .uppercase {
+  text-transform: none;
+}
+
+.pnl-raiz :is(.text-\[10px\], .text-\[11px\], .text-\[12px\]) {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.pnl-raiz .font-mono {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.pnl-raiz :is(.shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl) {
+  --tw-shadow: 0 0 #0000;
+}
+
+.pnl-raiz ::selection {
+  background: #0a57f5;
+  color: #fff;
+}
+
+.pnl-raiz :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #0a57f5;
+  outline-offset: 2px;
+}
+
+/* ── Botones: la letra se ensancha al pasar el cursor, como en la página ── */
+
+.pnl-raiz :is(button, a, label) {
+  transition-property: background-color, color, border-color, box-shadow, opacity, translate, scale, font-stretch;
+  transition-duration: 0.2s;
+  transition-timing-function: var(--sale);
+}
+
+.pnl-raiz :is(button, a):is(.bg-primary, .bg-secondary, .bg-red-500, .bg-red-600, .bg-green-500, .bg-green-600, .bg-blue-600) {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.pnl-raiz :is(button, a):hover {
+  translate: none;
+}
+
+@media (hover: hover) {
+  .pnl-raiz :is(button, a):is(.bg-primary, .bg-secondary, .bg-red-500, .bg-red-600, .bg-green-500, .bg-green-600, .bg-blue-600):hover {
+    font-stretch: 107%;
+  }
+}
+
+.pnl-raiz button:active:not(:disabled) {
+  scale: 0.975;
+}
+
+/* ── Campos ── */
+
+.pnl-raiz :is(input, select, textarea):not([class*="border-red"]) {
+  border-color: var(--input);
+}
+
+.pnl-raiz :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+  border-radius: 4px;
+  background-color: #fff;
+  color: var(--tinta);
+  letter-spacing: 0;
+}
+
+/* Los que venían sin borde se perdían sobre el blanco de las ventanas. */
+.pnl-raiz .pnl-hoja :is(input, textarea).border-none {
+  border: 1px solid var(--input);
+}
+
+.pnl-raiz :is(input, select, textarea)::placeholder {
+  color: #6b736f;
+}
+
+.pnl-raiz :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus {
+  border-color: #0a57f5;
+  box-shadow: 0 0 0 3px rgb(10 87 245 / 0.18);
+}
+
+.pnl-raiz input[type="file"] {
+  font-size: 0.9375rem;
+}
+
+.pnl-raiz input[type="file"]::file-selector-button {
+  min-height: 42px;
+  margin-right: 14px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--tinta);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pnl-raiz select:not([multiple]) {
+  appearance: none;
+  padding-right: 2.1rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2317181f' stroke-width='1.8'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 11px;
+}
+
+.pnl-raiz .pnl-items select:not([multiple]) {
+  padding-right: 1.1rem;
+  background-position: right 0 center;
+}
+
+.pnl-raiz :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: #0a57f5;
+}
+
+.pnl-raiz label.uppercase,
+.pnl-raiz label:is(.text-xs, .text-sm):not(.text-white) {
+  color: var(--tinta);
+  font-weight: 560;
+}
+
+/* 2 ── El armazón ─────────────────────────────────────────────────── */
+
+.pnl {
+  --lado: 236px;
+  /* Alto de cada sección del menú: caben las doce sin tener que desplazarse. */
+  --fila: clamp(36px, calc((100dvh - 254px) / 12), 44px);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--noche);
+}
+
+.pnl-cuerpo {
+  position: absolute;
+  inset: 0 0 0 var(--lado);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a9b3ad transparent;
+  background: var(--cal);
+}
+
+.pnl-pagina {
+  min-height: 100%;
+  padding: 0 var(--pad) 56px;
+  background: var(--cal);
+}
+
+/* Barra lateral */
+
+.pnl-lado {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--lado);
+  color: #fff;
+}
+
+.pnl-lado__logo {
+  flex: none;
+  padding: 22px 22px 18px;
+}
+
+.pnl-lado__logo img {
+  height: auto;
+}
+
+.pnl-lado__isotipo {
+  display: none;
+}
+
+.pnl-lado__nav {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+/* Una pantalla sin cartel —un aviso, algo que ya no existe— no se pega al borde. */
+.pnl-pagina:not(:has(.pnl-cartel)) {
+  padding-top: 28px;
+}
+
+/* Las que se abren fuera del menú, como la vuelta de Google. */
+.pnl-raiz > .max-w-lg {
+  width: calc(100% - 36px);
+}
+
+@media (pointer: coarse) {
+  .pnl-raiz dialog [data-cerrar]:focus-visible {
+    outline: none;
+  }
+}
+
+.pnl-lado__nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  height: var(--fila);
+  padding: 0 22px;
+  color: #c9cbdd;
+  font-size: 0.9688rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pnl-lado__nav a svg {
+  flex: none;
+}
+
+/* La marca de la sección se desliza hasta la que se toca. */
+.pnl-lado__marca {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--fila);
+  background: var(--sec);
+  transform: translateY(calc(var(--i) * var(--fila)));
+  transition: transform 0.5s var(--resorte), background-color 0.3s;
+}
+
+.pnl-lado__nav a[aria-current] {
+  color: var(--sec-tinta);
+  font-weight: 640;
+  font-stretch: 107%;
+}
+
+@media (hover: hover) {
+  .pnl-lado__nav a:not([aria-current]):hover {
+    color: #fff;
+    font-stretch: 107%;
+    background: rgb(255 255 255 / 0.07);
+  }
+}
+
+.pnl-lado__pie {
+  flex: none;
+  padding: 12px 0 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.pnl-lado__pie .pnl-quien {
+  padding: 4px 22px 10px;
+}
+
+.pnl-lado__pie button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  height: 40px;
+  padding: 0 22px;
+  color: #c9cbdd;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .pnl-lado__pie button:hover {
+    color: #fff;
+    background: rgb(255 255 255 / 0.07);
+  }
+}
+
+.pnl-quien {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.pnl-quien i,
+.pnl-arriba__boton i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--sol);
+  color: #17181f;
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.pnl-quien span {
+  min-width: 0;
+  color: #b9bbd0;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.pnl-quien b {
+  display: block;
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.pnl[data-lado="corto"] {
+  --lado: 72px;
+}
+
+@media (max-width: 1099px) {
+  .pnl:not([data-lado="ancho"]) {
+    --lado: 72px;
+  }
+}
+
+.pnl[data-lado="corto"] .pnl-lado :is(span, .pnl-lado__completo) {
+  display: none;
+}
+
+.pnl[data-lado="corto"] .pnl-lado .pnl-lado__isotipo {
+  display: block;
+}
+
+.pnl[data-lado="corto"] .pnl-lado :is(.pnl-lado__logo, a, button, .pnl-quien) {
+  justify-content: center;
+  padding-inline: 18px;
+}
+
+@media (max-width: 1099px) {
+  .pnl:not([data-lado]) .pnl-lado :is(span, .pnl-lado__completo) {
+    display: none;
+  }
+
+  .pnl:not([data-lado]) .pnl-lado .pnl-lado__isotipo {
+    display: block;
+  }
+
+  .pnl:not([data-lado]) .pnl-lado :is(.pnl-lado__logo, a, button, .pnl-quien) {
+    justify-content: center;
+    padding-inline: 18px;
+  }
+}
+
+/* En un portátil bajito, la cuenta y sus dos botones van en un solo renglón. */
+@media (max-height: 760px) and (min-width: 1100px) {
+  .pnl:not([data-lado="corto"]) {
+    --fila: clamp(34px, calc((100dvh - 146px) / 12), 44px);
+  }
+
+  .pnl:not([data-lado="corto"]) .pnl-lado__logo {
+    padding-block: 14px 12px;
+  }
+
+  .pnl:not([data-lado="corto"]) .pnl-lado__pie {
+    display: flex;
+    align-items: center;
+    padding: 10px 10px 10px 22px;
+  }
+
+  .pnl:not([data-lado="corto"]) .pnl-lado__pie .pnl-quien {
+    flex: 1;
+    padding: 0;
+  }
+
+  .pnl:not([data-lado="corto"]) .pnl-lado__pie button {
+    justify-content: center;
+    width: 38px;
+    padding: 0;
+  }
+
+  .pnl:not([data-lado="corto"]) .pnl-lado__pie button span {
+    display: none;
+  }
+}
+
+.pnl-arriba,
+.pnl-abajo {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .pnl-lado {
+    display: none;
+  }
+
+  .pnl-cuerpo {
+    inset: 0;
+    padding: var(--arriba) 0 var(--abajo);
+    scrollbar-width: none;
+    background: var(--noche);
+  }
+
+  .pnl-pagina {
+    padding-bottom: 36px;
+  }
+
+  /* Barra de arriba. Al principio es un plano; al bajar, un desenfoque que se apaga: lo que
+     pasa por debajo se va perdiendo y nunca tapa la hora ni la batería. */
+  .pnl-arriba {
+    position: absolute;
+    z-index: 40;
+    inset: 0 0 auto;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 48px 1fr 48px;
+    align-items: center;
+    height: var(--arriba);
+    padding: env(safe-area-inset-top) 10px 0;
+    color: #fff;
+    pointer-events: none;
+  }
+
+  .pnl-arriba::before,
+  .pnl-arriba::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    transition: opacity 0.28s linear;
+  }
+
+  .pnl-arriba::before {
+    background: var(--noche);
+  }
+
+  .pnl-arriba::after {
+    inset: 0 0 -26px;
+    background: linear-gradient(rgb(18 19 43 / 0.97), rgb(18 19 43 / 0.86) 52%, rgb(18 19 43 / 0));
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(#000 64%, transparent);
+    mask-image: linear-gradient(#000 64%, transparent);
+    opacity: 0;
+  }
+
+  .pnl[data-bajo] .pnl-arriba::before {
+    opacity: 0;
+  }
+
+  .pnl[data-bajo] .pnl-arriba::after {
+    opacity: 1;
+  }
+
+  .pnl-arriba__boton {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .pnl-arriba__titulo {
+    overflow: hidden;
+    font-size: 1.0625rem;
+    font-weight: 640;
+    font-stretch: 106%;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+    translate: 0 10px;
+    transition: opacity 0.22s, translate 0.32s var(--sale);
+  }
+
+  .pnl[data-sin-titulo] .pnl-arriba__titulo {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* Barra de abajo */
+  .pnl-abajo {
+    position: absolute;
+    z-index: 40;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+    height: var(--abajo);
+    padding: 0 6px var(--seg-inf);
+    background: var(--noche);
+    color: #b9bbd0;
+  }
+
+  .pnl-abajo > :is(a, button) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding-top: 10px;
+    font-size: 0.75rem;
+    font-weight: 540;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .pnl-abajo svg {
+    width: 23px;
+    height: 23px;
+    transition: scale 0.4s var(--resorte), color 0.2s;
+  }
+
+  .pnl-abajo > :is([aria-current], [data-activa]) {
+    color: #fff;
+    font-weight: 640;
+  }
+
+  .pnl-abajo > :is([aria-current], [data-activa]) svg {
+    color: var(--sec-tinta);
+    scale: 1.04;
+  }
+
+  /* La gota: va a la sección que se toca, se estira en el camino y rebota al llegar. */
+  .pnl-gota {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    display: grid;
+    place-items: center;
+    width: calc((100% - 12px) / var(--n));
+    height: 31px;
+    transform: translateX(calc(var(--i) * 100%));
+    transition: transform 0.5s var(--resorte);
+    pointer-events: none;
+  }
+
+  .pnl-gota i {
+    width: 58px;
+    height: 31px;
+    border-radius: 16px;
+    background: var(--sec);
+    animation: pnl-gota 0.5s var(--sale);
+  }
+
+  @keyframes pnl-gota {
+    0% {
+      transform: scale(1);
+    }
+    30% {
+      transform: scale(1.42, 0.72);
+    }
+    62% {
+      transform: scale(0.9, 1.1);
+    }
+  }
+}
+
+/* Hoja con todas las secciones */
+
+.pnl-hoja.pnl-mapa {
+  --linea: rgb(255 255 255 / 0.16);
+  background: var(--noche);
+  color: #fff;
+}
+
+/* El color ya lo ponen las fichas: aquí la cabecera se queda en el fondo. */
+.pnl-raiz .pnl-mapa .pnl-hoja-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--noche);
+  color: #fff;
+}
+
+.pnl-mapa__fichas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 2px 16px 18px;
+}
+
+.pnl-mapa__fichas a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 88px;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 0.9688rem;
+  font-weight: 620;
+  font-stretch: 96%;
+  line-height: 1.1;
+}
+
+.pnl-mapa__fichas a[aria-current]::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pnl-mapa__cuenta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--linea);
+}
+
+.pnl-mapa__cuenta button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pnl-mapa[open] .pnl-mapa__fichas a {
+    animation: pnl-ficha 0.42s var(--sale) backwards;
+    animation-delay: 0.08s;
+    animation-delay: calc(0.05s + sibling-index() * 0.018s);
+  }
+
+  @keyframes pnl-ficha {
+    from {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+  }
+}

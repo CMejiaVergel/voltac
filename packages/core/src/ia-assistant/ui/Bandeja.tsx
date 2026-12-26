@@ -16,6 +16,7 @@ import {
   ExternalLink,
   Bell,
   BellOff,
+  ChevronLeft,
   Eraser, EyeOff} from "lucide-react";
 import { cn } from "../../utils";
 import { IconoCanal } from "./iconos";
@@ -250,7 +251,7 @@ export default function Bandeja({ disponible }: { disponible: boolean }) {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 h-[calc(100vh-19rem)] min-h-[32rem]">
+    <div data-abierta={detalle ? "" : undefined} className="pnl-bandeja flex flex-col lg:flex-row gap-4 h-[calc(100vh-19rem)] min-h-[32rem]">
       {/* Lista */}
       <aside className="w-full lg:w-80 shrink-0 bg-card border border-border rounded-xl flex flex-col overflow-hidden">
         <div className="p-3 border-b border-border flex items-center justify-between gap-2">
@@ -350,6 +351,18 @@ export default function Bandeja({ disponible }: { disponible: boolean }) {
         ) : (
           <>
             <header className="p-4 border-b border-border flex items-center justify-between gap-3 flex-wrap">
+              {/* En el celular la conversación ocupa toda la pantalla: esto la cierra. */}
+              <button
+                type="button"
+                aria-label="Volver a las conversaciones"
+                onClick={() => {
+                  setActiva(null);
+                  setDetalle(null);
+                }}
+                className="pnl-volver hidden"
+              >
+                <ChevronLeft size={26} />
+              </button>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <IconoCanal canal={detalle.canal} size={18} />

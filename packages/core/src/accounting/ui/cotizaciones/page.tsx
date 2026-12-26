@@ -77,15 +77,15 @@ export default function CotizacionesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pnl-encabezado flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-secondary">Cotizaciones</h2>
           <p className="text-muted-foreground text-sm mt-1">Generación y seguimiento de propuestas comerciales.</p>
         </div>
         <div className="flex gap-2">
-          <div className="flex rounded-lg border border-border overflow-hidden">
-            <button onClick={() => setView("kanban")} className={cn("px-3 py-1.5 text-sm font-medium transition-colors", view === "kanban" ? "bg-secondary text-white" : "text-muted-foreground hover:bg-secondary/5")}>Kanban</button>
-            <button onClick={() => setView("list")} className={cn("px-3 py-1.5 text-sm font-medium transition-colors", view === "list" ? "bg-secondary text-white" : "text-muted-foreground hover:bg-secondary/5")}>Lista</button>
+          <div className="pnl-segmentos flex rounded-lg border border-border overflow-hidden">
+            <button aria-pressed={view === "kanban"} onClick={() => setView("kanban")} className={cn("px-3 py-1.5 text-sm font-medium transition-colors", view === "kanban" ? "bg-secondary text-white" : "text-muted-foreground hover:bg-secondary/5")}>Kanban</button>
+            <button aria-pressed={view === "list"} onClick={() => setView("list")} className={cn("px-3 py-1.5 text-sm font-medium transition-colors", view === "list" ? "bg-secondary text-white" : "text-muted-foreground hover:bg-secondary/5")}>Lista</button>
           </div>
           <button onClick={() => { setEditingItem(null); setIsModalOpen(true); }}
             className="flex items-center gap-2 bg-primary text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
@@ -105,7 +105,7 @@ export default function CotizacionesPage() {
         <div className="text-center text-muted-foreground py-12">Cargando cotizaciones...</div>
       ) : view === "kanban" ? (
         /* KANBAN VIEW */
-        <div className="flex gap-4 overflow-x-auto pb-4">
+        <div className="pnl-tablero flex gap-4 overflow-x-auto pb-4">
           {STATUSES.filter(s => s !== "Convertida").map((status) => (
             <div key={status} className="flex-shrink-0 w-72">
               <div className={cn("flex items-center justify-between px-3 py-2 rounded-lg border mb-3 text-sm font-semibold", STATUS_COLORS[status])}>
@@ -120,8 +120,8 @@ export default function CotizacionesPage() {
                     <div className="flex items-start justify-between mb-2">
                       <span className="text-xs font-mono text-primary font-bold">{q.number}</span>
                       <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => { setEditingItem(q); setIsModalOpen(true); }} className="p-1 hover:bg-secondary/10 rounded text-secondary"><Edit size={13} /></button>
-                        <button onClick={() => handleDelete(q.id)} className="p-1 hover:bg-destructive/10 rounded text-destructive"><Trash2 size={13} /></button>
+                        <button title="Editar" onClick={() => { setEditingItem(q); setIsModalOpen(true); }} className="p-1 hover:bg-secondary/10 rounded text-secondary"><Edit size={13} /></button>
+                        <button title="Eliminar" onClick={() => handleDelete(q.id)} className="p-1 hover:bg-destructive/10 rounded text-destructive"><Trash2 size={13} /></button>
                       </div>
                     </div>
                     <p className="text-sm font-semibold text-foreground mb-1 truncate">{q.client_name}</p>
@@ -151,8 +151,8 @@ export default function CotizacionesPage() {
         </div>
       ) : (
         /* LIST VIEW */
-        <div className="bg-background border border-border rounded-xl overflow-hidden shadow-sm">
-          <table className="w-full text-sm">
+        <div className="pnl-marco bg-background border border-border rounded-xl overflow-hidden shadow-sm">
+          <table className="pnl-tabla w-full text-sm">
             <thead className="bg-secondary/5 text-muted-foreground font-medium border-b border-border text-xs">
               <tr>
                 <th className="px-4 py-3 text-left">Número</th>
@@ -169,15 +169,15 @@ export default function CotizacionesPage() {
                 <tr><td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">No hay cotizaciones.</td></tr>
               ) : filtered.map((q) => (
                 <tr key={q.id} className="border-b border-border hover:bg-secondary/5 transition-colors group">
-                  <td className="px-4 py-3 font-mono text-xs font-bold text-primary">{q.number}</td>
-                  <td className="px-4 py-3 font-medium text-foreground">{q.client_name}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{q.issue_date?.slice(0, 10)}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{q.expiry_date?.slice(0, 10)}</td>
-                  <td className="px-4 py-3 text-right font-bold text-foreground">{fmt(q.total)}</td>
-                  <td className="px-4 py-3 text-center">
+                  <td data-rol="clave" className="px-4 py-3 font-mono text-xs font-bold text-primary">{q.number}</td>
+                  <td data-rol="titulo" className="px-4 py-3 font-medium text-foreground">{q.client_name}</td>
+                  <td data-t="Emisión" className="px-4 py-3 text-muted-foreground">{q.issue_date?.slice(0, 10)}</td>
+                  <td data-t="Vence" className="px-4 py-3 text-muted-foreground">{q.expiry_date?.slice(0, 10)}</td>
+                  <td data-rol="valor" className="px-4 py-3 text-right font-bold text-foreground">{fmt(q.total)}</td>
+                  <td data-rol="estado" className="px-4 py-3 text-center">
                     <span className={cn("px-2.5 py-1 rounded-full text-xs font-medium border", STATUS_COLORS[q.status as Status] || "")}>{q.status}</span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td data-rol="acciones" className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                       {q.status === "Aceptada" && (
                         <button onClick={() => handleConvert(q.id)} disabled={converting === q.id}
@@ -189,8 +189,8 @@ export default function CotizacionesPage() {
                         title="Descargar PDF" className="p-1.5 hover:bg-blue-100 rounded-lg text-blue-600 transition-colors">
                         <FileDown size={15} />
                       </a>
-                      <button onClick={() => { setEditingItem(q); setIsModalOpen(true); }} className="p-1.5 hover:bg-secondary/10 rounded-lg text-secondary transition-colors"><Edit size={15} /></button>
-                      <button onClick={() => handleDelete(q.id)} className="p-1.5 hover:bg-destructive/10 rounded-lg text-destructive transition-colors"><Trash2 size={15} /></button>
+                      <button title="Editar" onClick={() => { setEditingItem(q); setIsModalOpen(true); }} className="p-1.5 hover:bg-secondary/10 rounded-lg text-secondary transition-colors"><Edit size={15} /></button>
+                      <button title="Eliminar" onClick={() => handleDelete(q.id)} className="p-1.5 hover:bg-destructive/10 rounded-lg text-destructive transition-colors"><Trash2 size={15} /></button>
                     </div>
                   </td>
                 </tr>

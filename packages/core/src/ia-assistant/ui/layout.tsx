@@ -41,10 +41,10 @@ export default function IaAssistantLayout({
 
   return (
     <div className="flex flex-col h-full space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="pnl-cartel flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-primary" style={{ fontFamily: "Akira Expanded, sans-serif" }}>
-            IA ASSISTANT
+          <h1 className="text-3xl font-bold text-primary uppercase" style={{ fontFamily: "Akira Expanded, sans-serif" }}>
+            IA Assistant
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
             Asistente de atención automática de {nombreLinea}
@@ -52,7 +52,7 @@ export default function IaAssistantLayout({
         </div>
         <div
           className={cn(
-            "flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-semibold",
+            "pnl-ficha flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-semibold",
             disponible
               ? "bg-green-50 border-green-200 text-green-700"
               : "bg-muted border-border text-muted-foreground",
@@ -68,7 +68,7 @@ export default function IaAssistantLayout({
         </div>
       </div>
 
-      <div className="border-b border-border pt-2">
+      <div className="pnl-pestanas border-b border-border pt-2">
         <nav className="flex gap-2 overflow-x-auto no-scrollbar pb-[1px]">
           {navItems.map((item) => {
             const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
@@ -90,6 +90,7 @@ export default function IaAssistantLayout({
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-2 px-4 py-3 rounded-t-lg text-sm font-medium whitespace-nowrap transition-colors relative",
                   isActive

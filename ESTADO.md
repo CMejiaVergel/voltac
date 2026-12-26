@@ -11,7 +11,7 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 - En producción: https://voltac.com.co. Desde 2026-12-26 el servidor corre la rama `feat/web-quantycs`, no `main`. Sale de `feat/web-narrativa`: contiene todo `feat/meetings` más el sitio público nuevo. Solo se reconstruyó Systems.
 - **Antes de volver a desplegar desde `feat/meetings`, fusionar en ella `feat/web-quantycs`** (ya incluye `feat/web-narrativa` y `feat/web-interfaz`). Si no, el sitio público vuelve a una versión anterior.
 - Funciona: 
-- Roto / pendiente: 
+- Roto / pendiente: en Contabilidad, **editar una cotización** abre el formulario sin cliente ni ítems y, al guardar, responde «Error updating quote» después de haber borrado los ítems que tenía (`accounting/api/quotes/[id]`, `PUT`: falta el total de cada ítem). «Marcar Enviada» tampoco guarda, porque manda solo el estado. **Editar una factura** tumba la pantalla (`InvoiceModal` espera `items` y la lista no los trae). Ya venía así; el rediseño del panel no lo tocó.
 
 ## Siguiente paso
 Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/web-quantycs` (que ya incluye `feat/meetings`) en `main` y volver el servidor a `main`.
@@ -28,10 +28,19 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-26 — El panel con la imagen de la página nueva (rama `feat/web-quantycs`)
+- **Solo cambia cómo se ve.** Las API, los datos, los permisos y las acciones son los mismos. En `packages/core` solo se agregaron clases (`pnl-…`), etiquetas (`data-t`, `data-rol`, `aria-label`) y algún botón de cerrar: en Voltac Energy no hacen nada, porque sus reglas viven en `apps/systems/src/components/panel`.
+- **Dónde está:** `panel.css` (armazón, campos y botones), `piezas.css` (tablas, ventanas, calendarios, gráficas), `inicio.css` (entrada e inicio), `secciones.ts` (el color de cada sección) y `Panel.tsx` (barra lateral en computador; barra de abajo, hoja de secciones y barra de arriba en celular). La letra es la misma del sitio (`components/letra.ts`).
+- **En celular es una aplicación:** las tablas se vuelven tarjetas (el nombre de cada dato sale de `data-t`), las ventanas suben desde abajo y se cierran con la equis, tocando fuera o arrastrándolas; las acciones quedan a un dedo. Arriba y abajo se respetan la muesca y la barra del iPhone. La hora se ve en blanco, así que lo que quede debajo tiene que ser oscuro.
+- **Al agregar una tabla o una ventana:** `pnl-tabla` con `data-t` en cada celda; `pnl-fondo` y `pnl-hoja` con `pnl-hoja-cab`, `pnl-hoja-cuerpo` y `pnl-hoja-pie`.
+- **Aplicación instalada:** íconos, color de arranque y pantalla sin conexión con el azul de la marca. Si cambia un ícono sin cambiar su nombre, subir `VERSION` en `public/sw.js`.
+- Probado con clics y toques reales en una copia con datos inventados: entrar y salir, permisos de los cinco roles, leads, proyectos, noticias, contabilidad, agenda, reuniones, usuarios y asistente. En 9 tamaños de pantalla nada se sale del ancho. Falta verlo en un iPhone real.
+- Se borraron `quantycs.mp4` y `quantycs-vertical.mp4`, la versión anterior del video.
+- Para volver atrás: en `/var/www/voltac-systems`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-5e36840` y `pm2 restart voltac-systems`.
+
 ### 2026-12-26 — Video de la portada con dos voces (rama `feat/web-quantycs`)
 - Dura un minuto y tiene dos narraciones grabadas en ElevenLabs, de mujer y de hombre. Cada visita empieza con una al azar y se cambia con el botón «Voz». La imagen es la misma: un MP4 por voz y formato en `apps/systems/public/video`.
 - Transiciones distintas en cada corte, música ambiental propia y solo cinco efectos, siempre por debajo de la voz. Las 18 frases se entienden con todo puesto (transcritas sobre el video final).
-- Los archivos sin voz en el nombre (`quantycs.mp4`, `quantycs-vertical.mp4`) son la versión anterior. Se dejan un despliegue más para quien tenga la página abierta; después se borran.
 - Para volver atrás: `git switch` no hace falta; en `/var/www/voltac-systems`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-c98c629` y `pm2 restart voltac-systems`.
 
 ### 2026-12-26 — Textos cortados en iPhone y varias voces para el video (rama `feat/web-quantycs`, publicada)

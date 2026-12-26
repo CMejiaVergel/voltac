@@ -250,10 +250,11 @@ export default function Panel({ disponible }: { disponible: boolean }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex gap-1 bg-muted rounded-lg p-1">
+          <div className="pnl-segmentos flex gap-1 bg-muted rounded-lg p-1">
             {[7, 30, 90].map((d) => (
               <button
                 key={d}
+                aria-pressed={dias === d}
                 onClick={() => setDias(d)}
                 className={cn(
                   "px-2.5 py-1 rounded-md text-xs font-semibold transition-colors",
@@ -281,7 +282,7 @@ export default function Panel({ disponible }: { disponible: boolean }) {
       </section>
 
       {/* Lo que espera a alguien */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="pnl-fichas grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <Pendiente
           icono={<Inbox size={20} />}
           cantidad={estado.esperandoRespuesta}

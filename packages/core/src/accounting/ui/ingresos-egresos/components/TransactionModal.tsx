@@ -103,23 +103,23 @@ export function TransactionModal({ isOpen, onClose, onSuccess, initialType = "In
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-      <div className="bg-card w-full max-w-xl rounded-2xl border border-border shadow-2xl max-h-[90vh] flex flex-col">
+    <div className="pnl-fondo fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+      <div className="pnl-hoja bg-card w-full max-w-xl rounded-2xl border border-border shadow-2xl max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border shrink-0">
+        <div className="pnl-hoja-cab flex items-center justify-between p-6 border-b border-border shrink-0">
           <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
             {watchedType === "Ingreso"
               ? <TrendingUp size={20} className="text-green-500" />
               : <TrendingDown size={20} className="text-red-500" />}
             {isEditing ? "Editar" : "Nuevo"} Movimiento
           </h3>
-          <button onClick={onClose} className="p-2 hover:bg-secondary/10 rounded-full transition-colors">
+          <button data-cerrar aria-label="Cerrar" onClick={onClose} className="p-2 hover:bg-secondary/10 rounded-full transition-colors">
             <X size={20} className="text-muted-foreground" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 overflow-y-auto">
+        <div className="pnl-hoja-cuerpo p-6 overflow-y-auto">
           <form id="tx-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {/* Type Toggle */}
             <div className="flex rounded-xl overflow-hidden border border-border">
@@ -217,7 +217,7 @@ export function TransactionModal({ isOpen, onClose, onSuccess, initialType = "In
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-border shrink-0 flex justify-end gap-3 bg-secondary/5 rounded-b-2xl">
+        <div className="pnl-hoja-pie p-6 border-t border-border shrink-0 flex justify-end gap-3 bg-secondary/5 rounded-b-2xl">
           <button onClick={onClose} type="button" className="px-4 py-2 text-sm font-medium border border-border rounded-lg hover:bg-background transition-colors text-foreground">
             Cancelar
           </button>

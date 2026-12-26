@@ -68,7 +68,7 @@ export default function IngresosEgresosPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pnl-encabezado flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-secondary">Ingresos & Egresos</h2>
           <p className="text-muted-foreground text-sm mt-1">Registro centralizado de todos los movimientos financieros.</p>
@@ -87,7 +87,7 @@ export default function IngresosEgresosPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="pnl-cifras grid grid-cols-3 gap-4">
         <div className="bg-background border border-border rounded-xl p-4 shadow-sm">
           <p className="text-xs text-muted-foreground font-medium flex items-center gap-1"><TrendingUp size={12} className="text-green-500" />Total Ingresos</p>
           <p className="text-xl font-bold mt-1 text-green-600">{fmt(totalIngresos)}</p>
@@ -109,9 +109,9 @@ export default function IngresosEgresosPage() {
           <input type="text" placeholder="Buscar por concepto..." value={search} onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20" />
         </div>
-        <div className="flex gap-2">
+        <div className="pnl-segmentos flex gap-2">
           {(["", "Ingreso", "Egreso"] as const).map((t) => (
-            <button key={t} onClick={() => setFilterType(t)}
+            <button key={t} aria-pressed={filterType === t} onClick={() => setFilterType(t)}
               className={cn("px-3 py-2 rounded-lg text-sm font-medium transition-colors border",
                 filterType === t ? "bg-secondary text-white border-secondary" : "border-border text-muted-foreground hover:bg-secondary/5")}>
               {t === "" ? "Todos" : t}
@@ -121,8 +121,8 @@ export default function IngresosEgresosPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-background border border-border rounded-xl overflow-hidden shadow-sm">
-        <table className="w-full text-sm">
+      <div className="pnl-marco bg-background border border-border rounded-xl overflow-hidden shadow-sm">
+        <table className="pnl-tabla w-full text-sm">
           <thead className="bg-secondary/5 text-muted-foreground font-medium border-b border-border text-xs">
             <tr>
               <th className="px-4 py-3 text-left">Tipo</th>
@@ -141,25 +141,25 @@ export default function IngresosEgresosPage() {
               <tr><td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">No hay movimientos registrados.</td></tr>
             ) : filtered.map((tx) => (
               <tr key={tx.id} className="border-b border-border hover:bg-secondary/5 transition-colors group">
-                <td className="px-4 py-3">
+                <td data-rol="clave" className="px-4 py-3">
                   <div className={cn("flex items-center gap-1.5 font-medium w-fit px-2 py-1 rounded-full text-xs",
                     tx.type === "Ingreso" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-600")}>
                     {tx.type === "Ingreso" ? <TrendingUp size={12} /> : <TrendingDown size={12} />}{tx.type}
                   </div>
                 </td>
-                <td className="px-4 py-3 text-muted-foreground">{tx.date?.slice(0, 10)}</td>
-                <td className="px-4 py-3 font-medium text-foreground">{tx.description}</td>
-                <td className="px-4 py-3 text-muted-foreground">{tx.payment_method || "—"}</td>
-                <td className={cn("px-4 py-3 text-right font-bold", tx.type === "Ingreso" ? "text-green-600" : "text-red-500")}>
+                <td data-t="Fecha" className="px-4 py-3 text-muted-foreground">{tx.date?.slice(0, 10)}</td>
+                <td data-rol="titulo" className="px-4 py-3 font-medium text-foreground">{tx.description}</td>
+                <td data-t="Método" className="px-4 py-3 text-muted-foreground">{tx.payment_method || "—"}</td>
+                <td data-rol="valor" className={cn("px-4 py-3 text-right font-bold", tx.type === "Ingreso" ? "text-green-600" : "text-red-500")}>
                   {tx.type === "Egreso" ? "-" : "+"}{fmt(tx.amount)}
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td data-rol="estado" className="px-4 py-3 text-center">
                   <span className={cn("px-2.5 py-1 rounded-full text-xs font-medium", STATUS_COLORS[tx.status] || "")}>{tx.status}</span>
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td data-rol="acciones" className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button onClick={() => openModal(tx.type, tx)} className="p-1.5 hover:bg-secondary/10 rounded-lg text-secondary transition-colors"><Edit size={15} /></button>
-                    <button onClick={() => handleDelete(tx.id)} className="p-1.5 hover:bg-destructive/10 rounded-lg text-destructive transition-colors"><Trash2 size={15} /></button>
+                    <button title="Editar" onClick={() => openModal(tx.type, tx)} className="p-1.5 hover:bg-secondary/10 rounded-lg text-secondary transition-colors"><Edit size={15} /></button>
+                    <button title="Eliminar" onClick={() => handleDelete(tx.id)} className="p-1.5 hover:bg-destructive/10 rounded-lg text-destructive transition-colors"><Trash2 size={15} /></button>
                   </div>
                 </td>
               </tr>

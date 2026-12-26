@@ -20,7 +20,7 @@ export function manifiestoPanel(marca: Extract<Marca, "systems" | "energy">): Me
   /* El color de fondo es el oscuro de la marca y coincide con el de los
      iconos. Es el que pinta la pantalla mientras la aplicacion arranca: con el
      blanco por defecto se ve un destello claro en cada apertura. */
-  const oscuro = marca === "energy" ? "#0d1f14" : "#0a0f1e";
+  const oscuro = marca === "energy" ? "#0d1f14" : "#12132b";
 
   return {
     id: `voltac-${marca}-admin`,

@@ -98,7 +98,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="pnl-encabezado flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-secondary">Dashboard</h2>
           <p className="text-muted-foreground text-sm mt-1">Resumen financiero de tu empresa.</p>
@@ -110,7 +110,7 @@ export default function DashboardPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+      <div className="pnl-cifras grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
         <KpiCard icon={<TrendingUp size={18}/>} label="Ingresos" value={fmt(kpi?.income||0)} color="text-green-600" bg="bg-green-50 border-green-200" />
         <KpiCard icon={<TrendingDown size={18}/>} label="Egresos" value={fmt(kpi?.expenses||0)} color="text-red-500" bg="bg-red-50 border-red-200" />
         <KpiCard icon={<DollarSign size={18}/>} label="Balance" value={fmt(kpi?.balance||0)} color={(kpi?.balance||0)>=0?"text-green-600":"text-red-500"} bg={(kpi?.balance||0)>=0?"bg-green-50 border-green-200":"bg-red-50 border-red-200"} />
@@ -138,7 +138,7 @@ export default function DashboardPage() {
         {/* Invoice Status Pie */}
         <ChartCard title="Estado de Facturación" subtitle="Emitidas">
           {invoiceStatus.length > 0 ? (
-            <div className="flex items-center gap-4">
+            <div className="pnl-dona flex items-center gap-4">
               <ResponsiveContainer width="55%" height={240}>
                 <PieChart>
                   <Pie data={invoiceStatus} cx="50%" cy="50%" innerRadius={55} outerRadius={90} paddingAngle={4} dataKey="value">
@@ -227,9 +227,9 @@ export default function DashboardPage() {
 
       {/* Widget Editor Modal */}
       {showWidgetEditor && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-card w-full max-w-md rounded-2xl border border-border shadow-2xl p-6 space-y-4">
-            <h3 className="font-bold text-foreground">Nuevo Widget Personalizado</h3>
+        <div className="pnl-fondo fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="pnl-hoja pnl-hoja--suelta bg-card w-full max-w-md rounded-2xl border border-border shadow-2xl p-6 space-y-4">
+            <h3 className="pnl-hoja-cab font-bold text-foreground">Nuevo Widget Personalizado</h3>
             <div>
               <label className="block text-sm font-medium mb-1">Título</label>
               <input value={widgetDraft.title} onChange={e=>setWidgetDraft(d=>({...d,title:e.target.value}))}
@@ -245,8 +245,8 @@ export default function DashboardPage() {
                 ))}
               </div>
             </div>
-            <div className="flex gap-3 justify-end pt-2">
-              <button onClick={()=>setShowWidgetEditor(false)} className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-background text-foreground">Cancelar</button>
+            <div className="pnl-hoja-pie flex gap-3 justify-end pt-2">
+              <button data-cerrar onClick={()=>setShowWidgetEditor(false)} className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-background text-foreground">Cancelar</button>
               <button onClick={addWidget} disabled={!widgetDraft.title}
                 className="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary/90 disabled:opacity-60">Agregar</button>
             </div>
