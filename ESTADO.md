@@ -28,7 +28,13 @@ npm install
 ```
 
 ## Bitácora
-### 2026-12-26 — Textos cortados en iPhone y varias voces para el video (rama `feat/web-quantycs`, sin desplegar)
+### 2026-12-26 — Video de la portada con dos voces (rama `feat/web-quantycs`)
+- Dura un minuto y tiene dos narraciones grabadas en ElevenLabs, de mujer y de hombre. Cada visita empieza con una al azar y se cambia con el botón «Voz». La imagen es la misma: un MP4 por voz y formato en `apps/systems/public/video`.
+- Transiciones distintas en cada corte, música ambiental propia y solo cinco efectos, siempre por debajo de la voz. Las 18 frases se entienden con todo puesto (transcritas sobre el video final).
+- Los archivos sin voz en el nombre (`quantycs.mp4`, `quantycs-vertical.mp4`) son la versión anterior. Se dejan un despliegue más para quien tenga la página abierta; después se borran.
+- Para volver atrás: `git switch` no hace falta; en `/var/www/voltac-systems`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-c98c629` y `pm2 restart voltac-systems`.
+
+### 2026-12-26 — Textos cortados en iPhone y varias voces para el video (rama `feat/web-quantycs`, publicada)
 - **Qué pasaba:** en un iPhone real, los textos de varias ventanas salían corridos y cortados. Safari (y Chrome en iPhone, que usa el mismo motor) se saltaba las escenas lejanas con `content-visibility: auto`, medía sus textos con la ventana todavía sin tamaño y después los pintaba más grandes sin volver a medirlos.
 - **Cómo quedó:** en Safari no se salta nada (`sitio.css`). La letra de cada `.ventana` sale de `--q`, el ancho que va a tener, y no de unidades de contenedor. Si falta alto, primero se aprieta y después se quitan cosas enteras, con cortes medidos en emes (`vistazos.css`): nada queda por la mitad ni detrás de la guía.
 - **Al cambiar una ventana:** si cambia su ancho, cambiar también su `--q`. No usar `cqw` para el tamaño base de la letra.
@@ -37,7 +43,7 @@ npm install
 - El computador queda igual y el panel no cambió.
 ### 2026-12-25 — Quantycs al frente (rama `feat/web-quantycs`, sale de `feat/web-narrativa`)
 - **Qué cambia:** Voltac es la empresa detrás de un software, Quantycs, con cuatro módulos (Tools, Maintenance, Digital Twins y Projects) y programas a la medida. Sale de la opinión de una persona ajena a la empresa: titular muy general, precios que no se entendían, un botón que prometía ver algo y llevaba a un formulario.
-- **Portada:** la frase dice qué se controla y cada palabra se ilumina mientras una tableta muestra su módulo. Debajo, un video de 54 segundos. No se descarga hasta que alguien lo pide y, al terminar, deja a la persona en las preguntas.
+- **Portada:** la frase dice qué se controla y cada palabra se ilumina mientras una tableta muestra su módulo. Debajo, un video de un minuto. No se descarga hasta que alguien lo pide y, al terminar, deja a la persona en las preguntas.
 - **Vistazos** (`components/sitio/vistazos`): pantallas dibujadas con HTML y datos inventados, cada una con el aviso «Datos de ejemplo». No son capturas del producto y no llevan datos de ningún cliente.
 - **3D:** el motor que se abre (`vistazos/motor-piezas.ts`) y la válvula de compuerta (`vistazos/Valvula.tsx`, `public/sitio/valvula/compuerta.bin`, 47 KB), tomada de la biblioteca de equipos de Voltac. Sin gráficos 3D sale una imagen.
 - **Sin precios** en toda la página: se dicen en la primera conversación. Sin menciones a ciudades fuera de los textos legales. El contacto va al final; antes no hay botones que saquen del recorrido.
@@ -47,8 +53,8 @@ npm install
 - **Lo primero que se ve ya es la portada completa.** Los paneles de la primera parada llevan `data-ve="si"` escrito desde el servidor, las franjas esperan debajo de la pantalla (`--espera`) y el logo nace con la tinta de la portada. Lo que entra y sale a su manera lleva `data-propio`: no se desvanece con lo demás.
 - Los enlaces viejos a cada solución siguen funcionando (`formerly`, en `content/services.ts`).
 - Publicada el 2026-12-26. Para volver atrás: en `/var/www/voltac-systems`, `git switch feat/web-narrativa`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-f9a484a` y `pm2 restart voltac-systems`.
-- Pendiente: cambiar la voz del video por las dos de ElevenLabs (mujer y hombre), las fotos de referencia por propias y, más adelante, hacer la versión en inglés.
-- El video se arma por fuera del repositorio, en `_herramientas/creador-contenido/pagina-web/video-portada` (ver su `LEEME.md`). La voz es provisional: para cambiarla se graban las 18 frases y se vuelve a armar.
+- Pendiente: cambiar las fotos de referencia por propias y, más adelante, hacer la versión en inglés.
+- El video se arma por fuera del repositorio, en `_herramientas/creador-contenido/pagina-web/video-portada` (ver su `LEEME.md`). Para cambiar una voz: `cortar.mjs` y `voces.mjs`.
 - El panel y las API no cambiaron.
 ### 2026-12-24 — Narrativa nueva y recorrido guiado (rama `feat/web-narrativa`, sale de `feat/web-interfaz`)
 - **Qué se ofrece:** cinco soluciones, cada una con la pregunta que la empresa ya oye: herramientas y equipos, taller de informes, la planta en una pantalla, avance de obras y programas a la medida. Los textos y los precios están en `content/services.ts` y `content/portafolio.ts`. Salieron pilares, sectores, paquetes y logos de marcas.

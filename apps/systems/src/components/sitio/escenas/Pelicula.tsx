@@ -5,13 +5,15 @@ import { flushSync } from "react-dom";
 import { ir } from "../motor/guia";
 
 const VIDEO = "/video/quantycs";
-const DURA = "54 segundos";
+const DURA = "un minuto";
 /**
- * Las voces: la misma imagen con otra narración. Con una sola no hay qué escoger y el botón
- * no sale. Con dos, cada visita empieza con una al azar y la persona puede cambiarla:
- *   [{ nombre: "Mujer", archivo: "-mujer" }, { nombre: "Hombre", archivo: "-hombre" }]
+ * Las voces: la misma imagen con otra narración. Cada visita empieza con una al azar y la
+ * persona puede cambiarla. Con una sola no habría qué escoger y el botón no sale.
  */
-const VOCES = [{ nombre: "Mujer", archivo: "" }];
+const VOCES = [
+  { nombre: "Mujer", archivo: "-mujer" },
+  { nombre: "Hombre", archivo: "-hombre" },
+];
 
 /** El cuadro que se está viendo: queda puesto mientras carga la otra voz, para que no parpadee. */
 function cuadro(v: HTMLVideoElement) {
