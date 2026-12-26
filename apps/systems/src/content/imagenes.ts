@@ -17,21 +17,9 @@ export interface Foto {
   alt: string;
   autor: string;
   origen: string;
-  /** Mapa de profundidad: blanco = cerca. */
-  prof?: string;
 }
 
 export const FOTOS = {
-  puerto: {
-    base: "/sitio/puerto/foto",
-    anchos: [1600, 2400],
-    ancho: 2400,
-    alto: 1600,
-    alt: "Dos ingenieros con casco y chaleco revisan la operación en una tableta, en un patio de contenedores al amanecer",
-    autor: "@harisillahi",
-    origen: "https://unsplash.com/photos/V89PqZteK-k",
-    prof: "/sitio/puerto/prof.webp",
-  },
   losa: {
     base: "/sitio/losa/foto",
     anchos: [1200, 2000],
@@ -122,15 +110,6 @@ export const FOTOS = {
     autor: "@sunburned_surveyor",
     origen: "https://unsplash.com/photos/x-ghf9LjrVg",
   },
-  reloj: {
-    base: "/sitio/reloj/foto",
-    anchos: [1200, 2200],
-    ancho: 2200,
-    alto: 1650,
-    alt: "Torre del Reloj de Cartagena, amarilla contra el cielo despejado, con gente cruzando la plaza",
-    autor: "@sarmiente",
-    origen: "https://unsplash.com/photos/oY-wv4XitLY",
-  },
   valvula: {
     base: "/sitio/valvula/foto",
     anchos: [1200, 2200],
@@ -156,16 +135,16 @@ export const FOTOS = {
     alto: 1200,
     alt: "Pasillo de una bodega con repuestos y materiales ordenados en gavetas amarillas",
     autor: "@sulyok_imaging",
-    origen: "https://images.unsplash.com/photo-1586528116493-a029325540fa",
+    origen: "https://unsplash.com/photos/InMD-APxayI",
   },
   taller: {
     base: "/sitio/taller/foto",
     anchos: [1000, 1800],
     ancho: 1800,
     alto: 1200,
-    alt: "Un mecánico de brazos fuertes trabaja en un motor eléctrico en el piso de un taller",
+    alt: "Las manos de un mecánico ajustan un motor eléctrico en el piso de un taller",
     autor: "@handora",
-    origen: "https://images.unsplash.com/photo-1649038780045-235e4b6e40b4",
+    origen: "https://unsplash.com/photos/W_V16LUnHYo",
   },
   obra: {
     base: "/sitio/obra/foto",
@@ -174,7 +153,7 @@ export const FOTOS = {
     alto: 1311,
     alt: "Dos obreros con casco y arnés amarran la varilla de una torre en construcción",
     autor: "@jramos10",
-    origen: "https://images.unsplash.com/photo-1531834685032-c34bf0d84c77",
+    origen: "https://unsplash.com/photos/qvBYnMuNJ9A",
   },
 } satisfies Record<string, Foto>;
 

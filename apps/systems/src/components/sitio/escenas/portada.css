@@ -830,9 +830,18 @@
   color: #fff;
 }
 
+/* Arriba, la fila de «Cerrar»: así nunca queda encima del video */
 .sitio .pelicula[open] {
+  --abajo: 52px;
+
   display: grid;
-  place-items: center;
+  grid-template-rows: 52px minmax(0, 1fr) var(--abajo);
+  align-items: center;
+  justify-items: center;
+}
+
+.sitio .pelicula[data-parada] {
+  --abajo: 8px;
 }
 
 .sitio .pelicula::backdrop {
@@ -840,26 +849,43 @@
 }
 
 .sitio .pelicula video {
+  --ancho: 16;
+  --alto: 9;
+
   display: block;
-  width: min(100vw, calc((100dvh - 120px) * 16 / 9));
-  aspect-ratio: 16 / 9;
+  grid-row: 2;
+  width: min(100vw, calc((100dvh - 52px - var(--abajo)) * var(--ancho) / var(--alto)));
+  aspect-ratio: var(--ancho) / var(--alto);
   background: #08080c;
 }
 
-.sitio .pelicula .pelicula__alta {
-  width: min(100vw, calc((100dvh - 60px) * 9 / 16));
-  aspect-ratio: 9 / 16;
+.sitio .pelicula[data-parada] video {
+  --ancho: 9;
+  --alto: 16;
 }
 
 .sitio .pelicula__cerrar {
-  position: absolute;
-  z-index: 1;
-  top: 8px;
-  right: var(--margen);
+  grid-row: 1;
+  justify-self: end;
   min-height: 44px;
+  margin-right: var(--margen);
   padding: 0 4px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.sitio .pelicula__fallo {
+  grid-row: 2;
+  max-width: 28ch;
+  padding: 0 var(--margen);
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+@media (max-height: 480px) {
+  .sitio .pelicula[open] {
+    --abajo: 8px;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

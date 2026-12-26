@@ -3,8 +3,8 @@
  * Cambia una foto del sitio público de Voltac Systems.
  *
  *   node scripts/foto-sitio.mjs                            lista los espacios y sus medidas
- *   node scripts/foto-sitio.mjs reloj foto.jpg             recorta, reduce y guarda
- *   node scripts/foto-sitio.mjs reloj foto.jpg 0.3 0.5     centra el recorte en ese punto (0 a 1)
+ *   node scripts/foto-sitio.mjs obra foto.jpg              recorta, reduce y guarda
+ *   node scripts/foto-sitio.mjs obra foto.jpg  0.3 0.5     centra el recorte en ese punto (0 a 1)
  *
  * Opciones: --salida <carpeta> para ensayar sin tocar el sitio; --medida cuando
  * ya se rehicieron los mapas de una escena que los necesita.
@@ -26,12 +26,15 @@ const { FOTOS, puerta } = await import("../apps/systems/src/content/imagenes.ts"
 
 /** Escenas que se mueven con mapas medidos sobre la foto: hay que rehacerlos. */
 const MEDIDAS = {
-  puerto: "recorte del cielo y mapa de profundidad",
   losa: "posición de las personas y dibujo sobre el piso",
   tubo: "máscara y recorrido del tubo principal",
   muro: "posición y conteo de los contenedores azules",
 };
-const SIN_FONDO = new Set(["puerto", "carpeta", "inspeccion", "tableta"]);
+const SIN_FONDO = new Set(["carpeta", "inspeccion", "tableta"]);
+
+/** La portada usa, además, un recorte vertical de estas fotos para el celular. */
+const ALTAS = new Set(["bodega", "taller", "obra", "tubo"]);
+const ALTA = [1100, 1527];
 
 const espacios = { ...FOTOS };
 for (const f of readdirSync(path.join(PUBLICO, "sitio/puertas"))) {
@@ -71,15 +74,16 @@ if (info.width < foto.ancho || info.height < foto.alto) salir(`La foto mide ${in
 const transparente = info.channels === 4 && !(await sharp(data).stats()).isOpaque;
 if (SIN_FONDO.has(clave) && !transparente) salir(`«${clave}» necesita un PNG con el fondo transparente.`);
 
-// Recorte a la proporción del espacio, alrededor del punto elegido.
-const razon = foto.ancho / foto.alto;
-const width = Math.min(info.width, Math.round(info.height * razon));
-const height = Math.min(info.height, Math.round(info.width / razon));
-const borde = (total, lado, centro) => Math.round(Math.min(total - lado, Math.max(0, total * centro - lado / 2)));
-const recorte = await sharp(data)
-  .extract({ left: borde(info.width, width, +x), top: borde(info.height, height, +y), width, height })
-  .png({ compressionLevel: 1 })
-  .toBuffer();
+/** Recorta a la proporción pedida, alrededor del punto elegido. */
+function recortar(razon) {
+  const width = Math.min(info.width, Math.round(info.height * razon));
+  const height = Math.min(info.height, Math.round(info.width / razon));
+  const borde = (total, lado, centro) => Math.round(Math.min(total - lado, Math.max(0, total * centro - lado / 2)));
+  return sharp(data)
+    .extract({ left: borde(info.width, width, +x), top: borde(info.height, height, +y), width, height })
+    .png({ compressionLevel: 1 })
+    .toBuffer();
+}
 
 /** La escena de informes imprime la foto en tinta verde sobre papel contable. */
 async function entintar(entrada) {
@@ -97,14 +101,18 @@ async function entintar(entrada) {
   return sharp(tinta, { raw: { width: g.width, height: g.height, channels: 3 } }).png().toBuffer();
 }
 
-const destino = path.join(salida, foto.base);
-const lista = clave === "archivo" ? await entintar(recorte) : recorte;
-mkdirSync(path.dirname(destino), { recursive: true });
-for (const ancho of foto.anchos) {
-  const base = () => sharp(lista).resize(ancho);
-  await base().avif({ quality: transparente ? 52 : 46, effort: 5 }).toFile(`${destino}-${ancho}.avif`);
-  await base().webp({ quality: transparente ? 74 : 66, alphaQuality: 90, effort: 5, smartSubsample: true }).toFile(`${destino}-${ancho}.webp`);
-  const kb = ["avif", "webp"].map((e) => `${e} ${Math.round(statSync(`${destino}-${ancho}.${e}`).size / 1024)} KB`);
-  console.log(`${path.basename(destino)}-${ancho}: ${kb.join(", ")}`);
+async function guardar(destino, lista, anchos) {
+  mkdirSync(path.dirname(destino), { recursive: true });
+  for (const ancho of anchos) {
+    const base = () => sharp(lista).resize(ancho);
+    await base().avif({ quality: transparente ? 52 : 46, effort: 5 }).toFile(`${destino}-${ancho}.avif`);
+    await base().webp({ quality: transparente ? 74 : 66, alphaQuality: 90, effort: 5, smartSubsample: true }).toFile(`${destino}-${ancho}.webp`);
+    const kb = ["avif", "webp"].map((e) => `${e} ${Math.round(statSync(`${destino}-${ancho}.${e}`).size / 1024)} KB`);
+    console.log(`${path.basename(destino)}-${ancho}: ${kb.join(", ")}`);
+  }
 }
+
+const recorte = await recortar(foto.ancho / foto.alto);
+await guardar(path.join(salida, foto.base), clave === "archivo" ? await entintar(recorte) : recorte, foto.anchos);
+if (ALTAS.has(clave)) await guardar(path.join(salida, `/sitio/${clave}/alta`), await recortar(ALTA[0] / ALTA[1]), [600, 1100]);
 console.log("Listo. Falta actualizar alt, autor y origen en apps/systems/src/content/imagenes.ts y volver a compilar.");

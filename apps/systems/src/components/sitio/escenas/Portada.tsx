@@ -73,7 +73,7 @@ const CONTESTA: Record<string, React.ReactNode> = {
   ),
   planta: (
     <>
-      <span className="chapa">V-204</span> <strong>De compuerta, 6&nbsp;pulgadas</strong> <span>Plano 014, hoja 3</span>
+      <span className="chapa">V-204</span> <strong>De compuerta, 6&nbsp;pulgadas</strong> <span>Plano 014, hoja 2</span>
     </>
   ),
   obras: (

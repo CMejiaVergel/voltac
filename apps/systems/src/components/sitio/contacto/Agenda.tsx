@@ -3,7 +3,6 @@
 import * as React from "react";
 import { createManualLead } from "@/app/admin/leads/actions";
 import { CONTACT, OPENING_QUESTION, PROCESS_STEPS, SERVICES, serviceBySlug, serviceName } from "@/content/services";
-import { guardarPregunta, leerPregunta } from "./pregunta";
 import "./cielo.css";
 import "./contacto.css";
 
@@ -38,12 +37,12 @@ export function Agenda() {
   const elegida = serviceBySlug(servicio);
   const pasos = elegida?.steps ?? PROCESS_STEPS;
 
-  // Se llega con ?servicio=<slug> y con lo que se haya escrito al final del inicio.
+  // Se llega con ?servicio=<slug>, y la pregunta de esa solución queda escrita.
   React.useEffect(() => {
     const s = serviceBySlug(new URLSearchParams(window.location.search).get("servicio"));
     if (s) setServicio(s.slug);
     const campo = form.current?.elements.namedItem("requirement") as HTMLTextAreaElement | null;
-    if (campo && !campo.value) campo.value = leerPregunta() || s?.question || "";
+    if (campo && !campo.value) campo.value = s?.question ?? "";
   }, []);
 
   /** El cielo aclara con cada campo resuelto. Va por estilo y no por estado para no volver a pintar el formulario. */
@@ -116,7 +115,6 @@ export function Agenda() {
         source: "Web",
         stage: "Nuevo Prospecto",
       });
-      guardarPregunta("");
       setListo(true);
     } catch (err) {
       console.error(err);

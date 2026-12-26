@@ -28,6 +28,16 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-25 — Quantycs al frente (rama `feat/web-quantycs`, sale de `feat/web-narrativa`) — sin publicar
+- **Qué cambia:** Voltac es la empresa detrás de un software, Quantycs, con cuatro módulos (Tools, Maintenance, Digital Twins y Projects) y programas a la medida. Sale de la opinión de una persona ajena a la empresa: titular muy general, precios que no se entendían, un botón que prometía ver algo y llevaba a un formulario.
+- **Portada:** la frase dice qué se controla y cada palabra se ilumina mientras una tableta muestra su módulo. Debajo, un video de 54 segundos. No se descarga hasta que alguien lo pide y, al terminar, deja a la persona en las preguntas.
+- **Vistazos** (`components/sitio/vistazos`): pantallas dibujadas con HTML y datos inventados, cada una con el aviso «Datos de ejemplo». No son capturas del producto y no llevan datos de ningún cliente.
+- **3D:** el motor que se abre (`vistazos/motor-piezas.ts`) y la válvula de compuerta (`vistazos/Valvula.tsx`, `public/sitio/valvula/compuerta.bin`, 47 KB), tomada de la biblioteca de equipos de Voltac. Sin gráficos 3D sale una imagen.
+- **Sin precios** en toda la página: se dicen en la primera conversación. Sin menciones a ciudades fuera de los textos legales. El contacto va al final; antes no hay botones que saquen del recorrido.
+- El taller de informes salió del inicio y quedó al final de `/servicios`.
+- Los enlaces viejos a cada solución siguen funcionando (`formerly`, en `content/services.ts`).
+- El video se arma por fuera del repositorio, en `_herramientas/creador-contenido/pagina-web/video-portada` (ver su `LEEME.md`). La voz es provisional: para cambiarla se graban las 18 frases y se vuelve a armar.
+- El panel y las API no cambiaron.
 ### 2026-12-24 — Narrativa nueva y recorrido guiado (rama `feat/web-narrativa`, sale de `feat/web-interfaz`)
 - **Qué se ofrece:** cinco soluciones, cada una con la pregunta que la empresa ya oye: herramientas y equipos, taller de informes, la planta en una pantalla, avance de obras y programas a la medida. Los textos y los precios están en `content/services.ts` y `content/portafolio.ts`. Salieron pilares, sectores, paquetes y logos de marcas.
 - **El inicio va por paradas** (`components/sitio/motor/guia.ts`). Un gesto corto de rueda, panel táctil o dedo, una tecla o la flecha amarilla hacen la animación completa hasta la siguiente parada, siempre con la misma duración. Las paradas, sus nombres y sus tiempos están en `content/recorrido.ts`.

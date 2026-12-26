@@ -194,7 +194,7 @@ export function VistaPlanta({ paso, tactil = false, alVencer }: PropsVista & { a
       <div className="equipo" inert={paso < 1}>
         <h4>Válvula V-204</h4>
         <p>De compuerta, 6 pulgadas</p>
-        <p>Plano 014, hoja 3</p>
+        <p>Plano 014, hoja 2</p>
         <Historial viva={paso === 1} tactil={tactil} alPasar={alPasar} />
       </div>
     </Ventana>

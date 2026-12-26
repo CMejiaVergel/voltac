@@ -7,15 +7,15 @@ puestas para cambiarse por fotos propias sin tocar el diseño. Nadie de estas fo
 
 ```bash
 node scripts/foto-sitio.mjs                          # lista los espacios y sus medidas
-node scripts/foto-sitio.mjs reloj ruta/a/la/foto.jpg # recorta, reduce y guarda
+node scripts/foto-sitio.mjs obra ruta/a/la/foto.jpg  # recorta, reduce y guarda
 ```
 
 El programa revisa el tamaño, recorta a la proporción del espacio, crea las versiones AVIF y WebP, y borra los datos
 ocultos de la foto (lugar, fecha y equipo). Después hay que actualizar `alt`, `autor` y `origen` en
 `apps/systems/src/content/imagenes.ts` y compilar.
 
-Cuatro escenas se mueven con mapas medidos sobre la foto: `puerto`, `losa`, `tubo` y `muro`. Si se cambia una de
-ellas hay que rehacer su mapa antes; el programa lo advierte.
+Tres escenas se mueven con mapas medidos sobre la foto: `losa`, `tubo` y `muro`. Si se cambia una de ellas hay que
+rehacer su mapa antes; el programa lo advierte.
 
 ## Reglas para todas
 
@@ -28,26 +28,76 @@ ellas hay que rehacer su mapa antes; el programa lo advierte.
 
 ## Espacios
 
-### Portada del inicio (`puerto`)
+### La bodega (`bodega`)
 
-- **Dónde sale:** Primera pantalla del inicio.
-- **Qué debe mostrar:** Dos personas del equipo revisan algo en una tableta, en un patio, un puerto o una planta, al amanecer. Hablan entre ellas y no miran a la cámara. Detrás se levanta una estructura que se reconozca de lejos: una grúa pórtico, un puente de tuberías o una torre.
-- **Encuadre:** Horizontal, a la altura de los ojos. Las dos personas en el centro, de la cadera hacia arriba, con cielo despejado alrededor de los cascos porque el titular pasa por detrás. Sin caras en la cuarta parte derecha: ahí va el texto.
-- **Luz:** Sol bajo que entra por la izquierda, entre 15 y 40 minutos después de amanecer.
-- **Tamaño mínimo:** 2400 × 1600 px. Ideal: 3600 × 2400 px.
-- **Al cambiarla:** Con ajuste. Hay que recortar el cielo y rehacer el mapa de profundidad que mueve la escena.
-- **Archivos:** `public/sitio/puerto/foto-{1600,2400}.{avif,webp}` y `public/sitio/puerto/prof.webp`
-- **Referencia actual:** [@harisillahi](https://unsplash.com/photos/V89PqZteK-k), Unsplash
+- **Dónde sale:** Portada del inicio, Quantycs Tools, y encabezado de la página de contacto.
+- **Qué debe mostrar:** Un pasillo de bodega con herramientas, repuestos o gavetas en orden. Que el amarillo mande en la foto: es el color de Tools.
+- **Encuadre:** Horizontal, a la altura de los ojos, con el pasillo hacia el fondo. La mitad izquierda sin detalles que compitan, porque ahí va el titular; la tableta tapa la parte derecha.
+- **Luz:** Luz natural pareja, sin filtros.
+- **Tamaño mínimo:** 1800 × 1200 px. Ideal: 3000 × 2000 px.
+- **Al cambiarla:** Directo. El programa saca también el recorte vertical del celular.
+- **Archivos:** `public/sitio/bodega/foto-{1000,1800}.{avif,webp}` y `alta-{600,1100}.{avif,webp}`
+- **Referencia actual:** [@sulyok_imaging](https://unsplash.com/photos/InMD-APxayI), Unsplash
 
 Prompt para generarla:
 
 ```text
-A candid wide editorial photograph for the homepage hero of an industrial technology company. Two Latin American engineers, a woman in her early thirties with a long dark braid and a man in his forties, review a tablet together in a container yard at sunrise. They wear plain white hard hats with chin straps and orange high-visibility vests over light blue shirts, and they look at the screen, not at the camera. Behind them a tall yellow gantry crane rises against a completely clear, smooth sky. Full-frame camera, 50mm lens at f/4, eye level, both people framed from the hips up in the center of the image, crisp edges against the sky. Low golden sunlight enters from the left, rims the helmets and grazes the dusty asphalt, revealing fabric creases and real skin texture. The right quarter of the frame and the top fifth stay free of faces and small detail so typography can sit there. Documentary finish with natural grain. All equipment is blank, with no readable text. Aspect ratio 3:2.
+A wide documentary photograph inside the tool crib of an industrial company. A long aisle runs to the back between steel shelves packed with bright yellow parts bins, coiled cables and power tools, all in order and slightly worn from daily use. Nobody is in frame. Eye-level 28mm lens at f/5.6, the shelves on the left soft and uncluttered. Even daylight from high windows. No readable labels, logos or text.
 ```
+
+### El taller (`taller`)
+
+- **Dónde sale:** Portada del inicio, Quantycs Maintenance («¿Cuándo se revisó este motor?») y página de servicios.
+- **Qué debe mostrar:** Una persona del equipo que arregla un motor o una bomba con sus manos. Se ve el trabajo, no la pose.
+- **Encuadre:** Horizontal. Las manos y el motor en el centro y un poco a la derecha. El lado izquierdo más oscuro, para el titular.
+- **Luz:** De lado, como la de la puerta de un taller.
+- **Tamaño mínimo:** 1800 × 1200 px. Ideal: 3000 × 2000 px.
+- **Al cambiarla:** Directo. El programa saca también el recorte vertical del celular.
+- **Archivos:** `public/sitio/taller/foto-{1000,1800}.{avif,webp}` y `alta-{600,1100}.{avif,webp}`
+- **Referencia actual:** [@handora](https://unsplash.com/photos/W_V16LUnHYo), Unsplash
+
+Prompt para generarla:
+
+```text
+A close documentary photograph of a Latin American maintenance technician in his forties kneeling on a workshop floor, both hands inside an open electric motor, focused on the bearing he is fitting. Rolled-up sleeves, grease on his forearms, hand tools within reach. 35mm lens at f/2.8, side light from a large open door, deep teal shadows on the left. Candid, unposed. No logos or readable text.
+```
+
+### La obra (`obra`)
+
+- **Dónde sale:** Portada del inicio, Quantycs Projects.
+- **Qué debe mostrar:** Dos personas con casco y arnés que arman la varilla de una torre, o un frente de obra que se reconozca de lejos.
+- **Encuadre:** Horizontal, desde abajo y contra el cielo. Las personas a la derecha y cielo limpio a la izquierda, para el titular.
+- **Luz:** Día claro.
+- **Tamaño mínimo:** 1800 × 1311 px. Ideal: 3000 × 2185 px.
+- **Al cambiarla:** Directo. El programa saca también el recorte vertical del celular.
+- **Archivos:** `public/sitio/obra/foto-{1000,1800}.{avif,webp}` y `alta-{600,1100}.{avif,webp}`
+- **Referencia actual:** [@jramos10](https://unsplash.com/photos/qvBYnMuNJ9A), Unsplash
+
+Prompt para generarla:
+
+```text
+A low-angle documentary photograph of two Latin American ironworkers tying rebar on a tall column under construction, seen against a clear blue sky. Plain orange and yellow hard hats, harnesses clipped on, work gloves. The workers stand on the right third; open sky fills the left. 50mm lens at f/8, crisp midday light. Candid, unposed. No logos, banners or readable text.
+```
+
+### La mano con la tableta (`mano`)
+
+- **Dónde sale:** Portada del inicio. La mano sostiene la tableta donde corren las cuatro pantallas.
+- **Qué debe mostrar:** Una mano, de frente, que sostiene una tableta por el borde de abajo. Sin anillos ni reloj de marca.
+- **Encuadre:** Vertical, con la mano completa y parte del antebrazo. Fondo liso.
+- **Tamaño mínimo:** 820 × 1143 px, en PNG sin fondo.
+- **Al cambiarla:** Con ajuste. Hay que alinear el borde de la tableta con los dedos en `escenas/portada.css`.
+- **Archivos:** `public/sitio/mano/mano-{420,820}.{avif,webp}`
+- **Referencia actual:** [@rpnickson](https://unsplash.com/photos/hLgYtX0rPgw), Unsplash
+
+### El motor y la válvula en 3D (`motor`, `valvula/compuerta.bin`)
+
+No son fotos: se dibujan en el navegador. El motor se modeló para esta página (`vistazos/motor-piezas.ts`). La válvula
+sale de la «Biblioteca de equipos industriales» de Voltac: solo esa pieza, aligerada a 47 KB. Las imágenes
+`motor/armado-720`, `motor/abierto-{800,1500}` y `valvula/entera` son el respaldo para equipos que no pueden dibujarlos.
 
 ### La obra vista desde el aire (`losa`)
 
-- **Dónde sale:** Inicio, «¿Quién tiene la herramienta?». Un recorte pequeño sale también en la pantalla de avance de obras.
+- **Dónde sale:** Inicio, Quantycs Tools: «¿Quién tiene la herramienta?». Un recorte pequeño sale también en la pantalla de Quantycs Projects.
 - **Qué debe mostrar:** Entre cinco y ocho personas del equipo reunidas sobre un piso grande y claro: una losa, un patio o una cubierta. Se ven sus sombras largas.
 - **Encuadre:** Casi cuadrada, con dron a unos 12 metros de altura y la cámara inclinada 45 grados. El grupo ocupa una franja en el centro. La mitad de abajo queda lisa y clara: ahí se escribe la pregunta, en rojo, sobre el piso.
 - **Luz:** Primera hora de la mañana, para que las sombras se alarguen.
@@ -81,7 +131,7 @@ A vertical aerial photograph from about eight meters high, camera tilted forty-f
 
 ### El archivo de papel (`archivo`)
 
-- **Dónde sale:** Inicio, «¿Ya está el informe?», y página de servicios.
+- **Dónde sale:** Página de servicios, en los informes hechos a la medida.
 - **Qué debe mostrar:** Un archivo de papel en uso: muebles llenos de carpetas y alguien que busca o copia a mano. La foto actual es de época y puede quedarse, porque muestra cómo era el trabajo antes.
 - **Encuadre:** Horizontal, plano general a la altura de los ojos. Las personas en la mitad de abajo. El tercio de arriba sin detalles importantes: ahí van el título y la frase.
 - **Luz:** Luz natural de ventana. El color no importa, porque la foto se imprime en tinta verde.
@@ -98,13 +148,13 @@ A wide documentary photograph of a working paper archive in a Latin American com
 
 ### El tubo principal (`tubo`)
 
-- **Dónde sale:** Inicio, «¿Qué válvula es esta?», y página de servicios.
+- **Dónde sale:** Portada del inicio, Quantycs Digital Twins («¿Qué válvula es esta?») y página de servicios.
 - **Qué debe mostrar:** Un puente de tuberías o una línea de proceso con un tubo principal de color vivo, que cruza la foto completa sin que nada lo tape.
 - **Encuadre:** Horizontal, desde abajo y contra el cielo. El tubo entra por la izquierda y sale por la derecha. Cielo limpio arriba a la derecha, donde va la pregunta. Después, la página aclara el lado izquierdo para poner el texto.
 - **Luz:** Cielo nublado parejo, sin contraluz.
 - **Tamaño mínimo:** 2400 × 1600 px. Ideal: 3600 × 2400 px.
 - **Al cambiarla:** Con ajuste. Hay que rehacer la máscara y el recorrido del tubo, que es por donde se mueve el líquido.
-- **Archivos:** `public/sitio/tubo/foto-{1400,2400}.{avif,webp}`
+- **Archivos:** `public/sitio/tubo/foto-{1400,2400}.{avif,webp}` y, para el celular, `alta-{600,1100}.{avif,webp}`
 - **Referencia actual:** [@martinadams](https://unsplash.com/photos/a_PDPUPuNZ8), Unsplash
 
 Prompt para generarla:
@@ -115,7 +165,7 @@ A clean industrial photograph of an elevated steel pipe bridge seen from below a
 
 ### Persona que inspecciona (`inspeccion`)
 
-- **Dónde sale:** Inicio, «¿Cómo va la obra?», y página de servicios.
+- **Dónde sale:** Inicio, Quantycs Projects («¿Cómo va la obra?»), y página de servicios.
 - **Qué debe mostrar:** Una persona del equipo registra una inspección en una tableta. Casco, chaleco y guantes limpios, mirada en la pantalla.
 - **Encuadre:** De la cintura hacia arriba, girada hacia la derecha. Casco, codos y tableta completos dentro de la foto. Fondo liso, de un color que no esté en la ropa, a dos metros de la pared.
 - **Luz:** Pareja y suave, sin sombras fuertes en la cara.
@@ -132,7 +182,7 @@ A waist-up studio photograph of a Latin American safety inspector in her thirtie
 
 ### Persona que revisa el avance (`tableta`)
 
-- **Dónde sale:** Inicio, «¿Cómo va la obra?».
+- **Dónde sale:** Inicio, Quantycs Projects («¿Cómo va la obra?»).
 - **Qué debe mostrar:** Una persona del equipo consulta el avance de la obra en la tableta.
 - **Encuadre:** De la cintura hacia arriba, girada hacia la izquierda, con la tableta a la izquierda. Mismo fondo liso y misma luz de la foto anterior.
 - **Luz:** Pareja y suave.
@@ -149,7 +199,7 @@ A waist-up studio photograph of a Latin American maintenance supervisor in his f
 
 ### Persona que anota en papel (`carpeta`)
 
-- **Dónde sale:** Inicio, «¿Cómo va la obra?», y encabezado de noticias.
+- **Dónde sale:** Inicio, Quantycs Projects («¿Cómo va la obra?»), y encabezado de noticias.
 - **Qué debe mostrar:** Una persona de planta que todavía anota en una planilla. Es el «antes» de los programas.
 - **Encuadre:** Vertical, de frente, de la cintura hacia arriba, con la carpeta a la altura del pecho. Mismo fondo liso.
 - **Luz:** Pareja y suave.
@@ -184,17 +234,17 @@ A perfectly frontal architectural photograph of a wall of stacked shipping conta
 ### El equipo de Voltac (pendiente) (`gente`)
 
 - **Dónde sale:** Inicio, «Un equipo que conoce el campo, la industria y la tecnología».
-- **Qué debe mostrar:** El equipo completo de Voltac, en campo o en Cartagena, como si hiciera una pausa en el trabajo. Es la foto con más peso de toda la página.
+- **Qué debe mostrar:** El equipo completo de Voltac, en campo o en el taller, como si hiciera una pausa en el trabajo. Es la foto con más peso de toda la página.
 - **Encuadre:** Horizontal, de la rodilla hacia arriba. El grupo junto y en el centro, porque a los lados se recorta: en computador se ve un cuadrado y en celular una franja ancha. Aire sobre las cabezas.
 - **Luz:** Mañana o final de la tarde, con la cara iluminada de lado.
 - **Tamaño mínimo:** 2200 × 1650 px. Ideal: 3300 × 2475 px.
-- **Al cambiarla:** Directo. Reemplaza la torre y el retrato pequeño que hoy ocupan ese lugar.
-- **Archivos de hoy:** `public/sitio/equipo/carlos-480.{avif,webp}` sobre `reloj`, en `escenas/Quien.tsx`.
-- **Nota:** Esta no conviene generarla con inteligencia artificial: representa a la gente de Voltac. Mientras llega, hay un retrato provisional sobre la Torre del Reloj.
+- **Al cambiarla:** Directo. Reemplaza la vista aérea y el retrato que hoy ocupan ese lugar.
+- **Archivos de hoy:** `public/sitio/equipo/carlos-480.{avif,webp}` sobre `aerea`, en `escenas/Quien.tsx`.
+- **Nota:** Esta no conviene generarla con inteligencia artificial: representa a la gente de Voltac. Mientras llega, hay un retrato provisional.
 
 ### El final del turno (`salida`)
 
-- **Dónde sale:** Inicio, última pregunta: «¿Qué es lo que más le toca preguntar en el día?».
+- **Dónde sale:** Inicio, última pantalla, donde la persona cuenta su caso.
 - **Qué debe mostrar:** Una persona termina el turno y camina con el casco puesto, a contraluz del atardecer.
 - **Encuadre:** Horizontal. La persona de perfil en el tercio izquierdo. La mitad derecha oscura y sin detalles: ahí se escribe la pregunta del visitante.
 - **Luz:** Última luz del día, por detrás o de lado.
@@ -226,21 +276,9 @@ Prompt para generarla:
 A long-exposure night photograph of a fully lit industrial plant seen from outside at ground level. Hundreds of small white, amber and blue lights run along towers, pipe racks, stairways and tanks, with faint reflections on wet asphalt. 35mm lens at f/11, thirty seconds on a tripod, perfectly sharp structures, small starbursts on the brightest lamps. A pure black sky covers the upper half of the frame, and the whole upper left quarter is completely dark and empty for typography. Cool steel blues and warm amber points, deep blacks, realistic haze from a distant vent. No people, no signs, no readable text. Honest industrial night photography. Aspect ratio 3:2.
 ```
 
-### Cartagena (`reloj`)
-
-- **Dónde sale:** Inicio, donde se presenta el equipo, y página de contacto.
-- **Qué debe mostrar:** Un lugar de Cartagena que cualquiera reconozca, con gente: la Torre del Reloj, la bahía o la fachada de la oficina.
-- **Encuadre:** Horizontal. Lo principal en la mitad izquierda, porque la cuarta parte derecha no se ve. Cielo despejado arriba.
-- **Luz:** Mañana o final de la tarde, con la fachada iluminada.
-- **Tamaño mínimo:** 2200 × 1650 px. Ideal: 3300 × 2475 px.
-- **Al cambiarla:** Directo.
-- **Archivos:** `public/sitio/reloj/foto-{1200,2200}.{avif,webp}`
-- **Referencia actual:** [@sarmiente](https://unsplash.com/photos/oY-wv4XitLY), Unsplash
-- **Nota:** Es un lugar real: conviene tomarla en el sitio y no generarla.
-
 ### Manos en el trabajo (`valvula`)
 
-- **Dónde sale:** Encabezado de la página de proyectos. En el inicio sale pequeña, en la ficha de la válvula.
+- **Dónde sale:** Encabezado de la página de proyectos.
 - **Qué debe mostrar:** Una mano que opera una válvula, un tablero o un instrumento, de cerca y en uso.
 - **Encuadre:** Horizontal. La mano y la pieza entre el centro y la mitad de arriba. La mitad inferior oscura y sin detalles: ahí van el título y la introducción.
 - **Luz:** Tenue y de lado.
@@ -252,7 +290,7 @@ A long-exposure night photograph of a fully lit industrial plant seen from outsi
 
 ### El laberinto (`aerea`)
 
-- **Dónde sale:** Página que aparece cuando una dirección no existe.
+- **Dónde sale:** Inicio, detrás de la presentación del equipo, y página que aparece cuando una dirección no existe.
 - **Qué debe mostrar:** Una planta o un patio visto exactamente desde arriba, lleno de tuberías y caminos, como un laberinto.
 - **Encuadre:** Horizontal, con el dron mirando recto hacia abajo. Detalle parejo en toda la foto.
 - **Luz:** Mañana, con sombras cortas.
@@ -267,12 +305,43 @@ Prompt para generarla:
 A perfectly vertical, top-down aerial photograph of an industrial plant that reads like a maze: white, teal and rust-colored pipes turning at right angles between tanks, fans, walkways and gray equipment roofs. Drone at about sixty meters, 35mm equivalent lens, camera pointing straight down, no horizon, everything in focus. Mid-morning sun creates short, crisp shadows that give height to every pipe. Dense, evenly distributed detail across the whole frame, with no single focal point. Muted concrete gray and white with accents of teal and oxide red, realistic stains and weathering. No people, no vehicles with markings, no readable text. Technical survey photography. Aspect ratio 3:2.
 ```
 
+### Las fotos del video (`public/video/quantycs*.mp4`)
+
+El video de la portada también usa fotos de referencia de Unsplash. Para cambiarlas hay que volver a armar el video;
+el proyecto está en la carpeta `pagina-web/video-portada` de la máquina de contenido, con sus instrucciones.
+Lo ideal es reemplazarlas por fotos propias con la misma idea y personas del equipo o de una obra que lo autorice.
+
+| Momento | Foto | Autor |
+|---|---|---|
+| Portada y primera pregunta | Tablero con taladros | [@ryno_marais](https://unsplash.com/photos/c3wqDVRmtj4) |
+| Segunda pregunta | Manos en un motor (se borró la marca de la placa) | [@handora](https://unsplash.com/photos/W_V16LUnHYo) |
+| Tercera pregunta | Mano en el volante de una válvula | [@ginnta](https://unsplash.com/photos/RWkyNIg5psk) |
+| Cuarta pregunta | Cuadrilla con un mazo | [@arronchoi](https://unsplash.com/photos/fYD54gVXFGM) |
+| La pantalla de Quantycs | Mano con tableta | [@rpnickson](https://unsplash.com/photos/hLgYtX0rPgw) |
+| Quantycs Tools | Manos con celular (tres fotos) | [@mediamodifier](https://unsplash.com/photos/voRfgeyiBKA) |
+| Quantycs Tools | Persona encargada con tableta | [@fotospk](https://unsplash.com/photos/QPRAhc5AqXg) |
+| Quantycs Maintenance | Técnico con casco | [@mkumbwajr](https://unsplash.com/photos/N_nAAwnBDy8) |
+| Quantycs Digital Twins | Mano sobre un tablero digital | [@thisisengineering](https://unsplash.com/photos/Bg0Geue-cY8) |
+| Quantycs Projects | Amarre de varilla | [@madseneqvist](https://unsplash.com/photos/J9jYy9S1zAk) |
+| Quantycs Projects | Persona que sube por la varilla | [@jramos10](https://unsplash.com/photos/Pj4je7OjrME) |
+| Quantycs Projects | Dos personas en una torre | [@jramos10](https://unsplash.com/photos/qvBYnMuNJ9A) |
+| Quantycs Projects | Trabajo en la placa | [@etiennegirardet](https://unsplash.com/photos/sgYamIzhAhg) |
+| Quantycs Projects | Cuadrilla en una estructura | [@simkimhort](https://unsplash.com/photos/t5j-XCZDSfw) |
+| Quantycs Projects | Personas en una viga de acero | [@jeriden94](https://unsplash.com/photos/niSnhfMjiMI) |
+| Quantycs Projects | Techo de una casa en construcción | [@randyfath](https://unsplash.com/photos/ymf4_9Y9S_A) |
+| Quantycs Projects | Personas con casco al final del día | [@wasifboi](https://unsplash.com/photos/fBtNXtM4o3k) |
+| A la medida | Pescador con atarraya | [@nila1992](https://unsplash.com/photos/MtJex3G6m6U) |
+| A la medida | Florista | [@farmsteadphoto](https://unsplash.com/photos/ZuhXK3lxL8Y) |
+| A la medida | Apicultura | [@hiveboxx](https://unsplash.com/photos/65icrs88YYs) |
+| Cierre | Ingeniera (se borraron las marcas del casco y la camisa) | [@righteous18g](https://unsplash.com/photos/ZH8Rsiz34t0) |
+
 ### Índice de servicios (`puerta-*`)
 
-Cinco recortes verticales de 860 × 946 px, uno por solución, en `public/sitio/puertas/`. En computador se ve la franja
+Seis recortes verticales de 860 × 946 px, uno por solución, en `public/sitio/puertas/`. En computador se ve la franja
 central y en celular el ancho completo, así que lo importante va en el centro. Hoy son recortes de las fotos de arriba.
 
 - `puerta-herramientas`: personas que conversan en el sitio.
+- `puerta-mantenimiento`: manos que arreglan un motor.
 - `puerta-informes`: papel, carpetas o un archivo.
 - `puerta-planta`: una tubería o un equipo en marcha.
 - `puerta-obras`: una persona con una tableta.
