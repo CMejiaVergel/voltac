@@ -8,14 +8,15 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 
 ## Estado actual
 - Fase / versión:
-- En producción: https://voltac.com.co. Desde 2026-12-24 el servidor corre `feat/web-narrativa` (f9a484a), que sale de `feat/web-interfaz` e incluye todo `feat/meetings` hasta ad62620. La rama del sitio público cambia a menudo: antes de desplegar, mirar cuál corre con `git branch --show-current` en `/var/www/voltac-systems`.
-- **Antes de desplegar desde aquí: unir `origin/feat/web-narrativa` a esta rama** (solo choca `ESTADO.md`; conservar las dos notas). Si no, el sitio público vuelve a una versión anterior.
+- En producción: https://voltac.com.co. Desde 2026-12-26 el servidor corre `feat/web-quantycs` (df0909c), que incluye `feat/web-narrativa`, `feat/web-interfaz`, `main` y todo el código de `feat/meetings` (hasta ad62620; lo posterior son notas). La rama del sitio público cambia a menudo: antes de desplegar, mirar cuál corre con `git branch --show-current` en `/var/www/voltac-systems`.
+- **Antes de desplegar desde aquí: unir `origin/feat/web-quantycs` a esta rama** (solo choca `ESTADO.md`; conservar las dos notas). Si no, el sitio público vuelve a una versión anterior.
 - `apps/systems/src/app/(sitio)`, `apps/systems/src/components/sitio` y `apps/systems/src/content` los trabaja otra sesión: no editarlos desde aquí.
+- El formulario del sitio acepta solo teléfono: en ese caso `quotes.email` guarda el texto «No dejó correo». Hoy el panel solo lo muestra, busca y exporta; si algo llega a escribir a ese correo, debe saltarse ese valor.
 - Funciona: 
 - Roto / pendiente: 
 
 ## Siguiente paso
-Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, coordinar con `feat/web-narrativa` la fusión en `main` y volver el servidor a `main`.
+Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, coordinar con `feat/web-quantycs` la fusión en `main` y volver el servidor a `main`.
 
 ## Decisiones tomadas
 - 
@@ -33,7 +34,7 @@ npm install
 - Calendario cada 30 s; sale 45 s después de quedarse solo (contador de Meet) o con «Sacar al asistente». Mide tokens por reunión y el uso del plan (`/usage`, no gasta). Sin cupo o sesión de Claude la transcripción sigue y el acta espera y se reintenta cada 10 min.
 - Asistente instalado en el VPS como servicio `voltac-reuniones` (`/opt/voltac-reuniones`, ver README de `agente-reuniones`). Entra como «Voltac Assistant». Probado en Meet real desde el servidor: detecta el evento al que se invita a su cuenta, entra solo, transcribe, recomienda, sale al quedarse solo y hace el acta con sus pendientes.
 - Meet rechaza a invitados sin cuenta en navegador automatizado: el asistente necesita sesión de Google.
-- Panel desplegado en el VPS. Para volver a la versión anterior del sitio: en `/var/www/voltac-systems`, `git switch feat/web-interfaz`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-51929cd` y `pm2 restart voltac-systems`. No usar la copia `c20050c`: es anterior al sitio nuevo.
+- Panel desplegado en el VPS. Para volver a la versión anterior del sitio: en `/var/www/voltac-systems`, `git switch feat/web-narrativa`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-f9a484a` y `pm2 restart voltac-systems`. No usar la copia `c20050c`: es anterior al sitio nuevo.
 - Panel `/admin/meetings` + agente local `agente-reuniones/` (ver su README).
 - Decisiones: transcripción por los subtítulos de la plataforma (el PC no da para Whisper en vivo y así salen los nombres);
   Claude por suscripción con el CLI oficial, sin clave de API; calendario por iCal secreto; datos en `reuniones.db`.
