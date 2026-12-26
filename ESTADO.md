@@ -28,6 +28,13 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-26 — Textos cortados en iPhone y varias voces para el video (rama `feat/web-quantycs`, sin desplegar)
+- **Qué pasaba:** en un iPhone real, los textos de varias ventanas salían corridos y cortados. Safari (y Chrome en iPhone, que usa el mismo motor) se saltaba las escenas lejanas con `content-visibility: auto`, medía sus textos con la ventana todavía sin tamaño y después los pintaba más grandes sin volver a medirlos.
+- **Cómo quedó:** en Safari no se salta nada (`sitio.css`). La letra de cada `.ventana` sale de `--q`, el ancho que va a tener, y no de unidades de contenedor. Si falta alto, primero se aprieta y después se quitan cosas enteras, con cortes medidos en emes (`vistazos.css`): nada queda por la mitad ni detrás de la guía.
+- **Al cambiar una ventana:** si cambia su ancho, cambiar también su `--q`. No usar `cqw` para el tamaño base de la letra.
+- **Voces del video** (`VOCES`, en `Pelicula.tsx`): con dos o más, cada visita empieza con una al azar y arriba del video sale «Voz: Mujer / Hombre». Hoy hay una y el botón no aparece.
+- Revisado en un navegador de escritorio que imita celulares, en más de 150 tamaños. Falta confirmarlo en el iPhone.
+- El computador queda igual y el panel no cambió.
 ### 2026-12-25 — Quantycs al frente (rama `feat/web-quantycs`, sale de `feat/web-narrativa`)
 - **Qué cambia:** Voltac es la empresa detrás de un software, Quantycs, con cuatro módulos (Tools, Maintenance, Digital Twins y Projects) y programas a la medida. Sale de la opinión de una persona ajena a la empresa: titular muy general, precios que no se entendían, un botón que prometía ver algo y llevaba a un formulario.
 - **Portada:** la frase dice qué se controla y cada palabra se ilumina mientras una tableta muestra su módulo. Debajo, un video de 54 segundos. No se descarga hasta que alguien lo pide y, al terminar, deja a la persona en las preguntas.
@@ -40,7 +47,7 @@ npm install
 - **Lo primero que se ve ya es la portada completa.** Los paneles de la primera parada llevan `data-ve="si"` escrito desde el servidor, las franjas esperan debajo de la pantalla (`--espera`) y el logo nace con la tinta de la portada. Lo que entra y sale a su manera lleva `data-propio`: no se desvanece con lo demás.
 - Los enlaces viejos a cada solución siguen funcionando (`formerly`, en `content/services.ts`).
 - Publicada el 2026-12-26. Para volver atrás: en `/var/www/voltac-systems`, `git switch feat/web-narrativa`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-f9a484a` y `pm2 restart voltac-systems`.
-- Pendiente: verla en un celular real, cambiar la voz del video cuando haya ElevenLabs y las fotos de referencia por propias.
+- Pendiente: cambiar la voz del video por las dos de ElevenLabs (mujer y hombre), las fotos de referencia por propias y, más adelante, hacer la versión en inglés.
 - El video se arma por fuera del repositorio, en `_herramientas/creador-contenido/pagina-web/video-portada` (ver su `LEEME.md`). La voz es provisional: para cambiarla se graban las 18 frases y se vuelve a armar.
 - El panel y las API no cambiaron.
 ### 2026-12-24 — Narrativa nueva y recorrido guiado (rama `feat/web-narrativa`, sale de `feat/web-interfaz`)
