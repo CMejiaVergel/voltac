@@ -8,13 +8,13 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 
 ## Estado actual
 - Fase / versión:
-- En producción: https://voltac.com.co. Desde 2026-12-24 el servidor corre la rama `feat/web-narrativa`, no `main`. Sale de `feat/web-interfaz`: contiene todo `feat/meetings` más el sitio público nuevo. Solo se reconstruyó Systems.
-- **Antes de volver a desplegar desde `feat/meetings`, fusionar en ella `feat/web-narrativa`** (ya incluye `feat/web-interfaz`). Si no, el sitio público vuelve a una versión anterior.
+- En producción: https://voltac.com.co. Desde 2026-12-26 el servidor corre la rama `feat/web-quantycs`, no `main`. Sale de `feat/web-narrativa`: contiene todo `feat/meetings` más el sitio público nuevo. Solo se reconstruyó Systems.
+- **Antes de volver a desplegar desde `feat/meetings`, fusionar en ella `feat/web-quantycs`** (ya incluye `feat/web-narrativa` y `feat/web-interfaz`). Si no, el sitio público vuelve a una versión anterior.
 - Funciona: 
 - Roto / pendiente: 
 
 ## Siguiente paso
-Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/web-narrativa` (que ya incluye `feat/meetings`) en `main` y volver el servidor a `main`.
+Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/web-quantycs` (que ya incluye `feat/meetings`) en `main` y volver el servidor a `main`.
 
 Sitio público: cambiar las fotos de referencia (primero la del equipo) y verlo en un iPhone real.
 
@@ -28,7 +28,7 @@ npm install
 ```
 
 ## Bitácora
-### 2026-12-25 — Quantycs al frente (rama `feat/web-quantycs`, sale de `feat/web-narrativa`) — sin publicar
+### 2026-12-25 — Quantycs al frente (rama `feat/web-quantycs`, sale de `feat/web-narrativa`)
 - **Qué cambia:** Voltac es la empresa detrás de un software, Quantycs, con cuatro módulos (Tools, Maintenance, Digital Twins y Projects) y programas a la medida. Sale de la opinión de una persona ajena a la empresa: titular muy general, precios que no se entendían, un botón que prometía ver algo y llevaba a un formulario.
 - **Portada:** la frase dice qué se controla y cada palabra se ilumina mientras una tableta muestra su módulo. Debajo, un video de 54 segundos. No se descarga hasta que alguien lo pide y, al terminar, deja a la persona en las preguntas.
 - **Vistazos** (`components/sitio/vistazos`): pantallas dibujadas con HTML y datos inventados, cada una con el aviso «Datos de ejemplo». No son capturas del producto y no llevan datos de ningún cliente.
@@ -39,6 +39,8 @@ npm install
 - Al acostar el celular, cada escena suelta su dibujo 3D y se ven las imágenes (`apagar`, en `motor/guia.ts`). Una escena que ponga medidas a mano depende de `useGuiada` y las quita al salir, como `Medida.tsx` y `Mantenimiento.tsx`.
 - **Lo primero que se ve ya es la portada completa.** Los paneles de la primera parada llevan `data-ve="si"` escrito desde el servidor, las franjas esperan debajo de la pantalla (`--espera`) y el logo nace con la tinta de la portada. Lo que entra y sale a su manera lleva `data-propio`: no se desvanece con lo demás.
 - Los enlaces viejos a cada solución siguen funcionando (`formerly`, en `content/services.ts`).
+- Publicada el 2026-12-26. Para volver atrás: en `/var/www/voltac-systems`, `git switch feat/web-narrativa`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-f9a484a` y `pm2 restart voltac-systems`.
+- Pendiente: verla en un celular real, cambiar la voz del video cuando haya ElevenLabs y las fotos de referencia por propias.
 - El video se arma por fuera del repositorio, en `_herramientas/creador-contenido/pagina-web/video-portada` (ver su `LEEME.md`). La voz es provisional: para cambiarla se graban las 18 frases y se vuelve a armar.
 - El panel y las API no cambiaron.
 ### 2026-12-24 — Narrativa nueva y recorrido guiado (rama `feat/web-narrativa`, sale de `feat/web-interfaz`)
