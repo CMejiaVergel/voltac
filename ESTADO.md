@@ -8,10 +8,12 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 
 ## Estado actual
 - Fase / versión:
-- En producción: https://voltac.com.co. Desde 2026-12-26 el servidor corre `feat/web-quantycs` (6db9baa, con el panel rediseñado), que incluye `feat/web-narrativa`, `feat/web-interfaz`, `main` y todo el código de `feat/meetings` (hasta ad62620; lo posterior son notas). La rama del sitio público cambia a menudo: antes de desplegar, mirar cuál corre con `git branch --show-current` en `/var/www/voltac-systems`.
+- En producción: https://voltac.com.co. Desde 2026-12-26 el servidor corre `feat/web-quantycs` (4ac33de, con el panel rediseñado y cambios de funciones en los demás módulos), que incluye `feat/web-narrativa`, `feat/web-interfaz`, `main` y todo el código de `feat/meetings` (hasta ad62620; lo posterior son notas). La rama del sitio público cambia a menudo: antes de desplegar, mirar cuál corre con `git branch --show-current` en `/var/www/voltac-systems`.
 - **Antes de desplegar desde aquí: unir `origin/feat/web-quantycs` a esta rama** (solo choca `ESTADO.md`; conservar las dos notas). Si no, el sitio público y el panel vuelven a una versión anterior.
 - `apps/systems/src/app/(sitio)`, `apps/systems/src/components/sitio` y `apps/systems/src/content` los trabaja otra sesión: no editarlos desde aquí.
 - El panel tiene estilo nuevo (clases `pnl-…`, reglas en `apps/systems/src/components/panel`). En Meetings solo cambió lo visual. Las tablas y ventanas nuevas deben usar esas clases para verse bien en celular; está explicado en el `ESTADO.md` de `feat/web-quantycs`.
+- En `feat/web-quantycs`, las acciones de servidor nuevas comprueban el rol con `conPermiso("/admin/…")` (`packages/core/src/permiso.ts`), y hay piezas compartidas: `dialogos.tsx`, `piezas.tsx`, `fechas.ts` y `texto.ts`. Pendiente aquí, al unirla: cambiar por `dialogos.tsx` los dos `window.confirm` de Meetings (`Meetings.tsx` y `Sala.tsx`).
+- 2026-12-26: Meetings probado con el código de esa rama y datos temporales (acta, pendientes al calendario, mover fecha, rehacer y borrar): funciona.
 - El formulario del sitio acepta solo teléfono: en ese caso `quotes.email` guarda el texto «No dejó correo». Hoy el panel solo lo muestra, busca y exporta; si algo llega a escribir a ese correo, debe saltarse ese valor.
 - Funciona: 
 - Roto / pendiente: 
@@ -35,7 +37,7 @@ npm install
 - Calendario cada 30 s; sale 45 s después de quedarse solo (contador de Meet) o con «Sacar al asistente». Mide tokens por reunión y el uso del plan (`/usage`, no gasta). Sin cupo o sesión de Claude la transcripción sigue y el acta espera y se reintenta cada 10 min.
 - Asistente instalado en el VPS como servicio `voltac-reuniones` (`/opt/voltac-reuniones`, ver README de `agente-reuniones`). Entra como «Voltac Assistant». Probado en Meet real desde el servidor: detecta el evento al que se invita a su cuenta, entra solo, transcribe, recomienda, sale al quedarse solo y hace el acta con sus pendientes.
 - Meet rechaza a invitados sin cuenta en navegador automatizado: el asistente necesita sesión de Google.
-- Panel desplegado en el VPS. Copia de la compilación anterior: `/root/voltac-systems-next-5e36840` (commit 5e36840). Para volver a ella: en `/var/www/voltac-systems`, `git switch --detach 5e36840`, sustituir `apps/systems/.next` por la copia y `pm2 restart voltac-systems`. No usar la copia `c20050c`: es anterior al sitio nuevo.
+- Panel desplegado en el VPS. Copias de lo anterior: compilación en `/root/voltac-systems-next-6db9baa` y datos en `/root/voltac-datos-6db9baa`. Para volver: en `/var/www/voltac-systems`, `git switch --detach 6db9baa`, sustituir `apps/systems/.next` por la copia y `pm2 restart voltac-systems`. La base solo ganó columnas: no hace falta restaurar los datos, y hacerlo borraría lo registrado después. No usar la copia `c20050c`: es anterior al sitio nuevo.
 - Panel `/admin/meetings` + agente local `agente-reuniones/` (ver su README).
 - Decisiones: transcripción por los subtítulos de la plataforma (el PC no da para Whisper en vivo y así salen los nombres);
   Claude por suscripción con el CLI oficial, sin clave de API; calendario por iCal secreto; datos en `reuniones.db`.
