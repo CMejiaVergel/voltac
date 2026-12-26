@@ -269,4 +269,9 @@
     margin-left: 44vw;
     padding: 24px var(--margen) 24px 0;
   }
+
+  /* El ancho que le queda al lado de la persona: de ahí sale su letra */
+  .sitio:not([data-guia="si"]) .ventana--celular {
+    --q: calc(56vw - var(--margen));
+  }
 }

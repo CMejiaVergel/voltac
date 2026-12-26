@@ -274,7 +274,7 @@ export function serviceBySlug(slug?: string | null): Service | undefined {
 export const PROMISES = [
   "Firmamos confidencialidad antes de ver el primer plano.",
   "Cada empresa tiene su propia base de datos, separada de las demás.",
-  "Si lo prefiere, lo instalamos en su servidor.",
+  "Si lo prefiere, lo\u00a0instalamos en su\u00a0servidor.",
 ];
 
 /** La última pregunta del recorrido y la primera del formulario. */

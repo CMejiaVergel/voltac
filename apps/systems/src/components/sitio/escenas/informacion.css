@@ -18,6 +18,9 @@
   margin-inline: calc(-1 * var(--margen));
   padding-inline: var(--margen);
   box-sizing: content-box;
+  /* El velo no se sale de la frase, pero la cola de la «y» sí baja del renglón. */
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
   overflow: clip;
   font-size: clamp(3rem, 9.6vw, 12.5rem);
   font-weight: 660;

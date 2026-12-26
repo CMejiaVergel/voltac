@@ -1,9 +1,13 @@
 /*
  * Los vistazos a Quantycs.
  *
- * Todo se mide con el ancho de la propia ventana (`cqw`): la misma pantalla sirve
- * en la tableta de la portada, en la escena de cada módulo y en el video. En lo
- * angosto muestra menos cosas, no las mismas en letra más pequeña.
+ * Todo se mide con la letra de la propia ventana: la misma pantalla sirve en la
+ * tableta de la portada, en la escena de cada módulo y en el video. En lo angosto
+ * muestra menos cosas, no las mismas en letra más pequeña.
+ *
+ * En lo angosto la letra sale de `--q`, el ancho que va a tener la ventana, y no de
+ * unidades de contenedor: Safari alcanzaba a medir los textos con la ventana todavía
+ * sin tamaño y después los pintaba más grandes, corridos y cortados.
  */
 
 .sitio .ventana {
@@ -18,6 +22,9 @@
   --q-ojo: #ffc23c;
   --q-mal: #ff7a85;
 
+  --q: min(100vw - 20px, 620px);
+  font-size: clamp(12.5px, var(--q) * 0.0405, 17px);
+
   container: vistazo / size;
   position: relative;
   aspect-ratio: 4 / 3;
@@ -30,13 +37,25 @@
 
 .sitio .ventana__todo {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   height: 100%;
-  font-size: max(13px, 2.62cqw);
   font-weight: 440;
   font-stretch: 100%;
   line-height: 1.3;
   letter-spacing: 0;
+}
+
+@container vistazo (min-width: 471px) {
+  .sitio .ventana__todo {
+    font-size: max(13px, 2.62cqw);
+  }
+}
+
+/* Una pantalla ancha pero baja: la letra también cuenta el alto. */
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio[data-guia="si"] .ventana {
+    font-size: clamp(12.5px, min(var(--q) * 0.0405, 2.2svh), 17px);
+  }
 }
 
 .sitio .ventana__barra {
@@ -60,8 +79,10 @@
 
 /* ── Tres hojas de la misma pantalla ──────────────────────────────── */
 
+/* La más ancha de las tres no puede empujar a las otras dos. */
 .sitio .hojas {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   height: 100%;
 }
 
@@ -1156,6 +1177,24 @@
   .sitio .ventana--celular .hoja > .ventana__ejemplo {
     display: block;
   }
+
+  .sitio .ventana--celular .reporte__desde {
+    display: inline;
+  }
+}
+
+/* El celular dibujado, en un computador de pantalla baja: el logo cabe completo */
+@media (min-width: 901px) and (min-aspect-ratio: 11/10) {
+  @container vistazo (max-width: 312px) {
+    .sitio .ventana--celular .ventana__barra {
+      gap: 0.5em;
+    }
+
+    .sitio .ventana--celular .ventana__barra .marca-q {
+      gap: 0.42em;
+      font-size: 1em;
+    }
+  }
 }
 
 .sitio .compara {
@@ -1239,10 +1278,6 @@
 /* ── En lo angosto, menos cosas ───────────────────────────────────── */
 
 @container vistazo (max-width: 470px) {
-  .sitio .ventana__todo {
-    font-size: clamp(12.5px, 4.05cqw, 17px);
-  }
-
   .sitio .ventana__barra {
     padding: 0.8em 1em;
   }
@@ -1263,111 +1298,14 @@
     gap: 1.1em;
   }
 
-  .sitio .afuera__lista {
-    gap: 0.45em;
-  }
-
-  .sitio .afuera__lista button {
-    gap: 0.55em;
-    padding: 0.3em 0.6em;
-  }
-
-  .sitio .planes__meses {
-    display: none;
-  }
-
-  .sitio .planes {
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .sitio .planes ul {
-    gap: 0.5em;
-    margin-top: 0;
-  }
-
-  .sitio .planes li {
-    gap: 0.4em;
-    padding: 0.45em 0.8em;
-  }
-
-  .sitio .planes li p {
-    gap: 0.5em;
-  }
-
-  .sitio .planes strong {
-    font-size: 1.1em;
-  }
-
-  .sitio .orden,
-  .sitio .quedo,
-  .sitio .compara,
-  .sitio .reporte {
-    gap: 0.55em;
-  }
-
-  .sitio .orden__titulo strong {
-    font-size: 1.24em;
-  }
-
-  .sitio .orden__lista li {
-    padding: 0.5em 0.6em;
-  }
-
-  .sitio .medida-q {
-    padding: 0.55em 0.8em;
-  }
-
-  .sitio .medida-q output {
-    font-size: 2em;
-  }
-
-  .sitio .medida-q__riel {
-    height: 36px;
-  }
-
-  .sitio .equipo {
-    width: 60%;
-    padding: 0.7em 0.9em;
-  }
-
-  .sitio .equipo h4 {
-    font-size: 1.32em;
-  }
-
-  .sitio .compara__dice {
-    font-size: 1.9em;
-  }
-
-  .sitio .compara__cliente {
-    display: none;
-  }
-
-  .sitio .cronograma ul {
-    gap: 0.2em;
-  }
-
-  .sitio .cronograma li {
-    padding-bottom: 1.2em;
-  }
-}
-
-/* En la pantalla más angosta, el logo un poco más chico: así no empuja el aviso */
-@container vistazo (max-width: 312px) {
-  .sitio .ventana__barra {
-    gap: 0.5em;
-  }
-
-  .sitio .ventana__barra .marca-q {
-    gap: 0.42em;
-    font-size: 1em;
-  }
-}
-
-/* Con espacio hacia abajo, lo que iba al lado va debajo y más grande */
-@container vistazo (max-width: 470px) and (min-height: 316px) {
+  /* Tools: cada momento llena el alto que haya */
   .sitio .registro {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: space-evenly;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .sitio .registro .placa {
+    height: 100%;
   }
 
   .sitio .registro .datos {
@@ -1386,24 +1324,187 @@
 
   .sitio .entrega__firma {
     display: grid;
-    align-content: space-evenly;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0.8em;
+  }
+
+  .sitio .entrega__firma svg {
+    height: 100%;
+    margin: 0;
+  }
+
+  .sitio .afuera__lista {
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 0.45em;
+    height: 100%;
+    max-height: 16em;
   }
 
   .sitio .afuera__lista button {
-    min-height: 4.7em;
+    gap: 0.55em;
+    min-height: 0;
+    padding: 0.3em 0.6em;
   }
 
   .sitio .afuera .datos {
     gap: 1.1em;
   }
 
+  /* Maintenance */
+  .sitio .motor-q {
+    grid-template: 100% / 9.1em minmax(0, 1fr);
+    gap: 1.1em;
+    height: 4.6em;
+    padding-right: 1em;
+  }
+
+  .sitio .motor-q picture {
+    padding-left: 1em;
+  }
+
+  .sitio .motor-q span {
+    white-space: nowrap;
+  }
+
+  .sitio .planes__meses {
+    display: none;
+  }
+
+  .sitio .planes {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .sitio .planes ul {
+    gap: 0.5em;
+    margin-top: 0;
+  }
+
+  .sitio .planes li {
+    padding: 0.45em 0.8em;
+  }
+
+  .sitio .planes li p {
+    gap: 0.5em;
+    white-space: nowrap;
+  }
+
+  .sitio .planes strong {
+    font-size: 1.1em;
+  }
+
+  .sitio .orden,
+  .sitio .quedo,
+  .sitio .compara,
+  .sitio .reporte {
+    gap: 0.55em;
+  }
+
+  .sitio .orden__lista {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .sitio .orden__lista li {
+    padding: 0.5em 0.6em;
+  }
+
+  .sitio .medida-q {
+    padding: 0.55em 0.8em;
+  }
+
+  .sitio .medida-q output {
+    font-size: 2em;
+  }
+
+  .sitio .medida-q__riel {
+    height: max(32px, 2.3em);
+  }
+
+  /* Digital Twins */
+  .sitio .equipo {
+    width: 60%;
+    padding: 0.7em 0.9em;
+  }
+
   .sitio .equipo h4 {
     font-size: 1.5em;
   }
+
+  .sitio .historial__estado span {
+    font-stretch: 92%;
+  }
+
+  /* Projects */
+  .sitio .orden__titulo strong {
+    font-size: 1.24em;
+  }
+
+  .sitio .cronograma ul {
+    gap: 0.2em;
+  }
+
+  .sitio .cronograma li {
+    padding-bottom: 1.2em;
+  }
+
+  .sitio .reporte label {
+    min-height: max(36px, 2.75em);
+  }
+
+  .sitio .reporte__desde {
+    display: none;
+  }
+
+  .sitio .compara__dice {
+    font-size: 1.9em;
+  }
+
+  .sitio .compara__cliente {
+    display: none;
+  }
 }
 
-/* Con menos alto, más apretado */
-@container vistazo (max-width: 470px) and (max-height: 316px) {
+/* En las pantallas más angostas, el logo un poco más chico: así no empuja el aviso */
+@media (max-width: 332px) {
+  .sitio .ventana__barra {
+    gap: 0.5em;
+  }
+
+  .sitio .ventana__barra .marca-q {
+    gap: 0.42em;
+    font-size: 1em;
+  }
+}
+
+@media (max-width: 356px), (max-width: 800px) and (min-aspect-ratio: 11/10) {
+  .sitio .tableta__vista .ventana__barra {
+    gap: 0.4em;
+    padding-inline: 0.7em;
+  }
+
+  .sitio .tableta__vista .ventana__barra .marca-q {
+    gap: 0.4em;
+    font-size: 0.94em;
+  }
+
+  .sitio .tableta__vista .ventana__ejemplo {
+    font-stretch: 90%;
+  }
+
+  .sitio .tableta__vista .equipo {
+    width: 66%;
+  }
+
+  .sitio .tableta__vista .historial__estado strong {
+    font-stretch: 90%;
+  }
+}
+
+/*
+ * El alto se cuenta en emes de la ventana: con letra grande o pequeña, dice lo mismo
+ * sobre cuánto cabe. Primero se aprieta y después se quitan cosas enteras, empezando
+ * por la que menos falta hace. Nada queda cortado por la mitad.
+ */
+@container vistazo (max-width: 470px) and (max-height: 21.6em) {
   .sitio .ventana__barra {
     padding-block: 0.62em;
   }
@@ -1422,11 +1523,15 @@
   }
 
   .sitio .reporte__foto picture {
-    min-height: 3.4em;
+    min-height: 3em;
   }
 
   .sitio .equipo {
     padding-block: 0.4em;
+  }
+
+  .sitio .equipo h4 {
+    font-size: 1.32em;
   }
 
   .sitio .historial {
@@ -1436,23 +1541,72 @@
   .sitio .historial__control {
     margin-block: 0;
   }
+
+  .sitio .cronograma {
+    gap: 0.55em;
+  }
 }
 
-/* Y si de verdad no cabe, lo principal */
-@container vistazo (max-width: 470px) and (max-height: 262px) {
-  .sitio .planes li:nth-child(3),
-  .sitio .cronograma li:nth-child(4),
-  .sitio .equipo > p + p {
-    display: none;
+@container vistazo (max-width: 470px) and (max-height: 19em) {
+  .sitio .motor-q {
+    height: 3.6em;
+  }
+
+  .sitio .motor-q strong {
+    font-size: 1.5em;
+  }
+
+  .sitio .registro {
+    grid-template: minmax(0, 1fr) / 1.28fr 1fr;
+    align-items: center;
+  }
+
+  .sitio .registro .placa {
+    height: auto;
   }
 
   .sitio .registro .datos {
-    gap: 0.35em;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6em;
   }
 
-  .sitio .registro .datos dd {
-    font-size: 1.14em;
-    line-height: 1.12;
+  .sitio .entrega {
+    grid-template: minmax(0, 1fr) / 1fr 1.28fr;
+    align-items: center;
+  }
+
+  .sitio .entrega .datos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9em;
+  }
+
+  .sitio .entrega__firma {
+    height: min(100%, 10em);
+    padding: 0.9em 1em;
+  }
+
+  .sitio .afuera .datos {
+    gap: 0.6em;
+  }
+
+  .sitio .equipo > p + p {
+    display: none;
+  }
+}
+
+@container vistazo (max-width: 470px) and (max-height: 17.5em) {
+  .sitio .planes li:nth-child(3),
+  .sitio .orden__lista,
+  .sitio .reporte__foto {
+    display: none;
+  }
+
+  .sitio .orden {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .sitio .reporte {
+    grid-template-rows: auto auto minmax(0, 1fr);
   }
 
   .sitio .historial__lectura label {
@@ -1465,9 +1619,124 @@
   }
 }
 
-@container vistazo (max-width: 470px) and (max-height: 200px) {
-  .sitio .equipo > p,
-  .sitio .historial__estado span {
+@container vistazo (max-width: 470px) and (max-height: 16.4em) {
+  .sitio .cronograma li:nth-child(4),
+  .sitio .compara .datos,
+  .sitio .equipo > p {
+    display: none;
+  }
+
+  .sitio .compara {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+@container vistazo (max-width: 470px) and (max-height: 15em) {
+  .sitio .motor-q {
+    height: 2.7em;
+  }
+
+  .sitio .motor-q picture {
+    padding-block: 0.3em;
+  }
+
+  .sitio .motor-q span {
+    display: none;
+  }
+
+  .sitio .medida-q {
+    padding-block: 0.4em;
+  }
+
+  /* En la portada la rueda solo se mira: no necesita el tamaño de un dedo. */
+  .sitio .tableta__vista .historial__control {
+    --lado: 30px;
+  }
+}
+
+/* Lo mínimo: un celular bajito con las barras del navegador a la vista */
+@container vistazo (max-width: 470px) and (max-height: 13em) {
+  .sitio .ventana__barra {
+    padding-block: 0.32em;
+  }
+
+  .sitio .hoja {
+    padding-block: 0.4em;
+  }
+
+  .sitio .planes li {
+    padding-block: 0.1em 0.25em;
+  }
+
+  .sitio .medida-q {
+    padding-block: 0.25em;
+  }
+
+  .sitio .medida-q output {
+    font-size: 1.7em;
+  }
+
+  .sitio .tableta__vista .medida-q__riel,
+  .sitio .historial__lectura {
+    display: none;
+  }
+
+  .sitio .compara {
+    gap: 0.3em;
+  }
+
+  .sitio .compara__dice {
+    font-size: 1.5em;
+  }
+
+  .sitio .compara__barras {
+    gap: 0.3em;
+  }
+
+  .sitio .compara__barras > div {
+    padding-bottom: 0.7em;
+  }
+
+  .sitio .compara__barras > div::before,
+  .sitio .compara__barras > div::after {
+    height: 0.6em;
+  }
+
+  .sitio .cronograma,
+  .sitio .reporte {
+    gap: 0.35em;
+  }
+
+  .sitio .cronograma li {
+    padding-bottom: 0.95em;
+  }
+
+  .sitio .cronograma li > i {
+    bottom: 0.2em;
+    height: 0.7em;
+  }
+
+  .sitio .reporte output {
+    font-size: 1.5em;
+    line-height: 1.1;
+  }
+
+  .sitio .reporte ul {
+    gap: 0.35em;
+  }
+
+  .sitio .reporte label {
+    min-height: 0;
+  }
+
+  .sitio .afuera__lista button:nth-child(3),
+  .sitio .afuera .datos > div:nth-child(3) {
+    display: none;
+  }
+}
+
+@container vistazo (max-width: 470px) and (max-height: 10em) {
+  .sitio .tableta__vista .historial__control {
     display: none;
   }
 }

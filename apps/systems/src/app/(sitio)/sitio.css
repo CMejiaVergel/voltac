@@ -398,8 +398,10 @@ html:has(.sitio dialog[open]) {
 
 /* Se acomoda por partes: ver `motor/luego.ts`. Solo donde el navegador sostiene la
    lectura si algo cambia de alto más arriba; sin eso la página daría un salto. En el
-   inicio guiado no hace falta: ahí las escenas ya tienen su alto. */
-@supports (content-visibility: auto) and (overflow-anchor: auto) {
+   inicio guiado no hace falta: ahí las escenas ya tienen su alto.
+   En Safari y en todo iPhone no: lo que se salta lo mide con la ventana sin tamaño y
+   después no lo vuelve a medir, así que los textos quedan corridos y cortados. */
+@supports (content-visibility: auto) and (overflow-anchor: auto) and (not (font: -apple-system-body)) {
   .sitio [data-luego] {
     contain: content;
   }

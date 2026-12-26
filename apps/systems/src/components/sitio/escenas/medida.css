@@ -338,3 +338,23 @@
     font-size: 1.9em;
   }
 }
+
+/* En un celular bajito, la misma lista más junta: lo último no queda detrás de la guía */
+@media (max-width: 900px) and (max-height: 600px) {
+  .sitio .modulo--medida .pasos--lista strong {
+    font-size: 1.36em;
+  }
+
+  .sitio .modulo--medida .pasos--lista span {
+    margin-top: 0;
+    font-size: 1em;
+  }
+
+  .sitio[data-guia="si"] .modulo--medida .pasos--lista li {
+    padding-block: 0.25em;
+  }
+
+  .sitio .modulo--medida .modulo__sigue p {
+    font-size: 0.88em;
+  }
+}

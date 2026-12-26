@@ -52,7 +52,7 @@ export function Reporte({ hechas, cambiar }: { hechas: boolean[]; cambiar?: (hec
           <img src="/sitio/losa/avance-520.webp" width={520} height={338} alt="La cuadrilla sobre la losa, vista desde arriba" loading="lazy" decoding="async" />
         </picture>
         <figcaption>
-          <strong>Foto de hoy</strong> Subida desde la obra, 11:05&nbsp;a.&nbsp;m.
+          <strong>Foto de hoy</strong> <span className="reporte__desde">Subida desde la obra, </span>11:05&nbsp;a.&nbsp;m.
         </figcaption>
       </figure>
     </div>
