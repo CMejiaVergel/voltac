@@ -11,7 +11,7 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 - En producción: https://voltac.com.co. Desde 2026-12-26 el servidor corre la rama `feat/web-quantycs`, no `main`. Sale de `feat/web-narrativa`: contiene todo `feat/meetings` más el sitio público nuevo. Solo se reconstruyó Systems.
 - **Antes de volver a desplegar desde `feat/meetings`, fusionar en ella `feat/web-quantycs`** (ya incluye `feat/web-narrativa` y `feat/web-interfaz`). Si no, el sitio público vuelve a una versión anterior.
 - Funciona: 
-- Roto / pendiente: una cotización y tres facturas (dos de ellas anuladas) perdieron sus ítems con el error anterior y no hay copia de donde recuperarlos. Conservan el total; al editarlas, la ventana propone un renglón con ese valor.
+- Roto / pendiente: tres cotizaciones y tres facturas (dos de ellas anuladas) perdieron sus ítems con el error anterior y no hay copia de donde recuperarlos. Conservan el total; al editarlas, la ventana propone un renglón con ese valor.
 
 ## Siguiente paso
 Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/web-quantycs` (que ya incluye `feat/meetings`) en `main` y volver el servidor a `main`.
@@ -40,6 +40,7 @@ npm install
 - **Datos:** solo se agregan columnas y la tabla `acc_ajustes` (ver `db.ts`). Energy sigue con su compilación anterior sobre las mismas bases.
 - **Al escribir código nuevo:** una función que use el servidor no puede vivir en un archivo `"use client"` (por eso existen `texto.ts`, `fechas.ts` y `comun.ts`), y una ruta nueva necesita su puente en `apps/systems` y en `apps/energy`.
 - Probado en una copia con datos inventados: 108 comprobaciones de cuentas contra la API y cada módulo con clics y toques reales, en computador y en celular. Los PDF también cambiaron: llevan la imagen nueva.
+- Publicado el 26-dic-2026 (4ac33de), después de un ensayo en el servidor con una copia de los datos reales: 79 comprobaciones de páginas, documentos y PDF.
 - Para volver atrás: en `/var/www/voltac-systems`, `git switch --detach 6db9baa`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-6db9baa` y `pm2 restart voltac-systems`. Las columnas nuevas no estorban a la versión anterior. Hay copia de las bases de antes del cambio en `/root/voltac-datos-6db9baa`.
 
 ### 2026-12-26 — El panel con la imagen de la página nueva (rama `feat/web-quantycs`)
