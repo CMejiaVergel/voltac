@@ -154,6 +154,18 @@
   letter-spacing: -0.03em;
 }
 
+/* «su mantenimiento» es la más larga: a todo el ancho llegaría hasta la tableta o hasta el
+   borde del celular. Solo se abre como las demás donde le sobra espacio. */
+.sitio .afiche[data-modulo="mantenimiento"] .ancha {
+  font-stretch: 104%;
+}
+
+@media (min-aspect-ratio: 41/20) and (min-height: 560px) {
+  .sitio .afiche[data-modulo="mantenimiento"] .ancha {
+    font-stretch: 125%;
+  }
+}
+
 .sitio .afiche__bajada {
   max-width: 27em;
   margin-top: calc(var(--u) * 1.5);
@@ -680,11 +692,6 @@
 
   .sitio .afiche[data-modulo="planta"] {
     --velo: 95%;
-  }
-
-  /* «su mantenimiento» es la más larga: a todo el ancho se saldría */
-  .sitio .afiche[data-modulo="mantenimiento"] .ancha {
-    font-stretch: 112%;
   }
 
   .sitio .afiche__bajada {

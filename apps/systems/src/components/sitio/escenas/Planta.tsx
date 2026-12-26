@@ -56,7 +56,6 @@ export function Planta() {
   const escena = React.useRef<HTMLElement>(null);
   const planta = React.useRef<HTMLDivElement>(null);
   const caja = React.useRef<HTMLDivElement>(null);
-  const hilo = React.useRef<HTMLDivElement>(null);
   const img = React.useRef<HTMLImageElement>(null);
   const vencida = React.useRef(false);
 
@@ -65,9 +64,8 @@ export function Planta() {
     const p = planta.current;
     const etapa = seccion?.querySelector<HTMLElement>(".etapa");
     const demo = seccion?.querySelector<HTMLElement>(".ventana");
-    if (!seccion || !p || !etapa || !demo || !caja.current || !img.current || !hilo.current) return;
+    if (!seccion || !p || !etapa || !demo || !caja.current || !img.current) return;
     const angosta = window.matchMedia(ANGOSTA);
-    const linea = hilo.current;
 
     let lejos: Encuadre = { x: 0, y: 0, s: 1 };
     let cerca: Encuadre = lejos;
@@ -79,13 +77,10 @@ export function Planta() {
       const W = p.offsetWidth;
       const H = p.offsetHeight;
       const arriba = parseFloat(estilo.getPropertyValue("--cab")) || 72;
-      let fx = 0;
-      let fy = 0;
+      let borde = demo.offsetWidth;
       for (let e: HTMLElement | null = demo; e && e !== etapa; e = e.offsetParent as HTMLElement | null) {
-        fx += e.offsetLeft;
-        fy += e.offsetTop;
+        borde += e.offsetLeft;
       }
-      const borde = fx + demo.offsetWidth;
       if (angosta.matches) {
         lejos = { x: w * 0.66 - W * MARCA.x, y: 0, s: 1 };
         const s = 0.88;
@@ -94,7 +89,7 @@ export function Planta() {
         // Baja un poco: así el nombre y la pregunta quedan sobre cielo limpio.
         lejos = { x: w - W, y: alto * 0.085, s: 1 };
         const s = Math.max(w / W, (alto * 1.6) / H);
-        // La marca queda siempre al lado de la ficha, nunca debajo.
+        // El codo del tubo queda al lado de la ventana.
         const marca = Math.min(w - 96, Math.max(w * 0.822, borde + 58));
         cerca = {
           s,
@@ -102,11 +97,6 @@ export function Planta() {
           y: Math.min(0, Math.max(alto - H * s, (arriba + h) / 2 - H * s * 0.59)),
         };
       }
-      /* El hilo que une la ficha con el punto del tubo. */
-      const mx = cerca.x + W * cerca.s * MARCA.x;
-      const my = cerca.y + H * cerca.s * MARCA.y;
-      if (angosta.matches) linea.style.cssText = `left:${mx - 1}px;top:${my}px;width:2px;height:${Math.max(0, fy - my)}px`;
-      else linea.style.cssText = `left:${borde}px;top:${my - 1}px;width:${Math.max(0, mx - borde)}px;height:2px`;
       pedirCuadro();
     };
     const observador = new ResizeObserver(medir);
@@ -173,7 +163,6 @@ export function Planta() {
       <h2 className="planta__pregunta" data-en="0" data-desde="0">
         {S.shortQuestion}
       </h2>
-      <div ref={hilo} className="planta__hilo" data-en="1" aria-hidden="true" />
       <Modulo clave={CLAVE} en={1} cada={5600} ventana={(paso) => <VistaPlanta paso={paso} tactil alVencer={alVencer} />} />
     </Escena>
   );

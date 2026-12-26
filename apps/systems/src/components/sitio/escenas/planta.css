@@ -34,7 +34,7 @@
   inset: 0;
 }
 
-.sitio :is(.planta__marca, .planta__cielo, .planta__velo, .planta__hilo) {
+.sitio :is(.planta__marca, .planta__cielo, .planta__velo) {
   display: none;
 }
 
@@ -105,7 +105,13 @@
 }
 
 .sitio .planta__marca {
-  transition: opacity 0.3s linear;
+  transition: opacity 0.3s linear, visibility 0.3s;
+}
+
+/* Al lado de la ventana no cabe, y el mapa ya la trae puesta en su sitio */
+.sitio[data-guia="si"] .planta[data-paso="1"] .planta__marca {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .sitio .planta__marca::before {
@@ -168,21 +174,6 @@
   background: linear-gradient(90deg, #dfe6e5 38%, rgb(223 230 229 / 0.82) 47%, rgb(223 230 229 / 0) 68%);
 }
 
-.sitio[data-guia="si"] .planta__hilo {
-  --viene: 0 0;
-  display: block;
-  position: absolute;
-  z-index: 1;
-  background: var(--tinta);
-  scale: 0 1;
-  transform-origin: 100% 50%;
-}
-
-.sitio[data-guia="si"] .planta__hilo[data-ve="si"] {
-  scale: 1 1;
-  transition: opacity 0.1s linear, scale 0.5s 0.16s var(--sale);
-}
-
 @media (max-width: 900px), (max-aspect-ratio: 11/10) {
   .sitio .planta {
     --aw: 225svh;
@@ -209,13 +200,5 @@
   /* Aquí el texto va sobre la foto: el tubo se va y queda el color del cielo */
   .sitio[data-guia="si"] .planta__velo {
     background: rgb(223 230 229 / 0.965);
-  }
-
-  .sitio[data-guia="si"] .planta__hilo {
-    display: none;
-  }
-
-  .sitio[data-guia="si"] .planta[data-paso="1"] .planta__marca {
-    opacity: 0;
   }
 }
