@@ -963,8 +963,45 @@
   --alto: 16;
 }
 
+/* Frente a «Cerrar», y solo si el video tiene más de una voz */
+.sitio .pelicula__voz {
+  grid-area: 1 / 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  margin-left: var(--margen);
+  color: #a9a8b8;
+}
+
+.sitio .pelicula__voz button {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: 14px;
+  color: #c9c6da;
+  font-weight: 540;
+  cursor: pointer;
+  transition: color 0.2s linear;
+}
+
+.sitio .pelicula__voz button:is(:hover, [aria-pressed="true"]) {
+  color: #fff;
+}
+
+.sitio .pelicula__voz button[aria-pressed="true"] {
+  font-weight: 640;
+}
+
+.sitio .pelicula__voz button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  height: 3px;
+  background: var(--sol);
+}
+
 .sitio .pelicula__cerrar {
-  grid-row: 1;
+  grid-area: 1 / 1;
   justify-self: end;
   min-height: 44px;
   margin-right: var(--margen);
