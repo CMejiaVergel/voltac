@@ -33,7 +33,7 @@
   --frase: calc(var(--u) * 4.75);
   --bajada: max(15px, calc(var(--u) * 1.46));
   --texto: calc(var(--frase) * 1.03 * 6 + var(--u) * 1.5 + var(--bajada) * 1.42 * 2);
-  --boton: clamp(48px, calc(var(--u) * 5), 68px);
+  --boton: clamp(48px, calc(var(--u) * 5), calc(36px + var(--u) * 2.4));
   --arriba: calc(var(--cab) + (var(--primera) - var(--cab) - var(--guia) - var(--texto) - var(--u) * 2 - var(--boton)) * 0.46);
   --primera: 100svh;
 }
@@ -122,7 +122,15 @@
   left: var(--margen);
 }
 
+/* Mientras baja la letra del sitio: esta frase va apretada y con una corriente se saldría del borde. */
+@font-face {
+  font-family: "Frase provisional";
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Helvetica Neue"), local("HelveticaNeue");
+  size-adjust: 85%;
+}
+
 .sitio .afiche__frase {
+  font-family: "Archivo", "Frase provisional", Arial, sans-serif;
   font-size: var(--frase);
   font-weight: 600;
   font-stretch: 84%;
@@ -165,10 +173,10 @@
 }
 
 .sitio .tableta {
-  --w: min(43vw, 84svh);
+  --w: min(41vw, 84svh);
   position: absolute;
   top: 17%;
-  right: 9.5vw;
+  right: 8.8vw;
   width: var(--w);
   aspect-ratio: 919 / 703;
 }
@@ -318,6 +326,15 @@
 
 .sitio .frente__barra button[aria-pressed="true"] {
   font-weight: 640;
+}
+
+/* Solo se van los nombres: la barra tapa lo que pasa por detrás al subir o bajar */
+.sitio[data-guia="si"] .frente__barra > * {
+  transition: color 0.2s linear, opacity 0.24s linear;
+}
+
+.sitio[data-guia="si"] .frente__barra:not([data-ve="si"]) > * {
+  opacity: 0;
 }
 
 /* Lo que falta para pasar al siguiente */
@@ -522,6 +539,8 @@
 
 /* Por paradas: las cuatro franjas suben y tapan la pantalla completa */
 .sitio[data-guia="si"] .suite {
+  /* Mientras no toca, esperan debajo de la pantalla */
+  --espera: calc(100svh - var(--guia));
   position: absolute;
   z-index: 4;
   inset: 0 0 var(--guia);
@@ -532,18 +551,11 @@
   line-height: 1.4;
 }
 
-/* La mueve la escena: no se desvanece, para que al volver se vea bajar. */
-.sitio[data-guia="si"] .suite[data-en] {
-  opacity: 1;
-  translate: none;
-  transition: none;
-}
-
 .sitio[data-guia="si"] .suite__titulo {
   z-index: 1;
   padding: calc(var(--cab) + var(--u) * 0.5) var(--margen) calc(var(--u) * 1.7);
-  transform: translate3d(0, -104%, 0);
-  will-change: transform;
+  clip-path: inset(0 0 100% 0);
+  will-change: clip-path;
 }
 
 .sitio[data-guia="si"] .suite__titulo h2 {
@@ -556,12 +568,8 @@
 }
 
 .sitio[data-guia="si"] .franja {
-  transform: translate3d(0, 104%, 0);
+  transform: translate3d(0, var(--espera), 0);
   will-change: transform;
-}
-
-.sitio[data-guia="si"] .franja--aparte {
-  transform: translate3d(0, 130%, 0);
 }
 
 .sitio[data-guia="si"] .franja__pregunta {

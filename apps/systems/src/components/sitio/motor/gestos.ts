@@ -38,6 +38,18 @@ export function escribiendo(): boolean {
   return !!e && e.matches("textarea, select, input:not([type=range], [type=checkbox], [type=radio], [type=button])");
 }
 
+/**
+ * Con el menú o el video abiertos, la página de atrás no se mueve. El video conserva
+ * el dedo para sus controles, y un menú más alto que la pantalla, para recorrerse.
+ */
+function detras(e: Event): boolean {
+  const abierto = document.querySelector("dialog[open]");
+  if (!abierto) return false;
+  const suyo = abierto.scrollHeight > abierto.clientHeight + 1 || (e.target instanceof Element && !!e.target.closest("video"));
+  if (e.cancelable && !suyo) e.preventDefault();
+  return true;
+}
+
 /** Lo que tiene su propio movimiento, o una página ampliada con los dedos. */
 function ajeno(donde: EventTarget | null): boolean {
   if (document.querySelector("dialog[open]")) return true;
@@ -67,7 +79,7 @@ export function escucharGestos(op: OyenteGestos): () => void {
   };
 
   const rueda = (e: WheelEvent) => {
-    if (e.ctrlKey || e.metaKey || ajeno(e.target)) return;
+    if (e.ctrlKey || e.metaKey || detras(e) || ajeno(e.target)) return;
     const px = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? window.innerHeight : 1);
     if (!px || Math.abs(e.deltaX) > Math.abs(px)) return;
     const sentido: Sentido = px > 0 ? 1 : -1;
@@ -119,6 +131,7 @@ export function escucharGestos(op: OyenteGestos): () => void {
     dedo = e.touches.length === 1 && !ajeno(e.target) ? { x: t.clientX, y: t.clientY, t: performance.now(), toma: "", dicho: false } : null;
   };
   const arrastra = (e: TouchEvent) => {
+    if (detras(e)) return;
     if (!dedo || dedo.toma === "otro") return;
     if (e.touches.length > 1) {
       dedo.toma = "otro";

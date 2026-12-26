@@ -4,7 +4,7 @@ import * as React from "react";
 import { FOTOS, juego, type Foto } from "@/content/imagenes";
 import { PORTAFOLIO, solucion } from "@/content/portafolio";
 import { HEADLINE, TAGLINE } from "@/content/services";
-import { mezcla, parte } from "../motor/cuadro";
+import { parte } from "../motor/cuadro";
 import { refrescarTinta, seguirEscena, useAqui } from "../motor/guia";
 import { hayMovimiento } from "../motor/modo";
 import { MarcaQuantycs } from "../vistazos/MarcaQuantycs";
@@ -150,9 +150,10 @@ export function Portada() {
       t.style.transform = `translate3d(0, ${(parte(p, 0, 0.72) * 112).toFixed(2)}svh, 0)`;
       franjas.forEach((f, i) => {
         const e = parte(p, 0.08 + i * 0.07, 0.68 + i * 0.07);
-        f.style.transform = e < 1 ? `translate3d(0, ${mezcla(i < 4 ? 104 : 130, 0, e).toFixed(2)}%, 0)` : "none";
+        f.style.transform = e < 1 ? `translate3d(0, calc(var(--espera) * ${(1 - e).toFixed(4)}), 0)` : "none";
       });
-      if (titulo) titulo.style.transform = `translate3d(0, ${mezcla(-104, 0, parte(p, 0.36, 0.94)).toFixed(2)}%, 0)`;
+      // El título se destapa en su sitio: si bajara, sus letras cruzarían el logo.
+      if (titulo) titulo.style.clipPath = `inset(0 0 ${((1 - parte(p, 0.36, 0.94)) * 100).toFixed(2)}% 0)`;
     });
   }, []);
 
@@ -217,7 +218,7 @@ export function Portada() {
         </div>
       </div>
 
-      <div className="frente__accion" data-en="0" data-desde="0">
+      <div className="frente__accion" data-en="0" data-desde="0" data-ve="si">
         <Pelicula alAbrir={() => setViendo(true)} alCerrar={() => setViendo(false)} />
       </div>
 
@@ -225,6 +226,8 @@ export function Portada() {
         className="frente__barra"
         data-en="0"
         data-desde="0"
+        data-ve="si"
+        data-propio
         data-cual={LUGARES[cual].clave}
         role="group"
         aria-label="Módulos de Quantycs"
@@ -242,7 +245,7 @@ export function Portada() {
         </button>
       </div>
 
-      <div ref={suite} className="suite" id="preguntas" data-en="1" data-desde="0">
+      <div ref={suite} className="suite" id="preguntas" data-en="1" data-desde="0" data-propio>
         <div className="suite__titulo" data-mueve>
           <h2>¿Cuál de estas preguntas oye todos los días?</h2>
           <p>Escoja la suya y le mostramos cómo se responde.</p>

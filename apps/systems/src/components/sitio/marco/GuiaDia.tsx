@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { JORNADA, horaTexto } from "@/content/jornada";
+import { RECORRIDO } from "@/content/recorrido";
 import { avanzar, montarGuia, seguirDia, useGuia } from "../motor/guia";
 import "./guia.css";
 
@@ -10,6 +11,9 @@ const Flecha = () => (
     <path d="M12 3v17M4.5 12.5 12 20l7.5-7.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
   </svg>
 );
+
+/** Lo que sigue a la portada: ya viene escrito en la página, antes de medir nada. */
+const SEGUNDA = RECORRIDO[0].paradas[1].nombre;
 
 /**
  * La guía del inicio: qué hora es, por dónde va el día y qué sigue.
@@ -95,7 +99,7 @@ export function GuiaDia() {
       </button>
       <button type="button" className="guia__baja" disabled={lugares.length > 0 && !sigue} onClick={() => avanzar(1)}>
         <span className="guia__sigue" data-larga={(sigue?.nombre.length ?? 0) > 24 ? "" : undefined}>
-          {lugar > 0 && <span>Siguiente</span>} <strong>{sigue?.nombre ?? "Empezar el recorrido"}</strong>
+          {lugar > 0 && <span>Siguiente</span>} <strong>{sigue?.nombre ?? SEGUNDA}</strong>
         </span>
         <span className="guia__flecha">
           <Flecha />

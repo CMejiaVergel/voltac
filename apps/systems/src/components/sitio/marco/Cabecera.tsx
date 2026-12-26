@@ -87,8 +87,11 @@ export function Cabecera() {
     };
   }, [pathname, guiada]);
 
-  React.useEffect(() => {
+  const primera = React.useRef(true);
+  React.useLayoutEffect(() => {
     menu.current?.close();
+    if (!primera.current) barra.current?.closest(".sitio")?.removeAttribute("data-primera");
+    primera.current = false;
   }, [pathname]);
 
   const activo = (href: string) =>
@@ -97,15 +100,9 @@ export function Cabecera() {
   return (
     <header ref={barra} className="cabecera" data-estado="arriba" data-corta={inicio ? "" : undefined}>
       <Link href="/" className="cabecera__logo" aria-label="Voltac Systems, inicio">
-        <Image
-          src="/Logo_fondo_oscuro.png"
-          alt=""
-          width={73}
-          height={44}
-          className="cabecera__logo-claro"
-          priority
-        />
-        <Image src="/Logo_fondo_claro.png" alt="" width={73} height={44} className="cabecera__logo-oscuro" />
+        {/* Los dos cargan de entrada: cada escena usa uno u otro y no debe faltar ninguno. */}
+        <Image src="/Logo_fondo_oscuro.png" alt="" width={73} height={44} className="cabecera__logo-claro" loading="eager" />
+        <Image src="/Logo_fondo_claro.png" alt="" width={73} height={44} className="cabecera__logo-oscuro" loading="eager" />
       </Link>
 
       {!inicio && (

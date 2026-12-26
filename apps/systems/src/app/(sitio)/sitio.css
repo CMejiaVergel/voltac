@@ -60,6 +60,15 @@ html:has(.sitio[data-guia="si"]) {
   overflow-anchor: none;
 }
 
+/* Con el menú o el video abiertos, la página de atrás se queda quieta. El lugar de la
+   barra de desplazamiento se guarda: sin él, todo cambiaría de ancho. */
+html:has(.sitio dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+  background: #12132b;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:has(.sitio) {
     scroll-behavior: auto;
@@ -409,7 +418,8 @@ html:has(.sitio[data-guia="si"]) {
 /* ── Entrada de página ────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: no-preference) {
-  .sitio .pagina {
+  /* Solo al cambiar de página: la primera, y el inicio guiado, se ven de una vez. */
+  .sitio:not([data-primera], [data-guia="si"]) .pagina {
     animation: entrar 0.4s var(--sale) both;
   }
 

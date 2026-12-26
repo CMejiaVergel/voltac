@@ -63,6 +63,7 @@
 .sitio:not([data-guia="si"]) [data-mueve] {
   --iguala: 1 !important;
   transform: none !important;
+  clip-path: none !important;
   visibility: visible !important;
 }
 
@@ -89,8 +90,15 @@
   will-change: opacity, translate;
 }
 
-.sitio[data-guia="si"] [data-en][data-cerca]:not([data-ve="si"]) {
+.sitio[data-guia="si"] [data-en][data-cerca]:not([data-ve="si"], [data-propio]) {
   opacity: 0.002;
+}
+
+/* Lo que entra y sale a su manera: lo mueve la escena y no se desvanece con lo demás. */
+.sitio[data-guia="si"] [data-en][data-propio] {
+  opacity: 1;
+  translate: none;
+  transition: none;
 }
 
 /* Donde dibuja la gráfica (`motor/lienzo.ts`) */

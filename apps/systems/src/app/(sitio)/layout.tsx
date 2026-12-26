@@ -26,7 +26,7 @@ const archivo = Archivo({
    En las demás, quien recarga, vuelve atrás o va a un punto de la página necesita
    todas las secciones puestas (`motor/luego.ts`): sin las alturas de verdad
    quedaría en otro lado. */
-const ANTES = `try{const s=document.currentScript.parentElement.dataset;if(!matchMedia("(prefers-reduced-motion: reduce)").matches)s.movimiento="si";if(location.pathname==="/"&&matchMedia(${JSON.stringify(GUIADA)}).matches&&parseFloat(getComputedStyle(document.documentElement).fontSize)<=${LETRA_MAXIMA}){s.guia="si";if(location.hash||history.state?.recorrido)s.vuelve="si";addEventListener("error",e=>{if(e.target.src?.includes("/_next/")&&!s.lista)delete s.guia},true)}else if(location.hash||performance.getEntriesByType("navigation")[0]?.type!=="navigate")s.entera="si";addEventListener("click",e=>{if(e.target.closest?.('a[href*="#"]'))s.entera="si"},true)}catch(e){}`;
+const ANTES = `try{const s=document.currentScript.parentElement.dataset;s.primera="si";if(!matchMedia("(prefers-reduced-motion: reduce)").matches)s.movimiento="si";if(location.pathname==="/"&&matchMedia(${JSON.stringify(GUIADA)}).matches&&parseFloat(getComputedStyle(document.documentElement).fontSize)<=${LETRA_MAXIMA}){s.guia="si";s.tinta="oscura";if(location.hash||history.state?.recorrido)s.vuelve="si";addEventListener("error",e=>{if(e.target.src?.includes("/_next/")&&!s.lista)delete s.guia},true)}else if(location.hash||performance.getEntriesByType("navigation")[0]?.type!=="navigate")s.entera="si";addEventListener("click",e=>{if(e.target.closest?.('a[href*="#"]'))s.entera="si"},true)}catch(e){}`;
 
 export default function SitioLayout({ children }: { children: ReactNode }) {
   return (
