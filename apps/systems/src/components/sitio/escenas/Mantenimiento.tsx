@@ -5,7 +5,7 @@ import { FOTOS } from "@/content/imagenes";
 import { solucion } from "@/content/portafolio";
 import { Retrato } from "../Retrato";
 import { mezcla, parte, pedirCuadro, tramo } from "../motor/cuadro";
-import { seguirEscena } from "../motor/guia";
+import { seguirEscena, useGuiada } from "../motor/guia";
 import { abrirLienzo, escalaLienzo, puedeDibujar, type Lienzo } from "../motor/lienzo";
 import { ANGOSTA, hayMovimiento } from "../motor/modo";
 import { vidaDeLienzo } from "../motor/vida";
@@ -43,6 +43,8 @@ export function Mantenimiento() {
   const notas = React.useRef<HTMLUListElement>(null);
   const abierto = React.useRef<HTMLDivElement>(null);
   const vibra = React.useRef(5.2);
+  // De corrido no hay lienzo ni medidas a mano: todo lo acomoda la hoja de estilos.
+  const guiada = useGuiada();
 
   React.useEffect(() => {
     const seccion = escena.current;
@@ -50,7 +52,8 @@ export function Mantenimiento() {
     const puesto = seccion?.querySelector<HTMLElement>(".motor-q img");
     const f = foto.current;
     const lista = notas.current;
-    if (!seccion || !etapa || !puesto || !f || !lista || !fondo.current || !abierto.current) return;
+    const imagen = abierto.current;
+    if (!guiada || !seccion || !etapa || !puesto || !f || !lista || !fondo.current || !imagen) return;
     const tela = fondo.current;
     const angosta = window.matchMedia(ANGOSTA);
     let lienzo: Lienzo<"motor"> | null = null;
@@ -99,31 +102,40 @@ export function Mantenimiento() {
       caja = { ancho: w, alto: h, nitidez: escalaLienzo(w, h) };
 
       /* Cada letrero va en su sitio, con una línea que llega hasta su pieza */
-      let libre = margen;
-      const [eje] = enPantalla(desarmado, [0, 0, 0]);
-      const columna = eje + desarmado.escala * 1.85;
-      let abajo = debajo;
-      NOTAS.forEach((n, i) => {
-        const li = lista.children[i] as HTMLElement;
-        // Parado, los letreros van a la derecha: la línea sale del lado que les queda cerca.
-        const [x, y] = enPantalla(desarmado, [n.en[0] + PIEZAS[n.pieza].corre, angosta.matches ? Math.abs(n.en[1]) : n.en[1], n.en[2]]);
-        if (angosta.matches) {
-          li.style.width = `${(w - columna - margen * 0.6).toFixed(1)}px`;
-          const arriba = Math.min(piso - li.offsetHeight, Math.max(y, abajo + 20));
-          abajo = arriba + li.offsetHeight - 10;
-          li.style.cssText = `left:${columna.toFixed(1)}px;top:${arriba.toFixed(1)}px;width:${li.style.width};--largo:${Math.max(12, columna - x - 8).toFixed(1)}px`;
-        } else {
+      const letreros = [...lista.children] as HTMLElement[];
+      // Parado, los letreros van a la derecha: la línea sale del lado que les queda cerca.
+      const puntos = NOTAS.map((n) => enPantalla(desarmado, [n.en[0] + PIEZAS[n.pieza].corre, angosta.matches ? Math.abs(n.en[1]) : n.en[1], n.en[2]]));
+      if (angosta.matches) {
+        const columna = enPantalla(desarmado, [0, 0, 0])[0] + desarmado.escala * 1.85;
+        const ancho = (w - columna - margen * 0.6).toFixed(1);
+        letreros.forEach((li) => (li.style.width = `${ancho}px`));
+        const altos = letreros.map((li) => li.offsetHeight);
+        // Cada uno a la altura de su pieza, debajo del anterior. Si el último no cabe, suben todos.
+        const arriba: number[] = [];
+        altos.forEach((_, i) => arriba.push(Math.max(puntos[i][1], i ? arriba[i - 1] + altos[i - 1] + 10 : debajo + 20)));
+        let tope = piso;
+        for (let i = altos.length - 1; i >= 0; i--) {
+          arriba[i] = Math.min(arriba[i], tope - altos[i]);
+          tope = arriba[i] - 4;
+        }
+        letreros.forEach((li, i) => {
+          li.style.cssText = `--i:${i};left:${columna.toFixed(1)}px;top:${arriba[i].toFixed(1)}px;width:${ancho}px;--largo:${Math.max(12, columna - puntos[i][0] - 8).toFixed(1)}px`;
+        });
+      } else {
+        let libre = margen;
+        const arriba = piso - altoNota;
+        letreros.forEach((li, i) => {
+          const [x, y] = puntos[i];
           const ancho = li.offsetWidth;
           const izquierda = Math.min(w - margen - ancho, Math.max(libre, x - 1));
-          const arriba = piso - altoNota;
           libre = izquierda + ancho + 20;
-          li.style.cssText = `left:${izquierda.toFixed(1)}px;top:${arriba.toFixed(1)}px;--largo:${Math.max(10, arriba - y).toFixed(1)}px;--corre:${(x - izquierda).toFixed(1)}px`;
-        }
-      });
+          li.style.cssText = `--i:${i};left:${izquierda.toFixed(1)}px;top:${arriba.toFixed(1)}px;--largo:${Math.max(10, arriba - y).toFixed(1)}px;--corre:${(x - izquierda).toFixed(1)}px`;
+        });
+      }
       /* La imagen de respaldo queda con la misma pose que el dibujo */
       const p0 = encajar(DESPIECE, 1, { x: 0, y: 0, ancho: DESPIECE.ancho, alto: DESPIECE.alto });
       const s = desarmado.escala / p0.escala;
-      abierto.current!.style.cssText = `left:${(desarmado.x - p0.x * s).toFixed(1)}px;top:${(desarmado.y - p0.y * s).toFixed(1)}px;width:${(DESPIECE.ancho * s).toFixed(1)}px;transform-origin:${(p0.x * s).toFixed(1)}px ${(p0.y * s).toFixed(1)}px;rotate:${(DESPIECE.rueda - desarmado.rueda).toFixed(4)}rad`;
+      imagen.style.cssText = `left:${(desarmado.x - p0.x * s).toFixed(1)}px;top:${(desarmado.y - p0.y * s).toFixed(1)}px;width:${(DESPIECE.ancho * s).toFixed(1)}px;transform-origin:${(p0.x * s).toFixed(1)}px ${(p0.y * s).toFixed(1)}px;rotate:${(DESPIECE.rueda - desarmado.rueda).toFixed(4)}rad`;
       pedirCuadro();
     };
 
@@ -131,7 +143,7 @@ export function Mantenimiento() {
       const nuevo = abrirLienzo("motor", {});
       lienzo = nuevo;
       nuevo.elemento.classList.add("taller__lienzo");
-      abierto.current?.after(nuevo.elemento);
+      imagen.after(nuevo.elemento);
       const cerrar = () => {
         nuevo.cerrar();
         if (lienzo === nuevo) lienzo = null;
@@ -190,8 +202,10 @@ export function Mantenimiento() {
       f.style.scale = "";
       tela.style.clipPath = "";
       tela.style.visibility = "";
+      imagen.style.cssText = "";
+      [...lista.children].forEach((li, i) => ((li as HTMLElement).style.cssText = `--i:${i}`));
     };
-  }, []);
+  }, [guiada]);
 
   const alMedir = React.useCallback((medida: number) => {
     vibra.current = medida;

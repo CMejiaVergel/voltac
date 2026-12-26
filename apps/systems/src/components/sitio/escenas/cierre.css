@@ -154,6 +154,16 @@
   .sitio[data-guia="si"] .cierre__texto {
     width: 100%;
     font-size: var(--cuerpo);
+    isolation: isolate;
+  }
+
+  /* Va con el texto, no con la foto: en un celular bajo el titular cae sobre el sol. */
+  .sitio[data-guia="si"] .cierre__texto::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--u) * -7) 0 0;
+    background: linear-gradient(180deg, rgb(21 12 8 / 0), rgb(21 12 8 / 0.62) calc(var(--u) * 7), rgb(21 12 8 / 0.7) calc(var(--u) * 20), rgb(21 12 8 / 0));
   }
 
   .sitio[data-guia="si"] .cierre__texto h2 {
@@ -162,5 +172,24 @@
 
   .sitio[data-guia="si"] .cierre__campo {
     margin-top: calc(var(--u) * 1.4);
+  }
+}
+
+/* Un celular de pantalla baja: el formulario completo, sin pasar de la guía ni del logo */
+@media (max-width: 900px) and (max-height: 600px) {
+  .sitio[data-guia="si"] .cierre .etapa__cuerpo {
+    padding-bottom: calc(var(--guia) + var(--u));
+  }
+
+  .sitio[data-guia="si"] .cierre__texto h2 {
+    font-size: calc(var(--u) * 3);
+  }
+
+  .sitio[data-guia="si"] .cierre__texto h2 + p {
+    display: none;
+  }
+
+  .sitio[data-guia="si"] .cierre__campo {
+    margin-top: var(--u);
   }
 }

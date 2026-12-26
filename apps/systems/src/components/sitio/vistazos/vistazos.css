@@ -1351,6 +1351,18 @@
   }
 }
 
+/* En la pantalla más angosta, el logo un poco más chico: así no empuja el aviso */
+@container vistazo (max-width: 312px) {
+  .sitio .ventana__barra {
+    gap: 0.5em;
+  }
+
+  .sitio .ventana__barra .marca-q {
+    gap: 0.42em;
+    font-size: 1em;
+  }
+}
+
 /* Con espacio hacia abajo, lo que iba al lado va debajo y más grande */
 @container vistazo (max-width: 470px) and (min-height: 316px) {
   .sitio .registro {
@@ -1429,8 +1441,18 @@
 /* Y si de verdad no cabe, lo principal */
 @container vistazo (max-width: 470px) and (max-height: 262px) {
   .sitio .planes li:nth-child(3),
+  .sitio .cronograma li:nth-child(4),
   .sitio .equipo > p + p {
     display: none;
+  }
+
+  .sitio .registro .datos {
+    gap: 0.35em;
+  }
+
+  .sitio .registro .datos dd {
+    font-size: 1.14em;
+    line-height: 1.12;
   }
 
   .sitio .historial__lectura label {

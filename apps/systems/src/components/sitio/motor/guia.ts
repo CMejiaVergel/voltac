@@ -657,6 +657,9 @@ export function montarGuia(sitio: HTMLElement): () => void {
     viaje = null;
     pendiente = null;
     for (const p of puestas) {
+      // Cada escena suelta su lienzo: de corrido nadie lo vuelve a dibujar y ahí van las imágenes.
+      Object.assign(p.avance, { falta: 9, visible: false, k: -1 });
+      oyentes.get(p.el)?.forEach((f) => f(p.avance, performance.now(), 0));
       if (p.cuerpo) p.cuerpo.style.transform = "";
       delete p.el.dataset.paso;
       p.el.removeAttribute("data-fuera");

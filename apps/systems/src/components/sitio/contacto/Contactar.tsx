@@ -64,7 +64,8 @@ export function Contactar() {
       await createManualLead({
         fullName: d.get("fullName"),
         company: d.get("company"),
-        email: d.get("email"),
+        // La tabla de contactos exige correo y aquí basta con el teléfono: se dice, para no perder el mensaje.
+        email: String(d.get("email") ?? "").trim() || "No dejó correo",
         phone: d.get("phone"),
         projectType: temas.join(", ") || "Aún no lo sé",
         budget: "por-definir",

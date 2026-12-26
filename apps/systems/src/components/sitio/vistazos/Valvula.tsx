@@ -49,6 +49,8 @@ export function Valvula({ paso, hecho, tactil }: { paso: number; hecho: number; 
 
     const medir = () => {
       tam = { ancho: c.clientWidth, alto: c.clientHeight, nitidez: escalaLienzo(c.clientWidth, c.clientHeight) };
+      // Leída de corrido, nadie la vuelve a mover: queda pegada a la válvula de la imagen.
+      if (!lienzo && tam.ancho) chapa.style.transform = pegarPlaca(encuadrar(REPOSO, tam.ancho, tam.alto), chapa.offsetWidth, chapa.offsetHeight);
       pedirCuadro();
     };
     const observador = new ResizeObserver(medir);

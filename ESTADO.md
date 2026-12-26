@@ -34,7 +34,9 @@ npm install
 - **Vistazos** (`components/sitio/vistazos`): pantallas dibujadas con HTML y datos inventados, cada una con el aviso «Datos de ejemplo». No son capturas del producto y no llevan datos de ningún cliente.
 - **3D:** el motor que se abre (`vistazos/motor-piezas.ts`) y la válvula de compuerta (`vistazos/Valvula.tsx`, `public/sitio/valvula/compuerta.bin`, 47 KB), tomada de la biblioteca de equipos de Voltac. Sin gráficos 3D sale una imagen.
 - **Sin precios** en toda la página: se dicen en la primera conversación. Sin menciones a ciudades fuera de los textos legales. El contacto va al final; antes no hay botones que saquen del recorrido.
+- **Formulario del final** (`contacto/Contactar.tsx`): basta un teléfono o un correo. La tabla `quotes` de Systems exige correo; si falta, se guarda «No dejó correo» y el contacto llega igual al panel.
 - El taller de informes salió del inicio y quedó al final de `/servicios`.
+- Al acostar el celular, cada escena suelta su dibujo 3D y se ven las imágenes (`apagar`, en `motor/guia.ts`). Una escena que ponga medidas a mano depende de `useGuiada` y las quita al salir, como `Medida.tsx` y `Mantenimiento.tsx`.
 - Los enlaces viejos a cada solución siguen funcionando (`formerly`, en `content/services.ts`).
 - El video se arma por fuera del repositorio, en `_herramientas/creador-contenido/pagina-web/video-portada` (ver su `LEEME.md`). La voz es provisional: para cambiarla se graban las 18 frases y se vuelve a armar.
 - El panel y las API no cambiaron.
