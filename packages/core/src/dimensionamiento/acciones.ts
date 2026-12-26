@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { getDB } from "../db";
-import { sesionActual } from "../sesion";
+import { SIN_PERMISO, conPermiso } from "../permiso";
 import { calificarProspecto, type CalificacionProspecto, type SenalesProspecto } from "./calificacion";
 import { dimensionar, type EntradaDimensionamiento, type ResultadoDimensionamiento } from "./motor";
+
+const AQUI = "/admin/dimensionamiento";
 
 export interface ResultadoAccion<T> {
   ok: boolean;
@@ -65,13 +67,14 @@ export async function guardarEstudio(p: {
   notas?: string;
   origen?: string;
 }): Promise<ResultadoAccion<{ id: number }>> {
+  const persona = await conPermiso(AQUI);
+  if (!persona) return { ok: false, error: SIN_PERMISO };
   const problema = validar(p.entrada);
   if (problema) return { ok: false, error: problema };
 
   try {
     const resultado = dimensionar(p.entrada);
     const calificacion = calificarProspecto({ resultado, ...p.senales });
-    const sesion = await sesionActual();
 
     const titulo =
       p.titulo?.trim() ||
@@ -90,7 +93,7 @@ export async function guardarEstudio(p: {
         JSON.stringify(calificacion),
         p.origen ?? "panel",
         p.notas ?? null,
-        sesion?.sub ?? null,
+        persona.usuario,
       ],
     );
 
@@ -102,6 +105,7 @@ export async function guardarEstudio(p: {
 }
 
 export async function listarEstudios(limite = 50): Promise<EstudioGuardado[]> {
+  if (!(await conPermiso(AQUI))) return [];
   const db = await getDB();
   const filas = await db.all(
     `SELECT e.*, q.fullName AS lead_nombre
@@ -115,6 +119,7 @@ export async function listarEstudios(limite = 50): Promise<EstudioGuardado[]> {
 }
 
 export async function leerEstudio(id: number): Promise<EstudioGuardado | null> {
+  if (!(await conPermiso(AQUI))) return null;
   const db = await getDB();
   const fila = await db.get(
     `SELECT e.*, q.fullName AS lead_nombre
@@ -127,6 +132,7 @@ export async function leerEstudio(id: number): Promise<EstudioGuardado | null> {
 }
 
 export async function eliminarEstudio(id: number): Promise<ResultadoAccion<null>> {
+  if (!(await conPermiso(AQUI))) return { ok: false, error: SIN_PERMISO };
   try {
     const db = await getDB();
     await db.run("DELETE FROM estudios_dimensionamiento WHERE id = ?", [id]);
@@ -152,6 +158,7 @@ export async function eliminarEstudio(id: number): Promise<ResultadoAccion<null>
 export async function listarLeads(): Promise<
   { id: number; nombre: string; empresa: string | null; consumoKwh: number | null }[]
 > {
+  if (!(await conPermiso(AQUI))) return [];
   const db = await getDB();
   const filas = await db.all(
     `SELECT * FROM quotes

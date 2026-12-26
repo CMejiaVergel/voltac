@@ -603,6 +603,9 @@ async function abrir(): Promise<Database> {
      */
     if (!usuarioCols.includes('marca'))
       await db.exec("ALTER TABLE sys.usuarios ADD COLUMN marca TEXT NOT NULL DEFAULT 'ambas'");
+    // Cuándo cambió la contraseña, en segundos: lo que se abrió con la anterior deja de servir.
+    if (!usuarioCols.includes('clave_en'))
+      await db.exec("ALTER TABLE sys.usuarios ADD COLUMN clave_en INTEGER");
 
     const columns = await db.all("PRAGMA table_info(quotes)");
     const columnNames = columns.map(c => c.name);
@@ -623,6 +626,9 @@ async function abrir(): Promise<Database> {
     if (!columnNames.includes('objective')) alterQueries.push("ALTER TABLE quotes ADD COLUMN objective TEXT;");
     if (!columnNames.includes('gridType')) alterQueries.push("ALTER TABLE quotes ADD COLUMN gridType TEXT;");
     if (!columnNames.includes('filePath')) alterQueries.push("ALTER TABLE quotes ADD COLUMN filePath TEXT;");
+    // Cómo terminó: cuándo se cerró y, si se perdió, por qué.
+    if (!columnNames.includes('closedAt')) alterQueries.push("ALTER TABLE quotes ADD COLUMN closedAt DATETIME;");
+    if (!columnNames.includes('lostReason')) alterQueries.push("ALTER TABLE quotes ADD COLUMN lostReason TEXT;");
     /*
      * El consumo PICO, aparte del que escribe la persona en el formulario.
      *
@@ -654,7 +660,15 @@ async function abrir(): Promise<Database> {
       accQuoteMigrations.push("ALTER TABLE conta.acc_quotes ADD COLUMN converted_invoice_id INTEGER;");
     if (!accQuoteColNames.includes('version'))
       accQuoteMigrations.push("ALTER TABLE conta.acc_quotes ADD COLUMN version INTEGER DEFAULT 1;");
+    // Notas y condiciones: la factura ya las tenia y la cotizacion, que es la que lee el cliente, no.
+    if (!accQuoteColNames.includes('notes'))
+      accQuoteMigrations.push("ALTER TABLE conta.acc_quotes ADD COLUMN notes TEXT;");
+    if (!accQuoteColNames.includes('terms'))
+      accQuoteMigrations.push("ALTER TABLE conta.acc_quotes ADD COLUMN terms TEXT;");
     for (const q of accQuoteMigrations) { await db.exec(q); }
+
+    // Datos de la empresa que salen impresos en cotizaciones y facturas.
+    await db.exec("CREATE TABLE IF NOT EXISTS conta.acc_ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)");
 
     // Migrate acc_invoices — ensure notes and terms columns exist
     const accInvCols = await db.all("PRAGMA conta.table_info(acc_invoices)");
@@ -665,6 +679,28 @@ async function abrir(): Promise<Database> {
     if (!accInvColNames.includes('terms'))
       accInvMigrations.push("ALTER TABLE conta.acc_invoices ADD COLUMN terms TEXT;");
     for (const q of accInvMigrations) { await db.exec(q); }
+
+    /*
+     * Lo que une los documentos entre si. Una factura sabe de que cotizacion salio y que parte
+     * cobra; un pago, cuanto se quedo el cliente en retenciones; y una cotizacion, de que
+     * prospecto viene («systems:12», porque la contabilidad es una sola para todas las marcas).
+     */
+    for (const [tabla, columnas] of Object.entries({
+      acc_quotes: { lead_ref: "TEXT" },
+      acc_payments: { withheld: "REAL DEFAULT 0" },
+      acc_invoices: { account_id: "INTEGER", quote_id: "INTEGER", quote_pct: "REAL" },
+    })) {
+      const hay = (await db.all(`PRAGMA conta.table_info(${tabla})`)).map((c: any) => c.name);
+      for (const [columna, tipo] of Object.entries(columnas)) {
+        if (!hay.includes(columna)) await db.exec(`ALTER TABLE conta.${tabla} ADD COLUMN ${columna} ${tipo}`);
+      }
+    }
+    // Las que se convirtieron antes de que se guardara de donde venian.
+    await db.exec(`
+      UPDATE conta.acc_invoices
+      SET quote_pct = 100, quote_id = (SELECT q.id FROM conta.acc_quotes q WHERE q.converted_invoice_id = acc_invoices.id)
+      WHERE quote_id IS NULL AND id IN (SELECT converted_invoice_id FROM conta.acc_quotes)
+    `);
 
     // Migrate acc_calendar_events — add priority and color columns
     const accCalCols = await db.all("PRAGMA conta.table_info(acc_calendar_events)");
@@ -700,6 +736,25 @@ async function abrir(): Promise<Database> {
         ('6', 'Costos de Ventas', 'Costo');
       `);
     }
+    /*
+     * Las cuentas del plan colombiano (PUC) que usa casi cualquier empresa de servicios. Con
+     * solo «Gastos de Administración» un informe por categorias no dice en que se fue la plata.
+     * El codigo es unico: si alguien apaga o renombra una, no vuelve a aparecer.
+     */
+    await db.exec(`
+      INSERT OR IGNORE INTO conta.acc_accounts (code, name, type) VALUES
+      ('4155', 'Servicios de software y consultoría', 'Ingreso'),
+      ('42', 'Otros ingresos', 'Ingreso'),
+      ('5105', 'Gastos de personal', 'Egreso'),
+      ('5110', 'Honorarios', 'Egreso'),
+      ('5115', 'Impuestos', 'Egreso'),
+      ('5120', 'Arrendamientos', 'Egreso'),
+      ('5135', 'Servicios (internet, servidores, energía)', 'Egreso'),
+      ('5155', 'Gastos de viaje', 'Egreso'),
+      ('5195', 'Gastos diversos', 'Egreso'),
+      ('53', 'Gastos financieros', 'Egreso'),
+      ('61', 'Costo de los servicios prestados', 'Costo');
+    `);
   }
   return db;
 }

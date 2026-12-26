@@ -12,6 +12,7 @@ import {
   Wallet,
   RefreshCw,
 } from "lucide-react";
+import { cuantos } from "../../texto";
 import { cn } from "../../utils";
 import { cargarMetricas } from "../acciones-avanzadas";
 import type { Metricas } from "../cliente";
@@ -156,7 +157,7 @@ export default function Actividad({ disponible }: { disponible: boolean }) {
           icono={<MessageSquare size={14} />}
           valor={miles(m.turnos)}
           etiqueta="Respuestas"
-          detalle={`en ${m.conversaciones} conversación(es)`}
+          detalle={`en ${cuantos(m.conversaciones, "conversación", "conversaciones")}`}
         />
         <Tarjeta
           icono={<Wrench size={14} />}
@@ -170,7 +171,7 @@ export default function Actividad({ disponible }: { disponible: boolean }) {
           etiqueta="Saldo restante"
           detalle={
             diasDeSaldo !== null
-              ? `alcanza ~${diasDeSaldo} día(s) a este ritmo`
+              ? `alcanza unos ${cuantos(diasDeSaldo, "día", "días")} a este ritmo`
               : "no se pudo consultar"
           }
           alerta={diasDeSaldo !== null && diasDeSaldo < 14}
@@ -188,13 +189,13 @@ export default function Actividad({ disponible }: { disponible: boolean }) {
           icono={<CalendarCheck size={14} />}
           valor={String(m.citasAgendadas)}
           etiqueta="Reuniones agendadas"
-          detalle={`${m.leadsContactados} lead(s) contactados`}
+          detalle={cuantos(m.leadsContactados, "lead contactado", "leads contactados")}
         />
         <Tarjeta
           icono={<UserCheck size={14} />}
           valor={String(m.escalamientos)}
           etiqueta="Pasó a una persona"
-          detalle={`${m.respuestasHumanas} respuesta(s) tuyas`}
+          detalle={cuantos(m.respuestasHumanas, "respuesta tuya", "respuestas tuyas")}
         />
         <Tarjeta
           icono={<AlertTriangle size={14} />}

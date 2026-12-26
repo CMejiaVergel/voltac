@@ -1,27 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { conPermiso } from "@voltac/core/permiso";
 import { getDB } from "@/lib/db";
+import { VISIBLE, etiquetasDe } from "@/lib/noticias";
 import { CONTACT } from "@/content/services";
 import { fechaLarga } from "@/content/fechas";
 import { Copiar } from "@/components/sitio/contacto/Copiar";
+import { Borrador } from "@/components/sitio/lectura/Borrador";
 import "@/components/sitio/lectura/lectura.css";
 
 export const dynamic = "force-dynamic";
 
-function etiquetas(texto: string | null): string[] {
-  try {
-    const v = JSON.parse(texto || "[]");
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const db = await getDB();
-  const entry = await db.get("SELECT titulo, cuerpo, imagen_portada, keywords FROM news_entries WHERE slug = ? AND estado = 1", [slug]);
+  const entry = await db.get(`SELECT titulo, cuerpo, imagen_portada, keywords FROM news_entries WHERE slug = ? AND ${VISIBLE}`, [slug]);
 
   if (!entry) return {};
 
@@ -30,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: entry.titulo,
     description: plainText,
-    keywords: etiquetas(entry.keywords),
+    keywords: etiquetasDe(entry.keywords),
     alternates: { canonical: `/noticias/${slug}` },
     openGraph: {
       title: entry.titulo,
@@ -41,22 +35,26 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function NewsArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function NewsArticlePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ borrador?: string }> }) {
   const { slug } = await params;
   const db = await getDB();
-  const articulo = await db.get("SELECT * FROM news_entries WHERE slug = ? AND estado = 1", [slug]);
+  let articulo = await db.get(`SELECT * FROM news_entries WHERE slug = ? AND ${VISIBLE}`, [slug]);
+  // Quien escribe la puede ver antes de publicarla. Para los demás, no existe.
+  const esBorrador = !articulo && !!(await searchParams).borrador && !!(await conPermiso("/admin/news"));
+  if (esBorrador) articulo = await db.get("SELECT * FROM news_entries WHERE slug = ?", [slug]);
 
   if (!articulo) return notFound();
 
   const otras: { id: number; titulo: string; slug: string; fecha_publicacion: string }[] = await db.all(
-    "SELECT id, titulo, slug, fecha_publicacion FROM news_entries WHERE estado = 1 AND id != ? ORDER BY fecha_publicacion DESC LIMIT 4",
+    `SELECT id, titulo, slug, fecha_publicacion FROM news_entries WHERE ${VISIBLE} AND id != ? ORDER BY fecha_publicacion DESC LIMIT 4`,
     [articulo.id],
   );
   const url = `${CONTACT.site}/noticias/${articulo.slug}`;
-  const temas = etiquetas(articulo.keywords);
+  const temas = etiquetasDe(articulo.keywords);
 
   return (
     <article className="articulo" data-abre="claro">
+      {esBorrador && <Borrador />}
       <header className="articulo__cabeza">
         <h1>{articulo.titulo}</h1>
         <time dateTime={articulo.fecha_publicacion}>{fechaLarga(articulo.fecha_publicacion)}</time>

@@ -21,8 +21,8 @@ export function AnalyticsTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
-    // El panel administrativo no se mide: no es tráfico de clientes.
-    if (!pathname || pathname.startsWith("/admin")) return;
+    // El panel no se mide, ni la página cuando se mira desde él: no es tráfico de clientes.
+    if (!pathname || pathname.startsWith("/admin") || window.self !== window.top || /[?&]borrador=/.test(window.location.search)) return;
 
     const inicio = Date.now();
     let enviado = false;
@@ -72,9 +72,9 @@ export function AnalyticsTracker() {
   return null;
 }
 
-/** Marca un clic en el botón de contacto. Se llama desde el propio botón. */
-export function registrarClicCotizar(path: string): void {
-  const cuerpo = JSON.stringify({ event: "click_cotizar", path });
+/** Anota desde qué página alguien envió sus datos. */
+export function registrarContacto(): void {
+  const cuerpo = JSON.stringify({ event: "click_cotizar", path: window.location.pathname });
   if (typeof navigator !== "undefined" && navigator.sendBeacon) {
     navigator.sendBeacon("/api/analytics", new Blob([cuerpo], { type: "application/json" }));
     return;

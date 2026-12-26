@@ -34,6 +34,7 @@ import {
   ArrowRight,
   Cpu,
 } from "lucide-react";
+import { cuantos } from "../../texto";
 import { cn } from "../../utils";
 import { cargarEstado } from "../acciones-bandeja";
 import { cargarMetricas } from "../acciones-avanzadas";
@@ -245,7 +246,7 @@ export default function Panel({ disponible }: { disponible: boolean }) {
               <span className="flex items-center gap-1">
                 <Cpu size={11} /> {estado.modelo}
               </span>
-              <span>{estado.activas} conversación(es) con movimiento hoy</span>
+              <span>{cuantos(estado.activas, "conversación", "conversaciones")} con movimiento hoy</span>
             </p>
           </div>
         </div>
@@ -306,7 +307,7 @@ export default function Panel({ disponible }: { disponible: boolean }) {
         <Pendiente
           icono={<CalendarCheck size={20} />}
           cantidad={estado.reunionesAgendadas}
-          texto="prospectos con reunión agendada"
+          texto="leads con reunión agendada"
           href="/admin/ia-assistant/calendario"
         />
       </div>
@@ -538,7 +539,7 @@ export default function Panel({ disponible }: { disponible: boolean }) {
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
                     {diasDeSaldo !== null
-                      ? `de saldo: alcanza unos ${diasDeSaldo} día(s) al ritmo actual`
+                      ? `de saldo: alcanza unos ${cuantos(diasDeSaldo, "día", "días")} al ritmo actual`
                       : "saldo restante en OpenRouter"}
                     {" · "}
                     {usd(metricas.costoUsd)} gastados en {dias} días

@@ -4,7 +4,6 @@ import { headers } from "next/headers";
 import { confirmarAccionSensible } from "../confirmar";
 import { sesionActual } from "../sesion";
 import {
-  asistenteDisponible,
   canjearCodigoGoogle,
   limpiarConversacion,
   revincularLinea,
@@ -22,23 +21,7 @@ import {
   type ModeloDisponible,
   type Vinculacion,
 } from "./cliente";
-
-export interface Resultado<T> {
-  ok: boolean;
-  error?: string;
-  datos?: T;
-}
-
-async function intentar<T>(fn: () => Promise<T>): Promise<Resultado<T>> {
-  if (!asistenteDisponible()) {
-    return { ok: false, error: "Esta línea todavía no tiene asistente de WhatsApp configurado." };
-  }
-  try {
-    return { ok: true, datos: await fn() };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Falló la operación." };
-  }
-}
+import { CONFIGURAR, intentar, type Resultado } from "./intentar";
 
 export async function cargarAgenda(dias = 14): Promise<Resultado<Agenda>> {
   return intentar(() => traerAgenda(dias));
@@ -49,7 +32,7 @@ export async function cargarMetricas(dias = 30): Promise<Resultado<Metricas>> {
 }
 
 export async function cargarModelos(): Promise<Resultado<ModeloDisponible[]>> {
-  const r = await intentar(() => traerModelos());
+  const r = await intentar(() => traerModelos(), CONFIGURAR);
   return r.ok ? { ok: true, datos: r.datos!.modelos } : { ok: false, error: r.error };
 }
 
@@ -89,7 +72,7 @@ export async function limpiarConversacionConfirmada(
  * `/admin/ia-assistant/configuracion`, que ya es exclusiva del propietario.
  */
 export async function cargarVinculacion(): Promise<Resultado<Vinculacion>> {
-  return intentar(() => traerVinculacion());
+  return intentar(() => traerVinculacion(), CONFIGURAR);
 }
 
 /**
@@ -119,7 +102,7 @@ export async function revincularLineaConfirmada(
   );
   if (!confirmacion.ok) return { ok: false, error: confirmacion.error };
 
-  return intentar(() => revincularLinea());
+  return intentar(() => revincularLinea(), CONFIGURAR);
 }
 
 /* ------------------------------------------------------------ Google Workspace */
@@ -169,7 +152,7 @@ async function urlDeRetorno(): Promise<string> {
 
 export async function cargarGoogle(): Promise<Resultado<EstadoGoogle>> {
   const retorno = await urlDeRetorno();
-  return intentar(() => traerGoogle(retorno));
+  return intentar(() => traerGoogle(retorno), CONFIGURAR);
 }
 
 /**
@@ -180,7 +163,7 @@ export async function cargarGoogle(): Promise<Resultado<EstadoGoogle>> {
  */
 export async function conectarGoogle(code: string): Promise<Resultado<{ cuenta?: string }>> {
   const retorno = await urlDeRetorno();
-  return intentar(() => canjearCodigoGoogle(code, retorno));
+  return intentar(() => canjearCodigoGoogle(code, retorno), CONFIGURAR);
 }
 
 /* ------------------------------------------------- solicitudes de cita */

@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { getDB } from "../db";
-import { sesionActual } from "../sesion";
-import { URGENCIA, type DatosTarea, type EstadoTarea, type Tarea, type TipoTarea } from "./tipos";
+import { SIN_PERMISO, conPermiso } from "../permiso";
+import { URGENCIA, type DatosTarea, type Tarea } from "./tipos";
+
+const AQUI = "/admin/ia-assistant/tareas";
 
 export interface Resultado<T = void> {
   ok: boolean;
@@ -46,6 +48,7 @@ function aTarea(f: any): Tarea {
  * frente a esta pantalla no es "qué falta" sino "esto ya lo resolvió alguien?".
  */
 export async function listarTareas(): Promise<Resultado<Tarea[]>> {
+  if (!(await conPermiso(AQUI))) return { ok: false, error: SIN_PERMISO };
   try {
     const db = await getDB();
     const filas = await db.all(`
@@ -70,65 +73,6 @@ export async function listarTareas(): Promise<Resultado<Tarea[]>> {
 }
 
 /**
- * Crea una tarea, sin duplicar.
- *
- * La misma causa puede dispararse varias veces —se pulsa "redactar mensaje" dos
- * veces sobre el mismo prospecto con la factura ilegible— y una lista con la
- * misma tarea repetida deja de leerse. Si ya hay una pendiente del mismo tipo
- * para el mismo prospecto, se actualiza en vez de añadir otra.
- */
-export async function crearTarea(t: {
-  tipo: TipoTarea;
-  titulo: string;
-  detalle?: string;
-  quoteId?: number | null;
-  conversationId?: string | null;
-  datos?: DatosTarea;
-  venceEn?: string | null;
-}): Promise<Resultado<number>> {
-  try {
-    const db = await getDB();
-
-    const existente = t.quoteId
-      ? await db.get(
-          `SELECT id FROM tareas WHERE estado = 'pendiente' AND tipo = ? AND quoteId = ?`,
-          [t.tipo, t.quoteId],
-        )
-      : null;
-
-    if (existente) {
-      await db.run(`UPDATE tareas SET titulo = ?, detalle = ?, datos = ? WHERE id = ?`, [
-        t.titulo,
-        t.detalle ?? "",
-        JSON.stringify(t.datos ?? {}),
-        existente.id,
-      ]);
-      revalidatePath("/admin/ia-assistant/tareas");
-      return { ok: true, datos: existente.id };
-    }
-
-    const r = await db.run(
-      `INSERT INTO tareas (tipo, titulo, detalle, quoteId, conversationId, datos, venceEn)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [
-        t.tipo,
-        t.titulo,
-        t.detalle ?? "",
-        t.quoteId ?? null,
-        t.conversationId ?? null,
-        JSON.stringify(t.datos ?? {}),
-        t.venceEn ?? null,
-      ],
-    );
-
-    revalidatePath("/admin/ia-assistant/tareas");
-    return { ok: true, datos: r.lastID as number };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "No se pudo crear la tarea." };
-  }
-}
-
-/**
  * Resuelve una tarea de recibo con los datos escritos a mano.
  *
  * Lo escrito NO se queda en la tarea: se copia a la ficha del prospecto, que es
@@ -144,6 +88,8 @@ export async function resolverTareaRecibo(
   id: number,
   valores: { consumoPicoKwh?: number; direccion?: string },
 ): Promise<Resultado> {
+  const persona = await conPermiso(AQUI);
+  if (!persona) return { ok: false, error: SIN_PERMISO };
   try {
     if (!valores.consumoPicoKwh && !valores.direccion?.trim()) {
       return { ok: false, error: "Escribe al menos uno de los dos datos." };
@@ -178,12 +124,11 @@ export async function resolverTareaRecibo(
     }
 
     const datos: DatosTarea = { ...JSON.parse(tarea.datos ?? "{}"), ...valores };
-    const quien = (await sesionActual())?.sub ?? "";
 
     await db.run(
       `UPDATE tareas SET estado = 'resuelta', resueltaEn = datetime('now'), resueltaPor = ?, datos = ?
        WHERE id = ?`,
-      [quien, JSON.stringify(datos), id],
+      [persona.usuario, JSON.stringify(datos), id],
     );
 
     revalidatePath("/admin/ia-assistant/tareas");
@@ -203,6 +148,8 @@ export async function resolverTareaRecibo(
  * explica por qué se le preguntó algo que se suponía que ya teníamos.
  */
 export async function cerrarSinSolucion(id: number, nota: string): Promise<Resultado> {
+  const persona = await conPermiso(AQUI);
+  if (!persona) return { ok: false, error: SIN_PERMISO };
   try {
     if (!nota.trim()) return { ok: false, error: "Escribe por qué no se pudo." };
 
@@ -211,11 +158,10 @@ export async function cerrarSinSolucion(id: number, nota: string): Promise<Resul
     if (!tarea) return { ok: false, error: "Esa tarea ya no existe." };
     if (tarea.estado !== "pendiente") return { ok: false, error: "Esa tarea ya está cerrada." };
 
-    const quien = (await sesionActual())?.sub ?? "";
     await db.run(
       `UPDATE tareas SET estado = 'sin_solucion', resueltaEn = datetime('now'), resueltaPor = ?, nota = ?
        WHERE id = ?`,
-      [quien, nota.trim(), id],
+      [persona.usuario, nota.trim(), id],
     );
 
     revalidatePath("/admin/ia-assistant/tareas");
@@ -227,13 +173,14 @@ export async function cerrarSinSolucion(id: number, nota: string): Promise<Resul
 
 /** Cierra una tarea sin datos que completar: escalamiento o propuesta. */
 export async function marcarHecha(id: number): Promise<Resultado> {
+  const persona = await conPermiso(AQUI);
+  if (!persona) return { ok: false, error: SIN_PERMISO };
   try {
     const db = await getDB();
-    const quien = (await sesionActual())?.sub ?? "";
     await db.run(
       `UPDATE tareas SET estado = 'resuelta', resueltaEn = datetime('now'), resueltaPor = ?
        WHERE id = ? AND estado = 'pendiente'`,
-      [quien, id],
+      [persona.usuario, id],
     );
     revalidatePath("/admin/ia-assistant/tareas");
     return { ok: true };

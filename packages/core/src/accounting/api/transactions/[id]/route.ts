@@ -1,48 +1,42 @@
-import { NextResponse } from 'next/server';
-import { getDB } from '../../../../db';
+import type { Database } from "sqlite";
+import { getDB } from "../../../../db";
+import { dinero } from "../../../comun";
+import { MOVIMIENTOS, exigirSuelto, leerMovimiento } from "../../../movimientos";
+import { Aviso, anotar, cuerpo, enTransaccion, responder, type Contexto } from "../../../servidor";
 
-export async function GET(req: Request, context: any) {
-  try {
-    const { id } = await context.params;
-    const db = await getDB();
-    const tx = await db.get('SELECT * FROM acc_transactions WHERE id = ?', [id]);
-    if (!tx) return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
-    return NextResponse.json({ success: true, data: tx });
-  } catch (error) {
-    return NextResponse.json({ success: false, error: 'Error' }, { status: 500 });
-  }
+async function buscar(db: Database, id: string) {
+  const m = await db.get(`${MOVIMIENTOS} WHERE t.id = ?`, [id]);
+  if (!m) throw new Aviso("Ese movimiento ya no existe.", 404);
+  return m;
 }
 
-export async function PUT(req: Request, context: any) {
-  try {
-    const { id } = await context.params;
-    const data = await req.json();
-    const db = await getDB();
+export const GET = responder("No se pudo abrir el movimiento.", async (_req, { params }: Contexto) => buscar(await getDB(), (await params).id));
 
+/** Cambia solo lo que llega: marcar un pendiente como hecho manda nada más el estado. */
+export const PUT = responder("No se pudo guardar el movimiento.", async (req, { params }: Contexto) => {
+  const { id } = await params;
+  const d = await cuerpo(req);
+  const m = await enTransaccion(async (db) => {
+    const actual = await buscar(db, id);
+    exigirSuelto(actual);
+    const m = leerMovimiento(d, actual);
     await db.run(
-      `UPDATE acc_transactions SET
-        type = ?, date = ?, amount = ?, currency = ?, category_id = ?, account_id = ?,
-        description = ?, payment_method = ?, status = ?, notes = ?
-       WHERE id = ?`,
-      [data.type, data.date, parseFloat(data.amount), data.currency || 'COP',
-       data.category_id || null, data.account_id || null, data.description,
-       data.payment_method || '', data.status || 'Completado', data.notes || '', id]
+      "UPDATE acc_transactions SET type=?, date=?, amount=?, currency=?, account_id=?, description=?, payment_method=?, status=?, notes=? WHERE id=?",
+      [m.type, m.date, m.amount, m.currency, m.account_id, m.description, m.payment_method, m.status, m.notes, id],
     );
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ success: false, error: 'Error updating' }, { status: 500 });
-  }
-}
+    return m;
+  });
+  await anotar("movimiento_cambiado", `${m.type} de ${dinero(m.amount, m.currency)}: ${m.description}`);
+});
 
-export async function DELETE(req: Request, context: any) {
-  try {
-    const { id } = await context.params;
-    const db = await getDB();
-    // Mark as Anulado instead of hard delete for audit trail
-    await db.run(`UPDATE acc_transactions SET status = 'Anulado' WHERE id = ?`, [id]);
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    return NextResponse.json({ success: false, error: 'Error' }, { status: 500 });
-  }
-}
+/** Se anula, no se borra: así queda dicho que existió. */
+export const DELETE = responder("No se pudo anular el movimiento.", async (_req, { params }: Contexto) => {
+  const { id } = await params;
+  const m = await enTransaccion(async (db) => {
+    const m = await buscar(db, id);
+    exigirSuelto(m);
+    await db.run("UPDATE acc_transactions SET status = 'Anulado' WHERE id = ?", [id]);
+    return m;
+  });
+  await anotar("movimiento_anulado", `${m.type} de ${dinero(m.amount, m.currency)}: ${m.description}`);
+});

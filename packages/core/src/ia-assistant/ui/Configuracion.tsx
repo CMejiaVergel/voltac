@@ -12,6 +12,7 @@ import {
   Eye,
   Info,
 } from "lucide-react";
+import { confirmar } from "../../dialogos";
 import { cn } from "../../utils";
 import {
   cargarConfiguracion,
@@ -162,9 +163,7 @@ export default function Configuracion({ disponible }: { disponible: boolean }) {
    * equivocado, pisando justo lo que los perfiles existen para proteger.
    */
   const cambiarModelo = async (id: string) => {
-    if (sucio && !confirm("Hay cambios sin guardar en este perfil. ¿Cambiar de modelo y perderlos?")) {
-      return;
-    }
+    if (sucio && !(await confirmar({ titulo: "¿Cambiar de modelo sin guardar?", texto: "Se pierde lo que cambiaste en este perfil.", aceptar: "Cambiar de modelo", peligro: true }))) return;
     setCambiandoModelo(true);
     setError("");
     const r = await guardarConfiguracion({ modelo: id });
@@ -198,21 +197,17 @@ export default function Configuracion({ disponible }: { disponible: boolean }) {
   };
 
   const restaurar = async () => {
-    if (
-      !confirm(
-        `¿Volver a los valores de origen el perfil de ${ajustes?.modelo}?
-
-` +
-          "Solo afecta a este modelo. Los perfiles de los demás y los ajustes de operación se quedan como están.",
-      )
-    ) {
-      return;
-    }
-    const r = await volverAValoresDeOrigen();
-    if (!r.ok) {
-      setError(r.error ?? "No se pudo restaurar.");
-      return;
-    }
+    const hecho = await confirmar({
+      titulo: `¿Volver a los valores de origen el perfil de ${ajustes?.modelo}?`,
+      texto: "Solo afecta a este modelo. Los perfiles de los demás y los ajustes de operación se quedan como están.",
+      aceptar: "Restaurar",
+      peligro: true,
+      hacer: async () => {
+        const r = await volverAValoresDeOrigen();
+        return r.ok ? undefined : (r.error ?? "No se pudo restaurar.");
+      },
+    });
+    if (!hecho) return;
     setAviso("Perfil restaurado a los valores de origen.");
     setPrompt(null);
     void cargar();

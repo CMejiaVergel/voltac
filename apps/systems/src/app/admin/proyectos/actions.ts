@@ -1,107 +1,88 @@
 "use server";
 
-import { uploadsDir, uploadsUrl } from "@voltac/core/paths";
-import { currentVertical } from "@voltac/core/vertical";
-
-import { getDB } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import sharp from "sharp";
-import { join } from "path";
-import { writeFile, mkdir } from "fs/promises";
+import { getDB } from "@/lib/db";
+import { confirmarAccionSensible } from "@voltac/core/confirmar";
+import { SIN_PERMISO, conPermiso } from "@voltac/core/permiso";
+import { guardarFoto } from "@voltac/core/uploads/guardar";
+import { auditar } from "@voltac/core/usuarios";
+import { currentVertical } from "@voltac/core/vertical";
+import { cifrasDe, enLista, falta } from "./comun";
 
-// ── Compresión automática de imagen de portada ──
-async function compressAndSaveImage(file: File): Promise<string> {
-  const bytes = await file.arrayBuffer();
-  const inputBuffer = Buffer.from(bytes);
-  const uploadDir = uploadsDir(currentVertical(), "projects");
-  await mkdir(uploadDir, { recursive: true });
-
-  const uniqueName = Date.now() + "-project-" + file.name.replace(/[^a-zA-Z0-9.-]/g, "_").replace(/\.(png|bmp|tiff?)$/i, ".jpg");
-  const finalName = uniqueName.endsWith(".jpg") || uniqueName.endsWith(".jpeg") ? uniqueName : uniqueName.replace(/\.[^.]+$/, ".jpg");
-
-  const compressed = await sharp(inputBuffer)
-    .resize({ width: 1920, withoutEnlargement: true })
-    .jpeg({ quality: 80, progressive: true })
-    .toBuffer();
-
-  await writeFile(join(uploadDir, finalName), compressed);
-  return uploadsUrl("projects", finalName);
+export interface Respuesta {
+  error?: string;
 }
 
-export async function getProjects() {
-  const db = await getDB();
-  return db.all('SELECT * FROM projects ORDER BY createdAt DESC');
+const AQUI = "/admin/proyectos";
+
+function refrescar() {
+  revalidatePath(AQUI);
+  revalidatePath("/proyectos");
 }
 
-export async function getPublishedProjects() {
-  const db = await getDB();
-  return db.all('SELECT * FROM projects WHERE isPublished = 1 ORDER BY createdAt DESC');
-}
+const texto = (f: FormData, campo: string, largo = 4000) => String(f.get(campo) ?? "").trim().slice(0, largo);
 
-export async function toggleProjectStatus(id: number, currentStatus: boolean) {
-  const db = await getDB();
-  await db.run('UPDATE projects SET isPublished = ? WHERE id = ?', [currentStatus ? 0 : 1, id]);
-  revalidatePath('/admin/proyectos');
-  revalidatePath('/proyectos');
-}
+/** Crea o cambia un proyecto. Como borrador basta el título; para publicarlo tiene que estar completo. */
+export async function guardarProyecto(id: number | null, f: FormData): Promise<Respuesta> {
+  const persona = await conPermiso(AQUI);
+  if (!persona) return { error: SIN_PERMISO };
+  try {
+    const db = await getDB();
+    const antes = id ? await db.get("SELECT imageUrl, isPublished FROM projects WHERE id = ?", [id]) : null;
+    if (id && !antes) return { error: "Ese proyecto ya no existe." };
 
-export async function deleteProject(id: number) {
-  const db = await getDB();
-  await db.run('DELETE FROM projects WHERE id = ?', [id]);
-  revalidatePath('/admin/proyectos');
-  revalidatePath('/proyectos');
-}
+    const p = {
+      title: texto(f, "title", 160),
+      techType: texto(f, "techType", 80),
+      challenge: texto(f, "challenge"),
+      solution: texto(f, "solution"),
+      metrics: JSON.stringify(cifrasDe(texto(f, "metrics")).filter((c) => c.label && c.value)),
+      isPublished: f.get("publicar") === "1" ? 1 : 0,
+    };
+    if (!p.title) return { error: "Ponle un título." };
 
-export async function createProject(formData: FormData) {
-  const db = await getDB();
-  const title = formData.get("title") as string;
-  const techType = formData.get("techType") as string;
-  const challenge = formData.get("challenge") as string;
-  const solution = formData.get("solution") as string;
-  const metrics = formData.get("metrics") as string || "[]";
-  const gallery = formData.get("gallery") as string || "[]";
-  const isPublished = formData.get("isPublished") === "true";
-  const file = formData.get("file") as File | null;
+    const foto = f.get("foto");
+    const nueva = foto instanceof File && foto.size > 0;
+    const quedaFoto = nueva || (f.get("sinFoto") !== "1" && antes?.imageUrl);
+    const faltan = p.isPublished ? falta({ ...p, imageUrl: quedaFoto }) : [];
+    if (faltan.length) return { error: `Para publicarlo falta ${enLista(faltan)}.` };
 
-  let imageUrl = '/Voltac_enviroment.png';
-  if (file && file.size > 0) {
-    imageUrl = await compressAndSaveImage(file);
+    const imageUrl = nueva ? await guardarFoto(foto, "projects") : quedaFoto ? antes!.imageUrl : null;
+    const valores = [p.title, p.techType, p.challenge, p.solution, p.metrics, imageUrl, p.isPublished];
+    if (id) await db.run("UPDATE projects SET title = ?, techType = ?, challenge = ?, solution = ?, metrics = ?, imageUrl = ?, isPublished = ? WHERE id = ?", [...valores, id]);
+    else await db.run("INSERT INTO projects (title, techType, challenge, solution, metrics, imageUrl, isPublished) VALUES (?, ?, ?, ?, ?, ?, ?)", valores);
+
+    if (p.isPublished !== Number(antes?.isPublished ?? 0)) {
+      await auditar({ usuario: persona.usuario, rol: persona.rol, vertical: currentVertical(), accion: p.isPublished ? "proyecto_publicado" : "proyecto_ocultado", detalle: p.title });
+    }
+    refrescar();
+    return {};
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "No se pudo guardar." };
   }
-
-  await db.run(
-    `INSERT INTO projects (title, techType, challenge, solution, metrics, imageUrl, gallery, isPublished) 
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [title, techType, challenge, solution, metrics, imageUrl, gallery, isPublished ? 1 : 0]
-  );
-  revalidatePath('/admin/proyectos');
-  revalidatePath('/proyectos');
 }
 
-export async function updateProject(id: number, formData: FormData) {
+export async function publicarProyecto(id: number, publicar: boolean): Promise<Respuesta> {
+  const persona = await conPermiso(AQUI);
+  if (!persona) return { error: SIN_PERMISO };
   const db = await getDB();
-  const title = formData.get("title") as string;
-  const techType = formData.get("techType") as string;
-  const challenge = formData.get("challenge") as string;
-  const solution = formData.get("solution") as string;
-  const metrics = formData.get("metrics") as string || "[]";
-  const gallery = formData.get("gallery") as string || "[]";
-  const isPublished = formData.get("isPublished") === "true";
-  const file = formData.get("file") as File | null;
+  const p = await db.get("SELECT * FROM projects WHERE id = ?", [id]);
+  if (!p) return { error: "Ese proyecto ya no existe." };
+  const faltan = publicar ? falta(p) : [];
+  if (faltan.length) return { error: `Para publicarlo falta ${enLista(faltan)}.` };
+  await db.run("UPDATE projects SET isPublished = ? WHERE id = ?", [publicar ? 1 : 0, id]);
+  await auditar({ usuario: persona.usuario, rol: persona.rol, vertical: currentVertical(), accion: publicar ? "proyecto_publicado" : "proyecto_ocultado", detalle: p.title });
+  refrescar();
+  return {};
+}
 
-  let imageUrl = formData.get("existingImageUrl") as string;
-  if (!imageUrl) imageUrl = '/Voltac_enviroment.png';
-  
-  if (file && file.size > 0) {
-    imageUrl = await compressAndSaveImage(file);
-  }
-
-  await db.run(
-    `UPDATE projects SET 
-      title = ?, techType = ?, challenge = ?, solution = ?, metrics = ?, 
-      imageUrl = ?, gallery = ?, isPublished = ?
-     WHERE id = ?`,
-    [title, techType, challenge, solution, metrics, imageUrl, gallery, isPublished ? 1 : 0, id]
-  );
-  revalidatePath('/admin/proyectos');
-  revalidatePath('/proyectos');
+export async function borrarProyecto(id: number, clave: string): Promise<Respuesta> {
+  if (!(await conPermiso(AQUI))) return { error: SIN_PERMISO };
+  const db = await getDB();
+  const p = await db.get("SELECT title FROM projects WHERE id = ?", [id]);
+  const confirmacion = await confirmarAccionSensible(clave, "proyecto_eliminado", p?.title ?? `proyecto ${id}`);
+  if (!confirmacion.ok) return { error: confirmacion.error };
+  await db.run("DELETE FROM projects WHERE id = ?", [id]);
+  refrescar();
+  return {};
 }

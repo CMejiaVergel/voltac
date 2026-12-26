@@ -8,7 +8,7 @@ import {
   verifySession,
 } from "./auth";
 import { alcanzaMarca, INICIO, rolesPara } from "./roles";
-import { estadoDeCuenta } from "./usuarios";
+import { estadoDeCuenta, sigueVigente } from "./usuarios";
 import { currentVertical } from "./vertical";
 
 /**
@@ -28,9 +28,9 @@ import { currentVertical } from "./vertical";
  *  3. **Cabeceras de seguridad** en todo el sitio.
  *  4. **Invisibilidad**: lo que no le corresponde a alguien responde 404, no un
  *     mensaje de acceso denegado. Un 403 confirma que el módulo existe; un 404
- *     no dice nada. Vale tanto para un desconocido como para el moderador, que
- *     trabaja también con otras empresas y no tiene por qué conocer el mapa
- *     completo del panel.
+ *     no dice nada: es el mismo que sale con una dirección mal escrita. Vale para
+ *     el moderador, que trabaja también con otras empresas y no tiene por qué
+ *     conocer el mapa completo del panel.
  *
  * Sobre consultar la base desde aquí: desde Next 16 el proxy corre en el
  * runtime **Node**, no en Edge, y su `runtime` no se puede configurar. Eso
@@ -69,10 +69,6 @@ function cabecerasSeguridad(response: NextResponse, esAdmin: boolean): NextRespo
   return response;
 }
 
-function noEncontrado(): NextResponse {
-  return new NextResponse(null, { status: 404, headers: { "content-type": "text/html" } });
-}
-
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -86,12 +82,6 @@ export async function proxy(request: NextRequest) {
     : null;
 
   const esApi = pathname.startsWith("/api/");
-
-  const sinAcceso = () =>
-    esApi
-      ? // Para APIs, un 401 honesto: quien las consume es código, no una persona.
-        cabecerasSeguridad(NextResponse.json({ error: "No autorizado" }, { status: 401 }), true)
-      : cabecerasSeguridad(noEncontrado(), true);
 
   /*
    * Sin sesion se manda al login, NO un 404.
@@ -107,13 +97,14 @@ export async function proxy(request: NextRequest) {
    * `/admin/contabilidad` y de `/admin/pepito` sale exactamente lo mismo.
    *
    * Lo que si hacia el 404 era romper el panel instalado como aplicacion. Su
-   * `start_url` es `/admin`, y `noEncontrado()` devuelve un cuerpo vacio: al
+   * `start_url` es `/admin`, y aquel 404 salia con el cuerpo vacio: al
    * caducar la sesion, abrir la app mostraba una pantalla en blanco sin
    * explicacion ni salida. Con la sesion de ocho horas, eso pasaba cada
    * manana.
    */
-  if (!sesion) {
-    if (esApi) return sinAcceso();
+  const aEntrar = () => {
+    // Para APIs, un 401 honesto: quien las consume es código, no una persona.
+    if (esApi) return cabecerasSeguridad(NextResponse.json({ error: "No autorizado" }, { status: 401 }), true);
 
     const destino = new URL(LOGIN_PATH, request.url);
     /* A donde volver despues de entrar. Solo rutas internas del panel: sin
@@ -124,20 +115,23 @@ export async function proxy(request: NextRequest) {
       destino.searchParams.set("next", pedida);
     }
     return cabecerasSeguridad(NextResponse.redirect(destino), true);
-  }
+  };
+  if (!sesion) return aEntrar();
 
   /*
    * La firma solo prueba que el token lo emitimos nosotros y que no ha
    * caducado. Falta lo que puede haber cambiado desde entonces: que la cuenta
-   * siga activa y que el rol siga siendo el mismo.
+   * siga activa, que el rol siga siendo el mismo y que no se le haya cambiado
+   * la contraseña.
    *
    * Si el rol cambio, se invalida la sesion en lugar de aplicar el nuevo: la
    * interfaz pinta el menu a partir del rol del token, y dejar pasar con uno
    * distinto mostraria una navegacion que no corresponde con lo que el
-   * servidor permite. Volver a entrar deja las dos cosas en su sitio.
+   * servidor permite. Volver a entrar deja las dos cosas en su sitio, y por eso
+   * se le lleva ahi: el 404 de antes le dejaba la pantalla en blanco.
    */
   const cuenta = await estadoDeCuenta(sesion.sub);
-  if (!cuenta || !cuenta.activo || cuenta.rol !== sesion.rol) return sinAcceso();
+  if (!sigueVigente(sesion, cuenta)) return aEntrar();
 
   /*
    * Y que la cuenta sea de ESTA marca.
@@ -151,7 +145,7 @@ export async function proxy(request: NextRequest) {
    * Se comprueba aqui y no solo al entrar porque una cuenta puede cambiar de
    * marca con la sesion ya abierta, igual que puede cambiar de rol.
    */
-  if (!alcanzaMarca(cuenta.marca, currentVertical())) return sinAcceso();
+  if (!alcanzaMarca(cuenta.marca, currentVertical())) return aEntrar();
 
   if (!permitidos.includes(sesion.rol)) {
     // El login siempre manda a /admin. Quien no sea propietario no tiene
@@ -166,7 +160,8 @@ export async function proxy(request: NextRequest) {
     if (esApi) {
       return cabecerasSeguridad(NextResponse.json({ error: "Sin permiso" }, { status: 403 }), true);
     }
-    return cabecerasSeguridad(noEncontrado(), true);
+    // Una dirección que no existe: el panel responde su propio 404, con el menú y por dónde seguir.
+    return cabecerasSeguridad(NextResponse.rewrite(new URL("/admin/no-existe", request.url)), true);
   }
 
   const respuesta = NextResponse.next();

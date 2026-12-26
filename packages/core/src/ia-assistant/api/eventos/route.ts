@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { crearTarea } from "../../../tareas/acciones";
 import { getDB } from "../../../db";
+import { anotarEnLead, ponerEnEtapa } from "../../../prospectos";
+import { ESTADOS, avanza, cerrada } from "../../../prospectos/etapas";
+import { crearTarea } from "../../../tareas/crear";
 
 /**
  * Lo que el asistente de WhatsApp le cuenta al CRM.
@@ -41,23 +43,19 @@ interface Evento {
  * Traducción de un vocabulario al otro.
  *
  * El asistente piensa en toques y respuestas; el CRM piensa en etapas del
- * embudo. `stage: null` significa "no la muevas": un seguimiento o un
- * escalamiento no hacen avanzar a nadie en el embudo, y sobrescribir una etapa
- * que alguien puso a mano sería peor que no tocar nada.
+ * embudo. Sin etapa, no se mueve: un seguimiento o un escalamiento no hacen
+ * avanzar a nadie. En las dos listas, lo que no diga «Esperando respuesta» es
+ * nuestro turno.
  */
-const TRANSICIONES: Record<TipoEvento, { stage: string | null; status: string | null }> = {
-  contactado: { stage: "Contactado", status: "Esperando respuesta" },
-  respondio: { stage: "En análisis", status: "Requiere seguimiento" },
-  reunion_agendada: { stage: "En análisis", status: "Requiere seguimiento" },
-  escalado: { stage: null, status: "Requiere seguimiento" },
-  /* Sí mueve la etapa: aceptar una propuesta es el salto cualitativo del
-     embudo. Deja de ser alguien que pregunta y pasa a ser alguien que compara. */
-  propuesta_solicitada: { stage: "En análisis", status: "Requiere seguimiento" },
-  sin_respuesta: { stage: null, status: "Requiere seguimiento" },
+const ETAPA: Partial<Record<TipoEvento, string>> = {
+  contactado: "Contactado",
+  respondio: "En análisis",
+  reunion_agendada: "Reunión Agendada",
+  /* Aceptar una propuesta es el salto cualitativo del embudo: deja de ser
+     alguien que pregunta y pasa a ser alguien que compara. */
+  propuesta_solicitada: "En análisis",
 };
-
-/** Etapas que el asistente no debe pisar hacia atrás. */
-const ETAPAS_CERRADAS = ["Propuesta enviada", "Negociación", "Ganado", "Perdido"];
+const TIPOS: TipoEvento[] = ["contactado", "respondio", "reunion_agendada", "escalado", "sin_respuesta", "propuesta_solicitada"];
 
 async function claveValida(req: Request, db: any): Promise<boolean> {
   const cabecera = req.headers.get("authorization") ?? "";
@@ -83,21 +81,18 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
-    if (!(evento.tipo in TRANSICIONES)) {
+    if (!TIPOS.includes(evento.tipo)) {
       return NextResponse.json({ error: `Tipo desconocido: ${evento.tipo}` }, { status: 400 });
     }
 
-    const lead = await db.get("SELECT id, stage, status FROM quotes WHERE id = ?", [evento.crmId]);
+    const lead = await db.get("SELECT id, fullName, stage FROM quotes WHERE id = ?", [evento.crmId]);
     if (!lead) {
       // 404 y no 500: el asistente trata los 4xx como definitivos y deja de
       // reintentar, que es justo lo que corresponde con un lead borrado.
       return NextResponse.json({ error: "Lead no encontrado" }, { status: 404 });
     }
 
-    await db.run(
-      "INSERT INTO notes (quoteId, content, author, isSystem) VALUES (?, ?, ?, 1)",
-      [evento.crmId, evento.nota, "Asistente WhatsApp"],
-    );
+    await anotarEnLead(evento.crmId, evento.nota, "Asistente WhatsApp");
 
     /*
      * Un escalamiento deja tarea, no solo una nota.
@@ -144,32 +139,12 @@ export async function POST(req: Request) {
       });
     }
 
-    const { stage, status } = TRANSICIONES[evento.tipo];
-    const cambios: string[] = [];
-    const valores: unknown[] = [];
-
-    /*
-     * Una etapa avanzada no retrocede.
-     *
-     * El caso real: a un lead en "Negociación" el asistente le manda el
-     * seguimiento pendiente, o la persona responde un mensaje viejo. Sin esta
-     * guarda el lead volvería a "Contactado" y el embudo mostraría como fría
-     * una negociación que está caliente. Lo mismo con "Perdido": si alguien lo
-     * cerró a mano, un mensaje tardío no puede reabrirlo solo.
-     */
-    if (stage && !ETAPAS_CERRADAS.includes(lead.stage)) {
-      cambios.push("stage = ?");
-      valores.push(stage);
-    }
-    if (status) {
-      cambios.push("status = ?");
-      valores.push(status);
-    }
-
-    if (cambios.length) {
-      valores.push(evento.crmId);
-      await db.run(`UPDATE quotes SET ${cambios.join(", ")} WHERE id = ?`, valores);
-    }
+    /* Una etapa avanzada no retrocede y un lead cerrado no se reabre solo. Al
+       cerrado tampoco se le toca el estado: la nota ya dice que volvió a escribir. */
+    const etapa = ETAPA[evento.tipo];
+    const estado = evento.tipo === "contactado" ? ESTADOS[1] : ESTADOS[2];
+    if (etapa && avanza(lead.stage, etapa)) await ponerEnEtapa(evento.crmId, etapa, { estado });
+    else if (!cerrada(lead.stage)) await db.run("UPDATE quotes SET status = ? WHERE id = ?", [estado, evento.crmId]);
 
     return NextResponse.json({ ok: true });
   } catch (err: any) {

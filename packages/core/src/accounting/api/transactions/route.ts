@@ -1,57 +1,39 @@
-import { NextResponse } from 'next/server';
-import { getDB } from '../../../db';
+import { getDB } from "../../../db";
+import { dinero } from "../../comun";
+import { MOVIMIENTOS, leerMovimiento } from "../../movimientos";
+import { anotar, cuerpo, enTransaccion, quien, responder } from "../../servidor";
 
-export async function GET(req: Request) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const type = searchParams.get('type'); // 'Ingreso' | 'Egreso'
-    const status = searchParams.get('status');
-    const category = searchParams.get('category');
-
-    const db = await getDB();
-
-    let query = 'SELECT * FROM acc_transactions WHERE 1=1';
-    const params: any[] = [];
-
-    if (type) { query += ' AND type = ?'; params.push(type); }
-    if (status) { query += ' AND status = ?'; params.push(status); }
-    if (category) { query += ' AND category_id = ?'; params.push(category); }
-
-    query += ' ORDER BY date DESC';
-    const transactions = await db.all(query, params);
-
-    return NextResponse.json({ success: true, data: transactions });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ success: false, error: 'Error fetching transactions' }, { status: 500 });
+/** Los movimientos, con su categoría y, si nacieron de un pago, la factura de la que vienen. */
+export const GET = responder("No se pudieron cargar los movimientos.", async (req) => {
+  const busca = new URL(req.url).searchParams;
+  const filtros: string[] = [];
+  const valores: string[] = [];
+  for (const [parametro, condicion] of [
+    ["type", "t.type = ?"],
+    ["status", "t.status = ?"],
+    ["category", "t.account_id = ?"],
+    ["desde", "substr(t.date, 1, 10) >= ?"],
+    ["hasta", "substr(t.date, 1, 10) <= ?"],
+  ]) {
+    const valor = busca.get(parametro);
+    if (!valor) continue;
+    filtros.push(condicion);
+    valores.push(valor);
   }
-}
+  const db = await getDB();
+  return db.all(`${MOVIMIENTOS} ${filtros.length ? `WHERE ${filtros.join(" AND ")}` : ""} ORDER BY t.date DESC, t.id DESC`, valores);
+});
 
-export async function POST(req: Request) {
-  try {
-    const data = await req.json();
-    const db = await getDB();
-
-    if (!data.type || !data.date || !data.amount || !data.description) {
-      return NextResponse.json({ success: false, error: 'Faltan campos obligatorios' }, { status: 400 });
-    }
-
-    const result = await db.run(
-      `INSERT INTO acc_transactions 
-        (type, date, amount, currency, category_id, account_id, description, payment_method, status, attachment_url, reference_id, reference_type, notes, created_by) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        data.type, data.date, parseFloat(data.amount), data.currency || 'COP',
-        data.category_id || null, data.account_id || null, data.description,
-        data.payment_method || '', data.status || 'Completado',
-        data.attachment_url || null, data.reference_id || null, data.reference_type || null,
-        data.notes || '', data.created_by || 'Admin'
-      ]
-    );
-
-    return NextResponse.json({ success: true, data: { id: result.lastID, ...data } });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ success: false, error: 'Error creating transaction' }, { status: 500 });
-  }
-}
+export const POST = responder("No se pudo guardar el movimiento.", async (req) => {
+  const m = leerMovimiento(await cuerpo(req));
+  const autor = await quien();
+  const { lastID } = await enTransaccion((db) =>
+    db.run(
+      `INSERT INTO acc_transactions (type, date, amount, currency, account_id, description, payment_method, status, notes, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [m.type, m.date, m.amount, m.currency, m.account_id, m.description, m.payment_method, m.status, m.notes, autor],
+    ),
+  );
+  await anotar("movimiento_creado", `${m.type} de ${dinero(m.amount, m.currency)}: ${m.description}`);
+  return { id: lastID };
+});

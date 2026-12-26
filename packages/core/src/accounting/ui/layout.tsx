@@ -21,24 +21,24 @@ export default function AccountingLayout({ children }: { children: React.ReactNo
 
   const navItems: { label: string; href: string; icon: React.ReactNode; exact?: boolean }[] = [
     { label: "Resumen",   href: "/admin/accounting",                     icon: <LayoutDashboard size={18} />, exact: true },
-    { label: "Dashboard", href: "/admin/accounting/dashboard",            icon: <BarChart size={18} /> },
-    { label: "Ingresos & Egresos", href: "/admin/accounting/ingresos-egresos", icon: <ArrowLeftRight size={18} /> },
-    { label: "Facturación", href: "/admin/accounting/facturacion",        icon: <FileText size={18} /> },
+    // En el orden en que pasa una venta: se cotiza, se factura y se cobra.
     { label: "Cotizaciones", href: "/admin/accounting/cotizaciones",      icon: <FileSignature size={18} /> },
-    { label: "Clientes & Proveedores", href: "/admin/accounting/clientes-proveedores", icon: <Users size={18} /> },
+    { label: "Facturación", href: "/admin/accounting/facturacion",        icon: <FileText size={18} /> },
+    { label: "Ingresos y egresos", href: "/admin/accounting/ingresos-egresos", icon: <ArrowLeftRight size={18} /> },
+    { label: "Clientes y proveedores", href: "/admin/accounting/clientes-proveedores", icon: <Users size={18} /> },
     { label: "Calendario", href: "/admin/accounting/calendario",          icon: <Calendar size={18} /> },
-    { label: "Reportes",   href: "/admin/accounting/reportes",            icon: <BarChart size={18} /> },
+    { label: "Informes",   href: "/admin/accounting/reportes",            icon: <BarChart size={18} /> },
     { label: "Configuración", href: "/admin/accounting/configuracion",    icon: <Settings size={18} /> },
   ];
 
-  if (!rol) return <div>Cargando módulo contable...</div>;
+  if (!rol) return <div>Cargando…</div>;
 
   return (
     <div className="flex flex-col h-full space-y-6">
       <div className="pnl-cartel flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-primary uppercase" style={{ fontFamily: "Akira Expanded, sans-serif" }}>Accounting</h1>
-          <p className="text-muted-foreground mt-1 text-sm">Gestión financiera y contable de Voltac Systems</p>
+          <h1 className="text-3xl font-bold text-primary uppercase" style={{ fontFamily: "Akira Expanded, sans-serif" }}>Contabilidad</h1>
+          <p className="text-muted-foreground mt-1 text-sm">Lo que se cotiza, se factura, se cobra y se paga</p>
         </div>
         <div className="pnl-ficha flex items-center gap-2 bg-secondary/10 px-4 py-2 rounded-full border border-border">
           <span className="text-xs font-semibold text-secondary uppercase tracking-wider">Rol:</span>

@@ -1,174 +1,261 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Plus, Search, Download, Edit, Trash2, TrendingUp, TrendingDown } from "lucide-react";
-import { TransactionModal } from "./components/TransactionModal";
+import * as React from "react";
+import Link from "next/link";
+import { Check, Download, Edit, FileText, RotateCcw, Trash2, TrendingDown, TrendingUp } from "lucide-react";
+import { avisar, confirmar, mensajeDe, preguntar } from "../../../dialogos";
+import { hoy, verDia } from "../../../fechas";
 import { cn } from "../../../utils";
+import { DE_UN_PAGO, dinero, sumar } from "../../comun";
+import { Periodo, rangoDe, type IdPeriodo, type Rango } from "../Periodo";
+import { pedir } from "../../../pedir";
+import { BotonIcono, Buscador, Fallo, contiene } from "../../../piezas";
+import { TransactionModal, type AbrirMovimiento, type Movimiento, type TipoMovimiento } from "./components/TransactionModal";
 
-const STATUS_COLORS: Record<string, string> = {
-  "Completado": "bg-green-100 text-green-700",
-  "Pendiente": "bg-amber-100 text-amber-700",
-  "Anulado": "bg-red-100 text-red-500",
+const RUTA = "/api/accounting/transactions";
+const COLOR: Record<string, string> = {
+  Completado: "bg-green-100 text-green-700",
+  Pendiente: "bg-amber-100 text-amber-700",
+  Anulado: "bg-gray-100 text-gray-600",
 };
-
-const fmt = (n: number) =>
-  new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", minimumFractionDigits: 0 }).format(n);
+const signo = (t: Movimiento) => (t.type === "Ingreso" ? t.amount : -t.amount);
 
 export default function IngresosEgresosPage() {
-  const [transactions, setTransactions] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [filterType, setFilterType] = useState<"" | "Ingreso" | "Egreso">("");
-  const [search, setSearch] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<any | null>(null);
-  const [modalType, setModalType] = useState<"Ingreso" | "Egreso">("Ingreso");
+  const [movimientos, setMovimientos] = React.useState<Movimiento[] | null>(null);
+  const [fallo, setFallo] = React.useState("");
+  const [periodo, setPeriodo] = React.useState<IdPeriodo>("mes");
+  const [rango, setRango] = React.useState<Rango>(() => rangoDe("mes"));
+  const [tipo, setTipo] = React.useState<"" | TipoMovimiento>("");
+  const [estado, setEstado] = React.useState("");
+  const [busca, setBusca] = React.useState("");
+  const [abrir, setAbrir] = React.useState<AbrirMovimiento | null>(null);
+  const [ocupado, setOcupado] = React.useState<number | null>(null);
 
-  const handleExport = () => {
-    const url = filterType
-      ? `/api/accounting/export?entity=transactions&type=${filterType}`
-      : `/api/accounting/export?entity=transactions`;
-    window.open(url, "_blank");
-  };
-
-  const fetchTransactions = async () => {
-    setIsLoading(true);
+  const cargar = React.useCallback(async () => {
+    setFallo("");
     try {
-      const url = filterType
-        ? `/api/accounting/transactions?type=${filterType}`
-        : "/api/accounting/transactions";
-      const res = await fetch(url);
-      const json = await res.json();
-      if (json.success) setTransactions(json.data.filter((t: any) => t.status !== "Anulado"));
+      const { desde, hasta } = rango;
+      setMovimientos(await pedir<Movimiento[]>(`${RUTA}?${new URLSearchParams({ desde, hasta })}`));
+    } catch (e) {
+      setFallo(mensajeDe(e));
+    }
+  }, [rango]);
+  React.useEffect(() => void cargar(), [cargar]);
+
+  /* Desde el resumen se llega a registrar algo; desde el calendario, a lo que quedó pendiente. */
+  React.useEffect(() => {
+    const donde = new URLSearchParams(window.location.search);
+    if (donde.get("estado")) {
+      setEstado(donde.get("estado")!);
+      setPeriodo("todo");
+      setRango(rangoDe("todo"));
+    }
+    const nuevo = donde.get("nuevo");
+    if (nuevo === "Ingreso" || nuevo === "Egreso") setAbrir({ tipo: nuevo });
+    if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
+  }, []);
+
+  const cambiar = async (m: Movimiento, datos: Partial<Movimiento>, dicho: string) => {
+    setOcupado(m.id);
+    try {
+      await pedir(`${RUTA}/${m.id}`, { metodo: "PUT", datos });
+      avisar(dicho);
+      await cargar();
+    } catch (e) {
+      avisar(mensajeDe(e), "mal");
     } finally {
-      setIsLoading(false);
+      setOcupado(null);
     }
   };
 
-  useEffect(() => { fetchTransactions(); }, [filterType]);
+  const completar = (m: Movimiento) =>
+    preguntar({
+      titulo: m.type === "Ingreso" ? "¿Ya te pagaron?" : "¿Ya lo pagaste?",
+      texto: `${m.description}: ${dinero(m.amount, m.currency)}.`,
+      aceptar: "Marcar completado",
+      campo: { etiqueta: "¿Qué día fue?", tipo: "date", valor: hoy() },
+      hacer: async (date) => {
+        await pedir(`${RUTA}/${m.id}`, { metodo: "PUT", datos: { status: "Completado", date } });
+        avisar("Movimiento completado.");
+        await cargar();
+      },
+    });
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("¿Seguro que deseas anular este movimiento?")) return;
-    await fetch(`/api/accounting/transactions/${id}`, { method: "DELETE" });
-    fetchTransactions();
-  };
+  const anular = (m: Movimiento) =>
+    confirmar({
+      titulo: `¿Anular este ${m.type.toLowerCase()}?`,
+      texto: `${m.description}: ${dinero(m.amount, m.currency)}. Deja de contar en los totales y se puede recuperar filtrando por «Anulado».`,
+      aceptar: "Anular",
+      peligro: true,
+      hacer: async () => {
+        await pedir(`${RUTA}/${m.id}`, { metodo: "DELETE" });
+        avisar(`${m.type} anulado.`);
+        await cargar();
+      },
+    });
 
-  const openModal = (type: "Ingreso" | "Egreso", item?: any) => {
-    setModalType(type);
-    setEditingItem(item || null);
-    setIsModalOpen(true);
-  };
-
-  const filtered = transactions.filter((t) =>
-    t.description?.toLowerCase().includes(search.toLowerCase())
+  const halladas = (movimientos ?? []).filter(
+    (m) =>
+      (!tipo || m.type === tipo) &&
+      (estado ? m.status === estado : m.status !== "Anulado") &&
+      contiene(busca, m.description, m.account_name, m.payment_method, m.notes, m.invoice_number),
   );
-
-  const totalIngresos = filtered.filter((t) => t.type === "Ingreso").reduce((a, t) => a + t.amount, 0);
-  const totalEgresos = filtered.filter((t) => t.type === "Egreso").reduce((a, t) => a + t.amount, 0);
-  const balance = totalIngresos - totalEgresos;
+  const hechos = halladas.filter((m) => m.status === "Completado");
+  const de = (filas: Movimiento[], t: TipoMovimiento) => filas.filter((m) => m.type === t);
+  const pendientes = halladas.filter((m) => m.status === "Pendiente");
+  const neto = hechos.reduce((a, m) => a + signo(m), 0);
 
   return (
     <div className="space-y-6">
-      <div className="pnl-encabezado flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pnl-encabezado flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-2xl font-bold text-secondary">Ingresos & Egresos</h2>
-          <p className="text-muted-foreground text-sm mt-1">Registro centralizado de todos los movimientos financieros.</p>
+          <h2 className="text-2xl font-bold text-secondary">Ingresos y egresos</h2>
+          <p className="mt-1 text-sm text-muted-foreground">La plata que entró y la que salió. Los pagos de facturas llegan solos.</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={handleExport} className="flex items-center gap-2 px-3 py-1.5 border border-border rounded-lg text-sm font-medium hover:bg-secondary/5 transition-colors text-foreground">
-            <Download size={16} /><span className="hidden sm:inline">Exportar Excel</span>
+          <a
+            href={`/api/accounting/export?${new URLSearchParams({ entity: "transactions", type: tipo, ...rango })}`}
+            download
+            className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary/5"
+          >
+            <Download size={16} /> Exportar
+          </a>
+          <button type="button" onClick={() => setAbrir({ tipo: "Egreso" })} className="flex items-center gap-2 rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-red-600">
+            <TrendingDown size={16} /> Egreso
           </button>
-          <button onClick={() => openModal("Egreso")} className="flex items-center gap-2 bg-red-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-red-600 transition-colors">
-            <TrendingDown size={16} /><span className="hidden sm:inline">Egreso</span>
-          </button>
-          <button onClick={() => openModal("Ingreso")} className="flex items-center gap-2 bg-green-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-green-600 transition-colors">
-            <TrendingUp size={16} /><span className="hidden sm:inline">Ingreso</span>
+          <button type="button" onClick={() => setAbrir({ tipo: "Ingreso" })} className="flex items-center gap-2 rounded-lg bg-green-500 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-green-600">
+            <TrendingUp size={16} /> Ingreso
           </button>
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="pnl-cifras grid grid-cols-3 gap-4">
-        <div className="bg-background border border-border rounded-xl p-4 shadow-sm">
-          <p className="text-xs text-muted-foreground font-medium flex items-center gap-1"><TrendingUp size={12} className="text-green-500" />Total Ingresos</p>
-          <p className="text-xl font-bold mt-1 text-green-600">{fmt(totalIngresos)}</p>
-        </div>
-        <div className="bg-background border border-border rounded-xl p-4 shadow-sm">
-          <p className="text-xs text-muted-foreground font-medium flex items-center gap-1"><TrendingDown size={12} className="text-red-500" />Total Egresos</p>
-          <p className="text-xl font-bold mt-1 text-red-500">{fmt(totalEgresos)}</p>
-        </div>
-        <div className={cn("bg-background border rounded-xl p-4 shadow-sm", balance >= 0 ? "border-green-200" : "border-red-200")}>
-          <p className="text-xs text-muted-foreground font-medium">Balance del Período</p>
-          <p className={cn("text-xl font-bold mt-1", balance >= 0 ? "text-green-600" : "text-red-500")}>{fmt(balance)}</p>
-        </div>
+      <div className="pnl-cifras grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[
+          { rotulo: "Entró", valor: sumar(de(hechos, "Ingreso"), (m) => m.amount), color: "text-green-600" },
+          { rotulo: "Salió", valor: sumar(de(hechos, "Egreso"), (m) => m.amount), color: "text-red-600" },
+          { rotulo: "Quedó", valor: sumar(hechos, signo), color: neto < 0 ? "text-red-600" : "text-foreground" },
+          {
+            rotulo: "Pendiente",
+            valor: pendientes.length ? `${pendientes.length} por completar` : "Nada",
+            color: pendientes.length ? "text-amber-600" : "text-foreground",
+            nota: [
+              de(pendientes, "Ingreso").length && `Entran ${sumar(de(pendientes, "Ingreso"), (m) => m.amount)}`,
+              de(pendientes, "Egreso").length && `Salen ${sumar(de(pendientes, "Egreso"), (m) => m.amount)}`,
+            ].filter(Boolean).join(" · "),
+          },
+        ].map((k) => (
+          <div key={k.rotulo} className="rounded-xl border border-border bg-background p-4 shadow-sm">
+            <p className="text-xs font-medium text-muted-foreground">{k.rotulo}</p>
+            <p className={cn("mt-1 text-lg font-bold", k.color)}>{movimientos ? k.valor : "…"}</p>
+            {k.nota && <p className="mt-0.5 text-xs text-muted-foreground">{k.nota}</p>}
+          </div>
+        ))}
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
-          <input type="text" placeholder="Buscar por concepto..." value={search} onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20" />
-        </div>
+      <div className="space-y-3">
         <div className="pnl-segmentos flex gap-2">
-          {(["", "Ingreso", "Egreso"] as const).map((t) => (
-            <button key={t} aria-pressed={filterType === t} onClick={() => setFilterType(t)}
-              className={cn("px-3 py-2 rounded-lg text-sm font-medium transition-colors border",
-                filterType === t ? "bg-secondary text-white border-secondary" : "border-border text-muted-foreground hover:bg-secondary/5")}>
-              {t === "" ? "Todos" : t}
+          {([["", "Todos"], ["Ingreso", "Ingresos"], ["Egreso", "Egresos"]] as const).map(([t, texto]) => (
+            <button key={t} type="button" aria-pressed={tipo === t} onClick={() => setTipo(t)} className={cn("rounded-lg border px-3 py-2 text-sm font-medium transition-colors", tipo === t ? "border-secondary bg-secondary text-white" : "border-border text-muted-foreground hover:bg-secondary/5")}>
+              {texto}
             </button>
           ))}
         </div>
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+          <div className="col-span-2 sm:flex-1"><Buscador valor={busca} alCambiar={setBusca} pista="Buscar por concepto, categoría o factura" /></div>
+          <Periodo id={periodo} rango={rango} alCambiar={(id, r) => { setPeriodo(id); setRango(r); }} />
+          <select aria-label="Filtrar por estado" value={estado} onChange={(e) => setEstado(e.target.value)} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+            <option value="">Todos los vigentes</option>
+            {Object.keys(COLOR).map((e) => <option key={e}>{e}</option>)}
+          </select>
+        </div>
       </div>
 
-      {/* Table */}
-      <div className="pnl-marco bg-background border border-border rounded-xl overflow-hidden shadow-sm">
+      {fallo && <Fallo texto={fallo} reintentar={() => void cargar()} />}
+
+      <div className="pnl-marco overflow-hidden rounded-xl border border-border bg-background shadow-sm">
         <table className="pnl-tabla w-full text-sm">
-          <thead className="bg-secondary/5 text-muted-foreground font-medium border-b border-border text-xs">
+          <thead className="border-b border-border bg-secondary/5 text-xs font-medium text-muted-foreground">
             <tr>
               <th className="px-4 py-3 text-left">Tipo</th>
               <th className="px-4 py-3 text-left">Fecha</th>
               <th className="px-4 py-3 text-left">Concepto</th>
-              <th className="px-4 py-3 text-left">Método</th>
-              <th className="px-4 py-3 text-right">Monto</th>
+              <th className="px-4 py-3 text-left">Categoría</th>
+              <th className="px-4 py-3 text-left">Medio</th>
+              <th className="px-4 py-3 text-right">Valor</th>
               <th className="px-4 py-3 text-center">Estado</th>
               <th className="px-4 py-3 text-right">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {isLoading ? (
-              <tr><td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">Cargando...</td></tr>
-            ) : filtered.length === 0 ? (
-              <tr><td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">No hay movimientos registrados.</td></tr>
-            ) : filtered.map((tx) => (
-              <tr key={tx.id} className="border-b border-border hover:bg-secondary/5 transition-colors group">
-                <td data-rol="clave" className="px-4 py-3">
-                  <div className={cn("flex items-center gap-1.5 font-medium w-fit px-2 py-1 rounded-full text-xs",
-                    tx.type === "Ingreso" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-600")}>
-                    {tx.type === "Ingreso" ? <TrendingUp size={12} /> : <TrendingDown size={12} />}{tx.type}
-                  </div>
-                </td>
-                <td data-t="Fecha" className="px-4 py-3 text-muted-foreground">{tx.date?.slice(0, 10)}</td>
-                <td data-rol="titulo" className="px-4 py-3 font-medium text-foreground">{tx.description}</td>
-                <td data-t="Método" className="px-4 py-3 text-muted-foreground">{tx.payment_method || "—"}</td>
-                <td data-rol="valor" className={cn("px-4 py-3 text-right font-bold", tx.type === "Ingreso" ? "text-green-600" : "text-red-500")}>
-                  {tx.type === "Egreso" ? "-" : "+"}{fmt(tx.amount)}
-                </td>
-                <td data-rol="estado" className="px-4 py-3 text-center">
-                  <span className={cn("px-2.5 py-1 rounded-full text-xs font-medium", STATUS_COLORS[tx.status] || "")}>{tx.status}</span>
-                </td>
-                <td data-rol="acciones" className="px-4 py-3 text-right">
-                  <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button title="Editar" onClick={() => openModal(tx.type, tx)} className="p-1.5 hover:bg-secondary/10 rounded-lg text-secondary transition-colors"><Edit size={15} /></button>
-                    <button title="Eliminar" onClick={() => handleDelete(tx.id)} className="p-1.5 hover:bg-destructive/10 rounded-lg text-destructive transition-colors"><Trash2 size={15} /></button>
-                  </div>
-                </td>
-              </tr>
-            ))}
+            {!movimientos ? (
+              <tr><td colSpan={8} className="px-4 py-6 text-center text-muted-foreground">{fallo ? "—" : "Cargando movimientos…"}</td></tr>
+            ) : (
+              halladas.length === 0 && (
+                <tr><td colSpan={8} className="px-4 py-6 text-center text-muted-foreground">{busca || estado || tipo ? "Ningún movimiento coincide." : "No hay movimientos en este periodo."}</td></tr>
+              )
+            )}
+            {halladas.map((m) => {
+              const dePago = m.reference_type === DE_UN_PAGO;
+              return (
+                <tr key={m.id} className="border-b border-border transition-colors hover:bg-secondary/5">
+                  <td data-rol="clave" className="px-4 py-3">
+                    <span className={cn("flex w-fit items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium", m.type === "Ingreso" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700")}>
+                      {m.type === "Ingreso" ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {m.type}
+                    </span>
+                  </td>
+                  <td data-t="Fecha" className="whitespace-nowrap px-4 py-3 text-muted-foreground">{verDia(m.date)}</td>
+                  <td data-rol="titulo" className="px-4 py-3 font-medium text-foreground">
+                    {m.description}
+                    {m.notes && <span className="block text-xs font-normal text-muted-foreground">{m.notes}</span>}
+                  </td>
+                  <td data-t="Categoría" className="px-4 py-3 text-muted-foreground sm:min-w-[11rem]">{m.account_name ?? "Sin categoría"}</td>
+                  <td data-t="Medio" className="px-4 py-3 text-muted-foreground">{m.payment_method || "—"}</td>
+                  <td data-rol="valor" className={cn("whitespace-nowrap px-4 py-3 text-right font-bold", m.type === "Ingreso" ? "text-green-600" : "text-red-600")}>
+                    {m.type === "Egreso" ? "-" : "+"}{dinero(m.amount, m.currency)}
+                  </td>
+                  <td data-rol="estado" className="px-4 py-3 text-center">
+                    <span className={cn("rounded-full px-2.5 py-1 text-xs font-medium", COLOR[m.status])}>{m.status}</span>
+                  </td>
+                  <td data-rol="acciones" className="px-4 py-3 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      {m.invoice_id && (
+                        <Link href={`/admin/accounting/facturacion?factura=${m.invoice_id}&tipo=${m.invoice_type}`} title={`Ver la factura ${m.invoice_number}`} aria-label={`Ver la factura ${m.invoice_number}`} className="rounded-lg p-1.5 text-secondary hover:bg-secondary/10">
+                          <FileText size={15} />
+                        </Link>
+                      )}
+                      {!dePago && (
+                        <>
+                          {m.status === "Pendiente" && (
+                            <BotonIcono titulo="Marcar completado" color="text-green-600 hover:bg-green-100" disabled={ocupado === m.id} onClick={() => void completar(m)}><Check size={15} /></BotonIcono>
+                          )}
+                          {m.status === "Anulado" ? (
+                            <BotonIcono titulo="Recuperar" color="text-green-600 hover:bg-green-100" disabled={ocupado === m.id} onClick={() => void cambiar(m, { status: m.date.slice(0, 10) > hoy() ? "Pendiente" : "Completado" }, `${m.type} recuperado.`)}><RotateCcw size={15} /></BotonIcono>
+                          ) : (
+                            <>
+                              <BotonIcono titulo="Editar" onClick={() => setAbrir({ tipo: m.type, de: m })}><Edit size={15} /></BotonIcono>
+                              <BotonIcono titulo="Anular" color="text-destructive hover:bg-destructive/10" onClick={() => void anular(m)}><Trash2 size={15} /></BotonIcono>
+                            </>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
 
-      <TransactionModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSuccess={fetchTransactions} initialType={modalType} initialData={editingItem} />
+      {abrir && (
+        <TransactionModal
+          key={`${abrir.de?.id}-${abrir.copia}-${abrir.tipo}`}
+          abrir={abrir}
+          alCerrar={() => setAbrir(null)}
+          alGuardar={() => void cargar()}
+          alCopiar={(m) => setAbrir({ tipo: m.type, de: m, copia: true })}
+        />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { sesionActual } from "@voltac/core/sesion";
 import { SesionProvider } from "@voltac/core/sesion-cliente";
 import { InstalarApp, RegistrarServiceWorker } from "@voltac/core/admin-shell";
+import { Dialogos } from "@voltac/core/dialogos";
 import { letra } from "@/components/letra";
 import { Panel } from "@/components/panel/Panel";
 import "@/components/panel/panel.css";
@@ -74,6 +75,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className={`pnl-raiz ${letra.variable}`}>
         <InstalarApp />
         <Panel logout={logout}>{children}</Panel>
+        <Dialogos />
       </div>
     </SesionProvider>
   );

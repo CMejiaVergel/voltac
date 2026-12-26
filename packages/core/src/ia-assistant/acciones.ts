@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getDB } from "../db";
-import { crearTarea } from "../tareas/acciones";
+import { SIN_PERMISO, conPermiso } from "../permiso";
+import { crearTarea } from "../tareas/crear";
 import { currentVertical } from "../vertical";
 import {
   asistenteDisponible,
@@ -93,6 +94,7 @@ function contextoSolar(fila: Record<string, any>): string | null {
 export async function prepararWhatsApp(
   leadId: number,
 ): Promise<ResultadoAccion<RespuestaPreview>> {
+  if (!(await conPermiso("/admin/leads"))) return { ok: false, error: SIN_PERMISO };
   if (!asistenteDisponible()) {
     return { ok: false, error: "Esta línea todavía no tiene asistente de WhatsApp configurado." };
   }
@@ -161,6 +163,7 @@ export async function enviarWhatsApp(
   leadId: number,
   texto: string,
 ): Promise<ResultadoAccion<{ mensaje?: string; toque?: number }>> {
+  if (!(await conPermiso("/admin/leads"))) return { ok: false, error: SIN_PERMISO };
   if (!asistenteDisponible()) {
     return { ok: false, error: "Esta línea todavía no tiene asistente de WhatsApp configurado." };
   }

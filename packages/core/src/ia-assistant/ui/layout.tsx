@@ -4,6 +4,8 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Inbox, LayoutDashboard, Settings, Activity, CalendarDays , ListChecks} from "lucide-react";
+import { puedeAcceder } from "../../roles";
+import { useSesion } from "../../sesion-cliente";
 import { cn } from "../../utils";
 
 /**
@@ -29,6 +31,7 @@ export default function IaAssistantLayout({
   nombreLinea: string;
 }) {
   const pathname = usePathname();
+  const sesion = useSesion();
 
   const navItems = [
     { label: "Panel", href: "/admin/ia-assistant", icon: <LayoutDashboard size={18} />, exact: true, listo: true },
@@ -44,7 +47,7 @@ export default function IaAssistantLayout({
       <div className="pnl-cartel flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-primary uppercase" style={{ fontFamily: "Akira Expanded, sans-serif" }}>
-            IA Assistant
+            Asistente
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
             Asistente de atención automática de {nombreLinea}
@@ -70,7 +73,7 @@ export default function IaAssistantLayout({
 
       <div className="pnl-pestanas border-b border-border pt-2">
         <nav className="flex gap-2 overflow-x-auto no-scrollbar pb-[1px]">
-          {navItems.map((item) => {
+          {navItems.filter((i) => !sesion || puedeAcceder(sesion.rol, i.href)).map((item) => {
             const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
 
             if (!item.listo) {

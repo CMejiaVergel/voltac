@@ -1,201 +1,209 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Search, Plus, Download, Upload, Filter, MoreHorizontal, User, Building, Trash2, Edit } from "lucide-react";
-import { ThirdPartyModal } from "./components/ThirdPartyModal";
+import * as React from "react";
+import { Building, Download, Edit, Loader2, Plus, RotateCcw, Trash2, Upload, User } from "lucide-react";
+import { avisar, confirmar, mensajeDe } from "../../../dialogos";
+import { cn } from "../../../utils";
+import { dinero } from "../../comun";
+import { pedir } from "../../../pedir";
+import { BotonIcono, Buscador, Fallo, contiene } from "../../../piezas";
+import { FichaTercero } from "./components/FichaTercero";
+import { ThirdPartyModal, type Ficha } from "./components/ThirdPartyModal";
+
+type Tercero = Ficha & { saldos: { currency: string; balance: number }[] };
+
+const verSaldo = (t: Tercero) => t.saldos.map((s) => dinero(s.balance, s.currency)).join(" + ");
 
 export default function ClientesProveedoresPage() {
-  const [activeTab, setActiveTab] = useState<"clientes" | "proveedores">("clientes");
-  const [data, setData] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  
-  // Modal State
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<any | null>(null);
+  const [proveedor, setProveedor] = React.useState(false);
+  const [lista, setLista] = React.useState<Tercero[] | null>(null);
+  const [fallo, setFallo] = React.useState("");
+  const [busca, setBusca] = React.useState("");
+  const [cuales, setCuales] = React.useState("activos");
+  const [viendo, setViendo] = React.useState<number | null>(null);
+  const [editando, setEditando] = React.useState<{ ficha?: Ficha } | null>(null);
+  const [ocupado, setOcupado] = React.useState(false);
+  const archivo = React.useRef<HTMLInputElement>(null);
+  const ruta = `/api/accounting/${proveedor ? "suppliers" : "clients"}`;
+  const uno = proveedor ? "proveedor" : "cliente";
 
-  const fetchData = async () => {
-    setIsLoading(true);
+  const cargar = React.useCallback(async () => {
+    setFallo("");
     try {
-      const endpoint = activeTab === "clientes" ? "/api/accounting/clients" : "/api/accounting/suppliers";
-      const res = await fetch(endpoint);
-      const json = await res.json();
-      if (json.success) {
-        setData(json.data.filter((item: any) => item.is_active));
-      }
-    } catch (error) {
-      console.error("Error fetching data:", error);
+      setLista(await pedir<Tercero[]>(ruta));
+    } catch (e) {
+      setFallo(mensajeDe(e));
+    }
+  }, [ruta]);
+  React.useEffect(() => void cargar(), [cargar]);
+
+  /* Desde el resumen y los informes se llega a la ficha de un cliente. */
+  React.useEffect(() => {
+    const id = Number(new URLSearchParams(window.location.search).get("cliente"));
+    if (!id) return;
+    setViendo(id);
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
+
+  const cambiarDe = (p: boolean) => {
+    if (p === proveedor) return;
+    setLista(null);
+    setProveedor(p);
+    setBusca("");
+    setCuales("activos");
+  };
+
+  const desactivar = (t: Tercero) =>
+    confirmar({
+      titulo: `¿Desactivar a ${t.name}?`,
+      texto: `${t.saldos.length ? `Tiene ${verSaldo(t)} por ${proveedor ? "pagar" : "cobrar"}. ` : ""}Deja de salir al crear documentos. Los que ya tiene no se borran, y puedes activarlo otra vez cuando quieras.`,
+      aceptar: "Desactivar",
+      peligro: true,
+      hacer: async () => {
+        await pedir(`${ruta}/${t.id}`, { metodo: "DELETE" });
+        avisar(`${t.name} quedó inactivo.`);
+        await cargar();
+      },
+    });
+
+  const activar = async (t: Tercero) => {
+    setOcupado(true);
+    try {
+      await pedir(`${ruta}/${t.id}`, { metodo: "PUT", datos: { is_active: true } });
+      avisar(`${t.name} está activo otra vez.`);
+      await cargar();
+    } catch (e) {
+      avisar(mensajeDe(e), "mal");
     } finally {
-      setIsLoading(false);
+      setOcupado(false);
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, [activeTab]);
-
-  const handleDelete = async (id: number) => {
-    if (!confirm("¿Seguro que deseas eliminar este registro?")) return;
+  const importar = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const elegido = e.target.files?.[0];
+    e.target.value = "";
+    if (!elegido) return;
+    setOcupado(true);
+    const formulario = new FormData();
+    formulario.append("file", elegido);
     try {
-      const endpoint = activeTab === "clientes" ? `/api/accounting/clients/${id}` : `/api/accounting/suppliers/${id}`;
-      const res = await fetch(endpoint, { method: "DELETE" });
-      if (res.ok) fetchData();
+      const r = await pedir(ruta, { metodo: "POST", archivo: formulario });
+      const resto = [
+        r.repetidos && `${r.repetidos} ya ${r.repetidos === 1 ? "estaba" : "estaban"}`,
+        r.incompletos && `${r.incompletos} sin nombre o con el correo mal escrito`,
+      ].filter(Boolean);
+      avisar(`${r.nuevos} ${r.nuevos === 1 ? "nuevo" : "nuevos"}${resto.length ? `; ${resto.join(" y ")}` : ""}.`, r.nuevos || !r.incompletos ? "bien" : "mal");
+      await cargar();
     } catch (error) {
-      console.error(error);
+      avisar(mensajeDe(error), "mal");
+    } finally {
+      setOcupado(false);
     }
   };
 
-  const openNewModal = () => {
-    setEditingItem(null);
-    setIsModalOpen(true);
-  };
-
-  const openEditModal = (item: any) => {
-    setEditingItem(item);
-    setIsModalOpen(true);
-  };
-
-  const filteredData = data.filter(item => 
-    item.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.document_number?.includes(searchTerm) ||
-    item.email?.toLowerCase().includes(searchTerm.toLowerCase())
+  const hallados = (lista ?? []).filter(
+    (t) =>
+      contiene(busca, t.name, t.document_number, t.email, t.phone, t.category) &&
+      (cuales === "inactivos" ? !t.is_active : t.is_active && (cuales !== "saldo" || t.saldos.length > 0)),
   );
 
   return (
     <div className="space-y-6">
-      <div className="pnl-encabezado flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <input ref={archivo} type="file" accept=".xlsx,.csv" className="hidden" aria-label="Lista en Excel o CSV" onChange={(e) => void importar(e)} />
+
+      <div className="pnl-encabezado flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-2xl font-bold text-secondary">Directorio de Terceros</h2>
-          <p className="text-muted-foreground text-sm mt-1">
-            Gestión centralizada de clientes y proveedores para operaciones contables.
-          </p>
+          <h2 className="text-2xl font-bold text-secondary">Clientes y proveedores</h2>
+          <p className="mt-1 text-sm text-muted-foreground">A quién le vendes, a quién le compras y cómo va cada cuenta.</p>
         </div>
-        <div className="flex gap-2">
-          <button className="flex items-center gap-2 px-3 py-1.5 border border-border rounded-lg text-sm font-medium hover:bg-secondary/5 transition-colors text-foreground">
-            <Upload size={16} />
-            <span className="hidden sm:inline">Importar</span>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => archivo.current?.click()} disabled={ocupado} title="Excel o CSV con los títulos Nombre, Documento, Correo, Teléfono…" className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary/5 disabled:opacity-60">
+            {ocupado ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} Importar
           </button>
-          <button className="flex items-center gap-2 px-3 py-1.5 border border-border rounded-lg text-sm font-medium hover:bg-secondary/5 transition-colors text-foreground">
-            <Download size={16} />
-            <span className="hidden sm:inline">Exportar</span>
-          </button>
-          <button onClick={openNewModal} className="flex items-center gap-2 bg-primary text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
-            <Plus size={16} />
-            <span className="hidden sm:inline">
-              Nuevo {activeTab === "clientes" ? "Cliente" : "Proveedor"}
-            </span>
+          <a href={`/api/accounting/export?entity=${proveedor ? "suppliers" : "clients"}`} download className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary/5">
+            <Download size={16} /> Exportar
+          </a>
+          <button type="button" onClick={() => setEditando({})} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary/90">
+            <Plus size={16} /> Nuevo {uno}
           </button>
         </div>
       </div>
 
       <div className="pnl-segmentos flex border-b border-border">
-        <button
-          aria-pressed={activeTab === "clientes"}
-          onClick={() => { setActiveTab("clientes"); setSearchTerm(""); }}
-          className={`flex items-center gap-2 px-4 py-3 font-medium text-sm transition-colors relative ${
-            activeTab === "clientes" ? "text-primary" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <User size={16} />
-          Clientes
-          {activeTab === "clientes" && (
-            <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t-full" />
-          )}
-        </button>
-        <button
-          aria-pressed={activeTab === "proveedores"}
-          onClick={() => { setActiveTab("proveedores"); setSearchTerm(""); }}
-          className={`flex items-center gap-2 px-4 py-3 font-medium text-sm transition-colors relative ${
-            activeTab === "proveedores" ? "text-primary" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Building size={16} />
-          Proveedores
-          {activeTab === "proveedores" && (
-            <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-t-full" />
-          )}
-        </button>
+        {([[false, "Clientes", User], [true, "Proveedores", Building]] as const).map(([p, texto, Icono]) => (
+          <button key={texto} type="button" aria-pressed={proveedor === p} onClick={() => cambiarDe(p)} className={cn("relative flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors", proveedor === p ? "text-primary" : "text-muted-foreground hover:text-foreground")}>
+            <Icono size={16} /> {texto}
+            {proveedor === p && <span className="absolute bottom-0 left-0 h-0.5 w-full rounded-t-full bg-primary" />}
+          </button>
+        ))}
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4 mb-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-          <input 
-            type="text" 
-            placeholder={`Buscar ${activeTab}...`}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-          />
-        </div>
-        <button className="flex items-center gap-2 px-4 py-2 border border-border rounded-lg text-sm font-medium hover:bg-secondary/5 transition-colors text-foreground">
-          <Filter size={16} />
-          Filtros
-        </button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Buscador valor={busca} alCambiar={setBusca} pista="Buscar por nombre, documento, correo o teléfono" />
+        <select aria-label="Filtrar" value={cuales} onChange={(e) => setCuales(e.target.value)} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+          <option value="activos">Activos</option>
+          <option value="saldo">{proveedor ? "Con saldo por pagar" : "Con saldo por cobrar"}</option>
+          <option value="inactivos">Inactivos</option>
+        </select>
       </div>
 
-      <div className="pnl-marco bg-background border border-border rounded-xl overflow-hidden shadow-sm">
-        <table className="pnl-tabla w-full text-sm text-left">
-          <thead className="bg-secondary/5 text-muted-foreground font-medium border-b border-border">
+      {fallo && <Fallo texto={fallo} reintentar={() => void cargar()} />}
+
+      <div className="pnl-marco overflow-hidden rounded-xl border border-border bg-background shadow-sm">
+        <table className="pnl-tabla w-full text-left text-sm">
+          <thead className="border-b border-border bg-secondary/5 text-xs font-medium text-muted-foreground">
             <tr>
-              <th className="px-4 py-3">Nombre / Razón Social</th>
-              <th className="px-4 py-3">ID Fiscal</th>
+              <th className="px-4 py-3">Nombre</th>
+              <th className="px-4 py-3">Documento</th>
               <th className="px-4 py-3">Contacto</th>
-              {activeTab === "proveedores" && <th className="px-4 py-3">Categoría</th>}
+              {proveedor && <th className="px-4 py-3">Qué te vende</th>}
+              <th className="px-4 py-3 text-right">{proveedor ? "Por pagar" : "Por cobrar"}</th>
               <th className="px-4 py-3 text-right">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {isLoading ? (
-              <tr>
-                <td className="px-4 py-6 text-center text-muted-foreground" colSpan={5}>
-                  Cargando...
-                </td>
-              </tr>
-            ) : filteredData.length === 0 ? (
-              <tr>
-                <td className="px-4 py-6 text-center text-muted-foreground" colSpan={5}>
-                  No hay {activeTab} registrados o que coincidan con la búsqueda.
-                </td>
-              </tr>
+            {!lista ? (
+              <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">{fallo ? "—" : "Cargando…"}</td></tr>
             ) : (
-              filteredData.map((item) => (
-                <tr key={item.id} className="border-b border-border hover:bg-secondary/5 transition-colors group">
-                  <td data-rol="titulo" className="px-4 py-3 font-medium text-foreground">{item.name}</td>
-                  <td data-rol="clave" className="px-4 py-3 text-muted-foreground">
-                    {item.document_type} {item.document_number}
-                  </td>
-                  <td data-rol="ancho" className="px-4 py-3">
-                    <div className="text-foreground">{item.email}</div>
-                    <div className="text-xs text-muted-foreground">{item.phone}</div>
-                  </td>
-                  {activeTab === "proveedores" && (
-                    <td data-t="Categoría" className="px-4 py-3 text-muted-foreground">{item.category || "-"}</td>
-                  )}
-                  <td data-rol="acciones" className="px-4 py-3 text-right">
-                    <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button onClick={() => openEditModal(item)} className="p-1.5 hover:bg-secondary/10 rounded-lg text-secondary transition-colors" title="Editar">
-                        <Edit size={16} />
-                      </button>
-                      <button onClick={() => handleDelete(item.id)} className="p-1.5 hover:bg-destructive/10 rounded-lg text-destructive transition-colors" title="Eliminar">
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
+              hallados.length === 0 && (
+                <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">{busca || cuales !== "activos" ? `Ningún ${uno} coincide.` : `Todavía no hay ${proveedor ? "proveedores" : "clientes"}.`}</td></tr>
+              )
             )}
+            {hallados.map((t) => (
+              <tr key={t.id} className="border-b border-border transition-colors hover:bg-secondary/5">
+                <td data-rol="titulo" className="px-4 py-3">
+                  <button type="button" onClick={() => setViendo(t.id)} className="text-left font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-current">{t.name}</button>
+                </td>
+                <td data-rol="clave" className="whitespace-nowrap px-4 py-3 text-muted-foreground">{t.document_number ? `${t.document_type || "NIT"} ${t.document_number}` : "Sin documento"}</td>
+                <td data-rol="ancho" className="px-4 py-3">
+                  {t.email && <a href={`mailto:${t.email}`} className="block break-words text-foreground hover:underline">{t.email}</a>}
+                  {t.phone && <a href={`tel:${t.phone.replace(/[^+\d]/g, "")}`} className="text-xs text-muted-foreground hover:underline">{t.phone}</a>}
+                  {!t.email && !t.phone && <span className="text-muted-foreground">Sin datos de contacto</span>}
+                </td>
+                {proveedor && <td data-t="Qué te vende" className="px-4 py-3 text-muted-foreground">{t.category || "—"}</td>}
+                <td data-t={proveedor ? "Por pagar" : "Por cobrar"} className="whitespace-nowrap px-4 py-3 text-right font-semibold text-foreground">{verSaldo(t) || "—"}</td>
+                <td data-rol="acciones" className="px-4 py-3 text-right">
+                  <div className="flex items-center justify-end gap-1.5">
+                    <BotonIcono titulo={`Editar ${t.name}`} onClick={() => setEditando({ ficha: t })}><Edit size={15} /></BotonIcono>
+                    {t.is_active ? (
+                      <BotonIcono titulo={`Desactivar ${t.name}`} color="text-destructive hover:bg-destructive/10" onClick={() => void desactivar(t)}><Trash2 size={15} /></BotonIcono>
+                    ) : (
+                      <BotonIcono titulo={`Activar ${t.name}`} color="text-green-600 hover:bg-green-100" disabled={ocupado} onClick={() => void activar(t)}><RotateCcw size={15} /></BotonIcono>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
 
-      <ThirdPartyModal 
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSuccess={fetchData}
-        type={activeTab}
-        initialData={editingItem}
-      />
+      {viendo && !editando && (
+        <FichaTercero id={viendo} proveedor={proveedor} alCerrar={() => setViendo(null)} alEditar={(ficha) => setEditando({ ficha })} />
+      )}
+      {editando && (
+        <ThirdPartyModal proveedor={proveedor} ficha={editando.ficha} alCerrar={() => setEditando(null)} alGuardar={() => void cargar()} />
+      )}
     </div>
   );
 }

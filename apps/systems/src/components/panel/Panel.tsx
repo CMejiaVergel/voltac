@@ -4,10 +4,11 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronLeft, LayoutGrid, LogOut, PanelLeft, X } from "lucide-react";
+import { ChevronLeft, KeyRound, LayoutGrid, LogOut, PanelLeft, X } from "lucide-react";
 import { itemsNav, seccionActiva } from "@voltac/core/admin-shell";
 import { ROL_ETIQUETA, puedeAcceder } from "@voltac/core/roles";
 import { useSesion } from "@voltac/core/sesion-cliente";
+import { MiClave } from "@voltac/core/usuarios/ui/MiClave";
 import { arrastrarHojas } from "./arrastrar";
 import { colorDe } from "./secciones";
 
@@ -36,12 +37,14 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
   const hoja = React.useRef<HTMLDialogElement>(null);
   /** `null`: lo decide el ancho de la pantalla. */
   const [plegada, setPlegada] = React.useState<boolean | null>(null);
+  const [clave, setClave] = React.useState(false);
 
   /* Cada pantalla empieza arriba, con el menú cerrado y su pestaña a la vista. */
   React.useEffect(() => {
     hoja.current?.close();
     cuerpo.current?.scrollTo(0, 0);
     cuerpo.current?.querySelector(".pnl-pestanas [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
+    raiz.current?.querySelector(".pnl-lado__nav [aria-current]")?.scrollIntoView({ block: "nearest" });
   }, [pathname]);
 
   /* Va directo al elemento y no por estado: corre en cada cuadro del desplazamiento y no
@@ -122,6 +125,10 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
               </span>
             </p>
           )}
+          <button type="button" onClick={() => setClave(true)} title="Cambiar mi contraseña">
+            <KeyRound size={20} />
+            <span>Cambiar mi contraseña</span>
+          </button>
           <button type="button" onClick={salir} title="Cerrar sesión">
             <LogOut size={20} />
             <span>Cerrar sesión</span>
@@ -158,7 +165,10 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
 
       {/* ── Contenido ── */}
       <div ref={cuerpo} className="pnl-cuerpo">
-        <div className="pnl-pagina">{children}</div>
+        <div className="pnl-pagina">
+          {children}
+          {clave && <MiClave alCerrar={() => setClave(false)} />}
+        </div>
       </div>
 
       {/* ── Celular: abajo ── */}
@@ -217,9 +227,20 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
               </span>
             </p>
           )}
-          <button type="button" onClick={salir}>
-            <LogOut size={19} /> Cerrar sesión
-          </button>
+          <div className="pnl-mapa__botones">
+            <button
+              type="button"
+              onClick={() => {
+                hoja.current?.close();
+                setClave(true);
+              }}
+            >
+              <KeyRound size={19} /> Cambiar contraseña
+            </button>
+            <button type="button" onClick={salir}>
+              <LogOut size={19} /> Cerrar sesión
+            </button>
+          </div>
         </div>
       </dialog>
     </div>

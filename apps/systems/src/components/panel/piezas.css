@@ -407,6 +407,20 @@
   display: none;
 }
 
+/* Una cifra que también filtra: la que está puesta se marca abajo. */
+.pnl-cifras > button {
+  transition: background 0.15s;
+}
+
+.pnl-cifras > button:hover {
+  background: color-mix(in srgb, var(--sec) 8%, #fff);
+}
+
+.pnl-cifras > button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--sec) 14%, #fff);
+  box-shadow: 0 0 0 1px var(--linea), inset 0 -5px 0 var(--sec);
+}
+
 /* Lo que espera a alguien: el mismo renglón, pero cada casilla lleva a su pantalla. */
 .pnl-fichas {
   gap: 0;
@@ -480,8 +494,10 @@
   scrollbar-width: none;
 }
 
-.pnl-segmentos button {
+.pnl-segmentos :is(button, a) {
+  display: flex;
   flex: 1 0 auto;
+  align-items: center;
   justify-content: center;
   min-height: 38px;
   padding: 0 16px;
@@ -494,7 +510,7 @@
   white-space: nowrap;
 }
 
-.pnl-segmentos button[aria-pressed="true"] {
+.pnl-segmentos :is([aria-pressed="true"], [aria-current="true"]) {
   background: #fff;
   box-shadow: 0 1px 3px rgb(18 19 43 / 0.2);
   color: var(--tinta);
@@ -855,6 +871,25 @@ dialog.pnl-hoja::backdrop {
   padding: 32px 28px 28px;
 }
 
+/* Las preguntas de sí o no: el título manda y los dos botones se alcanzan con el pulgar. */
+.pnl-raiz .pnl-pregunta h2 {
+  font-size: 1.375rem;
+  font-weight: 640;
+  font-stretch: 108%;
+  letter-spacing: -0.015em;
+  line-height: 1.18;
+}
+
+.pnl-raiz .pnl-pregunta :is(label, .text-sm) {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.pnl-raiz .pnl-aviso {
+  border-radius: 5px;
+  font-size: 0.9688rem;
+}
+
 .pnl-fondo--lado > .pnl-hoja {
   border-radius: 0;
 }
@@ -868,26 +903,48 @@ dialog.pnl-hoja::backdrop {
   background: #f4f7f5;
 }
 
-.pnl-ficha-lead > :last-child,
-.pnl-ficha-lead > :last-child > .bg-muted\/20 {
-  background: none;
+/* Las etapas en fila: lo andado queda del color de la sección. */
+.pnl-camino {
+  display: flex;
+  gap: 3px;
 }
 
-.pnl-ficha-lead label {
+.pnl-camino li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.pnl-camino button {
+  width: 100%;
+  padding: 10px 2px 6px;
+  border-top: 6px solid var(--linea);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  text-align: left;
   color: var(--gris);
-  font-weight: 460;
+  transition: border-color 0.25s, color 0.15s;
 }
 
-.pnl-ficha-lead > :last-child .rounded-2xl {
-  border: 0;
-  border-radius: 4px;
+.pnl-camino [data-andado] button {
+  border-color: var(--sec);
+}
+
+.pnl-camino button:hover,
+.pnl-camino [aria-current] {
+  color: var(--tinta);
+}
+
+.pnl-camino [aria-current] {
+  font-weight: 700;
+}
+
+.pnl-sigue {
+  background: color-mix(in srgb, var(--sec) 14%, #fff);
+}
+
+/* Lo que escribió una persona se distingue de lo que anotó el panel. */
+.pnl-nota-suya {
   background: #fff;
-}
-
-.pnl-ficha-lead > :first-child > :first-child button {
-  min-height: 42px;
-  padding-inline: 16px;
-  border-width: 2px;
 }
 
 /* ── Bandeja del asistente y otras piezas sueltas ───────────────────── */
@@ -911,6 +968,11 @@ dialog.pnl-hoja::backdrop {
 
 .pnl-previa {
   height: calc(100dvh - 56px);
+}
+
+/* El cartel ya trae su propio margen debajo. */
+.pnl-previa > .pnl-filtrar {
+  margin-top: -16px;
 }
 
 .pnl-boveda {
@@ -1238,7 +1300,7 @@ dialog.pnl-hoja::backdrop {
     width: 100%;
   }
 
-  .pnl-segmentos button {
+  .pnl-segmentos :is(button, a) {
     min-height: 42px;
     padding: 0 12px;
   }
@@ -1735,16 +1797,11 @@ dialog.pnl-hoja::backdrop {
     font-size: 0.9375rem;
   }
 
-  .pnl-ficha-lead > :first-child > :first-child {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
   .pnl-ficha-lead > div {
     padding-inline: 18px;
   }
 
-  .pnl-ficha-lead > :last-child > div {
+  .pnl-ficha-lead > :last-child > * {
     padding-inline: 0;
   }
 
@@ -1929,6 +1986,10 @@ dialog.pnl-hoja::backdrop {
     animation-name: pnl-lado;
   }
 
+  .pnl-aviso {
+    animation: pnl-entra 0.36s var(--sale);
+  }
+
   @keyframes pnl-velo {
     from {
       opacity: 0;
@@ -1988,4 +2049,69 @@ dialog.pnl-hoja::backdrop {
   padding: 0;
   place-items: center;
   color: var(--tinta);
+}
+
+/* ── Texto de las noticias: se escribe con la forma que va a tener ──── */
+
+.pnl-editor {
+  min-height: 320px;
+  padding: 20px 24px;
+  color: var(--tinta);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  outline: none;
+}
+
+.pnl-editor > * + * {
+  margin-top: 0.9em;
+}
+
+.pnl-editor :is(h1, h2, h3) {
+  font-weight: 680;
+  line-height: 1.2;
+}
+
+.pnl-editor :is(h1, h2) {
+  margin-top: 1.4em;
+  font-size: 1.5rem;
+}
+
+.pnl-editor h3 {
+  margin-top: 1.2em;
+  font-size: 1.1875rem;
+}
+
+.pnl-editor > :first-child {
+  margin-top: 0;
+}
+
+.pnl-editor ul {
+  padding-left: 1.3em;
+  list-style: disc;
+}
+
+.pnl-editor ol {
+  padding-left: 1.5em;
+  list-style: decimal;
+}
+
+.pnl-editor a {
+  color: var(--azul-hondo, #0647cf);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pnl-editor blockquote {
+  padding-left: 18px;
+  border-left: 5px solid var(--sec);
+}
+
+.pnl-editor img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.pnl-editor img.ProseMirror-selectednode {
+  outline: 3px solid var(--sec);
 }

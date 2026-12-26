@@ -1,10 +1,14 @@
 import { MetadataRoute } from 'next'
 import { getDB } from '@/lib/db'
+import { VISIBLE } from '@/lib/noticias'
+
+// Una noticia programada entra sola cuando llega su hora.
+export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const db = await getDB()
   const articles = await db.all(
-    "SELECT slug, fecha_publicacion FROM news_entries WHERE estado = 1"
+    `SELECT slug, fecha_publicacion FROM news_entries WHERE ${VISIBLE}`
   )
 
   const staticRoutes: MetadataRoute.Sitemap = [

@@ -1,97 +1,91 @@
 "use client";
 
 import * as React from "react";
-import { X, Send } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { createManualLead } from "./actions";
+import { avisar } from "@voltac/core/dialogos";
+import { CAMPO, Campo, Fallo, Nota, PieFormulario, Ventana } from "@voltac/core/piezas";
+import { ETAPAS, PRIORIDADES, cerrada, etapaDe } from "@voltac/core/prospectos/etapas";
+import { crearLead, type Respuesta } from "./actions";
+import { ORIGENES, TIPOS } from "./comun";
 
-export default function LeadCreateModal({ onClose }: { onClose: () => void }) {
-  const [formData, setFormData] = React.useState({
-    fullName: "", phone: "", email: "", modality: "manual",
-    projectType: "", stage: "Nuevo", priority: "Media",
-    message: "", note: ""
-  });
-  
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
+const VACIO = { fullName: "", company: "", phone: "", email: "", projectType: "", source: "", stage: ETAPAS[0], priority: "Media", followUpDate: "", requirement: "", note: "" };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.fullName || !formData.phone) return alert("Nombre y teléfono son obligatorios.");
-    setIsSubmitting(true);
-    await createManualLead(formData);
-    onClose();
+export default function LeadCreateModal({ alCerrar, alAbrir }: { alCerrar: () => void; alAbrir: (id: number) => void }) {
+  const [f, setF] = React.useState(VACIO);
+  const [guardando, setGuardando] = React.useState(false);
+  const [r, setR] = React.useState<Respuesta>({});
+
+  const pon = (campo: keyof typeof VACIO) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    setF({ ...f, [campo]: e.target.value });
+    if (r.error || r.repetido) setR({});
+  };
+
+  const guardar = async (aunqueSeRepita = false) => {
+    setGuardando(true);
+    const respuesta = await crearLead(f, aunqueSeRepita).catch(() => ({ error: "No hay conexión. Revisa el internet e intenta de nuevo." }) as Respuesta);
+    setGuardando(false);
+    if (!respuesta.id) return setR(respuesta);
+    avisar(`${f.fullName.trim()} quedó en ${f.stage}.`);
+    alAbrir(respuesta.id);
   };
 
   return (
-    <div className="pnl-fondo fixed inset-0 z-[100] flex items-center justify-center p-4 bg-secondary/80 backdrop-blur-sm">
-      <div className="pnl-hoja bg-white rounded-[2rem] max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative border border-border">
-        <div className="pnl-hoja-cab flex items-start justify-between gap-4 p-6">
-          <div>
-            <h2 className="text-3xl font-black text-secondary tracking-tight">Agregar lead</h2>
-            <p className="text-secondary/60 text-sm mt-1">Para clientes que llegan por otro medio: WhatsApp, un referido, una llamada.</p>
-          </div>
-          <button data-cerrar aria-label="Cerrar" onClick={onClose} className="p-2 bg-muted rounded-full hover:bg-border transition-colors text-secondary/50">
-            <X size={20}/>
-          </button>
+    <Ventana titulo="Agregar lead" detalle="Para quien llega por otro medio: WhatsApp, un referido, una llamada." ancho="max-w-2xl" cambios={JSON.stringify(f) !== JSON.stringify(VACIO)} alCerrar={alCerrar}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void guardar();
+        }}
+      >
+        <div className="pnl-hoja-cuerpo grid gap-4 p-6 md:grid-cols-2">
+          <Campo rotulo="Nombre"><input required autoComplete="off" value={f.fullName} onChange={pon("fullName")} className={CAMPO} /></Campo>
+          <Campo rotulo="Empresa"><input autoComplete="off" value={f.company} onChange={pon("company")} className={CAMPO} /></Campo>
+          <Campo rotulo="Teléfono"><input type="tel" autoComplete="off" value={f.phone} onChange={pon("phone")} className={CAMPO} /></Campo>
+          <Campo rotulo="Correo"><input type="email" autoComplete="off" value={f.email} onChange={pon("email")} className={CAMPO} /></Campo>
+          <Campo rotulo="Qué necesita">
+            <select value={f.projectType} onChange={pon("projectType")} className={CAMPO}>
+              <option value="">Sin clasificar</option>
+              {TIPOS.map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </Campo>
+          <Campo rotulo="Cómo llegó">
+            <select value={f.source} onChange={pon("source")} className={CAMPO}>
+              <option value="">Sin dato</option>
+              {ORIGENES.map((o) => <option key={o}>{o}</option>)}
+            </select>
+          </Campo>
+          <Campo rotulo="Etapa">
+            <select value={f.stage} onChange={pon("stage")} className={CAMPO}>
+              {ETAPAS.filter((e) => !cerrada(e)).map((e) => <option key={e}>{e}</option>)}
+            </select>
+          </Campo>
+          <Campo rotulo="Prioridad">
+            <select value={f.priority} onChange={pon("priority")} className={CAMPO}>
+              {PRIORIDADES.map((p) => <option key={p}>{p}</option>)}
+            </select>
+          </Campo>
+          <Campo rotulo="Qué pidió" className="md:col-span-2">
+            <textarea rows={3} value={f.requirement} onChange={pon("requirement")} placeholder="Ej.: quiere saber quién tiene cada herramienta de su bodega" className={CAMPO} />
+          </Campo>
+          <Campo rotulo="Próximo seguimiento"><input type="date" value={f.followUpDate} onChange={pon("followUpDate")} className={CAMPO} /></Campo>
+          <Campo rotulo="Nota para el historial"><input autoComplete="off" value={f.note} onChange={pon("note")} placeholder="Ej.: prefiere que lo llamen en la tarde" className={CAMPO} /></Campo>
+
+          {r.repetido && (
+            <div className="md:col-span-2">
+              <Nota>
+                <p>
+                  Ya hay un lead con ese contacto: <b>{r.repetido.fullName}</b>, en «{etapaDe(r.repetido.stage)}».
+                </p>
+                <p className="mt-2 flex flex-wrap gap-x-5 gap-y-2 font-semibold text-primary">
+                  <button type="button" onClick={() => alAbrir(r.repetido!.id)} className="underline underline-offset-4">Abrir esa ficha</button>
+                  <button type="button" disabled={guardando} onClick={() => void guardar(true)} className="underline underline-offset-4">Es otra persona, guardarlo</button>
+                </p>
+              </Nota>
+            </div>
+          )}
+          {r.error && <div className="md:col-span-2"><Fallo texto={r.error} /></div>}
         </div>
-
-        <form onSubmit={handleSubmit} className="pnl-hoja-cuerpo p-6 space-y-6">
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase text-secondary/70">Nombre Completo *</label>
-              <input required value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} className="w-full border border-border p-3 rounded-xl bg-background outline-none focus:ring-2 focus:ring-primary/20 text-sm" />
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase text-secondary/70">Celular *</label>
-              <input required value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} className="w-full border border-border p-3 rounded-xl bg-background outline-none focus:ring-2 focus:ring-primary/20 text-sm" />
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase text-secondary/70">Correo Electrónico</label>
-              <input type="email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} className="w-full border border-border p-3 rounded-xl bg-background outline-none focus:ring-2 focus:ring-primary/20 text-sm" />
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase text-secondary/70">Tipología del Lead</label>
-              <select value={formData.projectType} onChange={e => setFormData({...formData, projectType: e.target.value})} className="w-full border border-border p-3 rounded-xl bg-background outline-none focus:ring-2 focus:ring-primary/20 text-sm">
-                 <option value="">Seleccionar...</option><option>Residencial</option><option>Comercial</option><option>Industrial</option><option>Media Tensión</option>
-              </select>
-            </div>
-          </div>
-          
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase text-secondary/70">Etapa Inicial</label>
-              <select value={formData.stage} onChange={e => setFormData({...formData, stage: e.target.value})} className="w-full border border-border p-3 rounded-xl bg-background outline-none focus:ring-2 focus:ring-primary/20 text-sm">
-                 <option>Nuevo</option><option>Contactado</option><option>Propuesta enviada</option>
-              </select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs font-bold uppercase text-secondary/70">Prioridad</label>
-              <select value={formData.priority} onChange={e => setFormData({...formData, priority: e.target.value})} className="w-full border border-border p-3 rounded-xl bg-background outline-none focus:ring-2 focus:ring-primary/20 text-sm">
-                 <option>Alta</option><option>Media</option><option>Baja</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-xs font-bold uppercase text-secondary/70">Detalles o Requerimiento</label>
-            <textarea rows={3} value={formData.message} onChange={e => setFormData({...formData, message: e.target.value})} className="w-full border border-border p-3 rounded-xl bg-background outline-none focus:ring-2 focus:ring-primary/20 text-sm resize-none" placeholder="Ej.: quiere saber quién tiene cada herramienta de su bodega"/>
-          </div>
-
-          <div className="space-y-2 p-5 bg-primary/5 border border-primary/20 rounded-xl">
-            <label className="text-xs font-bold uppercase text-primary">Agregar Nota Inicial al Historial (Opcional)</label>
-            <input value={formData.note} onChange={e => setFormData({...formData, note: e.target.value})} className="w-full border-none p-3 rounded-lg shadow-sm text-sm outline-none" placeholder="Ej.: prefiere que lo llamen en la tarde"/>
-          </div>
-
-          <div className="pnl-hoja-pie">
-            <Button type="submit" size="lg" className="w-full h-14" disabled={isSubmitting}>
-               {isSubmitting ? "Registrando..." : <><Send className="mr-2" size={18}/> Guardar lead</>}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <PieFormulario guardando={guardando} texto="Guardar lead" />
+      </form>
+    </Ventana>
   );
 }

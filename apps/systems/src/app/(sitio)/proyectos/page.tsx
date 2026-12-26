@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { conPermiso } from "@voltac/core/permiso";
 import { getDB } from "@/lib/db";
 import { Retrato } from "@/components/sitio/Retrato";
+import { Borrador } from "@/components/sitio/lectura/Borrador";
 import { FOTOS } from "@/content/imagenes";
 import { MAIN_ACTION } from "@/content/services";
 import "@/components/sitio/lectura/lectura.css";
@@ -22,9 +24,10 @@ interface Proyecto {
   solution: string | null;
   metrics: string | null;
   imageUrl: string | null;
+  isPublished: number;
 }
 
-/** Las cifras se escriben a mano en el panel: si el texto no es válido, el caso sale sin ellas. */
+/** Si el texto guardado no es válido, el caso sale sin cifras. */
 function cifras(texto: string | null): { label: string; value: string }[] {
   try {
     const v = JSON.parse(texto || "[]");
@@ -34,9 +37,12 @@ function cifras(texto: string | null): { label: string; value: string }[] {
   }
 }
 
-export default async function ProyectosPage() {
+export default async function ProyectosPage({ searchParams }: { searchParams: Promise<{ borrador?: string }> }) {
   const db = await getDB();
-  const proyectos: Proyecto[] = await db.all("SELECT * FROM projects WHERE isPublished = 1 ORDER BY id DESC");
+  // Quien arma un proyecto lo puede ver en su sitio antes de publicarlo. Los demás, no.
+  const pedido = Number((await searchParams).borrador) || 0;
+  const borrador = pedido && (await conPermiso("/admin/proyectos")) ? pedido : 0;
+  const proyectos: Proyecto[] = await db.all("SELECT * FROM projects WHERE isPublished = 1 OR id = ? ORDER BY id = ? DESC, id DESC", [borrador, borrador]);
 
   return (
     <>
@@ -56,7 +62,8 @@ export default async function ProyectosPage() {
           <p className="vacio">Aún no hay proyectos públicos cargados en el portafolio.</p>
         )}
         {proyectos.map((p, i) => (
-          <article key={p.id} className={`caso caso--${i % 4}`}>
+          <article key={p.id} id={`caso-${p.id}`} className={`caso caso--${i % 4}`}>
+            {!p.isPublished && <Borrador />}
             <div className="caso__cabeza">
               <h2>{p.title}</h2>
               {p.techType && <p>{p.techType}</p>}

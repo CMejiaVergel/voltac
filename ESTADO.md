@@ -11,7 +11,7 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 - En producción: https://voltac.com.co. Desde 2026-12-26 el servidor corre la rama `feat/web-quantycs`, no `main`. Sale de `feat/web-narrativa`: contiene todo `feat/meetings` más el sitio público nuevo. Solo se reconstruyó Systems.
 - **Antes de volver a desplegar desde `feat/meetings`, fusionar en ella `feat/web-quantycs`** (ya incluye `feat/web-narrativa` y `feat/web-interfaz`). Si no, el sitio público vuelve a una versión anterior.
 - Funciona: 
-- Roto / pendiente: en Contabilidad, **editar una cotización** abre el formulario sin cliente ni ítems y, al guardar, responde «Error updating quote» después de haber borrado los ítems que tenía (`accounting/api/quotes/[id]`, `PUT`: falta el total de cada ítem). «Marcar Enviada» tampoco guarda, porque manda solo el estado. **Editar una factura** tumba la pantalla (`InvoiceModal` espera `items` y la lista no los trae). Ya venía así; el rediseño del panel no lo tocó.
+- Roto / pendiente: una cotización y tres facturas (dos de ellas anuladas) perdieron sus ítems con el error anterior y no hay copia de donde recuperarlos. Conservan el total; al editarlas, la ventana propone un renglón con ese valor.
 
 ## Siguiente paso
 Usar el asistente en una reunión de Meet con varias personas reales, cada una en su cuenta, y probar el chat del panel en producción; después Teams y Zoom. Si va bien, fusionar `feat/web-quantycs` (que ya incluye `feat/meetings`) en `main` y volver el servidor a `main`.
@@ -28,6 +28,20 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-26 — Cada módulo del panel, de principio a fin (rama `feat/web-quantycs`)
+- **Venta:** cotización → factura → pago → ingreso. Una cotización aceptada se factura toda o por partes (anticipo y saldo). La factura sale en borrador, se marca enviada y se cobra con uno o varios pagos, con las retenciones aparte. «Convertida», «Parcialmente pagada» y «Pagada» no se ponen a mano: salen de lo que pasa en el documento siguiente (`accounting/ciclo.ts`). Nada se borra: se anula, y no se puede si ya tiene pagos o facturas vivas.
+- **Compra:** factura recibida (a mano o desde un PDF) → pago → egreso, con su categoría.
+- **Totales:** los calcula siempre el servidor (`accounting/comun.ts`), y toda escritura de contabilidad va en `enTransaccion`. Un movimiento que viene de un pago se corrige desde la factura.
+- **Informes** (antes «Reportes»; el Dashboard quedó dentro de Resumen): resultados del periodo, cartera por edades, IVA e ingresos y egresos por categoría, con Excel. **Configuración** guarda los datos de la empresa que salen impresos, el plazo de pago y las categorías.
+- **Leads:** una sola lista de etapas para el tablero, la ficha y el asistente (`prospectos/etapas.ts`). Cada etapa pide lo que necesita (fecha de reunión, seguimiento o motivo de pérdida) y la ficha dice qué sigue. Una cotización enviada mueve su lead sola. Lo borrado va a la Papelera de Ajustes.
+- **Usuarios:** editar, activar y desactivar, contraseña inicial, «Cambiar mi contraseña» para cada quien y registro de actividad. Al cambiar una contraseña se cierran las sesiones abiertas con la anterior.
+- **Noticias y proyectos:** borrador con vista previa privada, programar, publicar y quitar. Las fotos se achican en el navegador antes de subir, así que las del celular ya no fallan por peso. **Analítica** separa visitas, tiempo y contactos, y no cuenta la vista previa. **Contenido** agrupa por día y se marca hecho de un toque.
+- **Permisos:** las acciones de servidor comprueban el rol con `conPermiso` (`permiso.ts`); antes solo lo hacía la página. Lo que no le toca a alguien, o no existe, muestra «Esta pantalla no existe» con el menú a mano.
+- **Datos:** solo se agregan columnas y la tabla `acc_ajustes` (ver `db.ts`). Energy sigue con su compilación anterior sobre las mismas bases.
+- **Al escribir código nuevo:** una función que use el servidor no puede vivir en un archivo `"use client"` (por eso existen `texto.ts`, `fechas.ts` y `comun.ts`), y una ruta nueva necesita su puente en `apps/systems` y en `apps/energy`.
+- Probado en una copia con datos inventados: 108 comprobaciones de cuentas contra la API y cada módulo con clics y toques reales, en computador y en celular. Los PDF también cambiaron: llevan la imagen nueva.
+- Para volver atrás: en `/var/www/voltac-systems`, `git switch --detach 6db9baa`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-6db9baa` y `pm2 restart voltac-systems`. Las columnas nuevas no estorban a la versión anterior. Hay copia de las bases de antes del cambio en `/root/voltac-datos-6db9baa`.
+
 ### 2026-12-26 — El panel con la imagen de la página nueva (rama `feat/web-quantycs`)
 - **Solo cambia cómo se ve.** Las API, los datos, los permisos y las acciones son los mismos. En `packages/core` solo se agregaron clases (`pnl-…`), etiquetas (`data-t`, `data-rol`, `aria-label`) y algún botón de cerrar: en Voltac Energy no hacen nada, porque sus reglas viven en `apps/systems/src/components/panel`.
 - **Dónde está:** `panel.css` (armazón, campos y botones), `piezas.css` (tablas, ventanas, calendarios, gráficas), `inicio.css` (entrada e inicio), `secciones.ts` (el color de cada sección) y `Panel.tsx` (barra lateral en computador; barra de abajo, hoja de secciones y barra de arriba en celular). La letra es la misma del sitio (`components/letra.ts`).

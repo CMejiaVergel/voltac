@@ -1,292 +1,270 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Trash2, Eye, EyeOff, Edit, Search, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { createNewsEntry, updateNewsEntry, deleteNewsEntry, toggleNewsStatus, bulkDeleteNewsEntries, bulkToggleNewsStatus } from "./actions";
-import { RichTextEditor } from "./RichTextEditor";
 import Image from "next/image";
+import { Eye, Pencil, Plus, Trash2, X } from "lucide-react";
+import { avisar, confirmar, confirmarConClave, mensajeDe } from "@voltac/core/dialogos";
+import { verInstante } from "@voltac/core/fechas";
+import { BotonIcono, Buscador, CAMPO, Campo, PieFormulario, Ventana, contiene } from "@voltac/core/piezas";
+import { Portada } from "@/components/panel/Portada";
+import { etiquetasDe } from "@/lib/noticias";
+import { cn } from "@/lib/utils";
+import { RichTextEditor } from "./RichTextEditor";
+import { borrarNoticias, guardarNoticia, publicarNoticias } from "./actions";
+import { COLOR, aCampo, conTexto, direccion, estadoDe, type Estado, type Noticia } from "./comun";
 
-export default function NewsClient({ initialEntries, allTags }: { initialEntries: any[], allTags: string[] }) {
-  const [entries, setEntries] = React.useState(initialEntries);
-  const [modalTarget, setModalTarget] = React.useState<any | 'new' | null>(null);
-  const [delTarget, setDelTarget] = React.useState<number | null>(null);
-  const [selectedIds, setSelectedIds] = React.useState<Set<number>>(new Set());
-  const [filter, setFilter] = React.useState("");
-  const [statusFilter, setStatusFilter] = React.useState<"todos" | "1" | "0">("todos");
+const SITIO = "voltac.com.co/noticias/";
+const verEn = (n: Noticia) => `/noticias/${n.slug}${estadoDe(n) === "Publicada" ? "" : "?borrador=1"}`;
 
-  const filteredEntries = entries.filter((e) => {
-    const term = filter.toLowerCase();
-    const matchText = e.titulo.toLowerCase().includes(term) || (e.keywords || "").toLowerCase().includes(term);
-    const matchStatus = statusFilter === "todos" ? true : e.estado.toString() === statusFilter;
-    return matchText && matchStatus;
-  });
+export default function NoticiasClient({ noticias }: { noticias: Noticia[] }) {
+  const [abrir, setAbrir] = React.useState<{ noticia?: Noticia } | null>(null);
+  const [busca, setBusca] = React.useState("");
+  const [estado, setEstado] = React.useState<"" | Estado>("");
+  const [marcadas, setMarcadas] = React.useState<number[]>([]);
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-     if (e.target.checked) setSelectedIds(new Set(filteredEntries.map(x => x.id)));
-     else setSelectedIds(new Set());
-  };
+  const visibles = noticias.filter((n) => contiene(busca, n.titulo, n.slug, ...etiquetasDe(n.keywords)) && (!estado || estadoDe(n) === estado));
+  const elegidas = visibles.filter((n) => marcadas.includes(n.id));
+  const etiquetas = [...new Set(noticias.flatMap((n) => etiquetasDe(n.keywords)))].sort();
 
-  const handleSelectOne = (id: number, checked: boolean) => {
-     const next = new Set(selectedIds);
-     if (checked) next.add(id); else next.delete(id);
-     setSelectedIds(next);
-  };
+  const publicar = (cuales: Noticia[], si: boolean) =>
+    confirmar({
+      titulo: si ? (cuales.length === 1 ? "¿Publicarla ya?" : `¿Publicar ${cuales.length} noticias ya?`) : cuales.length === 1 ? "¿Pasarla a borrador?" : `¿Pasar ${cuales.length} noticias a borrador?`,
+      texto: si ? "Sale en la página con la fecha de hoy." : "Deja de verse en la página. Se puede volver a publicar.",
+      aceptar: si ? "Publicar" : "Pasar a borrador",
+      hacer: async () => {
+        const { error } = await publicarNoticias(cuales.map((n) => n.id), si);
+        if (error) return error;
+        setMarcadas([]);
+        avisar(si ? "Publicado." : "Ya no se ve en la página.");
+      },
+    });
 
-  const handleBulkPublish = async (publish: boolean) => {
-     if (selectedIds.size === 0) return;
-     const res = await bulkToggleNewsStatus(Array.from(selectedIds), publish);
-     if (res.success) window.location.reload();
-  };
-
-  const handleBulkDelete = async () => {
-    if (selectedIds.size === 0) return;
-    const pass = window.prompt("Ingresa contraseña para eliminar masivamente:");
-    if (!pass) return;
-    const res = await bulkDeleteNewsEntries(Array.from(selectedIds), pass);
-    if (!res.success) alert(res.error); else window.location.reload();
-  };
+  const borrar = (cuales: Noticia[]) =>
+    confirmarConClave({
+      titulo: cuales.length === 1 ? `¿Borrar «${cuales[0].titulo}»?` : `¿Borrar ${cuales.length} noticias?`,
+      texto: "No se puede recuperar. Si solo quieres esconderla, pásala a borrador.",
+      aceptar: "Borrar para siempre",
+      hacer: async (clave) => {
+        const { error } = await borrarNoticias(cuales.map((n) => n.id), clave);
+        if (error) return error;
+        setMarcadas([]);
+        avisar("Borrado.");
+      },
+    });
 
   return (
     <div className="space-y-6">
-      <div className="pnl-cartel flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="pnl-cartel flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-3xl font-black text-secondary tracking-tight">Noticias</h1>
-          <p className="text-secondary/60">Las notas que se publican en la página.</p>
+          <h1 className="text-3xl font-black tracking-tight text-secondary">Noticias</h1>
+          <p className="text-secondary/60">Se escriben en borrador, se revisan como van a quedar y se publican hoy o el día que elijas.</p>
         </div>
-        <Button onClick={() => setModalTarget('new')} className="shrink-0">
-          <Plus size={20} className="mr-2"/> Nueva nota
-        </Button>
+        <button type="button" onClick={() => setAbrir({})} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white">
+          <Plus size={18} /> Nueva noticia
+        </button>
       </div>
 
-      <div className="pnl-filtrar flex flex-col md:flex-row justify-between items-center bg-white p-4 rounded-xl border border-border shadow-sm gap-4">
-         <div className="flex items-center gap-4 w-full md:w-auto flex-wrap">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary/40" size={16}/>
-              <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Buscar título o keyword..." className="pl-9 pr-4 py-2 text-sm rounded-lg border border-border w-full md:w-64 outline-none focus:border-primary" />
-            </div>
-            <select aria-label="Filtrar por estado" value={statusFilter} onChange={(e: any) => setStatusFilter(e.target.value)} className="p-2 text-sm rounded-lg border border-border outline-none">
-               <option value="todos">Todos los Estados</option>
-               <option value="1">Publicados</option>
-               <option value="0">Ocultos</option>
-            </select>
-         </div>
-
-         {selectedIds.size > 0 && (
-           <div className="pnl-seleccion flex gap-2 items-center bg-secondary/5 px-4 py-2 rounded-lg w-full md:w-auto">
-             <span className="text-sm font-bold">{selectedIds.size} seleccionados</span>
-             <Button size="sm" variant="outline" className="h-8" onClick={() => handleBulkPublish(true)}>Publicar</Button>
-             <Button size="sm" variant="outline" className="h-8" onClick={() => handleBulkPublish(false)}>Ocultar</Button>
-             <Button size="sm" variant="outline" className="h-8 border-red-500 text-red-500 hover:bg-red-50" onClick={handleBulkDelete}><Trash2 size={16}/></Button>
-           </div>
-         )}
+      <div className="pnl-filtrar flex flex-col gap-3 md:flex-row md:items-center">
+        <Buscador valor={busca} alCambiar={setBusca} pista="Buscar por título o etiqueta" />
+        <select aria-label="Filtrar por estado" value={estado} onChange={(e) => setEstado(e.target.value as Estado)} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+          <option value="">Todos los estados</option>
+          {Object.keys(COLOR).map((e) => <option key={e}>{e}</option>)}
+        </select>
       </div>
 
-      <div className="pnl-marco bg-white rounded-[2rem] border border-border shadow-sm overflow-hidden">
-         <table className="pnl-tabla w-full text-left text-sm whitespace-nowrap">
-            <thead className="bg-secondary/5 border-b border-border">
-               <tr className="text-secondary/60 uppercase tracking-wider text-xs">
-                  <th className="p-4 w-12"><input type="checkbox" aria-label="Seleccionar todas" onChange={handleSelectAll} checked={selectedIds.size > 0 && selectedIds.size === filteredEntries.length}/></th>
-                  <th className="p-4">Entrada</th>
-                  <th className="p-4">Keywords</th>
-                  <th className="p-4">Fecha Creación</th>
-                  <th className="p-4">Estado</th>
-                  <th className="p-4 w-32">Acciones</th>
-               </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-               {filteredEntries.map(e => (
-                 <tr key={e.id} className="hover:bg-muted/30 transition-colors">
-                    <td data-rol="marcar" className="p-4"><input type="checkbox" aria-label={`Seleccionar ${e.titulo}`} checked={selectedIds.has(e.id)} onChange={(ev) => handleSelectOne(e.id, ev.target.checked)}/></td>
-                    <td data-rol="titulo" className="p-4 flex gap-3 items-center">
-                       <div className="w-12 h-12 bg-muted rounded flex items-center justify-center shrink-0 overflow-hidden relative">
-                         {e.imagen_portada ? <Image src={e.imagen_portada} alt="" fill className="object-cover"/> : <span className="text-[10px] text-secondary/50">Sin foto</span>}
-                       </div>
-                       <div className="truncate max-w-[200px] lg:max-w-xs font-bold text-secondary">{e.titulo}<br/><span className="font-mono text-xs text-secondary/50 font-normal">/{e.slug}</span></div>
-                    </td>
-                    <td data-t="Palabras clave" className="p-4">
-                       <div className="flex gap-1 flex-wrap max-w-xs">
-                         {JSON.parse(e.keywords).map((k: string, i: number) => <span key={i} className="text-[10px] bg-secondary/10 px-2 py-0.5 rounded-full">{k}</span>)}
-                       </div>
-                    </td>
-                    <td data-t="Creada" className="p-4 text-xs text-secondary/70">{new Date(e.fecha_creacion).toLocaleDateString()}</td>
-                    <td data-rol="estado" className="p-4">
-                       <span className={`px-2 py-1 rounded text-xs font-bold ${e.estado === 1 ? 'bg-green-100 text-green-800' : 'bg-muted text-secondary/60'}`}>
-                         {e.estado === 1 ? 'Publicado' : 'Oculto'}
-                       </span>
-                    </td>
-                    <td data-rol="acciones" className="p-4">
-                       {delTarget === e.id ? (
-                         <div className="pnl-borrar flex gap-1 animate-in fade-in zoom-in absolute z-10 bg-white p-2 border border-red-200 rounded-lg shadow-xl right-10 -mt-6">
-                            <input type="password" id={`pass_${e.id}`} placeholder="Tu contraseña" className="w-32 text-xs border p-1 rounded" />
-                            <button className="bg-red-500 text-white text-xs px-2 rounded font-bold" onClick={async () => {
-                              const pass = (document.getElementById(`pass_${e.id}`) as HTMLInputElement)?.value;
-                              const res = await deleteNewsEntry(e.id, pass);
-                              if (res.success) window.location.reload(); else alert(res.error);
-                            }}>Borrar</button>
-                            <button className="bg-muted px-2 rounded text-xs" onClick={() => setDelTarget(null)}>Cancelar</button>
-                         </div>
-                       ) : (
-                         <div className="flex gap-2">
-                           <button onClick={async () => { await toggleNewsStatus(e.id, e.estado); window.location.reload(); }} className="p-1.5 bg-muted rounded hover:bg-secondary/10 transition-colors" title="Ver/Ocultar">
-                              {e.estado === 1 ? <Eye size={16}/> : <EyeOff size={16} className="text-secondary/40"/>}
-                           </button>
-                           <button onClick={() => setModalTarget(e)} className="p-1.5 bg-muted rounded hover:bg-secondary/10 transition-colors" title="Editar">
-                              <Edit size={16}/>
-                           </button>
-                           <button onClick={() => setDelTarget(e.id)} className="p-1.5 bg-red-50 text-red-500 rounded hover:bg-red-100 transition-colors" title="Borrar">
-                              <Trash2 size={16}/>
-                           </button>
-                         </div>
-                       )}
-                    </td>
-                 </tr>
-               ))}
-               {filteredEntries.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-secondary/50">No hay entradas para este filtro.</td></tr>}
-            </tbody>
-         </table>
+      <div className="pnl-marco overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+        {elegidas.length > 0 && (
+          <div className="pnl-seleccion flex flex-wrap items-center gap-2 px-4 py-3">
+            <span className="mr-auto text-sm font-bold">{elegidas.length === 1 ? "1 elegida" : `${elegidas.length} elegidas`}</span>
+            <button type="button" onClick={() => void publicar(elegidas, true)} className="h-9 rounded-lg bg-primary px-4 text-sm font-semibold text-white">Publicar</button>
+            <button type="button" onClick={() => void publicar(elegidas, false)} className="h-9 rounded-lg border border-border bg-white px-4 text-sm font-semibold text-foreground">A borrador</button>
+            <button type="button" onClick={() => void borrar(elegidas)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white"><Trash2 size={15} /> Borrar</button>
+          </div>
+        )}
+        <table className="pnl-tabla w-full text-left text-sm">
+          <thead className="border-b border-border text-xs font-medium text-muted-foreground">
+            <tr>
+              <th className="w-12 p-4"><input type="checkbox" aria-label="Elegir todas" className="h-4 w-4 accent-primary" checked={visibles.length > 0 && elegidas.length === visibles.length} onChange={(e) => setMarcadas(e.target.checked ? visibles.map((n) => n.id) : [])} /></th>
+              <th className="p-4">Noticia</th>
+              <th className="p-4">Estado</th>
+              <th className="p-4">Fecha</th>
+              <th className="p-4">Lecturas</th>
+              <th className="p-4 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {visibles.length === 0 && (
+              <tr><td colSpan={6} className="px-6 py-14 text-center text-muted-foreground">{noticias.length === 0 ? "Todavía no hay noticias. Una buena primera: algo que aprendieron en un proyecto y que le sirva a otra empresa." : "Ninguna coincide."}</td></tr>
+            )}
+            {visibles.map((n) => {
+              const e = estadoDe(n);
+              return (
+                <tr key={n.id}>
+                  <td data-rol="marcar" className="p-4"><input type="checkbox" aria-label={`Elegir ${n.titulo}`} className="h-4 w-4 accent-primary" checked={marcadas.includes(n.id)} onChange={(ev) => setMarcadas(ev.target.checked ? [...marcadas, n.id] : marcadas.filter((x) => x !== n.id))} /></td>
+                  <td data-rol="titulo" className="p-4">
+                    <button type="button" onClick={() => setAbrir({ noticia: n })} className="flex items-center gap-3 text-left font-semibold text-foreground hover:underline">
+                      <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded bg-secondary/10">{n.imagen_portada && <Image src={n.imagen_portada} alt="" fill sizes="64px" className="object-cover" />}</span>
+                      <span className="line-clamp-2">{n.titulo}</span>
+                    </button>
+                  </td>
+                  <td data-rol="estado" className="p-4"><span className={cn("whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium", COLOR[e])}>{e}</span></td>
+                  <td data-rol="clave" className="p-4 text-muted-foreground">{e === "Borrador" ? `Creada el ${verInstante(n.fecha_creacion, { day: "numeric", month: "short" })}` : e === "Programada" ? `Sale el ${verInstante(n.fecha_publicacion)}` : verInstante(n.fecha_publicacion, { day: "numeric", month: "short", year: "numeric" })}</td>
+                  <td data-t="Lecturas" className="p-4 tabular-nums">{e === "Publicada" ? n.lecturas : "—"}</td>
+                  <td data-rol="acciones" className="p-4">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button type="button" onClick={() => void publicar([n], e !== "Publicada")} className="mr-1 min-h-9 whitespace-nowrap rounded-lg border border-border px-3 text-sm font-semibold text-primary hover:bg-secondary/5">{e === "Publicada" ? "A borrador" : "Publicar"}</button>
+                      <a href={verEn(n)} target="_blank" rel="noopener" title="Ver cómo queda" aria-label={`Ver cómo queda ${n.titulo}`} className="rounded-lg p-1.5 text-secondary hover:bg-secondary/10"><Eye size={16} /></a>
+                      <BotonIcono titulo={`Editar ${n.titulo}`} onClick={() => setAbrir({ noticia: n })}><Pencil size={16} /></BotonIcono>
+                      <BotonIcono titulo={`Borrar ${n.titulo}`} color="text-red-600 hover:bg-red-100" onClick={() => void borrar([n])}><Trash2 size={16} /></BotonIcono>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
 
-      {modalTarget && <NewsModal editEntry={modalTarget === 'new' ? null : modalTarget} onClose={() => setModalTarget(null)} allTags={allTags} />}
+      {abrir && <Formulario noticia={abrir.noticia} etiquetas={etiquetas} alCerrar={() => setAbrir(null)} />}
     </div>
   );
 }
 
-function NewsModal({ onClose, editEntry, allTags }: { onClose: () => void, editEntry?: any, allTags: string[] }) {
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [titulo, setTitulo] = React.useState(editEntry?.titulo || "");
-  const [slug, setSlug] = React.useState(editEntry?.slug || "");
-  const [cuerpo, setCuerpo] = React.useState(editEntry?.cuerpo || "");
-  const [keywords, setKeywords] = React.useState<string[]>(editEntry?.keywords ? JSON.parse(editEntry.keywords) : []);
-  const [kwInput, setKwInput] = React.useState("");
-  const [fuentes, setFuentes] = React.useState(editEntry?.fuentes || "");
+function Formulario({ noticia: n, etiquetas, alCerrar }: { noticia?: Noticia; etiquetas: string[]; alCerrar: () => void }) {
+  const estado = n ? estadoDe(n) : "Borrador";
+  const [inicio] = React.useState(() => ({
+    titulo: n?.titulo ?? "",
+    slug: n?.slug ?? "",
+    cuerpo: n?.cuerpo ?? "",
+    fuentes: n?.fuentes ?? "",
+    keywords: etiquetasDe(n?.keywords ?? null),
+    fecha: n && estado !== "Borrador" ? aCampo(n.fecha_publicacion) : "",
+  }));
+  const [f, setF] = React.useState(inicio);
+  const [foto, setFoto] = React.useState<File | string | null>(n?.imagen_portada ?? null);
+  const [etiqueta, setEtiqueta] = React.useState("");
+  const [error, setError] = React.useState("");
+  const [guardando, setGuardando] = React.useState(false);
+  const lista = React.useId();
+  const pon = (campo: "slug" | "fuentes" | "fecha") => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [campo]: e.target.value });
 
-  const handleTitulo = (e: any) => {
-     setTitulo(e.target.value);
-     if (!editEntry) { // auto slug on creation
-        setSlug(e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''));
-     }
+  const alFuturo = !!f.fecha && +new Date(`${f.fecha}:00-05:00`) > Date.now();
+  const agregar = () => {
+    const nueva = etiqueta.trim();
+    if (nueva && !f.keywords.includes(nueva)) setF({ ...f, keywords: [...f.keywords, nueva] });
+    setEtiqueta("");
   };
 
-  const addKw = (e: any) => {
-     if (e.key === 'Enter') {
-       e.preventDefault();
-       if (kwInput.trim() && !keywords.includes(kwInput.trim())) {
-         setKeywords([...keywords, kwInput.trim()]);
-         setKwInput("");
-       }
-     }
-  };
+  const guardar = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const publicar = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value !== "borrador";
+    if (publicar && !conTexto(f.cuerpo)) return setError("Para publicarla falta el texto.");
 
-  const removeKw = (kw: string) => setKeywords(keywords.filter(k => k !== kw));
-
-  const save = async (estado: number) => {
-     if(!titulo || !slug || !cuerpo) return alert("Título, Slug y Cuerpo son obligatorios.");
-     setIsSubmitting(true);
-     try {
-       const fd = new FormData();
-       fd.append("titulo", titulo);
-       fd.append("slug", slug);
-       fd.append("cuerpo", cuerpo);
-       fd.append("keywords", JSON.stringify(keywords));
-       fd.append("fuentes", fuentes);
-       fd.append("estado", estado.toString());
-       
-       const fileInput = document.getElementById('coverImage') as HTMLInputElement;
-       if (fileInput?.files?.[0]) {
-          fd.append("file", fileInput.files[0]);
-       }
-
-       const res = editEntry ? await updateNewsEntry(editEntry.id, fd) : await createNewsEntry(fd);
-       if (!res.success) alert(res.error); else { window.location.reload(); }
-     } catch(e) {
-       alert("Error de red.");
-     } finally {
-       setIsSubmitting(false);
-     }
+    const datos = new FormData();
+    datos.set("titulo", f.titulo);
+    datos.set("slug", f.slug);
+    datos.set("cuerpo", f.cuerpo);
+    datos.set("fuentes", f.fuentes);
+    datos.set("keywords", JSON.stringify(etiqueta.trim() ? [...f.keywords, etiqueta.trim()] : f.keywords));
+    datos.set("fecha", f.fecha);
+    datos.set("publicar", publicar ? "1" : "0");
+    if (foto instanceof File) datos.set("foto", foto);
+    if (!foto) datos.set("sinFoto", "1");
+    setGuardando(true);
+    setError("");
+    try {
+      const r = await guardarNoticia(n?.id ?? null, datos);
+      if (r.error) throw new Error(r.error);
+      avisar(!publicar ? "Guardada como borrador." : alFuturo ? "Programada. Sale sola en esa fecha." : estado === "Publicada" ? "Cambios publicados." : "Publicada en la página.");
+      alCerrar();
+    } catch (e) {
+      setError(mensajeDe(e));
+      setGuardando(false);
+    }
   };
 
   return (
-    <div className="pnl-fondo fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/80 backdrop-blur">
-       <div className="pnl-hoja pnl-hoja--alta bg-background rounded-3xl w-full max-w-5xl max-h-[95vh] overflow-hidden flex flex-col shadow-2xl relative border border-border">
-          <div className="pnl-hoja-cab p-6 border-b border-border bg-white flex justify-between items-center shrink-0">
-             <h2 className="text-2xl font-black">{editEntry ? 'Editar nota' : 'Nueva nota'}</h2>
-             <button data-cerrar aria-label="Cerrar" onClick={onClose} className="p-2 bg-muted rounded-full hover:bg-secondary/10"><X size={20}/></button>
-          </div>
-
-          <div className="pnl-hoja-cuerpo p-6 overflow-y-auto flex-1 space-y-6">
-             <div className="grid md:grid-cols-2 gap-6">
-               <div className="space-y-4">
-                 <div>
-                    <label className="text-xs font-bold uppercase tracking-widest text-secondary/60">Título de la nota</label>
-                    <input value={titulo} onChange={handleTitulo} className="w-full p-3 rounded-xl bg-white border border-border outline-none focus:border-primary text-secondary font-bold text-lg" placeholder="Ej: Cómo marcar una herramienta" />
-                 </div>
-                 <div>
-                    <label className="text-xs font-bold uppercase tracking-widest text-secondary/60">Slug (URL amigable)</label>
-                    <input value={slug} onChange={(e)=>setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,''))} className="w-full p-2.5 rounded-lg bg-muted text-sm border-none outline-none font-mono text-secondary/70 focus:ring-1 ring-primary" placeholder="marcar-herramientas" />
-                 </div>
-                 <div>
-                    <label className="text-xs font-bold uppercase tracking-widest text-secondary/60">Etiquetas / Categorías</label>
-                    <div className="flex gap-2 mb-2">
-                       <select 
-                         className="flex-1 p-2.5 rounded-lg bg-white border border-border outline-none text-sm"
-                         onChange={(e) => {
-                            if (e.target.value === 'ADD_NEW') {
-                               const newTag = window.prompt("Nueva Etiqueta:");
-                               if (newTag?.trim() && !keywords.includes(newTag.trim())) {
-                                 setKeywords([...keywords, newTag.trim()]);
-                               }
-                            } else if (e.target.value && !keywords.includes(e.target.value)) {
-                               setKeywords([...keywords, e.target.value]);
-                            }
-                            e.target.value = '';
-                         }}
-                       >
-                         <option value="">Seleccionar etiqueta...</option>
-                         {allTags.map(t => <option key={t} value={t}>{t}</option>)}
-                         <option value="ADD_NEW" className="font-bold text-primary">+ Agregar Nueva...</option>
-                       </select>
-                    </div>
-                    <div className="flex flex-wrap gap-1">
-                      {keywords.map(k => <span key={k} className="bg-primary/20 text-secondary text-xs px-2 py-1 rounded-full flex gap-1 items-center">{k} <button type="button" onClick={()=>removeKw(k)} className="hover:text-red-500 font-bold ml-1 text-[10px]">X</button></span>)}
-                    </div>
-                 </div>
-               </div>
-               
-               <div className="space-y-2">
-                 <label className="text-xs font-bold uppercase tracking-widest text-secondary/60">Imagen de Portada (Opcional)</label>
-                 <div className="bg-muted border-2 border-dashed border-border rounded-xl p-4 flex flex-col items-center justify-center text-center gap-2 h-[180px] relative overflow-hidden">
-                    {editEntry?.imagen_portada && <Image src={editEntry.imagen_portada} fill alt="Cover" className="object-cover absolute inset-0 opacity-30"/>}
-                    <input type="file" id="coverImage" accept="image/*" className="relative z-10 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-secondary hover:file:bg-primary/80 cursor-pointer w-full text-secondary/60 text-sm"/>
-                    <p className="text-[10px] text-secondary/50 relative z-10">Recomendado: 1920x1080px. Máximo 50MB.</p>
-                 </div>
-               </div>
-             </div>
-
-             <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-secondary/60">Cuerpo del artículo</label>
-                <RichTextEditor content={cuerpo} onChange={setCuerpo} />
-             </div>
-
-             <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-secondary/60">Fuentes (Opcional)</label>
-                <textarea 
-                  value={fuentes} 
-                  onChange={(e) => setFuentes(e.target.value)} 
-                  className="w-full p-3 rounded-xl bg-white border border-border outline-none focus:border-primary text-secondary text-sm min-h-[80px]" 
-                  placeholder="Ej: CNN en Español: https://cnn.com/nota, Wikipedia..." 
+    <Ventana
+      titulo={n ? "Editar noticia" : "Nueva noticia"}
+      detalle={n && (estado === "Publicada" ? "Está en la página: lo que guardes se ve de una vez." : estado === "Programada" ? "Todavía no sale en la página." : "Borrador: solo se ve aquí.")}
+      ancho="max-w-5xl"
+      cambios={JSON.stringify(f) !== JSON.stringify(inicio) || foto !== (n?.imagen_portada ?? null)}
+      alCerrar={alCerrar}
+    >
+      <form onSubmit={(e) => void guardar(e)}>
+        <div className="pnl-hoja-cuerpo space-y-5 p-6">
+          <div className="grid gap-5 md:grid-cols-2">
+            <div className="space-y-5">
+              <Campo rotulo="Título">
+                <input
+                  required
+                  maxLength={200}
+                  value={f.titulo}
+                  onChange={(e) => setF({ ...f, titulo: e.target.value, slug: n || (f.slug && f.slug !== direccion(f.titulo)) ? f.slug : direccion(e.target.value) })}
+                  placeholder="Ej.: Cómo marcar una herramienta para que no se pierda"
+                  className={CAMPO}
                 />
-             </div>
+              </Campo>
+              <div>
+                <Campo rotulo="Dirección en la página"><input value={f.slug} onChange={pon("slug")} onBlur={() => setF((x) => ({ ...x, slug: direccion(x.slug) || direccion(x.titulo) }))} className={CAMPO} autoCapitalize="none" spellCheck={false} /></Campo>
+                <p className={cn("mt-1 break-all text-sm", estado === "Publicada" && f.slug !== inicio.slug ? "font-medium text-orange-700" : "text-muted-foreground")}>
+                  {estado === "Publicada" && f.slug !== inicio.slug ? "Los enlaces que ya compartiste van a dejar de abrir." : `${SITIO}${direccion(f.slug) || "…"}`}
+                </p>
+              </div>
+              <div>
+                <Campo rotulo="Etiquetas">
+                  <span className="flex gap-2">
+                    <input
+                      list={lista}
+                      value={etiqueta}
+                      onChange={(e) => setEtiqueta(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key !== "Enter") return;
+                        e.preventDefault();
+                        agregar();
+                      }}
+                      placeholder="Escribe una"
+                      className={CAMPO}
+                    />
+                    <button type="button" onClick={agregar} disabled={!etiqueta.trim()} className="shrink-0 rounded-lg border border-border px-4 text-sm font-semibold text-foreground disabled:opacity-50">Agregar</button>
+                  </span>
+                </Campo>
+                <datalist id={lista}>{etiquetas.filter((t) => !f.keywords.includes(t)).map((t) => <option key={t} value={t} />)}</datalist>
+                {f.keywords.length > 0 && (
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {f.keywords.map((k) => (
+                      <li key={k} className="flex items-center rounded-full bg-secondary/10 pl-3 text-sm text-foreground">
+                        {k}
+                        <button type="button" aria-label={`Quitar ${k}`} onClick={() => setF({ ...f, keywords: f.keywords.filter((x) => x !== k) })} className="grid h-9 w-9 place-items-center"><X size={14} /></button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+            <Portada actual={typeof foto === "string" ? foto : null} alElegir={setFoto} alQuitar={() => setFoto(null)} />
           </div>
 
-          <div className="pnl-hoja-pie p-6 border-t border-border bg-muted/30 flex gap-4 shrink-0 mt-auto">
-             <Button variant="ghost" className="pnl-solo-ancho flex-1" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
-             <Button variant="outline" className="flex-1" onClick={()=>save(0)} disabled={isSubmitting}>Guardar borrador</Button>
-             <Button variant="default" className="flex-1" onClick={()=>save(1)} disabled={isSubmitting}>{editEntry ? 'Guardar cambios' : 'Publicar'}</Button>
+          <div>
+            <span className="mb-1 block text-sm font-medium">Texto</span>
+            <RichTextEditor content={f.cuerpo} onChange={(cuerpo) => setF((x) => ({ ...x, cuerpo }))} />
           </div>
 
-          {isSubmitting && <div className="absolute inset-0 bg-white/50 backdrop-blur-sm flex items-center justify-center font-bold text-xl">Guardando...</div>}
-       </div>
-    </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            <Campo rotulo="Fuentes, si citas a alguien"><textarea rows={3} value={f.fuentes} onChange={pon("fuentes")} className={CAMPO} /></Campo>
+            <div>
+              <Campo rotulo="Cuándo sale"><input type="datetime-local" value={f.fecha} onChange={pon("fecha")} className={CAMPO} /></Campo>
+              <p className="mt-1 text-sm text-muted-foreground">{alFuturo ? "Queda programada y sale sola a esa hora." : "Vacío: sale apenas la publiques. Con una fecha futura, queda programada."}</p>
+            </div>
+          </div>
+        </div>
+        <PieFormulario
+          guardando={guardando}
+          texto={alFuturo ? "Programar" : estado === "Publicada" ? "Guardar cambios" : "Publicar"}
+          error={error}
+          extra={<button type="submit" value="borrador" disabled={guardando} className="rounded-lg border border-border bg-white px-6 py-2 text-sm font-medium text-foreground disabled:opacity-70">{estado === "Borrador" ? "Guardar borrador" : "Pasar a borrador"}</button>}
+        />
+      </form>
+    </Ventana>
   );
 }

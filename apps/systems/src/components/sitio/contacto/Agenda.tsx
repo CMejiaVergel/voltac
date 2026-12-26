@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { createManualLead } from "@/app/admin/leads/actions";
 import { CONTACT, OPENING_QUESTION, PROCESS_STEPS, SERVICES, serviceBySlug, serviceName } from "@/content/services";
+import { registrarContacto } from "@voltac/core/analytics/Tracker";
+import { recibirMensaje } from "./acciones";
 import "./cielo.css";
 import "./contacto.css";
 
@@ -103,19 +104,18 @@ export function Agenda() {
     setEnviando(true);
     const fd = new FormData(f);
     try {
-      await createManualLead({
+      const { ok } = await recibirMensaje({
         fullName: fd.get("fullName"),
         company: fd.get("company"),
         email: fd.get("email"),
         phone: fd.get("phone"),
-        projectType: elegida?.title ?? "Aún no lo sé",
-        // El panel pide un rango: aquí ya no se pregunta.
-        budget: "por-definir",
+        projectType: elegida?.title,
         requirement: fd.get("requirement"),
-        source: "Web",
-        stage: "Nuevo Prospecto",
       });
-      setListo(true);
+      if (ok) {
+        registrarContacto();
+        setListo(true);
+      } else setFallo(true);
     } catch (err) {
       console.error(err);
       setFallo(true);

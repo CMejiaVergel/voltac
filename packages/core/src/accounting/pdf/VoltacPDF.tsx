@@ -1,442 +1,319 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import React from "react";
-import {
-  Document, Page, Text, View, StyleSheet, Font, Image, Line, Svg,
-} from "@react-pdf/renderer";
+import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { verDia } from "../../fechas";
+import { dinero, neto, tasa, type Renglon } from "../comun";
+import type { Empresa } from "../empresa";
 
-// ── Brand constants ─────────────────────────────────────────────────────────
-const BRAND = {
-  primary:   "#2563eb",
-  dark:      "#0a0f1e",
-  accent:    "#60a5fa",
-  lightBg:   "#f0f4ff",
-  gray:      "#64748b",
-  lightGray: "#e2e8f0",
-  white:     "#ffffff",
-  green:     "#16a34a",
-  name:      "Voltac Systems",
-  tagline:   "IA · Automatización · Software a Medida",
-  website:   "voltac.com.co",
-  email:     "contacto@voltac.com.co",
-  address:   "Colombia",
-};
+/**
+ * Cotizaciones y facturas en PDF.
+ *
+ * Es lo primero que un cliente tiene en la mano después de la página, así que lleva su misma
+ * cara: el azul noche, el amarillo y la franja de colores. Los dos documentos son uno solo;
+ * cambian los rótulos y lo que va al final.
+ */
 
-// ── Styles ───────────────────────────────────────────────────────────────────
+const NOCHE = "#12132b";
+const TINTA = "#17181f";
+const GRIS = "#565d5a";
+const LINEA = "#d5dcd8";
+const SUAVE = "#f1f5f2";
+const SOL = "#f4df5f";
+const VERDE = "#17693c";
+const FRANJA = ["#ffcf0d", "#ff8a14", "#ee1550", "#f86ca9", "#a294ff", "#0a57f5", "#0b5b63"];
+
 const s = StyleSheet.create({
-  page:          { backgroundColor: BRAND.white, fontFamily: "Helvetica", fontSize: 9, color: BRAND.dark, paddingBottom: 60 },
+  hoja: { paddingTop: 34, paddingBottom: 58, backgroundColor: "#ffffff", color: TINTA, fontFamily: "Helvetica", fontSize: 9, lineHeight: 1.4 },
 
-  // Header
-  header:        { backgroundColor: BRAND.dark, paddingHorizontal: 36, paddingVertical: 24, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  brandBlock:    { flexDirection: "column" },
-  brandName:     { fontSize: 22, fontFamily: "Helvetica-Bold", color: BRAND.white, letterSpacing: 3 },
-  brandTagline:  { fontSize: 7, color: BRAND.accent, marginTop: 2, letterSpacing: 1 },
-  docTypeBlock:  { alignItems: "flex-end" },
-  docType:       { fontSize: 18, fontFamily: "Helvetica-Bold", color: BRAND.primary },
-  docNumber:     { fontSize: 9, color: BRAND.accent, marginTop: 2, fontFamily: "Helvetica-Bold" },
+  // El margen de arriba es para las hojas que siguen; en la primera, la cabecera lo tapa.
+  cabeza: { marginTop: -34, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 40, paddingVertical: 22, backgroundColor: NOCHE },
+  logo: { height: 46, objectFit: "contain", objectPosition: "left" },
+  marca: { color: "#ffffff", fontFamily: "Helvetica-Bold", fontSize: 19 },
+  tipo: { color: "#ffffff", fontFamily: "Helvetica-Bold", fontSize: 20, lineHeight: 1.15, textAlign: "right" },
+  numero: { marginTop: 3, color: SOL, fontFamily: "Helvetica-Bold", fontSize: 10.5, textAlign: "right" },
+  franja: { flexDirection: "row", height: 5 },
 
-  // Accent bar
-  accentBar:     { height: 4, backgroundColor: BRAND.primary },
+  cuerpo: { paddingHorizontal: 40, paddingTop: 24 },
+  datos: { flexDirection: "row", gap: 22, marginBottom: 24 },
+  rotulo: { marginBottom: 4, color: GRIS, fontSize: 8 },
+  nombre: { fontFamily: "Helvetica-Bold", fontSize: 10.5 },
+  dato: { color: GRIS, fontSize: 8.5 },
+  fecha: { flexDirection: "row", justifyContent: "space-between", marginBottom: 2 },
+  sello: { alignSelf: "flex-start", marginTop: 5, paddingHorizontal: 7, paddingTop: 3, paddingBottom: 2, borderRadius: 2, fontFamily: "Helvetica-Bold", fontSize: 8 },
 
-  // Body
-  body:          { paddingHorizontal: 36, paddingTop: 20 },
+  titulos: { flexDirection: "row", paddingBottom: 6, borderBottom: `1.5pt solid ${TINTA}`, color: GRIS, fontSize: 8 },
+  fila: { flexDirection: "row", paddingVertical: 8, borderBottom: `0.5pt solid ${LINEA}` },
+  cDescripcion: { flex: 1, paddingRight: 12 },
+  cCantidad: { width: 42, textAlign: "right" },
+  cPrecio: { width: 82, textAlign: "right" },
+  cDescuento: { width: 42, textAlign: "right" },
+  cIva: { width: 38, textAlign: "right" },
+  cTotal: { width: 88, textAlign: "right" },
 
-  // Info row (emitter + receiver + dates)
-  infoRow:       { flexDirection: "row", gap: 12, marginBottom: 20 },
-  infoBox:       { flex: 1, backgroundColor: BRAND.lightBg, borderRadius: 6, padding: 12, borderLeft: `3pt solid ${BRAND.primary}` },
-  infoBoxRight:  { flex: 1, backgroundColor: BRAND.lightBg, borderRadius: 6, padding: 12, borderLeft: `3pt solid ${BRAND.accent}` },
-  infoLabel:     { fontSize: 7, color: BRAND.gray, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 5 },
-  infoValue:     { fontSize: 9, color: BRAND.dark, fontFamily: "Helvetica-Bold", marginBottom: 1 },
-  infoSub:       { fontSize: 8, color: BRAND.gray },
+  totales: { alignSelf: "flex-end", width: 232, marginTop: 14 },
+  linea: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 3, paddingHorizontal: 12 },
+  total: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 6, paddingTop: 10, paddingBottom: 8, paddingHorizontal: 12, borderRadius: 3, backgroundColor: NOCHE },
 
-  // Dates box
-  datesBox:      { width: 130, backgroundColor: BRAND.lightBg, borderRadius: 6, padding: 12, borderLeft: `3pt solid ${BRAND.accent}` },
-  dateRow:       { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
-  dateLabel:     { fontSize: 7, color: BRAND.gray },
-  dateValue:     { fontSize: 8, color: BRAND.dark, fontFamily: "Helvetica-Bold" },
+  bloques: { flexDirection: "row", gap: 22, marginTop: 26 },
+  titulo: { marginBottom: 4, fontFamily: "Helvetica-Bold", fontSize: 9.5 },
+  aceptar: { marginTop: 24, padding: 14, borderRadius: 3, backgroundColor: SUAVE },
 
-  // Items table
-  tableHeader:   { flexDirection: "row", backgroundColor: BRAND.dark, borderRadius: 4, paddingVertical: 7, paddingHorizontal: 8, marginBottom: 2 },
-  thText:        { fontSize: 7, color: BRAND.white, fontFamily: "Helvetica-Bold", textTransform: "uppercase", letterSpacing: 0.5 },
-  tableRow:      { flexDirection: "row", paddingVertical: 7, paddingHorizontal: 8, borderBottom: `0.5pt solid ${BRAND.lightGray}` },
-  tableRowAlt:   { backgroundColor: BRAND.lightBg },
-  tdText:        { fontSize: 8.5, color: BRAND.dark },
-  tdNum:         { fontSize: 8.5, color: BRAND.dark, textAlign: "right" },
-
-  // Column widths
-  colDesc:  { flex: 1 },
-  colQty:   { width: 40, textAlign: "right" },
-  colPrice: { width: 75, textAlign: "right" },
-  colDto:   { width: 45, textAlign: "right" },
-  colTax:   { width: 50, textAlign: "right" },
-  colTotal: { width: 75, textAlign: "right" },
-
-  // Totals
-  totalsRow:     { flexDirection: "row", justifyContent: "flex-end", marginTop: 12 },
-  totalsBox:     { width: 210 },
-  totalLine:     { flexDirection: "row", justifyContent: "space-between", paddingVertical: 3, borderBottom: `0.5pt solid ${BRAND.lightGray}` },
-  totalLabel:    { fontSize: 8, color: BRAND.gray },
-  totalValue:    { fontSize: 8, color: BRAND.dark },
-  grandLine:     { flexDirection: "row", justifyContent: "space-between", paddingVertical: 6, backgroundColor: BRAND.primary, borderRadius: 4, paddingHorizontal: 10, marginTop: 4 },
-  grandLabel:    { fontSize: 10, fontFamily: "Helvetica-Bold", color: BRAND.white },
-  grandValue:    { fontSize: 10, fontFamily: "Helvetica-Bold", color: BRAND.white },
-
-  // Status badge
-  statusBadge:   { borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3, alignSelf: "flex-start", marginBottom: 16 },
-
-  // Notes
-  notesSection:  { marginTop: 20, flexDirection: "row", gap: 12 },
-  notesBox:      { flex: 1, backgroundColor: BRAND.lightBg, borderRadius: 6, padding: 10 },
-  notesLabel:    { fontSize: 7, fontFamily: "Helvetica-Bold", color: BRAND.gray, textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 4 },
-  notesText:     { fontSize: 8, color: BRAND.dark, lineHeight: 1.5 },
-
-  // Footer
-  footer:        { position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: BRAND.dark, paddingHorizontal: 36, paddingVertical: 12, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  footerText:    { fontSize: 7, color: BRAND.accent },
-  footerBrand:   { fontSize: 8, fontFamily: "Helvetica-Bold", color: BRAND.white },
+  // Desde arriba (la hoja carta mide 792 pt): con `bottom`, la librería lo pone fuera del papel.
+  pie: { position: "absolute", top: 748, right: 40, left: 40, flexDirection: "row", justifyContent: "space-between", paddingTop: 8, borderTop: `0.5pt solid ${LINEA}`, color: GRIS, fontSize: 7.5 },
 });
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-const fmt = (n: number) =>
-  new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", minimumFractionDigits: 0 }).format(n || 0);
-
-const pct = (n: number) => `${n || 0}%`;
-
-const STATUS_BG: Record<string, string> = {
-  "Borrador":            "#f1f5f9",
-  "Enviada":             "#dbeafe",
-  "Parcialmente pagada": "#fef3c7",
-  "Pagada":              "#dcfce7",
-  "Vencida":             "#fee2e2",
-  "Aceptada":            "#dcfce7",
-  "Rechazada":           "#fee2e2",
-};
-const STATUS_FG: Record<string, string> = {
-  "Borrador":            "#64748b",
-  "Enviada":             "#1d4ed8",
-  "Parcialmente pagada": "#d97706",
-  "Pagada":              "#16a34a",
-  "Vencida":             "#dc2626",
-  "Aceptada":            "#16a34a",
-  "Rechazada":           "#dc2626",
+/** Solo se imprime el estado que le dice algo a quien recibe el papel. */
+const SELLO: Record<string, { backgroundColor: string; color: string }> = {
+  Borrador: { backgroundColor: "#ebefed", color: GRIS },
+  Vencida: { backgroundColor: "#ffe5b0", color: "#693300" },
+  Rechazada: { backgroundColor: "#fad5dd", color: "#970930" },
+  Anulada: { backgroundColor: "#fad5dd", color: "#970930" },
+  Pagada: { backgroundColor: "#cde7d3", color: "#12552f" },
+  "Parcialmente pagada": { backgroundColor: "#ffe5b0", color: "#693300" },
 };
 
-// ── Invoice PDF ──────────────────────────────────────────────────────────────
-interface InvoicePDFProps {
-  invoice: any;
-  items:   any[];
-  payments?: any[];
-  thirdParty?: any;
+const LOGOS: Record<string, string> = {
+  "Voltac Systems": "Logo_fondo_oscuro.png",
+  "Voltac Energy": "logo_horizontal_fondo_oscuro.png",
+};
+
+/** Se lee aquí: si se le pasa la ruta, la librería la confunde en Windows con una dirección web. */
+function logoDe(empresa: Empresa): { data: Buffer; format: "png" } | null {
+  try {
+    return { data: readFileSync(join(process.cwd(), "public", LOGOS[empresa.nombre])), format: "png" };
+  } catch {
+    return null; // Sin el archivo va el nombre escrito.
+  }
 }
 
-export function InvoicePDF({ invoice, items, payments = [], thirdParty }: InvoicePDFProps) {
-  const isEmitted = invoice.type === "emitted";
-  const docLabel  = isEmitted ? "FACTURA" : "FACTURA RECIBIDA";
-  const tpLabel   = isEmitted ? "Cliente" : "Proveedor";
-  const totalPaid = payments.reduce((a, p) => a + p.amount, 0);
-  const balance   = (invoice.total || 0) - totalPaid;
+const LARGA = { day: "numeric", month: "long", year: "numeric" } as const;
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Tercero = Record<string, any> | null | undefined;
+
+function Parte({ rotulo, nombre, datos }: { rotulo: string; nombre: string; datos: (string | null | undefined | false)[] }) {
+  return (
+    <View style={{ flex: 1 }}>
+      <Text style={s.rotulo}>{rotulo}</Text>
+      <Text style={s.nombre}>{nombre}</Text>
+      {datos.filter(Boolean).map((d) => (
+        <Text key={String(d)} style={s.dato}>{d}</Text>
+      ))}
+    </View>
+  );
+}
+
+function Linea({ rotulo, valor, color }: { rotulo: string; valor: string; color?: string }) {
+  return (
+    <View style={[s.linea, color ? { color } : {}]}>
+      <Text style={color ? {} : { color: GRIS }}>{rotulo}</Text>
+      <Text>{valor}</Text>
+    </View>
+  );
+}
+
+function Papel({
+  tipo,
+  doc,
+  renglones,
+  empresa,
+  tercero,
+  rotuloTercero,
+  nombreTercero,
+  recibida = false,
+  vence,
+  pagos = [],
+  children,
+}: {
+  tipo: string;
+  doc: any;
+  renglones: Renglon[];
+  empresa: Empresa;
+  tercero: Tercero;
+  rotuloTercero: string;
+  nombreTercero: string;
+  /** En una factura recibida quien cobra es el proveedor y los datos van cambiados de lado. */
+  recibida?: boolean;
+  vence: { rotulo: string; dia: string };
+  pagos?: any[];
+  children?: React.ReactNode;
+}) {
+  const moneda = doc.currency || "COP";
+  const plata = (n: number) => dinero(n, moneda);
+  const logo = logoDe(empresa);
+  const pagado = pagos.reduce((a, p) => a + p.amount + (p.withheld || 0), 0);
+  const conDescuento = renglones.some((r) => Number(r.discount_pct) > 0);
+
+  const nosotros = (
+    <Parte
+      key="nosotros"
+      rotulo={recibida ? "Para" : "De"}
+      nombre={empresa.razon}
+      datos={[`NIT ${empresa.nit}`, empresa.correo, empresa.telefono, empresa.direccion, empresa.web]}
+    />
+  );
+  const ellos = (
+    <Parte
+      key="ellos"
+      rotulo={rotuloTercero}
+      nombre={nombreTercero}
+      datos={[
+        tercero?.document_number && `${tercero.document_type || "NIT"} ${tercero.document_number}`,
+        tercero?.email,
+        tercero?.phone,
+        tercero?.address,
+      ]}
+    />
+  );
 
   return (
-    <Document title={`${invoice.number} — Voltac Systems`} author="Voltac Systems">
-      <Page size="A4" style={s.page}>
-
-        {/* ── Header ── */}
-        <View style={s.header}>
-          <View style={s.brandBlock}>
-            <Text style={s.brandName}>{BRAND.name.toUpperCase()}</Text>
-            <Text style={s.brandTagline}>{BRAND.tagline}</Text>
-          </View>
-          <View style={s.docTypeBlock}>
-            <Text style={s.docType}>{docLabel}</Text>
-            <Text style={s.docNumber}>{invoice.number}</Text>
+    <Document title={`${doc.number} · ${empresa.nombre}`} author={empresa.nombre} language="es-CO">
+      <Page size="LETTER" style={s.hoja}>
+        <View style={s.cabeza}>
+          {/* eslint-disable-next-line jsx-a11y/alt-text -- es la de react-pdf, no la de HTML */}
+          {logo ? <Image src={logo} style={s.logo} /> : <Text style={s.marca}>{empresa.nombre}</Text>}
+          <View style={{ alignItems: "flex-end" }}>
+            <Text style={s.tipo}>{tipo}</Text>
+            <Text style={s.numero}>{doc.number}</Text>
           </View>
         </View>
-        <View style={s.accentBar} />
+        <View style={s.franja}>
+          {FRANJA.map((c) => <View key={c} style={{ flex: 1, backgroundColor: c }} />)}
+        </View>
 
-        {/* ── Body ── */}
-        <View style={s.body}>
-          {/* Status badge */}
-          <View style={[s.statusBadge, { backgroundColor: STATUS_BG[invoice.status] || "#f1f5f9" }]}>
-            <Text style={{ fontSize: 8, fontFamily: "Helvetica-Bold", color: STATUS_FG[invoice.status] || "#64748b" }}>
-              {invoice.status?.toUpperCase()}
-            </Text>
-          </View>
-
-          {/* Info row */}
-          <View style={s.infoRow}>
-            {/* Emitter */}
-            <View style={s.infoBox}>
-              <Text style={s.infoLabel}>Emisor</Text>
-              <Text style={s.infoValue}>{BRAND.name}</Text>
-              <Text style={s.infoSub}>{BRAND.email}</Text>
-              <Text style={s.infoSub}>{BRAND.website}</Text>
-              <Text style={s.infoSub}>{BRAND.address}</Text>
-            </View>
-
-            {/* Third party */}
-            <View style={s.infoBoxRight}>
-              <Text style={s.infoLabel}>{tpLabel}</Text>
-              <Text style={s.infoValue}>{thirdParty?.name || invoice.third_party_name || "—"}</Text>
-              {thirdParty?.email && <Text style={s.infoSub}>{thirdParty.email}</Text>}
-              {thirdParty?.phone && <Text style={s.infoSub}>{thirdParty.phone}</Text>}
-              {thirdParty?.document_number && (
-                <Text style={s.infoSub}>{thirdParty.document_type || "Doc."}: {thirdParty.document_number}</Text>
-              )}
-              {thirdParty?.address && <Text style={s.infoSub}>{thirdParty.address}</Text>}
-            </View>
-
-            {/* Dates */}
-            <View style={s.datesBox}>
-              <Text style={s.infoLabel}>Fechas</Text>
-              <View style={s.dateRow}>
-                <Text style={s.dateLabel}>Emisión:</Text>
-                <Text style={s.dateValue}>{invoice.issue_date?.slice(0, 10)}</Text>
+        <View style={s.cuerpo}>
+          <View style={s.datos}>
+            {recibida ? [ellos, nosotros] : [nosotros, ellos]}
+            <View style={{ width: 172 }}>
+              <Text style={s.rotulo}>Fechas</Text>
+              <View style={s.fecha}>
+                <Text style={{ color: GRIS }}>Emisión</Text>
+                <Text>{verDia(doc.issue_date, LARGA)}</Text>
               </View>
-              <View style={s.dateRow}>
-                <Text style={s.dateLabel}>Vencimiento:</Text>
-                <Text style={s.dateValue}>{invoice.due_date?.slice(0, 10)}</Text>
+              <View style={s.fecha}>
+                <Text style={{ color: GRIS }}>{vence.rotulo}</Text>
+                <Text style={{ fontFamily: "Helvetica-Bold" }}>{verDia(vence.dia, LARGA)}</Text>
               </View>
-              <View style={s.dateRow}>
-                <Text style={s.dateLabel}>Moneda:</Text>
-                <Text style={s.dateValue}>{invoice.currency || "COP"}</Text>
-              </View>
+              {SELLO[doc.status] && <Text style={[s.sello, SELLO[doc.status]]}>{doc.status}</Text>}
             </View>
           </View>
 
-          {/* Items table */}
-          <View style={s.tableHeader}>
-            <Text style={[s.thText, s.colDesc]}>Descripción</Text>
-            <Text style={[s.thText, s.colQty]}>Cant.</Text>
-            <Text style={[s.thText, s.colPrice]}>P. Unit.</Text>
-            <Text style={[s.thText, s.colDto]}>Dto%</Text>
-            <Text style={[s.thText, s.colTax]}>IVA%</Text>
-            <Text style={[s.thText, s.colTotal]}>Total</Text>
+          {/* Los títulos se repiten en cada hoja mientras sigan los renglones, y ni una más. */}
+          <View>
+            <View style={s.titulos} fixed>
+              <Text style={s.cDescripcion}>Descripción</Text>
+              <Text style={s.cCantidad}>Cant.</Text>
+              <Text style={s.cPrecio}>Precio</Text>
+              {conDescuento && <Text style={s.cDescuento}>Dto.</Text>}
+              <Text style={s.cIva}>IVA</Text>
+              <Text style={s.cTotal}>Subtotal</Text>
+            </View>
+            {renglones.map((r, i) => (
+              <View key={i} style={s.fila} wrap={false}>
+                <Text style={s.cDescripcion}>{r.description}</Text>
+                <Text style={s.cCantidad}>{r.quantity}</Text>
+                <Text style={s.cPrecio}>{plata(Number(r.unit_price))}</Text>
+                {conDescuento && <Text style={s.cDescuento}>{Number(r.discount_pct) ? `${r.discount_pct}%` : "—"}</Text>}
+                <Text style={s.cIva}>{tasa(r.tax_id) ? `${tasa(r.tax_id)}%` : "—"}</Text>
+                <Text style={[s.cTotal, { fontFamily: "Helvetica-Bold" }]}>{plata(neto(r))}</Text>
+              </View>
+            ))}
           </View>
 
-          {items.map((item: any, idx: number) => {
-            const base  = (item.quantity || 0) * (item.unit_price || 0);
-            const after = base * (1 - (item.discount_pct || 0) / 100);
-            const tax   = item.tax_id ? (item.tax_id === 1 ? 19 : item.tax_id === 2 ? 5 : 0) : 0;
-            const total = after * (1 + tax / 100);
-            return (
-              <View key={idx} style={[s.tableRow, idx % 2 === 1 ? s.tableRowAlt : {}]}>
-                <Text style={[s.tdText, s.colDesc]}>{item.description}</Text>
-                <Text style={[s.tdNum, s.colQty]}>{item.quantity}</Text>
-                <Text style={[s.tdNum, s.colPrice]}>{fmt(item.unit_price)}</Text>
-                <Text style={[s.tdNum, s.colDto]}>{pct(item.discount_pct)}</Text>
-                <Text style={[s.tdNum, s.colTax]}>{tax > 0 ? pct(tax) : "—"}</Text>
-                <Text style={[s.tdNum, s.colTotal]}>{fmt(total)}</Text>
-              </View>
-            );
-          })}
+          <View style={s.totales} wrap={false}>
+            <Linea rotulo="Subtotal" valor={plata(doc.subtotal)} />
+            {doc.discount > 0 && <Linea rotulo={`Descuento ${doc.discount}%`} valor={`-${plata((doc.subtotal * doc.discount) / 100)}`} />}
+            <Linea rotulo="IVA" valor={plata(doc.tax_total)} />
+            {pagado > 0 && <Linea rotulo="Total" valor={plata(doc.total)} />}
+            {pagado > 0 && <Linea rotulo="Pagado" valor={`-${plata(pagado)}`} color={VERDE} />}
+            <View style={s.total}>
+              <Text style={{ color: SOL, fontFamily: "Helvetica-Bold", fontSize: 10 }}>{pagado > 0 ? "Saldo" : "Total"}</Text>
+              <Text style={{ color: "#ffffff", fontFamily: "Helvetica-Bold", fontSize: 14, lineHeight: 1.1 }}>
+                {plata(Math.max(0, doc.total - pagado))}
+              </Text>
+            </View>
+          </View>
 
-          {/* Totals */}
-          <View style={s.totalsRow}>
-            <View style={s.totalsBox}>
-              <View style={s.totalLine}>
-                <Text style={s.totalLabel}>Subtotal</Text>
-                <Text style={s.totalValue}>{fmt(invoice.subtotal)}</Text>
-              </View>
-              {(invoice.discount || 0) > 0 && (
-                <View style={s.totalLine}>
-                  <Text style={s.totalLabel}>Descuento ({invoice.discount}%)</Text>
-                  <Text style={s.totalValue}>-{fmt(invoice.subtotal * (invoice.discount / 100))}</Text>
+          {(doc.notes || doc.terms) && (
+            <View style={s.bloques}>
+              {doc.notes && (
+                <View style={{ flex: 1 }}>
+                  <Text style={s.titulo}>Notas</Text>
+                  <Text>{doc.notes}</Text>
                 </View>
               )}
-              <View style={s.totalLine}>
-                <Text style={s.totalLabel}>IVA</Text>
-                <Text style={s.totalValue}>{fmt(invoice.tax_total)}</Text>
-              </View>
-              {totalPaid > 0 && (
-                <View style={s.totalLine}>
-                  <Text style={[s.totalLabel, { color: BRAND.green }]}>Abonado</Text>
-                  <Text style={[s.totalValue, { color: BRAND.green }]}>-{fmt(totalPaid)}</Text>
-                </View>
-              )}
-              <View style={s.grandLine}>
-                <Text style={s.grandLabel}>{totalPaid > 0 ? "SALDO" : "TOTAL"}</Text>
-                <Text style={s.grandValue}>{fmt(totalPaid > 0 ? balance : invoice.total)}</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Notes & Terms */}
-          {(invoice.notes || invoice.terms) && (
-            <View style={s.notesSection}>
-              {invoice.notes && (
-                <View style={s.notesBox}>
-                  <Text style={s.notesLabel}>Notas</Text>
-                  <Text style={s.notesText}>{invoice.notes}</Text>
-                </View>
-              )}
-              {invoice.terms && (
-                <View style={s.notesBox}>
-                  <Text style={s.notesLabel}>Términos y Condiciones</Text>
-                  <Text style={s.notesText}>{invoice.terms}</Text>
+              {doc.terms && (
+                <View style={{ flex: 1 }}>
+                  <Text style={s.titulo}>Condiciones</Text>
+                  <Text>{doc.terms}</Text>
                 </View>
               )}
             </View>
           )}
 
-          {/* Payment history if any */}
-          {payments.length > 0 && (
-            <View style={{ marginTop: 20 }}>
-              <Text style={[s.infoLabel, { marginBottom: 6 }]}>Historial de Pagos</Text>
-              {payments.map((p: any, i: number) => (
-                <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 3, borderBottom: `0.5pt solid ${BRAND.lightGray}` }}>
-                  <Text style={{ fontSize: 8, color: BRAND.gray }}>{p.date?.slice(0, 10)} — {p.method}</Text>
-                  <Text style={{ fontSize: 8, color: BRAND.green, fontFamily: "Helvetica-Bold" }}>{fmt(p.amount)}</Text>
+          {pagos.length > 0 && (
+            <View style={{ marginTop: 24 }} wrap={false}>
+              <Text style={s.titulo}>{recibida ? "Pagos hechos" : "Pagos recibidos"}</Text>
+              {pagos.map((p) => (
+                <View key={p.id} style={[s.fecha, { paddingVertical: 3, borderBottom: `0.5pt solid ${LINEA}` }]}>
+                  <Text style={{ color: GRIS }}>
+                    {[verDia(p.date, LARGA), p.method, p.reference, p.withheld > 0 && `incluye ${plata(p.withheld)} de retenciones`].filter(Boolean).join(" · ")}
+                  </Text>
+                  <Text style={{ color: VERDE, fontFamily: "Helvetica-Bold" }}>{plata(p.amount + (p.withheld || 0))}</Text>
                 </View>
               ))}
             </View>
           )}
+          {children}
         </View>
 
-        {/* ── Footer ── */}
-        <View style={s.footer} fixed>
-          <Text style={s.footerText}>{BRAND.email} · {BRAND.website}</Text>
-          <Text style={s.footerBrand}>{BRAND.name.toUpperCase()}</Text>
-          <Text style={s.footerText}>Generado el {new Date().toLocaleDateString("es-CO")}</Text>
+        <View style={s.pie} fixed>
+          <Text>{`${empresa.razon} · NIT ${empresa.nit} · ${empresa.web}`}</Text>
+          <Text render={({ pageNumber, totalPages }) => `Página ${pageNumber} de ${totalPages}`} />
         </View>
-
       </Page>
     </Document>
   );
 }
 
-// ── Quote PDF ────────────────────────────────────────────────────────────────
-interface QuotePDFProps {
-  quote:     any;
-  items:     any[];
-  client?:   any;
-}
-
-export function QuotePDF({ quote, items, client }: QuotePDFProps) {
+export function QuotePDF({ quote, items, client, empresa }: { quote: any; items: Renglon[]; client?: Tercero; empresa: Empresa }) {
   return (
-    <Document title={`${quote.number} — Voltac Systems`} author="Voltac Systems">
-      <Page size="A4" style={s.page}>
-
-        {/* Header */}
-        <View style={s.header}>
-          <View style={s.brandBlock}>
-            <Text style={s.brandName}>{BRAND.name.toUpperCase()}</Text>
-            <Text style={s.brandTagline}>{BRAND.tagline}</Text>
-          </View>
-          <View style={s.docTypeBlock}>
-            <Text style={s.docType}>COTIZACIÓN</Text>
-            <Text style={s.docNumber}>{quote.number}</Text>
-          </View>
-        </View>
-        <View style={s.accentBar} />
-
-        <View style={s.body}>
-          {/* Status badge */}
-          <View style={[s.statusBadge, { backgroundColor: STATUS_BG[quote.status] || "#f1f5f9" }]}>
-            <Text style={{ fontSize: 8, fontFamily: "Helvetica-Bold", color: STATUS_FG[quote.status] || "#64748b" }}>
-              {quote.status?.toUpperCase()}
-            </Text>
-          </View>
-
-          {/* Info row */}
-          <View style={s.infoRow}>
-            <View style={s.infoBox}>
-              <Text style={s.infoLabel}>Ofertante</Text>
-              <Text style={s.infoValue}>{BRAND.name}</Text>
-              <Text style={s.infoSub}>{BRAND.email}</Text>
-              <Text style={s.infoSub}>{BRAND.website}</Text>
-            </View>
-            <View style={s.infoBoxRight}>
-              <Text style={s.infoLabel}>Dirigido a</Text>
-              <Text style={s.infoValue}>{client?.name || quote.client_name || "—"}</Text>
-              {client?.email && <Text style={s.infoSub}>{client.email}</Text>}
-              {client?.phone && <Text style={s.infoSub}>{client.phone}</Text>}
-            </View>
-            <View style={s.datesBox}>
-              <Text style={s.infoLabel}>Fechas</Text>
-              <View style={s.dateRow}>
-                <Text style={s.dateLabel}>Emisión:</Text>
-                <Text style={s.dateValue}>{quote.issue_date?.slice(0, 10)}</Text>
-              </View>
-              <View style={s.dateRow}>
-                <Text style={s.dateLabel}>Válida hasta:</Text>
-                <Text style={s.dateValue}>{quote.expiry_date?.slice(0, 10)}</Text>
-              </View>
-              <View style={s.dateRow}>
-                <Text style={s.dateLabel}>Moneda:</Text>
-                <Text style={s.dateValue}>{quote.currency || "COP"}</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Items table */}
-          <View style={s.tableHeader}>
-            <Text style={[s.thText, s.colDesc]}>Descripción</Text>
-            <Text style={[s.thText, s.colQty]}>Cant.</Text>
-            <Text style={[s.thText, s.colPrice]}>P. Unit.</Text>
-            <Text style={[s.thText, s.colDto]}>Dto%</Text>
-            <Text style={[s.thText, s.colTax]}>IVA%</Text>
-            <Text style={[s.thText, s.colTotal]}>Total</Text>
-          </View>
-
-          {items.map((item: any, idx: number) => {
-            const base  = (item.quantity || 0) * (item.unit_price || 0);
-            const after = base * (1 - (item.discount_pct || 0) / 100);
-            const tax   = item.tax_id ? (item.tax_id === 1 ? 19 : item.tax_id === 2 ? 5 : 0) : 0;
-            const total = after * (1 + tax / 100);
-            return (
-              <View key={idx} style={[s.tableRow, idx % 2 === 1 ? s.tableRowAlt : {}]}>
-                <Text style={[s.tdText, s.colDesc]}>{item.description}</Text>
-                <Text style={[s.tdNum, s.colQty]}>{item.quantity}</Text>
-                <Text style={[s.tdNum, s.colPrice]}>{fmt(item.unit_price)}</Text>
-                <Text style={[s.tdNum, s.colDto]}>{pct(item.discount_pct)}</Text>
-                <Text style={[s.tdNum, s.colTax]}>{tax > 0 ? pct(tax) : "—"}</Text>
-                <Text style={[s.tdNum, s.colTotal]}>{fmt(total)}</Text>
-              </View>
-            );
-          })}
-
-          {/* Totals */}
-          <View style={s.totalsRow}>
-            <View style={s.totalsBox}>
-              <View style={s.totalLine}>
-                <Text style={s.totalLabel}>Subtotal</Text>
-                <Text style={s.totalValue}>{fmt(quote.subtotal)}</Text>
-              </View>
-              {(quote.discount || 0) > 0 && (
-                <View style={s.totalLine}>
-                  <Text style={s.totalLabel}>Descuento ({quote.discount}%)</Text>
-                  <Text style={s.totalValue}>-{fmt(quote.subtotal * (quote.discount / 100))}</Text>
-                </View>
-              )}
-              <View style={s.totalLine}>
-                <Text style={s.totalLabel}>IVA</Text>
-                <Text style={s.totalValue}>{fmt(quote.tax_total)}</Text>
-              </View>
-              <View style={s.grandLine}>
-                <Text style={s.grandLabel}>TOTAL</Text>
-                <Text style={s.grandValue}>{fmt(quote.total)}</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Accept CTA */}
-          <View style={{ marginTop: 24, backgroundColor: BRAND.lightBg, borderRadius: 8, padding: 14, borderLeft: `4pt solid ${BRAND.primary}` }}>
-            <Text style={{ fontSize: 8, fontFamily: "Helvetica-Bold", color: BRAND.dark, marginBottom: 4 }}>
-              ¿Cómo aceptar esta cotización?
-            </Text>
-            <Text style={{ fontSize: 7.5, color: BRAND.gray, lineHeight: 1.5 }}>
-              Responde a este documento por correo a {BRAND.email} indicando el número de cotización {quote.number},
-              o contáctanos a través de {BRAND.website}. Esta cotización es válida hasta el {quote.expiry_date?.slice(0, 10)}.
-            </Text>
-          </View>
-        </View>
-
-        {/* Footer */}
-        <View style={s.footer} fixed>
-          <Text style={s.footerText}>{BRAND.email} · {BRAND.website}</Text>
-          <Text style={s.footerBrand}>{BRAND.name.toUpperCase()}</Text>
-          <Text style={s.footerText}>Generado el {new Date().toLocaleDateString("es-CO")}</Text>
-        </View>
-
-      </Page>
-    </Document>
+    <Papel
+      tipo="Cotización"
+      doc={quote}
+      renglones={items}
+      empresa={empresa}
+      tercero={client}
+      rotuloTercero="Para"
+      nombreTercero={client?.name || quote.client_name || "—"}
+      vence={{ rotulo: "Válida hasta", dia: quote.expiry_date }}
+    >
+      <View style={s.aceptar} wrap={false}>
+        <Text style={s.titulo}>Para aceptarla</Text>
+        <Text style={{ color: GRIS }}>
+          {`Escríbanos a ${empresa.correo}${empresa.telefono ? ` o al ${empresa.telefono}` : ""} con el número ${quote.number}. Los precios se mantienen hasta el ${verDia(quote.expiry_date, LARGA)}.`}
+        </Text>
+      </View>
+    </Papel>
   );
 }
+
+export function InvoicePDF({ invoice, items, payments = [], thirdParty, empresa }: { invoice: any; items: Renglon[]; payments?: any[]; thirdParty?: Tercero; empresa: Empresa }) {
+  const emitida = invoice.type === "emitted";
+  return (
+    <Papel
+      tipo={emitida ? "Factura" : "Factura recibida"}
+      doc={invoice}
+      renglones={items}
+      empresa={empresa}
+      tercero={thirdParty}
+      rotuloTercero={emitida ? "Para" : "De"}
+      nombreTercero={thirdParty?.name || invoice.third_party_name || "—"}
+      recibida={!emitida}
+      vence={{ rotulo: "Vence", dia: invoice.due_date }}
+      pagos={payments}
+    />
+  );
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */

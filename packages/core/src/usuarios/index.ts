@@ -1,6 +1,6 @@
 import { getDB } from "../db";
-import { adminConfig, hashPassword, hashObsoleto, verifyPassword } from "../auth";
-import { esMarca, esRol, type Marca, type Rol } from "../roles";
+import { adminConfig, hashPassword, hashObsoleto, verifyPassword, type SessionPayload } from "../auth";
+import { MARCA_ETIQUETA, ROL_ETIQUETA, esMarca, esRol, type Marca, type Rol } from "../roles";
 
 /**
  * Cuentas del panel.
@@ -147,12 +147,18 @@ export async function confirmarPassword(usuario: string, password: string): Prom
  * alguien: sin esta consulta, su cookie seguiría sirviendo hasta ocho horas
  * después de desactivar la cuenta.
  */
-export async function estadoDeCuenta(
-  usuario: string,
-): Promise<{ rol: Rol; activo: boolean; marca: Marca } | null> {
+export interface EstadoCuenta {
+  rol: Rol;
+  activo: boolean;
+  marca: Marca;
+  /** Cuándo cambió su contraseña, en segundos; 0 si nunca. */
+  claveEn: number;
+}
+
+export async function estadoDeCuenta(usuario: string): Promise<EstadoCuenta | null> {
   const db = await getDB();
-  const fila = await db.get<{ rol: string; activo: number; marca: string | null }>(
-    "SELECT rol, activo, marca FROM sys.usuarios WHERE usuario = ?",
+  const fila = await db.get<{ rol: string; activo: number; marca: string | null; clave_en: number | null }>(
+    "SELECT rol, activo, marca, clave_en FROM sys.usuarios WHERE usuario = ?",
     [usuario],
   );
   if (!fila || !esRol(fila.rol)) return null;
@@ -162,7 +168,16 @@ export async function estadoDeCuenta(
     rol: fila.rol,
     activo: Boolean(fila.activo),
     marca: esMarca(fila.marca) ? fila.marca : "ambas",
+    claveEn: fila.clave_en ?? 0,
   };
+}
+
+/**
+ * Si una sesión todavía vale: la cuenta sigue activa, con el mismo rol, y no se le ha cambiado la
+ * contraseña desde que entró. Cambiarla sin cerrar lo que ya estaba abierto no saca a nadie.
+ */
+export function sigueVigente(sesion: SessionPayload, cuenta: EstadoCuenta | null): cuenta is EstadoCuenta {
+  return !!cuenta?.activo && cuenta.rol === sesion.rol && sesion.iat >= cuenta.claveEn;
 }
 
 export async function listarUsuarios(): Promise<Usuario[]> {
@@ -239,41 +254,66 @@ export async function crearUsuario(datos: {
   return { ok: true };
 }
 
-/** Actualiza los datos con que un asesor se presenta ante un cliente. */
+const ROTULO = { nombre: "nombre", cargo: "cargo", telefono: "teléfono", documento: "documento" } as const;
+
+/**
+ * Cambia los datos, el rol o la marca de una cuenta. Devuelve qué cambió, para el registro.
+ *
+ * Con otro rol la sesión que tenga abierta deja de servir y al entrar ve su menú nuevo.
+ */
 export async function actualizarDatos(
   id: number,
-  datos: { nombre?: string; cargo?: string; telefono?: string; documento?: string; marca?: Marca },
-): Promise<boolean> {
-  const campos: string[] = [];
-  const valores: unknown[] = [];
-  for (const k of ["nombre", "cargo", "telefono", "documento"] as const) {
-    const v = datos[k];
-    if (v === undefined) continue;
-    campos.push(`${k} = ?`);
-    valores.push(v.trim() || null);
-  }
-  /* La marca va aparte porque no es un texto libre y no admite nulo: una cuenta
-     sin marca no sabria a que panel pertenece. */
-  if (datos.marca !== undefined && esMarca(datos.marca)) {
-    campos.push("marca = ?");
-    valores.push(datos.marca);
-  }
-  if (!campos.length) return false;
-
+  datos: { nombre?: string; cargo?: string; telefono?: string; documento?: string; rol?: Rol; marca?: Marca },
+): Promise<{ ok: true; cambios: string } | { ok: false; error: string }> {
   const db = await getDB();
-  valores.push(id);
-  const r = await db.run(`UPDATE sys.usuarios SET ${campos.join(", ")} WHERE id = ?`, valores);
-  return (r.changes ?? 0) > 0;
+  const antes = await db.get("SELECT * FROM sys.usuarios WHERE id = ?", [id]);
+  if (!antes) return { ok: false, error: "Esa cuenta ya no existe." };
+
+  const rol = datos.rol ?? (antes.rol as Rol);
+  const marca = rol === "propietario" ? "ambas" : (datos.marca ?? (antes.marca as Marca));
+  if (!esRol(rol) || !esMarca(marca)) return { ok: false, error: "Elige el rol y la marca." };
+  if (rol !== antes.rol && antes.rol === "propietario" && !(await hayOtroPropietario(id))) {
+    return { ok: false, error: "Es el único propietario activo. Nombra a otro antes de cambiarle el rol." };
+  }
+
+  const cambios: string[] = [];
+  const nuevos: Record<string, string | null> = { rol, marca };
+  if (rol !== antes.rol) cambios.push(`rol: ${ROL_ETIQUETA[antes.rol as Rol] ?? antes.rol} → ${ROL_ETIQUETA[rol]}`);
+  if (marca !== antes.marca) cambios.push(`marca: ${MARCA_ETIQUETA[antes.marca as Marca] ?? antes.marca} → ${MARCA_ETIQUETA[marca]}`);
+  for (const k of Object.keys(ROTULO) as (keyof typeof ROTULO)[]) {
+    if (datos[k] === undefined) continue;
+    const valor = String(datos[k]).trim();
+    if (valor === (antes[k] ?? "")) continue;
+    // El nombre no admite nulo; los demás, sin dato, quedan vacíos.
+    nuevos[k] = valor || (k === "nombre" ? "" : null);
+    cambios.push(ROTULO[k]);
+  }
+  if (cambios.length) {
+    const claves = Object.keys(nuevos);
+    await db.run(`UPDATE sys.usuarios SET ${claves.map((c) => `${c} = ?`).join(", ")} WHERE id = ?`, [...Object.values(nuevos), id]);
+  }
+  return { ok: true, cambios: cambios.join(", ") };
 }
 
 export async function cambiarPassword(id: number, password: string): Promise<boolean> {
   if (password.length < 10) return false;
   const db = await getDB();
-  await db.run("UPDATE sys.usuarios SET password_hash = ? WHERE id = ?", [
+  await db.run("UPDATE sys.usuarios SET password_hash = ?, clave_en = ? WHERE id = ?", [
     await hashPassword(password),
+    Math.floor(Date.now() / 1000),
     id,
   ]);
   return true;
+}
+
+/** Sin un propietario activo no quedaría nadie que pudiera volver a abrir el panel. */
+async function hayOtroPropietario(id: number): Promise<boolean> {
+  const db = await getDB();
+  const otros = await db.get<{ c: number }>(
+    "SELECT COUNT(*) c FROM sys.usuarios WHERE rol = 'propietario' AND activo = 1 AND id <> ?",
+    [id],
+  );
+  return (otros?.c ?? 0) > 0;
 }
 
 /**
@@ -285,16 +325,8 @@ export async function cambiarPassword(id: number, password: string): Promise<boo
  * propietarios activos.
  */
 export async function cambiarEstado(id: number, activo: boolean): Promise<boolean> {
+  if (!activo && !(await hayOtroPropietario(id))) return false;
   const db = await getDB();
-
-  if (!activo) {
-    const otros = await db.get<{ c: number }>(
-      "SELECT COUNT(*) c FROM sys.usuarios WHERE rol = 'propietario' AND activo = 1 AND id <> ?",
-      [id],
-    );
-    if ((otros?.c ?? 0) === 0) return false;
-  }
-
   await db.run("UPDATE sys.usuarios SET activo = ? WHERE id = ?", [activo ? 1 : 0, id]);
   return true;
 }
@@ -325,4 +357,24 @@ export async function auditar(entrada: {
   } catch {
     /* el registro es secundario */
   }
+}
+
+export interface Actividad {
+  id: number;
+  at: string;
+  usuario: string | null;
+  vertical: string | null;
+  accion: string;
+  detalle: string | null;
+  ip: string | null;
+}
+
+/** Lo último que ha pasado en el panel. `antes` es la última fila que ya se vio, para seguir hacia atrás. */
+export async function listarActividad({ usuario = "", antes = 0, cuantas = 60 }: { usuario?: string; antes?: number; cuantas?: number }): Promise<Actividad[]> {
+  const db = await getDB();
+  return db.all(
+    `SELECT id, at, usuario, vertical, accion, detalle, ip FROM sys.auditoria
+     WHERE (? = '' OR usuario = ? COLLATE NOCASE) AND (? = 0 OR id < ?) ORDER BY id DESC LIMIT ?`,
+    [usuario, usuario, antes, antes, cuantas],
+  );
 }

@@ -1,119 +1,139 @@
 "use client";
 
-import { useEditor, EditorContent } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import Underline from '@tiptap/extension-underline';
-import TextAlign from '@tiptap/extension-text-align';
-import Link from '@tiptap/extension-link';
-import Image from '@tiptap/extension-image';
-import { Bold, Italic, Underline as UnderlineIcon, Strikethrough, AlignLeft, AlignCenter, AlignRight, AlignJustify, List, ListOrdered, Quote, Link as LinkIcon, Image as ImageIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useEffect } from 'react';
+import * as React from "react";
+import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import TextAlign from "@tiptap/extension-text-align";
+import Image from "@tiptap/extension-image";
+import { AlignCenter, AlignLeft, AlignRight, Bold, ImagePlus, Italic, Link as Enlace, List, ListOrdered, Loader2, Quote, Redo2, Strikethrough, Underline, Undo2 } from "lucide-react";
+import { avisar, mensajeDe, preguntar } from "@voltac/core/dialogos";
+import { aligerar } from "@voltac/core/foto";
+import { cn } from "@/lib/utils";
 
-export function RichTextEditor({ content, onChange }: { content: string, onChange: (str: string) => void }) {
+/** El texto de una noticia. El título de la página ya es el principal: aquí empiezan los subtítulos. */
+export function RichTextEditor({ content, onChange }: { content: string; onChange: (html: string) => void }) {
   const editor = useEditor({
     extensions: [
-      StarterKit,
-      Underline,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Link.configure({ openOnClick: false }),
-      Image.configure({
-        HTMLAttributes: {
-          class: 'rounded-xl max-w-full my-4 mx-auto w-auto max-h-[500px] object-cover',
-        },
-      }),
+      StarterKit.configure({ link: { openOnClick: false, defaultProtocol: "https" } }),
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      Image,
     ],
     content,
     immediatelyRender: false,
-    onUpdate: ({ editor }) => {
-      onChange(editor.getHTML());
-    },
-    editorProps: {
-      attributes: {
-        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none min-h-[300px] p-4 text-secondary',
-      },
-    },
+    onUpdate: ({ editor }) => onChange(editor.getHTML()),
+    editorProps: { attributes: { class: "pnl-editor", "aria-label": "Texto de la noticia" } },
   });
-
-  useEffect(() => {
-    if (editor && content !== editor.getHTML()) {
-      editor.commands.setContent(content);
-    }
-  }, [content, editor]);
-
-  if (!editor) return null;
-
-  const toggleLink = () => {
-    const previousUrl = editor.getAttributes('link').href;
-    const url = window.prompt('URL', previousUrl);
-    if (url === null) return;
-    if (url === '') { editor.chain().focus().extendMarkRange('link').unsetLink().run(); return; }
-    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
-  };
-
-  const addImage = () => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.onchange = async (e: any) => {
-      const file = e.target.files[0];
-      if (file) {
-        const formData = new FormData();
-        formData.append("file", file);
-        try {
-          const res = await fetch("/api/upload-news-image", { method: "POST", body: formData });
-          const data = await res.json();
-          if (data.url) {
-            editor.chain().focus().setImage({ src: data.url }).run();
-          } else {
-             alert(data.error || "Error subiendo imagen");
-          }
-        } catch (err) {
-          alert("Error de red");
-        }
-      }
-    };
-    input.click();
-  };
+  if (!editor) return <div className="h-96 rounded-xl border border-border bg-white" />;
 
   return (
-    <div className="border border-border rounded-xl bg-white overflow-hidden flex flex-col">
-      <div className="bg-muted/50 border-b border-border p-2 flex flex-wrap gap-1 sticky top-0 z-10">
-         <select 
-           className="border border-border rounded px-2 text-sm bg-white"
-           onChange={(e) => {
-             const val = e.target.value;
-             if (val === 'p') editor.chain().focus().setParagraph().run();
-             else editor.chain().focus().toggleHeading({ level: parseInt(val) as any }).run();
-           }}>
-             <option value="p">Párrafo normal</option>
-             <option value="1">Título 1 (H1)</option>
-             <option value="2">Título 2 (H2)</option>
-             <option value="3">Título 3 (H3)</option>
-         </select>
-         <div className="w-px h-6 bg-border mx-1 my-auto"></div>
-         <Button type="button" variant="ghost" size="sm" title="Negrilla" onClick={() => editor.chain().focus().toggleBold().run()} className={editor.isActive('bold') ? 'bg-primary/20 text-primary' : ''}><Bold size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" title="Cursiva" onClick={() => editor.chain().focus().toggleItalic().run()} className={editor.isActive('italic') ? 'bg-primary/20 text-primary' : ''}><Italic size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" title="Subrayado" onClick={() => editor.chain().focus().toggleUnderline().run()} className={editor.isActive('underline') ? 'bg-primary/20 text-primary' : ''}><UnderlineIcon size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" title="Tachado" onClick={() => editor.chain().focus().toggleStrike().run()} className={editor.isActive('strike') ? 'bg-primary/20 text-primary' : ''}><Strikethrough size={16}/></Button>
-         <div className="w-px h-6 bg-border mx-1 my-auto"></div>
-         <Button type="button" variant="ghost" size="sm" title="Alinear a la izquierda" onClick={() => editor.chain().focus().setTextAlign('left').run()} className={editor.isActive({ textAlign: 'left' }) ? 'bg-primary/20 text-primary' : ''}><AlignLeft size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" title="Centrar" onClick={() => editor.chain().focus().setTextAlign('center').run()} className={editor.isActive({ textAlign: 'center' }) ? 'bg-primary/20 text-primary' : ''}><AlignCenter size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" title="Alinear a la derecha" onClick={() => editor.chain().focus().setTextAlign('right').run()} className={editor.isActive({ textAlign: 'right' }) ? 'bg-primary/20 text-primary' : ''}><AlignRight size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" title="Justificar" onClick={() => editor.chain().focus().setTextAlign('justify').run()} className={editor.isActive({ textAlign: 'justify' }) ? 'bg-primary/20 text-primary' : ''}><AlignJustify size={16}/></Button>
-         <div className="w-px h-6 bg-border mx-1 my-auto"></div>
-         <Button type="button" variant="ghost" size="sm" title="Lista" onClick={() => editor.chain().focus().toggleBulletList().run()} className={editor.isActive('bulletList') ? 'bg-primary/20 text-primary' : ''}><List size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" title="Lista numerada" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={editor.isActive('orderedList') ? 'bg-primary/20 text-primary' : ''}><ListOrdered size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" title="Cita" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={editor.isActive('blockquote') ? 'bg-primary/20 text-primary' : ''}><Quote size={16}/></Button>
-         <div className="w-px h-6 bg-border mx-1 my-auto"></div>
-         <Button type="button" variant="ghost" size="sm" title="Enlace" onClick={toggleLink} className={editor.isActive('link') ? 'bg-primary/20 text-primary' : ''}><LinkIcon size={16}/></Button>
-         <Button type="button" variant="ghost" size="sm" title="Imagen" onClick={addImage}><ImageIcon size={16}/></Button>
-      </div>
+    <div className="overflow-hidden rounded-xl border border-border bg-white">
+      <Barra editor={editor} />
+      <EditorContent editor={editor} className="max-h-[60vh] overflow-y-auto" />
+    </div>
+  );
+}
 
-      <div className="flex-1 overflow-y-auto max-h-[500px]">
-         <EditorContent editor={editor} />
-      </div>
+/**
+ * Aparte, y solo cuando ya hay editor: un `useEditorState` que arranca sin él espera el primer
+ * cambio para enterarse, y sin nada en pantalla ese cambio no llega nunca.
+ */
+function Barra({ editor }: { editor: Editor }) {
+  const [subiendo, setSubiendo] = React.useState(false);
+  const archivo = React.useRef<HTMLInputElement>(null);
 
+  /* Sin esto la barra no se entera de dónde está el cursor y los botones no se encienden. */
+  const en = useEditorState({
+    editor,
+    selector: ({ editor: e }) => ({
+      bloque: ([1, 2, 3] as const).find((level) => e.isActive("heading", { level })) ?? 0,
+      negrilla: e.isActive("bold"),
+      cursiva: e.isActive("italic"),
+      subrayado: e.isActive("underline"),
+      tachado: e.isActive("strike"),
+      izquierda: e.isActive({ textAlign: "left" }),
+      centro: e.isActive({ textAlign: "center" }),
+      derecha: e.isActive({ textAlign: "right" }),
+      lista: e.isActive("bulletList"),
+      numerada: e.isActive("orderedList"),
+      cita: e.isActive("blockquote"),
+      enlace: e.isActive("link"),
+      atras: e.can().undo(),
+      adelante: e.can().redo(),
+    }),
+  });
+
+  const ya = () => editor.chain().focus();
+
+  const enlazar = async () => {
+    const url = await preguntar({
+      titulo: en.enlace ? "Cambiar el enlace" : "Poner un enlace",
+      texto: en.enlace ? "Vacío, se quita." : undefined,
+      aceptar: "Guardar",
+      campo: { etiqueta: "Dirección", tipo: "url", valor: editor.getAttributes("link").href ?? "https://", vacio: true },
+    });
+    if (url === null) return;
+    const limpia = url.trim().replace(/^https?:\/\/$/, "");
+    if (!limpia) return void ya().extendMarkRange("link").unsetLink().run();
+    // Sin texto elegido no había a qué ponerle el enlace, y el botón no hacía nada.
+    if (editor.state.selection.empty && !en.enlace) return void ya().insertContent({ type: "text", text: limpia, marks: [{ type: "link", attrs: { href: limpia } }] }).run();
+    ya().extendMarkRange("link").setLink({ href: limpia }).run();
+  };
+
+  const subir = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const foto = e.target.files?.[0];
+    e.target.value = "";
+    if (!foto) return;
+    setSubiendo(true);
+    try {
+      const datos = new FormData();
+      datos.set("file", await aligerar(foto, 1400));
+      const res = await fetch("/api/upload-news-image", { method: "POST", body: datos });
+      const r = await res.json().catch(() => ({}));
+      if (!r.url) throw new Error(r.error ?? "No se pudo subir la foto.");
+      const alt = await preguntar({ titulo: "¿Qué se ve en la foto?", texto: "Lo leen los buscadores y quien no puede ver la pantalla.", aceptar: "Poner la foto", campo: { etiqueta: "En pocas palabras", vacio: true } });
+      if (alt !== null) ya().setImage({ src: r.url, alt }).run();
+    } catch (error) {
+      avisar(mensajeDe(error), "mal");
+    } finally {
+      setSubiendo(false);
+    }
+  };
+
+  const boton = (titulo: string, icono: React.ReactNode, hacer: () => void, puesto?: boolean, puede = true) => (
+    <button type="button" title={titulo} aria-label={titulo} aria-pressed={puesto} disabled={!puede} onClick={hacer} className={cn("grid h-10 w-10 place-items-center rounded-lg transition-colors disabled:opacity-35", puesto ? "bg-primary text-white" : "text-foreground hover:bg-secondary/10")}>
+      {icono}
+    </button>
+  );
+  const raya = <span aria-hidden="true" className="mx-1 h-6 w-px self-center bg-border" />;
+
+  return (
+    <div role="toolbar" aria-label="Formato del texto" className="pnl-barra-texto flex flex-wrap gap-0.5 border-b border-border bg-secondary/5 p-1.5">
+      <select aria-label="Tipo de renglón" value={en.bloque} onChange={(e) => (Number(e.target.value) ? ya().setHeading({ level: Number(e.target.value) as 1 | 2 | 3 }).run() : ya().setParagraph().run())} className="h-10 rounded-lg border border-border bg-white px-2 text-sm text-foreground">
+        <option value={0}>Párrafo</option>
+        {en.bloque === 1 && <option value={1}>Título</option>}
+        <option value={2}>Subtítulo</option>
+        <option value={3}>Subtítulo menor</option>
+      </select>
+      {raya}
+      {boton("Negrilla", <Bold size={17} />, () => ya().toggleBold().run(), en.negrilla)}
+      {boton("Cursiva", <Italic size={17} />, () => ya().toggleItalic().run(), en.cursiva)}
+      {boton("Subrayado", <Underline size={17} />, () => ya().toggleUnderline().run(), en.subrayado)}
+      {boton("Tachado", <Strikethrough size={17} />, () => ya().toggleStrike().run(), en.tachado)}
+      {raya}
+      {boton("Lista", <List size={17} />, () => ya().toggleBulletList().run(), en.lista)}
+      {boton("Lista numerada", <ListOrdered size={17} />, () => ya().toggleOrderedList().run(), en.numerada)}
+      {boton("Cita", <Quote size={17} />, () => ya().toggleBlockquote().run(), en.cita)}
+      {raya}
+      {boton("A la izquierda", <AlignLeft size={17} />, () => ya().setTextAlign("left").run(), en.izquierda)}
+      {boton("Al centro", <AlignCenter size={17} />, () => ya().setTextAlign("center").run(), en.centro)}
+      {boton("A la derecha", <AlignRight size={17} />, () => ya().setTextAlign("right").run(), en.derecha)}
+      {raya}
+      {boton("Enlace", <Enlace size={17} />, () => void enlazar(), en.enlace)}
+      {boton("Foto", subiendo ? <Loader2 size={17} className="animate-spin" /> : <ImagePlus size={17} />, () => archivo.current?.click(), false, !subiendo)}
+      {raya}
+      {boton("Deshacer", <Undo2 size={17} />, () => ya().undo().run(), undefined, en.atras)}
+      {boton("Rehacer", <Redo2 size={17} />, () => ya().redo().run(), undefined, en.adelante)}
+      <input ref={archivo} type="file" accept="image/*" hidden onChange={(e) => void subir(e)} />
     </div>
   );
 }

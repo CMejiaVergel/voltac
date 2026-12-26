@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { createManualLead } from "@/app/admin/leads/actions";
 import { PORTAFOLIO } from "@/content/portafolio";
 import { CONTACT } from "@/content/services";
 import { useGuia } from "../motor/guia";
+import { registrarContacto } from "@voltac/core/analytics/Tracker";
+import { recibirMensaje } from "./acciones";
 import "./contactar.css";
 
 const NOMBRES: Record<string, string> = {
@@ -61,19 +62,16 @@ export function Contactar() {
     const d = new FormData(f);
     const temas = PORTAFOLIO.filter((p) => cuales.includes(p.clave)).map((p) => p.servicio.title);
     try {
-      await createManualLead({
+      const { ok } = await recibirMensaje({
         fullName: d.get("fullName"),
         company: d.get("company"),
-        // La tabla de contactos exige correo y aquí basta con el teléfono: se dice, para no perder el mensaje.
-        email: String(d.get("email") ?? "").trim() || "No dejó correo",
+        email: d.get("email"),
         phone: d.get("phone"),
-        projectType: temas.join(", ") || "Aún no lo sé",
-        budget: "por-definir",
+        projectType: temas.join(", "),
         requirement: String(d.get("requirement") ?? "").trim() || "No dejó mensaje: escribió desde el inicio de la página.",
-        source: "Web",
-        stage: "Nuevo Prospecto",
       });
-      setEstado("listo");
+      if (ok) registrarContacto();
+      setEstado(ok ? "listo" : "fallo");
     } catch (error) {
       console.error(error);
       setEstado("fallo");

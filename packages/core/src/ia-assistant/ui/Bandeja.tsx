@@ -18,6 +18,7 @@ import {
   BellOff,
   ChevronLeft,
   Eraser, EyeOff} from "lucide-react";
+import { cuantos } from "../../texto";
 import { cn } from "../../utils";
 import { IconoCanal } from "./iconos";
 import {
@@ -165,8 +166,8 @@ export default function Bandeja({ disponible }: { disponible: boolean }) {
           new Notification("Mensaje nuevo en WhatsApp", {
             body:
               r.datos.nuevos === 1
-                ? "Un prospecto acaba de escribir."
-                : `${r.datos.nuevos} prospectos acaban de escribir.`,
+                ? "Alguien acaba de escribir."
+                : `${r.datos.nuevos} personas acaban de escribir.`,
             tag: "voltac-ia-assistant",
           });
         }
@@ -258,7 +259,7 @@ export default function Bandeja({ disponible }: { disponible: boolean }) {
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {lista.filter((c) => c.esperandoRespuesta).length > 0
               ? `${lista.filter((c) => c.esperandoRespuesta).length} sin responder`
-              : `${lista.length} conversación(es)`}
+              : cuantos(lista.length, "conversación", "conversaciones")}
           </span>
           <div className="flex gap-1">
             <button

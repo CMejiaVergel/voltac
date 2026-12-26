@@ -1,71 +1,121 @@
-import { NextResponse } from 'next/server';
-import { getDB } from '../../../../db';
+import { getDB } from "../../../../db";
+import { FACTURA_A_MANO, REDONDEO, estadoFactura, totales, verEstado } from "../../../comun";
+import { cuadrarCotizacion, facturadoDe, pagadoDe } from "../../../ciclo";
+import {
+  Aviso,
+  SIN_RENGLONES,
+  anotar,
+  cuerpo,
+  enTransaccion,
+  exigirNumeroLibre,
+  estadoPorPagos,
+  guardarRenglones,
+  leerRenglones,
+  responder,
+  revisarFechas,
+  type Contexto,
+} from "../../../servidor";
 
-export async function GET(req: Request, context: any) {
-  try {
-    const { id } = await context.params;
-    const db = await getDB();
+const NO_EXISTE = "Esa factura ya no existe.";
 
-    const invoice = await db.get(`
-      SELECT i.*, 
-        CASE WHEN i.type = 'emitted' THEN c.name ELSE s.name END as third_party_name
-      FROM acc_invoices i
-      LEFT JOIN acc_clients c ON i.type = 'emitted' AND i.third_party_id = c.id
-      LEFT JOIN acc_suppliers s ON i.type = 'received' AND i.third_party_id = s.id
-      WHERE i.id = ?
-    `, [id]);
+export const GET = responder("No se pudo abrir la factura.", async (_req, { params }: Contexto) => {
+  const { id } = await params;
+  const db = await getDB();
+  const f = await db.get(
+    `SELECT i.*, q.number AS quote_number, CASE WHEN i.type = 'emitted' THEN c.name ELSE s.name END AS third_party_name
+     FROM acc_invoices i
+     LEFT JOIN acc_clients c ON i.type = 'emitted' AND i.third_party_id = c.id
+     LEFT JOIN acc_suppliers s ON i.type = 'received' AND i.third_party_id = s.id
+     LEFT JOIN acc_quotes q ON i.quote_id = q.id
+     WHERE i.id = ?`,
+    [id],
+  );
+  if (!f) throw new Aviso(NO_EXISTE, 404);
+  const items = await db.all("SELECT * FROM acc_invoice_items WHERE invoice_id = ? ORDER BY id", [id]);
+  return { ...f, status: estadoFactura(f), items, paid: await pagadoDe(db, id) };
+});
 
-    if (!invoice) return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
+/** Cambia solo lo que llega: marcar una factura como enviada manda nada más el estado. */
+export const PUT = responder("No se pudo guardar la factura.", async (req, { params }: Contexto) => {
+  const { id } = await params;
+  const d = await cuerpo(req);
 
-    const items = await db.all('SELECT * FROM acc_invoice_items WHERE invoice_id = ?', [id]);
-    return NextResponse.json({ success: true, data: { ...invoice, items } });
-  } catch (error) {
-    return NextResponse.json({ success: false, error: 'Error' }, { status: 500 });
-  }
-}
+  const { antes, f } = await enTransaccion(async (db) => {
+    const f = await db.get("SELECT * FROM acc_invoices WHERE id = ?", [id]);
+    if (!f) throw new Aviso(NO_EXISTE, 404);
+    const antes = f.status;
+    const pagado = await pagadoDe(db, id);
 
-export async function PUT(req: Request, context: any) {
-  try {
-    const { id } = await context.params;
-    const data = await req.json();
-    const db = await getDB();
-
-    await db.run(
-      `UPDATE acc_invoices SET
-        third_party_id = ?, issue_date = ?, due_date = ?, currency = ?,
-        subtotal = ?, discount = ?, tax_total = ?, total = ?,
-        status = ?, notes = ?, terms = ?
-       WHERE id = ?`,
-      [data.third_party_id, data.issue_date, data.due_date, data.currency || 'COP',
-       data.subtotal, data.discount || 0, data.tax_total || 0, data.total,
-       data.status, data.notes || '', data.terms || '', id]
-    );
-
-    // Update items if provided
-    if (data.items) {
-      await db.run('DELETE FROM acc_invoice_items WHERE invoice_id = ?', [id]);
-      for (const item of data.items) {
-        await db.run(
-          `INSERT INTO acc_invoice_items (invoice_id, description, quantity, unit_price, discount_pct, tax_id, total) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          [id, item.description, item.quantity, item.unit_price, item.discount_pct || 0, item.tax_id || null, item.total]
+    /* Con pagos encima, cambiar el valor o el cliente deja esos pagos cobrando otra cosa. */
+    const tocaValores = d.items !== undefined || d.third_party_id !== undefined || d.discount !== undefined || d.currency !== undefined;
+    if (tocaValores && (pagado > 0 || antes === "Anulada")) {
+      const { hay } = await db.get("SELECT COUNT(*) AS hay FROM acc_invoice_items WHERE invoice_id = ?", [id]);
+      // Salvo las que perdieron los ítems por un error viejo: a esas hay que poder reponérselos.
+      if (hay) {
+        throw new Aviso(
+          antes === "Anulada" ? "Está anulada. Recupérala antes de cambiarla." : "Tiene pagos. Quítalos antes de cambiar el cliente o los valores.",
+          409,
         );
       }
     }
 
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ success: false, error: 'Error updating invoice' }, { status: 500 });
-  }
-}
+    for (const campo of ["third_party_id", "issue_date", "due_date", "currency", "notes", "terms", "account_id"]) {
+      if (d[campo] !== undefined) f[campo] = d[campo];
+    }
+    if (d.discount !== undefined) f.discount = Number(d.discount) || 0;
+    if (!f.third_party_id) throw new Aviso(f.type === "emitted" ? "Elige un cliente." : "Elige un proveedor.");
+    if (d.issue_date !== undefined || d.due_date !== undefined) revisarFechas(f.issue_date, f.due_date, "vencimiento");
 
-export async function DELETE(req: Request, context: any) {
-  try {
-    const { id } = await context.params;
-    const db = await getDB();
-    await db.run(`UPDATE acc_invoices SET status = 'Anulada' WHERE id = ?`, [id]);
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    return NextResponse.json({ success: false, error: 'Error' }, { status: 500 });
-  }
-}
+    const numero = String(d.number ?? "").trim();
+    if (numero && numero !== f.number) {
+      await exigirNumeroLibre(db, { id, type: f.type, third_party_id: f.third_party_id }, numero);
+      f.number = numero;
+    }
+
+    if (d.items !== undefined) {
+      const renglones = leerRenglones(d.items);
+      if (!renglones.length) throw new Aviso(SIN_RENGLONES);
+      Object.assign(f, totales(renglones, f.discount));
+      if (f.total + REDONDEO < pagado) throw new Aviso("El total no puede quedar por debajo de lo que ya se pagó.");
+      await guardarRenglones(db, "factura", id, renglones);
+    }
+
+    if (FACTURA_A_MANO.includes(d.status) && d.status !== antes) {
+      if (d.status === "Borrador" && pagado > 0) throw new Aviso("Tiene pagos: no puede volver a borrador.", 409);
+      // Al recuperarla vuelve a ocupar su parte de la cotización, si nadie la tomó mientras tanto.
+      if (antes === "Anulada" && f.quote_id && (await facturadoDe(db, f.quote_id)) + (f.quote_pct || 0) > 100) {
+        throw new Aviso("La cotización de la que salió ya se facturó en otra factura.", 409);
+      }
+      f.status = d.status;
+    }
+    // Pagada y parcial salen de los pagos; al cambiar el total hay que volver a mirarlos.
+    f.status = estadoPorPagos(f.status, f.total, pagado);
+
+    await db.run(
+      `UPDATE acc_invoices SET number=?, third_party_id=?, issue_date=?, due_date=?, currency=?, subtotal=?, discount=?, tax_total=?, total=?, status=?, notes=?, terms=?, account_id=? WHERE id=?`,
+      [
+        f.number, f.third_party_id, f.issue_date, f.due_date, f.currency || "COP", f.subtotal, f.discount || 0,
+        f.tax_total, f.total, f.status, f.notes || "", f.terms || "", Number(f.account_id) || null, id,
+      ],
+    );
+    if (antes === "Anulada") await cuadrarCotizacion(db, f.quote_id);
+    return { antes, f };
+  });
+
+  if (f.status !== antes) await anotar("factura_estado", `${f.number}: de ${verEstado(antes)} a ${verEstado(f.status, f.type === "received")}`);
+  return { status: estadoFactura(f) };
+});
+
+/** Se anula, no se borra. Con pagos encima primero hay que quitarlos: si no, esa plata queda sin factura. */
+export const DELETE = responder("No se pudo anular la factura.", async (_req, { params }: Contexto) => {
+  const { id } = await params;
+  const number = await enTransaccion(async (db) => {
+    const f = await db.get("SELECT number, quote_id FROM acc_invoices WHERE id = ?", [id]);
+    if (!f) throw new Aviso(NO_EXISTE, 404);
+    if ((await pagadoDe(db, id)) > 0) throw new Aviso("Tiene pagos registrados. Quítalos antes de anularla.", 409);
+    await db.run("UPDATE acc_invoices SET status = 'Anulada' WHERE id = ?", [id]);
+    await cuadrarCotizacion(db, f.quote_id);
+    return f.number;
+  });
+  await anotar("factura_anulada", number);
+});

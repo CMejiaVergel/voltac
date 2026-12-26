@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getDB } from "@/lib/db";
+import { VISIBLE } from "@/lib/noticias";
 import { Retrato } from "@/components/sitio/Retrato";
 import { FOTOS } from "@/content/imagenes";
 import { fechaLarga } from "@/content/fechas";
@@ -34,7 +35,7 @@ function resumen(html: string, largo: number): string {
 export default async function NoticiasPage() {
   const db = await getDB();
   const noticias: Noticia[] = await db.all(
-    "SELECT id, slug, titulo, cuerpo, imagen_portada, fecha_publicacion FROM news_entries WHERE estado = 1 ORDER BY fecha_publicacion DESC",
+    `SELECT id, slug, titulo, cuerpo, imagen_portada, fecha_publicacion FROM news_entries WHERE ${VISIBLE} ORDER BY fecha_publicacion DESC`,
   );
 
   return (
