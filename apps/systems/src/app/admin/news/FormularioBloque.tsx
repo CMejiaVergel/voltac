@@ -49,6 +49,8 @@ export function FormularioBloque({ pedido, alCerrar }: { pedido: Pedido; alCerra
   const b = bloqueDe(pedido.tipo)!;
   const [d, setD] = React.useState(pedido.datos);
   const [falta, setFalta] = React.useState("");
+  /** Mientras la foto sube no se puede poner el bloque: saldría que le falta la foto. */
+  const [subiendo, setSubiendo] = React.useState(false);
 
   const listo = (igual = false) => {
     const queda = b.falta(d);
@@ -67,11 +69,11 @@ export function FormularioBloque({ pedido, alCerrar }: { pedido: Pedido; alCerra
       >
         <div className="pnl-hoja-cuerpo space-y-5 p-6">
           {b.campos.map((c) => (
-            <Control key={c.clave} campo={c} valor={d[c.clave]} alCambiar={(v) => setD((x) => ({ ...x, [c.clave]: v }))} />
+            <Control key={c.clave} campo={c} valor={d[c.clave]} alCambiar={(v) => setD((x) => ({ ...x, [c.clave]: v }))} alSubir={setSubiendo} />
           ))}
         </div>
         <PieFormulario
-          guardando={false}
+          guardando={subiendo}
           texto={pedido.nuevo ? "Ponerlo" : "Listo"}
           error={falta}
           extra={falta && <button type="button" onClick={() => listo(true)} className="rounded-lg border border-border bg-white px-6 py-2 text-sm font-medium text-foreground">Dejarlo así por ahora</button>}
@@ -83,7 +85,7 @@ export function FormularioBloque({ pedido, alCerrar }: { pedido: Pedido; alCerra
 
 type Valor = Datos[string] | undefined;
 
-function Control({ campo: c, valor, alCambiar }: { campo: CampoBloque; valor: Valor; alCambiar: (v: Datos[string]) => void }) {
+function Control({ campo: c, valor, alCambiar, alSubir }: { campo: CampoBloque; valor: Valor; alCambiar: (v: Datos[string]) => void; alSubir?: (subiendo: boolean) => void }) {
   const ayuda = c.ayuda && <p className="mt-1 text-sm text-muted-foreground">{c.ayuda}</p>;
   const t = typeof valor === "string" ? valor : "";
   const escribe = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => alCambiar(e.target.value);
@@ -93,7 +95,7 @@ function Control({ campo: c, valor, alCambiar }: { campo: CampoBloque; valor: Va
     case "rejilla":
       return <CampoRejilla campo={c} valor={(valor ?? []) as Rejilla} alCambiar={alCambiar} />;
     case "foto":
-      return <CampoFoto campo={c} valor={t} alCambiar={alCambiar} />;
+      return <CampoFoto campo={c} valor={t} alCambiar={alCambiar} alSubir={alSubir} />;
     case "pieza":
       return (
         <fieldset>
@@ -171,13 +173,14 @@ function CampoRejilla({ campo: c, valor, alCambiar }: { campo: CampoBloque; valo
   const ancho = Math.max(2, ...valor.map((f) => f.length));
   const filas = (valor.length ? valor : [[], []]).map((f) => Array.from({ length: ancho }, (_, i) => f[i] ?? ""));
 
-  /** Lo copiado de Excel se reparte desde esa casilla, y la tabla crece lo que haga falta. */
+  /** Lo copiado de Excel se reparte desde esa casilla, y la tabla crece lo que haga falta. Si estaba en blanco, queda del tamaño de lo pegado. */
   const pegar = (i: number, j: number) => (e: React.ClipboardEvent) => {
     const trozo = tablaPegada(e.clipboardData);
     if (!trozo) return;
     e.preventDefault();
-    const alto = Math.max(filas.length, i + trozo.length);
-    const largo = Math.max(ancho, j + Math.max(...trozo.map((f) => f.length)));
+    const enBlanco = !filas.flat().some((t) => t.trim());
+    const alto = Math.max(enBlanco ? 2 : filas.length, i + trozo.length);
+    const largo = Math.max(enBlanco ? 2 : ancho, j + Math.max(...trozo.map((f) => f.length)));
     alCambiar(Array.from({ length: alto }, (_, y) => Array.from({ length: largo }, (_, x) => trozo[y - i]?.[x - j]?.trim() ?? filas[y]?.[x] ?? "")));
   };
 
@@ -217,16 +220,18 @@ function CampoRejilla({ campo: c, valor, alCambiar }: { campo: CampoBloque; valo
   );
 }
 
-function CampoFoto({ campo: c, valor, alCambiar }: { campo: CampoBloque; valor: string; alCambiar: (v: string) => void }) {
+function CampoFoto({ campo: c, valor, alCambiar, alSubir }: { campo: CampoBloque; valor: string; alCambiar: (v: string) => void; alSubir?: (subiendo: boolean) => void }) {
   const [subiendo, setSubiendo] = React.useState(false);
   const subir = async (foto: File) => {
     setSubiendo(true);
+    alSubir?.(true);
     try {
       alCambiar(await subirFoto(foto));
     } catch (error) {
       avisar(mensajeDe(error), "mal");
     } finally {
       setSubiendo(false);
+      alSubir?.(false);
     }
   };
   return (

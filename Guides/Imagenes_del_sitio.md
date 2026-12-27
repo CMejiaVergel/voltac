@@ -335,6 +335,32 @@ Lo ideal es reemplazarlas por fotos propias con la misma idea y personas del equ
 | A la medida | Apicultura | [@hiveboxx](https://unsplash.com/photos/65icrs88YYs) |
 | Cierre | Ingeniera (se borraron las marcas del casco y la camisa) | [@righteous18g](https://unsplash.com/photos/ZH8Rsiz34t0) |
 
+### Las noticias
+
+Estas no están en el código: se cambian desde el panel, en **Noticias**, sin publicar el sitio. La portada va en la pestaña
+«Portada y datos» y las de adentro son bloques «Foto con pie», que guardan también el nombre del autor.
+
+- **Tamaño:** 1920 × 1280 px (3:2) para la portada y 1800 px de ancho para las de adentro. El panel las aligera solo.
+- **Encuadre de la portada:** lo importante en el centro. En la tarjeta de la lista se recorta por arriba y por abajo.
+- **Fondo:** si la portada es un dibujo o un modelo 3D, que tenga el mismo color con el que abre el artículo.
+- **Personas:** quien aparezca en una foto de Unsplash no es del equipo. El pie dice qué se ve, nunca «nuestro equipo».
+
+| Artículo | Portada | Foto de adentro |
+|---|---|---|
+| ¿Qué es una caldera? | Modelo 3D propio | Persona que revisa una máquina, [@tecnic](https://unsplash.com/@tecnic) |
+| ¿Qué es un P&ID? | Dibujo propio con la válvula en 3D | Mano en el volante de una válvula, [@ginnta](https://unsplash.com/photos/RWkyNIg5psk) |
+| Simbiosis industrial | Modelo 3D propio | Tubo principal, [@martinadams](https://unsplash.com/photos/a_PDPUPuNZ8) |
+| Mantenimiento | Persona en un torno, [@rawanyasser](https://unsplash.com/photos/q7BWdtueSBQ) | Personas que reparan un engranaje, [@kennyzhang29](https://unsplash.com/photos/nJo5fYZ_OK0) |
+| Control de herramientas | Pared con herramientas, [@ryno_marais](https://unsplash.com/photos/c3wqDVRmtj4) | Persona que lee un código, [@covasoftware](https://unsplash.com/photos/QyFMymchZDE) |
+| Curva S | Dos personas entre varillas, [@simkimhort](https://unsplash.com/@simkimhort) | Amarre de varilla, [@madseneqvist](https://unsplash.com/photos/J9jYy9S1zAk) |
+| Gemelo digital, modelo 3D y SCADA | Modelo 3D propio | Persona que lee una etiqueta, [@mkumbwajr](https://unsplash.com/photos/N_nAAwnBDy8) |
+| Cobro por carbono | Dos personas en un puerto, [@harisillahi](https://unsplash.com/photos/V89PqZteK-k) | Persona de espaldas en un galpón, [@cmrcn_](https://unsplash.com/@cmrcn_) |
+| Accidentes mayores | Ingeniera (se borraron las marcas del casco y de la cinta), [@righteous18g](https://unsplash.com/photos/ZH8Rsiz34t0) | Persona en una pasarela, [@thewonderingvlad](https://unsplash.com/@thewonderingvlad) |
+| Realidad virtual | Persona con gafas y guantes, [@xrexpo](https://unsplash.com/@xrexpo) | Persona con gafas, [@hammerandtusk](https://unsplash.com/@hammerandtusk) |
+
+Los modelos 3D de las portadas son los mismos que el lector gira dentro del artículo (`src/components/sitio/articulo/interactivos`).
+La caldera, el parque y el taller se hicieron para el sitio; la válvula sale de la biblioteca 3D de Voltac.
+
 ### Índice de servicios (`puerta-*`)
 
 Seis recortes verticales de 860 × 946 px, uno por solución, en `public/sitio/puertas/`. En computador se ve la franja

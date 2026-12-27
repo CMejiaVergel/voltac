@@ -283,6 +283,12 @@
   font-stretch: 70%;
   line-height: 0.92;
   letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+/* De tres en adelante, «3,6 millones» ya no cabe en su columna con la letra más grande. */
+.sitio .cifras dl:has(> :nth-child(3)) dd {
+  font-size: clamp(3rem, 4.5vw, 5.2rem);
 }
 
 .sitio .cifras dt {
@@ -334,6 +340,16 @@
 
 .sitio .tabla tbody th {
   font-weight: 620;
+}
+
+/* Columnas de números: a la derecha, para compararlas de un vistazo. */
+.sitio .tabla[data-corta] :is(th, td):not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sitio .tabla[data-corta] :is(th, td):last-child {
+  padding-right: 0;
 }
 
 .sitio .tabla a {
@@ -678,12 +694,12 @@
   }
 
   /* En lo angosto cada renglón de la tabla se lee como una ficha. */
-  .sitio .tabla:not(.grafica .tabla) table,
-  .sitio .tabla:not(.grafica .tabla) :is(caption, tbody, tr, th, td) {
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) table,
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) :is(caption, tbody, tr, th, td) {
     display: block;
   }
 
-  .sitio .tabla:not(.grafica .tabla) thead {
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -691,28 +707,36 @@
     clip-path: inset(50%);
   }
 
-  .sitio .tabla:not(.grafica .tabla) tr {
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) tr {
     padding: 14px 0 16px;
     border-top: 1px solid rgb(23 24 31 / 0.3);
   }
 
-  .sitio .tabla:not(.grafica .tabla) tbody :is(th, td) {
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) tbody :is(th, td) {
     padding: 0;
     border: 0;
   }
 
-  .sitio .tabla:not(.grafica .tabla) tbody th {
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) tbody th {
     font-size: 1.16rem;
     font-weight: 640;
   }
 
-  .sitio .tabla:not(.grafica .tabla) td {
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) td {
     margin-top: 7px;
   }
 
-  .sitio .tabla:not(.grafica .tabla) td::before {
-    content: attr(data-t) ": ";
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) td::before {
+    content: attr(data-t) " ";
     font-weight: 620;
+  }
+
+  .sitio .tabla[data-corta] {
+    font-size: 0.94rem;
+  }
+
+  .sitio .tabla[data-corta] :is(th, td) {
+    padding: 11px 8px 11px 0;
   }
 }
 

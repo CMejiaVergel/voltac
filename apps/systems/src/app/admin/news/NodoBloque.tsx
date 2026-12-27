@@ -92,6 +92,9 @@ function Vista({ node, editor, extension, getPos, updateAttributes, deleteNode, 
 
   const editar = () => (extension.options as { editar: (p: Pedido) => void }).editar({ tipo, datos, guardar: (d) => updateAttributes({ datos: d }) });
 
+  /** El cursor pasa al texto: así Ctrl+Z devuelve el bloque, y no lo último del título. En el celular no, que abriría el teclado. */
+  const alTexto = () => void (window.matchMedia("(pointer: fine)").matches && editor.commands.focus(null, { scrollIntoView: false }));
+
   const mover = (hacia: -1 | 1) => {
     const pos = getPos();
     if (pos === undefined) return;
@@ -101,6 +104,12 @@ function Vista({ node, editor, extension, getPos, updateAttributes, deleteNode, 
     const destino = hacia < 0 ? pos - vecino.nodeSize : pos + vecino.nodeSize;
     const tr = state.tr.delete(pos, pos + node.nodeSize).insert(destino, node);
     view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, destino)).scrollIntoView());
+    alTexto();
+  };
+
+  const quitar = () => {
+    deleteNode();
+    alTexto();
   };
 
   const escribirDebajo = () => {
@@ -126,7 +135,7 @@ function Vista({ node, editor, extension, getPos, updateAttributes, deleteNode, 
           {boton("Subir", <ArrowUp size={17} />, () => mover(-1))}
           {boton("Bajar", <ArrowDown size={17} />, () => mover(1))}
           {boton("Escribir debajo", <TextCursorInput size={17} />, escribirDebajo)}
-          {boton("Quitar", <Trash2 size={17} />, deleteNode)}
+          {boton("Quitar", <Trash2 size={17} />, quitar)}
         </span>
       </div>
       {falta && <p className="pnl-trozo__falta">{falta}</p>}

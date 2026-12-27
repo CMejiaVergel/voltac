@@ -113,8 +113,8 @@ function Lineas({ titulo, unidad, series, nombres, valores }: Omit<Props, "forma
   const todos = valores.flat().filter(Number.isFinite);
   const { desde, hasta, renglones } = escala(Math.max(...todos), Math.min(...todos));
   const izq = Math.max(...renglones.map((r) => escribe(r).length)) * 8.6 + 14;
-  // Los nombres van al final de cada línea si no se montan; si no, basta con la leyenda.
-  const finales = series.map((_, j) => valores[valores.length - 1][j]);
+  /** Hasta dónde llega cada línea: la de lo real se queda en hoy. */
+  const ultimo = series.map((_, j) => valores.reduce((s, f, i) => (Number.isFinite(f[j]) ? i : s), 0));
   const x = (i: number) => izq + (i / Math.max(1, nombres.length - 1)) * (ancho - izq - 14);
   const y = (v: number) => 14 + (1 - (v - desde) / (hasta - desde || 1)) * (ALTO - 14 - 34);
   const cada = Math.ceil((nombres.length * Math.max(...nombres.map((n) => n.length)) * 8.4 + nombres.length * 14) / (ancho - izq));
@@ -151,9 +151,9 @@ function Lineas({ titulo, unidad, series, nombres, valores }: Omit<Props, "forma
         {en !== null && <path className="lineas__guia" d={`M${x(en)} 8V${ALTO - 30}`} />}
         {series.map((_, j) => (
           <g key={j} style={{ color: COLORES[j] }}>
-            <path className="lineas__trazo" pathLength={1} d={valores.map((f, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(f[j]).toFixed(1)}`).join("")} />
-            <circle className="lineas__fin" cx={x(valores.length - 1)} cy={y(finales[j])} r="5" />
-            {en !== null && <circle className="lineas__punto" cx={x(en)} cy={y(valores[en][j])} r="6" />}
+            <path className="lineas__trazo" pathLength={1} d={valores.slice(0, ultimo[j] + 1).map((f, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(f[j]).toFixed(1)}`).join("")} />
+            <circle className="lineas__fin" cx={x(ultimo[j])} cy={y(valores[ultimo[j]][j])} r="5" />
+            {en !== null && en <= ultimo[j] && <circle className="lineas__punto" cx={x(en)} cy={y(valores[en][j])} r="6" />}
           </g>
         ))}
       </svg>
@@ -161,7 +161,7 @@ function Lineas({ titulo, unidad, series, nombres, valores }: Omit<Props, "forma
         <div className="lineas__lee" style={{ left: `clamp(0px, ${x(en) - 90}px, ${ancho - 180}px)` }} aria-hidden="true">
           <p>{nombres[en]}</p>
           <ul>
-            {series.map((s, j) => (
+            {series.map((s, j) => en <= ultimo[j] && (
               <li key={j}>
                 <i style={{ background: COLORES[j] }} />
                 {series.length > 1 && <span>{s}</span>} <b>{con(valores[en][j], unidad)}</b>

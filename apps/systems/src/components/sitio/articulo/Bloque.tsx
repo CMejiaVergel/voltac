@@ -91,8 +91,10 @@ export function Bloque({ tipo, datos: d, id, slug, n }: { tipo: string; datos: D
     case "tabla": {
       const [cabeza, ...resto] = rejilla(d);
       if (!cabeza) return null;
+      // Una de números se sigue leyendo como tabla en el celular; las de frases pasan a fichas.
+      const corta = cabeza.length <= 8 && [cabeza, ...resto].every((f) => f.slice(1).every((c) => c.length <= 7));
       return (
-        <div className="tabla">
+        <div className="tabla" data-corta={corta ? "" : undefined}>
           <table>
             {texto(d, "titulo") && <T como="caption" de={texto(d, "titulo")} />}
             <thead>
@@ -105,7 +107,7 @@ export function Bloque({ tipo, datos: d, id, slug, n }: { tipo: string; datos: D
             <tbody>
               {resto.map((f, i) => (
                 <tr key={i}>
-                  {f.map((c, j) => (j ? <td key={j} data-t={cabeza[j]}><T de={c} /></td> : <T key={j} como="th" de={c} />))}
+                  {f.map((c, j) => (j ? <td key={j} data-t={/[?:]$/.test(cabeza[j]) ? cabeza[j] : `${cabeza[j]}:`}><T de={c} /></td> : <T key={j} como="th" de={c} />))}
                 </tr>
               ))}
             </tbody>

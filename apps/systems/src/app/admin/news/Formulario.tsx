@@ -213,7 +213,8 @@ export function Formulario({ noticia: n, etiquetas, alCerrar }: { noticia?: Noti
                   <div className="pnl-tonos">
                     {Object.entries(TONOS).map(([clave, t]) => (
                       <label key={clave} style={{ background: t.fondo, color: t.tinta }}>
-                        <input type="radio" name="tono" value={clave} checked={(f.tono || temaDe(f.tema)?.tono || "sol") === clave} onChange={() => pon({ tono: clave })} />
+                        {/* También al tocar el que ya venía marcado: así queda escogido, y no cambia después con el tema. */}
+                        <input type="radio" name="tono" value={clave} checked={(f.tono || temaDe(f.tema)?.tono || "sol") === clave} onChange={() => pon({ tono: clave })} onClick={() => pon({ tono: clave })} />
                         {t.nombre}
                       </label>
                     ))}

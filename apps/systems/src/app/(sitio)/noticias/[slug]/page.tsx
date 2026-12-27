@@ -87,7 +87,7 @@ export default async function NotaPage({ params, searchParams }: Props) {
 
       <header className="nota-abre" data-abre={a.tono.oscuro ? undefined : "claro"} data-sin-foto={a.portada ? undefined : ""}>
         <div className="nota-abre__texto">
-          <h1>{a.titulo}</h1>
+          <h1 data-largo={a.titulo.length > 60 ? "" : undefined}>{a.titulo}</h1>
           {a.resumen && <T como="p" className="nota-abre__corta" de={a.resumen} />}
           <Datos a={a} />
         </div>

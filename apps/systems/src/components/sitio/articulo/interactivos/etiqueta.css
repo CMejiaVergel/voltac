@@ -1,7 +1,7 @@
 .sitio .interactivo[data-pieza="etiqueta"] {
   --fondo: #1b2e63;
   --tinta-i: #f3f0e4;
-  --alto-i: 470px;
+  --alto-i: 350px;
   --alto-i-movil: 350px;
 }
 
@@ -90,6 +90,48 @@
   font-size: clamp(1.1rem, 1.4vw, 1.4rem);
   font-weight: 560;
   line-height: 1.2;
+}
+
+/* En lo ancho, la chapa a un lado y lo que dice cada letra al otro. */
+@media (min-width: 900px) {
+  .sitio .etiqueta {
+    grid-template: "chapa dice" auto "escoge dice" 1fr / minmax(0, 57fr) minmax(0, 43fr);
+    column-gap: clamp(40px, 6vw, 120px);
+    align-items: start;
+  }
+
+  .sitio .etiqueta__chapa {
+    grid-area: chapa;
+  }
+
+  .sitio .etiqueta .escoge {
+    grid-area: escoge;
+  }
+
+  .sitio .etiqueta__dice {
+    grid-area: dice;
+    min-height: 0;
+  }
+
+  .sitio .etiqueta__dice ol {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 clamp(20px, 2vw, 36px);
+  }
+
+  .sitio .etiqueta__dice li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding: 0.55em 0;
+    border-bottom: 1px solid var(--linea-i);
+  }
+
+  .sitio .etiqueta__dice span {
+    max-width: none;
+    margin-top: 0;
+  }
 }
 
 .sitio .etiqueta__no {

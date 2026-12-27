@@ -1,6 +1,11 @@
 /* Un artículo: abre con su color y su portada; el texto va en una columna, los recuadros al
    margen, y lo que hay que ver o tocar, de lado a lado. */
 
+/* Los modelos en 3D se salen de su caja. Sin esto ensanchan la página en el celular, y el menú queda por fuera. */
+.sitio .nota {
+  overflow-x: clip;
+}
+
 /* ── Apertura ─────────────────────────────────────────────────────── */
 
 .sitio .nota-abre {
@@ -359,6 +364,10 @@
 
   .sitio .nota-abre h1 {
     font-size: clamp(2.05rem, 9.6vw, 4rem);
+  }
+
+  .sitio .nota-abre h1[data-largo] {
+    font-size: clamp(1.8rem, 8.3vw, 3.5rem);
   }
 
   .sitio .nota-abre__foto {

@@ -176,7 +176,7 @@ export const BLOQUES = {
       { ...TITULO, ejemplo: "Horas de parada por mes" },
       { clave: "forma", rotulo: "Forma", tipo: "opcion", opciones: [["barras", "Barras: comparar cosas"], ["linea", "Línea: ver cómo cambia algo"]] },
       { clave: "unidad", rotulo: "Unidad", tipo: "renglon", ejemplo: "horas" },
-      { clave: "filas", rotulo: "Números", tipo: "rejilla", ayuda: "En la primera columna van los nombres y en las otras, los números. El primer renglón dice qué es cada columna. Hasta tres columnas de números." },
+      { clave: "filas", rotulo: "Números", tipo: "rejilla", ayuda: "En la primera columna van los nombres y en las otras, los números. El primer renglón dice qué es cada columna. Hasta tres columnas de números. En una línea, los últimos renglones de una columna pueden quedar vacíos: así llega solo hasta hoy." },
       FUENTE,
     ],
     nuevo: () => ({ titulo: "", forma: "barras", unidad: "", filas: [["", ""], ["", ""], ["", ""], ["", ""]], fuente: "" }),
@@ -184,8 +184,14 @@ export const BLOQUES = {
       const [cabeza, ...resto] = rejilla(d);
       if (!cabeza || cabeza.length < 2 || resto.length < 2) return "Faltan números: pon los títulos arriba y al menos dos renglones.";
       if (cabeza.length > 4) return "Caben hasta tres columnas de números.";
-      const mala = resto.flatMap((f) => f.slice(1)).find((c) => !Number.isFinite(numero(c)));
-      return mala === undefined ? null : `«${mala || "vacío"}» no es un número.`;
+      for (let j = 1; j < cabeza.length; j++) {
+        const columna = resto.map((f) => f[j]);
+        // El avance real de una obra llega solo hasta hoy: lo que falta se deja vacío.
+        if (texto(d, "forma") === "linea") while (columna.length > 1 && !columna[columna.length - 1]) columna.pop();
+        const mala = columna.find((c) => !Number.isFinite(numero(c)));
+        if (mala !== undefined) return `«${mala || "vacío"}» no es un número.`;
+      }
+      return null;
     },
     html: tabla,
   },

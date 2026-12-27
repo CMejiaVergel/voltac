@@ -106,7 +106,14 @@
     aspect-ratio: 1.05;
   }
 
-  .sitio .vistazo .pasos {
-    grid-template-columns: repeat(var(--cuantos), minmax(0, 1fr));
+  /* Con cuatro, «Se instrumenta» no cabe en un cuarto del celular: cada pestaña toma lo que mide. */
+  .sitio .vistazo .pasos:has(> :nth-child(4)) {
+    grid-template-columns: repeat(4, auto);
+    column-gap: 10px;
+  }
+
+  .sitio .vistazo .pasos:has(> :nth-child(4)) strong {
+    font-size: 0.94em;
+    font-stretch: 90%;
   }
 }
