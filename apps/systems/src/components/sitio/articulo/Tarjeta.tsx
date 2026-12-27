@@ -6,10 +6,20 @@ import { comienzo } from "@/lib/articulo/cuerpo";
 import { plano } from "@/lib/articulo/texto";
 import "./tarjeta.css";
 
-/** Un artículo en una lista: su portada, su título y, si es grande, de qué va. */
-export function Tarjeta({ a, sizes = "(max-width: 700px) 100vw, 33vw", prioridad = false }: { a: Articulo; sizes?: string; prioridad?: boolean }) {
+interface Props {
+  a: Articulo;
+  sizes?: string;
+  prioridad?: boolean;
+  /** Cuánto ocupa en la lista, de 12. */
+  ancho?: number;
+  /** La primera de la lista, con la foto al lado. */
+  titular?: boolean;
+}
+
+/** Un artículo en una lista: su portada, su título y de qué va. */
+export function Tarjeta({ a, sizes = "(max-width: 700px) 100vw, 33vw", prioridad = false, ancho, titular = false }: Props) {
   return (
-    <li className="tarjeta" style={{ "--tono": a.tono.fondo, "--tono-tinta": a.tono.tinta } as CSSProperties}>
+    <li className={titular ? "tarjeta tarjeta--titular" : "tarjeta"} data-ancho={ancho} style={{ "--tono": a.tono.fondo, "--tono-tinta": a.tono.tinta, "--ancho": ancho } as CSSProperties}>
       <Link href={`/noticias/${a.slug}`}>
         <span className="tarjeta__foto">{a.portada && <Image src={a.portada} alt="" fill sizes={sizes} preload={prioridad} />}</span>
         <span className="tarjeta__texto">

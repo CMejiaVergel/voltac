@@ -1,0 +1,105 @@
+/* La lista de noticias: una portada grande y filas de dos y de tres, cada una de su color. */
+
+.sitio .revista {
+  padding: clamp(26px, 2.6vw, 44px) var(--margen) clamp(64px, 7vw, 120px);
+  scroll-margin-top: var(--cab);
+}
+
+.sitio .revista__temas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(18px, 2.2vw, 38px);
+  margin-bottom: clamp(20px, 2vw, 34px);
+}
+
+.sitio .revista__temas a {
+  padding: 11px 0 9px;
+  border-bottom: 3px solid transparent;
+  font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
+  font-weight: 560;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sitio .revista__temas a:hover {
+  border-color: rgb(23 24 31 / 0.35);
+}
+
+.sitio .revista__temas a[aria-current] {
+  border-color: var(--tubo);
+}
+
+@media (min-width: 901px) {
+  .sitio .revista__lista {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .sitio .revista__lista > li {
+    grid-column: span var(--ancho, 12);
+  }
+
+  /* En una misma fila las fotos miden lo mismo de alto, aunque una tarjeta sea más ancha. */
+  .sitio .revista__lista .tarjeta__foto {
+    height: clamp(230px, 24vw, 430px);
+    aspect-ratio: auto;
+  }
+
+  .sitio .revista__lista .tarjeta[data-ancho="7"] h3 {
+    max-width: 17em;
+    font-size: clamp(1.6rem, 2.5vw, 2.9rem);
+  }
+
+  .sitio .revista__lista .tarjeta--titular a {
+    display: grid;
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    min-height: min(68svh, 44vw);
+  }
+
+  .sitio .revista__lista .tarjeta--titular .tarjeta__foto {
+    height: auto;
+  }
+
+  .sitio .revista__lista .tarjeta--titular .tarjeta__texto {
+    padding: clamp(28px, 3.4vw, 64px);
+  }
+
+  .sitio .revista__lista .tarjeta--titular h3 {
+    font-size: clamp(2.2rem, 3.9vw, 4.6rem);
+    line-height: 0.99;
+  }
+
+  .sitio .revista__lista .tarjeta--titular .tarjeta__corta {
+    margin-top: 22px;
+    font-size: clamp(1.125rem, 1.35vw, 1.4rem);
+    -webkit-line-clamp: 6;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Los temas se corren con el dedo: no se llevan media pantalla. */
+  .sitio .revista__temas {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--margen) * -1);
+    padding-inline: var(--margen);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .sitio .revista__temas::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sitio .revista__lista {
+    gap: 20px;
+  }
+
+  .sitio .revista__lista .tarjeta h3 {
+    font-size: 1.62rem;
+  }
+
+  .sitio .revista__lista .tarjeta--titular h3 {
+    font-size: 2.1rem;
+    line-height: 1.02;
+  }
+}

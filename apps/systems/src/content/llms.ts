@@ -1,7 +1,10 @@
-# Voltac Systems
+/**
+ * Lo que `/llms.txt` les cuenta a los asistentes de IA sobre Voltac. Los artículos se agregan
+ * solos. Al cambiar `services.ts` hay que cambiar también este texto.
+ */
+export const LLMS = `# Voltac Systems
 
-## Quiénes somos
-Voltac Systems S.A.S. (NIT 901.734.603) es una compañía colombiana de software fundada en 2024. Hace Quantycs, un programa con cuatro módulos para bodegas, talleres, plantas y obras, y construye programas a la medida. La forman profesionales forjados en distintas áreas de la industria y la tecnología. Trabaja con empresas de todo el país.
+> Voltac Systems S.A.S. (NIT 901.734.603) es una compañía colombiana de software fundada en 2024. Hace Quantycs, un programa con cuatro módulos para bodegas, talleres, plantas y obras, y construye programas a la medida. La forman profesionales forjados en distintas áreas de la industria y la tecnología. Trabaja con empresas de todo el país.
 
 Cada módulo entra por una pregunta que la empresa ya oye todos los días.
 
@@ -24,5 +27,8 @@ Cada módulo entra por una pregunta que la empresa ya oye todos los días.
 ## Compromisos con la información
 Se firma confidencialidad antes de ver el primer plano. Cada empresa tiene su propia base de datos, separada de las demás. Si lo prefiere, se instala en su servidor.
 
-## Contacto y web
-https://voltac.com.co | sales@voltac.com.co | +57 305 246 1088
+## Páginas
+- [Servicios](https://voltac.com.co/servicios): qué hace cada módulo y cómo funciona.
+- [Proyectos](https://voltac.com.co/proyectos): lo que ya se ha hecho.
+- [Noticias](https://voltac.com.co/noticias): explicaciones y normas para la industria.
+- [Contacto](https://voltac.com.co/cotizar): sales@voltac.com.co, +57 305 246 1088.`;

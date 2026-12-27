@@ -168,11 +168,13 @@ export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
   );
 }
 
-/** El pie de un formulario: lo que falló, cancelar y guardar. */
 /** El botón queda fijo abajo y lo que falta sale encima de él: si está tapado, se trae a la vista. */
 function LoQueFalta({ texto }: { texto: string }) {
   const aqui = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => aqui.current?.scrollIntoView({ block: "center", behavior: "smooth" }), [texto]);
+  React.useEffect(() => {
+    // Con llaves: los navegadores nuevos devuelven una promesa y React la tomaría como la limpieza.
+    aqui.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [texto]);
   return (
     <div ref={aqui} className="px-6 pb-4">
       <Fallo texto={texto} />
@@ -180,6 +182,7 @@ function LoQueFalta({ texto }: { texto: string }) {
   );
 }
 
+/** El pie de un formulario: lo que falló, cancelar y guardar. */
 export function PieFormulario({ guardando, texto, error, extra }: { guardando: boolean; texto: string; error?: string; extra?: React.ReactNode }) {
   return (
     <>
