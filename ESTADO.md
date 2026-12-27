@@ -28,6 +28,20 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-26 — Noticias: editor nuevo y diez artículos (rama `feat/web-quantycs`)
+- **Los artículos viven en la base** (`news_entries`) y se cambian desde el panel, en Noticias. Los diez se subieron primero por ese mismo editor en una copia y después se cargaron en el servidor con un guion que solo agrega.
+- **El editor** (`app/admin/news`): pestañas Escribir, Portada y datos, Revisar y Ver. Cuatro plantillas y 13 bloques (recuadro, pasos, línea de tiempo, lista, fórmula, cifras, tabla, gráfica, foto, interactivo, video, Quantycs y preguntas). «Revisar» dice qué falta y lleva al campo; sin eso no se puede publicar. «Ver» muestra el artículo ya puesto en la página, solo para quien tiene sesión. Si se cierra la ventana, al volver ofrece recuperar lo escrito. Se pueden pegar tablas de Excel.
+- **Dónde está cada cosa:** los bloques, sus campos y su versión en texto, en `lib/articulo/bloques.ts`; cómo se ven, en `components/sitio/articulo/Bloque.tsx`; las 13 piezas que se tocan, en `articulo/interactivos`, y sus textos, en `lib/articulo/piezas.ts`. Un bloque nuevo se agrega en los dos primeros; una pieza nueva, en los dos últimos.
+- **En la base, un bloque es** `<div data-bloque="tipo" data-datos="…">` dentro del cuerpo. El texto se limpia al leer (`cuerpo.ts`), no solo al guardar.
+- **Para Google y los asistentes de IA:** respuesta corta al comienzo, datos estructurados (`esquema.ts`), mapa del sitio, `/noticias/rss.xml`, `/llms.txt`, `/llms-full.txt` y cada artículo en texto simple en `/noticias/<slug>/texto.md`. Lo interactivo también está escrito, para quien no lo puede tocar y para los buscadores.
+- **3D:** caldera, parque industrial y taller se dibujan en su propio hilo. Si el equipo no puede, queda el texto.
+- **Datos:** seis columnas nuevas en `news_entries` (`resumen, descripcion, portada_alt, tono, tema, tipo`) y la tabla `news_previas`. Solo se agregan; Energy no las usa.
+- **En `packages/core`:** en `piezas.tsx`, Escape cierra solo la ventana de arriba y, si falta un dato, el aviso se trae a la vista. En `uploads/foto-noticia.ts`, el tamaño de las fotos.
+- **Al escribir una noticia que cite una norma o una cifra:** enlace a la fuente. Lo que se puede decir de Quantycs y lo que no, en `_herramientas/creador-contenido/pagina-web/noticias/PROPUESTAS.md`.
+- Publicado el 26-dic-2026 (bedfc17), después de un ensayo en el servidor con una copia de los datos reales: 181 comprobaciones. Falta verlo en un iPhone real.
+- **Pendiente:** registrar el sitio en Google Search Console (`Guides/search_console_setup.md`); hoy no está verificado. Tres piezas y el vistazo de Digital Twins saltan un nivel de título; solo lo nota un lector de pantalla.
+- Para volver atrás: en `/var/www/voltac-systems`, `git switch --detach 4ac33de`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-4ac33de` y `pm2 restart voltac-systems`. Hay copia de las bases de antes del cambio en `/root/voltac-datos-4ac33de`.
+
 ### 2026-12-26 — Cada módulo del panel, de principio a fin (rama `feat/web-quantycs`)
 - **Venta:** cotización → factura → pago → ingreso. Una cotización aceptada se factura toda o por partes (anticipo y saldo). La factura sale en borrador, se marca enviada y se cobra con uno o varios pagos, con las retenciones aparte. «Convertida», «Parcialmente pagada» y «Pagada» no se ponen a mano: salen de lo que pasa en el documento siguiente (`accounting/ciclo.ts`). Nada se borra: se anula, y no se puede si ya tiene pagos o facturas vivas.
 - **Compra:** factura recibida (a mano o desde un PDF) → pago → egreso, con su categoría.
