@@ -34,21 +34,25 @@ export function Bloque({ tipo, datos: d, id, slug, n }: { tipo: string; datos: D
         </aside>
       );
     }
-    case "pasos":
+    case "pasos": {
+      // Sin título propio, cada paso queda justo debajo del subtítulo de la sección.
+      const nivel = texto(d, "titulo") ? "h4" : "h3";
       return (
         <div className="pasos-nota">
           {texto(d, "titulo") && <T como="h3" de={texto(d, "titulo")} />}
           <ol>
             {filas(d, "pasos").map((p, i) => (
               <li key={i}>
-                <T como="h4" de={texto(p, "titulo")} />
+                <T como={nivel} de={texto(p, "titulo")} />
                 <Parrafos de={texto(p, "texto")} />
               </li>
             ))}
           </ol>
         </div>
       );
-    case "linea":
+    }
+    case "linea": {
+      const nivel = texto(d, "titulo") ? "h4" : "h3";
       return (
         <div className="linea">
           {texto(d, "titulo") && <T como="h3" de={texto(d, "titulo")} />}
@@ -57,7 +61,7 @@ export function Bloque({ tipo, datos: d, id, slug, n }: { tipo: string; datos: D
               <li key={i} data-clave={texto(f, "clase") === "clave" ? "" : undefined}>
                 <p className="linea__cuando">{texto(f, "cuando")}</p>
                 <div>
-                  <T como="h4" de={texto(f, "titulo")} />
+                  <T como={nivel} de={texto(f, "titulo")} />
                   {texto(f, "texto") && <T como="p" de={texto(f, "texto")} />}
                 </div>
               </li>
@@ -65,6 +69,7 @@ export function Bloque({ tipo, datos: d, id, slug, n }: { tipo: string; datos: D
           </ol>
         </div>
       );
+    }
     case "lista":
       return <Lista clave={`${slug}-${ancla(texto(d, "titulo")) || n}`} titulo={texto(d, "titulo")} cosas={filas(d, "cosas").map((c) => ({ titulo: texto(c, "titulo"), texto: texto(c, "texto") }))} />;
     case "formula":

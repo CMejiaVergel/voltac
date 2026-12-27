@@ -32,7 +32,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const descripcion = a.descripcion || a.resumen.slice(0, 160);
   const imagen = a.portada ? { url: a.portada, alt: a.portadaAlt || a.titulo } : { url: "/og-voltac.jpg?v=3", width: 1200, height: 630, alt: "Voltac Systems" };
   return {
-    title: a.titulo,
+    // Google corta cerca de las sesenta letras: si es largo, sin el nombre de la empresa, que él pone aparte.
+    title: a.titulo.length > 44 ? { absolute: a.titulo } : a.titulo,
     description: descripcion,
     keywords: a.etiquetas,
     authors: [{ name: "Voltac Systems", url: CONTACT.site }],
