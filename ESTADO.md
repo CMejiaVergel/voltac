@@ -39,7 +39,7 @@ npm install
 - **En `packages/core`:** en `piezas.tsx`, Escape cierra solo la ventana de arriba y, si falta un dato, el aviso se trae a la vista. En `uploads/foto-noticia.ts`, el tamaño de las fotos.
 - **Al escribir una noticia que cite una norma o una cifra:** enlace a la fuente. Lo que se puede decir de Quantycs y lo que no, en `_herramientas/creador-contenido/pagina-web/noticias/PROPUESTAS.md`.
 - Publicado el 26-dic-2026 (bedfc17), después de un ensayo en el servidor con una copia de los datos reales: 181 comprobaciones. Falta verlo en un iPhone real.
-- **Pendiente:** registrar el sitio en Google Search Console (`Guides/search_console_setup.md`); hoy no está verificado. Tres piezas y el vistazo de Digital Twins saltan un nivel de título; solo lo nota un lector de pantalla.
+- **Pendiente:** registrar el sitio en Google Search Console (`Guides/search_console_setup.md`); hoy no está verificado. Las piezas `tres-formas` y `taller`, cuando van antes del primer subtítulo, y el vistazo de Digital Twins saltan un nivel de título; solo lo nota un lector de pantalla.
 - Para volver atrás: en `/var/www/voltac-systems`, `git switch --detach 4ac33de`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-4ac33de` y `pm2 restart voltac-systems`. Hay copia de las bases de antes del cambio en `/root/voltac-datos-4ac33de`.
 
 ### 2026-12-26 — Cada módulo del panel, de principio a fin (rama `feat/web-quantycs`)
