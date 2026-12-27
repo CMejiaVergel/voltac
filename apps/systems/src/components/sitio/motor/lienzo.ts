@@ -1,3 +1,6 @@
+import type { DatosCaldera, EstadoCaldera } from "../articulo/interactivos/caldera3d";
+import type { DatosParque, EstadoParque } from "../articulo/interactivos/parque3d";
+import type { DatosTaller, EstadoTaller } from "../articulo/interactivos/taller3d";
 import type { DatosFoto, EstadoFoto } from "./pieza-foto";
 import type { DatosMotor, EstadoMotor } from "../escenas/motor3d";
 import type { DatosPared, EstadoPared } from "../escenas/pared";
@@ -16,6 +19,9 @@ export interface Piezas {
   motor: [DatosMotor, EstadoMotor];
   pared: [DatosPared, EstadoPared];
   valvula: [DatosValvula, EstadoValvula];
+  caldera: [DatosCaldera, EstadoCaldera];
+  parque: [DatosParque, EstadoParque];
+  taller: [DatosTaller, EstadoTaller];
 }
 export type Clase = keyof Piezas;
 
@@ -37,12 +43,14 @@ export function abrirLienzo<C extends Clase>(
   datos: Piezas[C][0],
   primero: Partial<Piezas[C][1]> = {},
   traspasar: Transferable[] = [],
+  /** Los modelos de los artículos van en otro hilo: así el inicio no baja lo que no usa. */
+  crear: () => Worker = () => new Worker(new URL("./taller.ts", import.meta.url), { type: "module" }),
 ): Lienzo<C> {
   const elemento = document.createElement("canvas");
   elemento.className = "lienzo";
   elemento.setAttribute("aria-hidden", "true");
   const lienzo = elemento.transferControlToOffscreen();
-  const taller = new Worker(new URL("./taller.ts", import.meta.url), { type: "module" });
+  const taller = crear();
   let abierto = true;
 
   const listo = new Promise<void>((bien, mal) => {

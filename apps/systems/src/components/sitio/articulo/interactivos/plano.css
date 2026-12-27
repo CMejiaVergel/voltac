@@ -1,0 +1,155 @@
+.sitio .interactivo[data-pieza="plano"] {
+  --fondo: #f5f1e3;
+  --tinta-i: #14234f;
+  --alto-i: 420px;
+  --alto-i-movil: 840px;
+}
+
+.sitio .plano svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sitio .plano :is(path, circle, rect) {
+  fill: none;
+  stroke: var(--tinta-i);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  transition: stroke 0.15s linear, fill 0.15s linear;
+}
+
+.sitio .plano .p-lleno {
+  fill: var(--fondo);
+}
+
+.sitio .plano .p-tinta {
+  fill: var(--tinta-i);
+}
+
+.sitio .plano text {
+  fill: var(--tinta-i);
+  font-size: 25px;
+  font-weight: 680;
+  font-stretch: 88%;
+}
+
+.sitio .plano .p-linea {
+  stroke-width: 7;
+}
+
+.sitio .plano .p-corre {
+  stroke: #8fc1ff;
+  stroke-width: 3;
+  stroke-dasharray: 14 26;
+  animation: corre-plano 1.4s linear infinite;
+}
+
+.sitio .plano .p-senal {
+  stroke-width: 3.5;
+  stroke-dasharray: 11 8;
+  animation: senal-plano 1.4s linear infinite;
+}
+
+@keyframes corre-plano {
+  to {
+    stroke-dashoffset: -80;
+  }
+}
+
+@keyframes senal-plano {
+  to {
+    stroke-dashoffset: -57;
+  }
+}
+
+.sitio .plano .p-zona {
+  stroke: none;
+  fill: transparent;
+}
+
+.sitio .p-parte {
+  cursor: pointer;
+}
+
+.sitio .p-parte:focus {
+  outline: none;
+}
+
+.sitio .p-parte:focus-visible .p-zona {
+  stroke: var(--tinta-i);
+  stroke-dasharray: 4 5;
+}
+
+.sitio .p-parte:is(:hover, [data-va]) :is(path, circle):not(.p-corre) {
+  stroke: #e01048;
+}
+
+.sitio .p-parte:is(:hover, [data-va]) .p-tinta {
+  fill: #e01048;
+}
+
+.sitio .p-parte:is(:hover, [data-va]) text {
+  fill: #c60d3f;
+}
+
+.sitio .p-parte[data-va] .p-lleno {
+  fill: #ffd9e3;
+}
+
+.sitio .plano__dice {
+  align-self: center;
+}
+
+.sitio .plano__dice > div:first-child {
+  min-height: 14em;
+}
+
+.sitio .plano__dice h4 {
+  font-size: clamp(1.8rem, 2.7vw, 2.9rem);
+}
+
+.sitio .pieza__dice .plano__sena {
+  margin-top: 10px;
+  font-size: 1.16rem;
+  font-weight: 640;
+  line-height: 1.3;
+}
+
+.sitio .plano__sena + p {
+  max-width: 30em;
+  margin-top: 6px;
+}
+
+.sitio .plano__pasa {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.sitio .plano__pasa button {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 4px;
+  background: var(--tinta-i);
+  color: var(--fondo);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sitio .plano__pasa span {
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .sitio .plano__dice > div:first-child {
+    min-height: 13em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sitio .plano :is(.p-corre, .p-senal) {
+    animation: none;
+  }
+}

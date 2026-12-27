@@ -2,18 +2,18 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Eye, Pencil, Plus, Trash2, X } from "lucide-react";
-import { avisar, confirmar, confirmarConClave, mensajeDe } from "@voltac/core/dialogos";
+import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
+import { avisar, confirmar, confirmarConClave } from "@voltac/core/dialogos";
 import { verInstante } from "@voltac/core/fechas";
-import { BotonIcono, Buscador, CAMPO, Campo, PieFormulario, Ventana, contiene } from "@voltac/core/piezas";
-import { Portada } from "@/components/panel/Portada";
+import { BotonIcono, Buscador, contiene } from "@voltac/core/piezas";
+import "@/components/panel/editor.css";
+import { tonoDe } from "@/lib/articulo/tonos";
 import { etiquetasDe } from "@/lib/noticias";
 import { cn } from "@/lib/utils";
-import { RichTextEditor } from "./RichTextEditor";
-import { borrarNoticias, guardarNoticia, publicarNoticias } from "./actions";
-import { COLOR, aCampo, conTexto, direccion, estadoDe, type Estado, type Noticia } from "./comun";
+import { borrarNoticias, publicarNoticias } from "./actions";
+import { COLOR, estadoDe, type Estado, type Noticia } from "./comun";
+import { Formulario } from "./Formulario";
 
-const SITIO = "voltac.com.co/noticias/";
 const verEn = (n: Noticia) => `/noticias/${n.slug}${estadoDe(n) === "Publicada" ? "" : "?borrador=1"}`;
 
 export default function NoticiasClient({ noticias }: { noticias: Noticia[] }) {
@@ -103,7 +103,7 @@ export default function NoticiasClient({ noticias }: { noticias: Noticia[] }) {
                   <td data-rol="marcar" className="p-4"><input type="checkbox" aria-label={`Elegir ${n.titulo}`} className="h-4 w-4 accent-primary" checked={marcadas.includes(n.id)} onChange={(ev) => setMarcadas(ev.target.checked ? [...marcadas, n.id] : marcadas.filter((x) => x !== n.id))} /></td>
                   <td data-rol="titulo" className="p-4">
                     <button type="button" onClick={() => setAbrir({ noticia: n })} className="flex items-center gap-3 text-left font-semibold text-foreground hover:underline">
-                      <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded bg-secondary/10">{n.imagen_portada && <Image src={n.imagen_portada} alt="" fill sizes="64px" className="object-cover" />}</span>
+                      <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded" style={{ background: tonoDe(n.tono).fondo }}>{n.imagen_portada && <Image src={n.imagen_portada} alt="" fill sizes="64px" className="object-cover" />}</span>
                       <span className="line-clamp-2">{n.titulo}</span>
                     </button>
                   </td>
@@ -127,144 +127,5 @@ export default function NoticiasClient({ noticias }: { noticias: Noticia[] }) {
 
       {abrir && <Formulario noticia={abrir.noticia} etiquetas={etiquetas} alCerrar={() => setAbrir(null)} />}
     </div>
-  );
-}
-
-function Formulario({ noticia: n, etiquetas, alCerrar }: { noticia?: Noticia; etiquetas: string[]; alCerrar: () => void }) {
-  const estado = n ? estadoDe(n) : "Borrador";
-  const [inicio] = React.useState(() => ({
-    titulo: n?.titulo ?? "",
-    slug: n?.slug ?? "",
-    cuerpo: n?.cuerpo ?? "",
-    fuentes: n?.fuentes ?? "",
-    keywords: etiquetasDe(n?.keywords ?? null),
-    fecha: n && estado !== "Borrador" ? aCampo(n.fecha_publicacion) : "",
-  }));
-  const [f, setF] = React.useState(inicio);
-  const [foto, setFoto] = React.useState<File | string | null>(n?.imagen_portada ?? null);
-  const [etiqueta, setEtiqueta] = React.useState("");
-  const [error, setError] = React.useState("");
-  const [guardando, setGuardando] = React.useState(false);
-  const lista = React.useId();
-  const pon = (campo: "slug" | "fuentes" | "fecha") => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [campo]: e.target.value });
-
-  const alFuturo = !!f.fecha && +new Date(`${f.fecha}:00-05:00`) > Date.now();
-  const agregar = () => {
-    const nueva = etiqueta.trim();
-    if (nueva && !f.keywords.includes(nueva)) setF({ ...f, keywords: [...f.keywords, nueva] });
-    setEtiqueta("");
-  };
-
-  const guardar = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const publicar = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value !== "borrador";
-    if (publicar && !conTexto(f.cuerpo)) return setError("Para publicarla falta el texto.");
-
-    const datos = new FormData();
-    datos.set("titulo", f.titulo);
-    datos.set("slug", f.slug);
-    datos.set("cuerpo", f.cuerpo);
-    datos.set("fuentes", f.fuentes);
-    datos.set("keywords", JSON.stringify(etiqueta.trim() ? [...f.keywords, etiqueta.trim()] : f.keywords));
-    datos.set("fecha", f.fecha);
-    datos.set("publicar", publicar ? "1" : "0");
-    if (foto instanceof File) datos.set("foto", foto);
-    if (!foto) datos.set("sinFoto", "1");
-    setGuardando(true);
-    setError("");
-    try {
-      const r = await guardarNoticia(n?.id ?? null, datos);
-      if (r.error) throw new Error(r.error);
-      avisar(!publicar ? "Guardada como borrador." : alFuturo ? "Programada. Sale sola en esa fecha." : estado === "Publicada" ? "Cambios publicados." : "Publicada en la página.");
-      alCerrar();
-    } catch (e) {
-      setError(mensajeDe(e));
-      setGuardando(false);
-    }
-  };
-
-  return (
-    <Ventana
-      titulo={n ? "Editar noticia" : "Nueva noticia"}
-      detalle={n && (estado === "Publicada" ? "Está en la página: lo que guardes se ve de una vez." : estado === "Programada" ? "Todavía no sale en la página." : "Borrador: solo se ve aquí.")}
-      ancho="max-w-5xl"
-      cambios={JSON.stringify(f) !== JSON.stringify(inicio) || foto !== (n?.imagen_portada ?? null)}
-      alCerrar={alCerrar}
-    >
-      <form onSubmit={(e) => void guardar(e)}>
-        <div className="pnl-hoja-cuerpo space-y-5 p-6">
-          <div className="grid gap-5 md:grid-cols-2">
-            <div className="space-y-5">
-              <Campo rotulo="Título">
-                <input
-                  required
-                  maxLength={200}
-                  value={f.titulo}
-                  onChange={(e) => setF({ ...f, titulo: e.target.value, slug: n || (f.slug && f.slug !== direccion(f.titulo)) ? f.slug : direccion(e.target.value) })}
-                  placeholder="Ej.: Cómo marcar una herramienta para que no se pierda"
-                  className={CAMPO}
-                />
-              </Campo>
-              <div>
-                <Campo rotulo="Dirección en la página"><input value={f.slug} onChange={pon("slug")} onBlur={() => setF((x) => ({ ...x, slug: direccion(x.slug) || direccion(x.titulo) }))} className={CAMPO} autoCapitalize="none" spellCheck={false} /></Campo>
-                <p className={cn("mt-1 break-all text-sm", estado === "Publicada" && f.slug !== inicio.slug ? "font-medium text-orange-700" : "text-muted-foreground")}>
-                  {estado === "Publicada" && f.slug !== inicio.slug ? "Los enlaces que ya compartiste van a dejar de abrir." : `${SITIO}${direccion(f.slug) || "…"}`}
-                </p>
-              </div>
-              <div>
-                <Campo rotulo="Etiquetas">
-                  <span className="flex gap-2">
-                    <input
-                      list={lista}
-                      value={etiqueta}
-                      onChange={(e) => setEtiqueta(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key !== "Enter") return;
-                        e.preventDefault();
-                        agregar();
-                      }}
-                      placeholder="Escribe una"
-                      className={CAMPO}
-                    />
-                    <button type="button" onClick={agregar} disabled={!etiqueta.trim()} className="shrink-0 rounded-lg border border-border px-4 text-sm font-semibold text-foreground disabled:opacity-50">Agregar</button>
-                  </span>
-                </Campo>
-                <datalist id={lista}>{etiquetas.filter((t) => !f.keywords.includes(t)).map((t) => <option key={t} value={t} />)}</datalist>
-                {f.keywords.length > 0 && (
-                  <ul className="mt-2 flex flex-wrap gap-2">
-                    {f.keywords.map((k) => (
-                      <li key={k} className="flex items-center rounded-full bg-secondary/10 pl-3 text-sm text-foreground">
-                        {k}
-                        <button type="button" aria-label={`Quitar ${k}`} onClick={() => setF({ ...f, keywords: f.keywords.filter((x) => x !== k) })} className="grid h-9 w-9 place-items-center"><X size={14} /></button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-            <Portada actual={typeof foto === "string" ? foto : null} alElegir={setFoto} alQuitar={() => setFoto(null)} />
-          </div>
-
-          <div>
-            <span className="mb-1 block text-sm font-medium">Texto</span>
-            <RichTextEditor content={f.cuerpo} onChange={(cuerpo) => setF((x) => ({ ...x, cuerpo }))} />
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2">
-            <Campo rotulo="Fuentes, si citas a alguien"><textarea rows={3} value={f.fuentes} onChange={pon("fuentes")} className={CAMPO} /></Campo>
-            <div>
-              <Campo rotulo="Cuándo sale"><input type="datetime-local" value={f.fecha} onChange={pon("fecha")} className={CAMPO} /></Campo>
-              <p className="mt-1 text-sm text-muted-foreground">{alFuturo ? "Queda programada y sale sola a esa hora." : "Vacío: sale apenas la publiques. Con una fecha futura, queda programada."}</p>
-            </div>
-          </div>
-        </div>
-        <PieFormulario
-          guardando={guardando}
-          texto={alFuturo ? "Programar" : estado === "Publicada" ? "Guardar cambios" : "Publicar"}
-          error={error}
-          extra={<button type="submit" value="borrador" disabled={guardando} className="rounded-lg border border-border bg-white px-6 py-2 text-sm font-medium text-foreground disabled:opacity-70">{estado === "Borrador" ? "Guardar borrador" : "Pasar a borrador"}</button>}
-        />
-      </form>
-    </Ventana>
   );
 }

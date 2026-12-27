@@ -1,0 +1,197 @@
+/* La hoja del plano a la izquierda; a la derecha, lo que se va haciendo con el equipo. */
+
+.sitio .ventana--plano .ventana__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+}
+
+.sitio .ventana--plano .hoja {
+  display: grid;
+  align-content: center;
+}
+
+.sitio .hoja-plano {
+  --papel: #f5f1e3;
+  --tinta-plano: #14234f;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  margin: 1.2em 0 1.2em 1.2em;
+  border-radius: 4px;
+  background: var(--papel);
+  color: var(--tinta-plano);
+}
+
+.sitio .hoja-plano svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0.3em 0.4em 0;
+}
+
+.sitio .hoja-plano > p {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 0.42em 0.8em 0.5em;
+  border-top: 1.5px solid currentColor;
+  font-weight: 600;
+  font-stretch: 88%;
+  white-space: nowrap;
+}
+
+.sitio .hoja-plano svg :is(path, rect, circle) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.sitio .hoja-plano .hoja-plano__llena {
+  fill: currentColor;
+  stroke-width: 1;
+}
+
+.sitio .hoja-plano text {
+  fill: currentColor;
+  font-size: 24px;
+  font-weight: 700;
+  font-stretch: 84%;
+}
+
+.sitio .hoja-plano__lineas path:not(.hoja-plano__llena) {
+  stroke-width: 4.5;
+  stroke-dasharray: 1 1;
+}
+
+.sitio .hoja-plano__equipo rect {
+  fill: #f4df5f !important;
+}
+
+.sitio .hoja-plano .hoja-plano__llama {
+  fill: #ee1550;
+  stroke: none;
+}
+
+.sitio .hoja-plano__linea :is(circle, path:not(.hoja-plano__llena)) {
+  fill: var(--papel) !important;
+}
+
+.sitio .hoja-plano__valvula {
+  transform: translate(199px, 122px);
+  transition: transform 0.7s 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.sitio .hoja-plano__valvula path {
+  fill: var(--papel) !important;
+}
+
+.sitio .hoja-plano__medida rect {
+  stroke: none;
+  fill: transparent;
+  transition: fill 0.3s 0.5s linear;
+}
+
+/* Lo que todavía no se ha hecho no está en el plano. */
+.sitio .ventana[data-paso="0"] :is(.hoja-plano__lineas, .hoja-plano__linea, .hoja-plano__valvula, .hoja-plano__medida),
+.sitio .ventana:is([data-paso="-1"], [data-paso="0"]) .hoja-plano__globo {
+  opacity: 0;
+}
+
+.sitio .ventana[data-paso="0"] .hoja-plano__equipo {
+  transform-origin: 151px 290px;
+  animation: sellar 0.7s 0.2s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.sitio .ventana[data-paso="1"] .hoja-plano__lineas path:not(.hoja-plano__llena),
+.sitio .ventana[data-paso="3"] .hoja-plano__lineas path:not(.hoja-plano__llena) {
+  animation: dibuja-plano 0.9s calc(var(--i) * 0.16s + 0.1s) var(--sale) both;
+}
+
+.sitio .ventana[data-paso="1"] .hoja-plano__globo {
+  animation: sellar 0.6s calc(var(--i) * 0.2s + 0.7s) cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.sitio .hoja-plano__globo circle {
+  fill: #cfe2ff !important;
+}
+
+@keyframes dibuja-plano {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* El cambio: la válvula crece y su medida queda marcada. */
+.sitio .ventana[data-paso="3"] .hoja-plano__valvula {
+  transform: translate(199px, 122px) scale(1.3);
+}
+
+.sitio .ventana[data-paso="3"] .hoja-plano__valvula path {
+  fill: #ffc23c !important;
+}
+
+.sitio .ventana[data-paso="3"] .hoja-plano__medida rect {
+  fill: #ffc23c;
+}
+
+.sitio .adjuntos {
+  display: grid;
+  gap: 0.6em;
+}
+
+.sitio .adjuntos li {
+  display: grid;
+  justify-items: start;
+  gap: 0.25em;
+  padding: 0.7em 0.9em 0.75em;
+  border-radius: 0.5em;
+  background: var(--q-panel);
+  line-height: 1.2;
+}
+
+.sitio .adjuntos strong {
+  font-weight: 620;
+}
+
+.sitio .adjuntos li > span:last-child {
+  color: var(--q-suave);
+}
+
+.sitio .hoja[data-hoja="si"] .adjuntos li {
+  animation: llega-q 0.6s var(--sale) both;
+}
+
+.sitio .hoja[data-hoja="si"] .adjuntos li:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.sitio .hoja[data-hoja="si"] .adjuntos li:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+@container vistazo (max-width: 470px) {
+  .sitio .hoja-plano {
+    margin: 0.7em 0 0.7em 0.7em;
+  }
+
+  .sitio .hoja-plano .hoja-plano__numero {
+    display: none;
+  }
+
+  .sitio .hoja-plano__globo text {
+    font-size: 28px;
+    transform: translateY(11px);
+  }
+
+  .sitio .ventana--plano .datos dd {
+    font-size: 1.28em;
+  }
+
+  .sitio .ventana--plano .hoja {
+    padding: 0.8em 0.9em;
+  }
+}

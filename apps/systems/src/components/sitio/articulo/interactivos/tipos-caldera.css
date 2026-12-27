@@ -1,0 +1,133 @@
+.sitio .interactivo[data-pieza="tipos-caldera"] {
+  --fondo: #191a38;
+  --tinta-i: #f3efe4;
+  --alto-i: 460px;
+  --alto-i-movil: 700px;
+}
+
+.sitio .tipos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: clamp(28px, 3.4vw, 64px);
+}
+
+.sitio .tipos svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sitio .tipos__agua {
+  fill: #2f7fe8;
+}
+
+.sitio .tipos__gas {
+  fill: #ff8a14;
+}
+
+.sitio .tipos__vapor {
+  fill: #dfeaf6;
+}
+
+.sitio .tipos__burbuja {
+  fill: #cfe4ff;
+  animation: burbuja 3s linear infinite;
+}
+
+.sitio .tipos__pared {
+  stroke: #12132b;
+  stroke-width: 5;
+}
+
+.sitio .tipos__casco {
+  fill: none;
+  stroke: #f3efe4;
+  stroke-width: 9;
+}
+
+/* Las rayas claras dicen para dónde va cada cosa. */
+.sitio :is(.tipos__corre, .tipos__sube) {
+  fill: none;
+  stroke: #ffe08a;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 26 58;
+  animation: corre-tipos 1.6s linear infinite;
+}
+
+.sitio .tipos__sube {
+  stroke: #cfe4ff;
+  stroke-dasharray: 16 40;
+  animation: sube-tipos 1.5s linear infinite;
+}
+
+@keyframes corre-tipos {
+  to {
+    stroke-dashoffset: -84;
+  }
+}
+
+@keyframes sube-tipos {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+@keyframes burbuja {
+  from {
+    transform: translateY(46px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  to {
+    transform: translateY(-46px);
+    opacity: 0;
+  }
+}
+
+.sitio .tipos text {
+  font-size: 25px;
+  font-weight: 660;
+}
+
+.sitio .tipos__oscura {
+  fill: #12132b;
+}
+
+.sitio .tipos__clara {
+  fill: #fff;
+}
+
+.sitio .tipos h4 {
+  margin-top: 18px;
+  font-size: clamp(1.7rem, 2.5vw, 2.7rem);
+  font-weight: 640;
+  font-stretch: 108%;
+  line-height: 1.05;
+}
+
+.sitio .tipos p {
+  margin-top: 6px;
+  font-size: clamp(1.1rem, 1.35vw, 1.35rem);
+  line-height: 1.4;
+}
+
+.sitio .tipos b {
+  font-weight: 660;
+}
+
+.sitio .tipos b[data-de="gas"] {
+  color: #ffa94a;
+}
+
+.sitio .tipos b[data-de="agua"] {
+  color: #8fc1ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sitio :is(.tipos__corre, .tipos__sube, .tipos__burbuja) {
+    animation: none;
+  }
+}

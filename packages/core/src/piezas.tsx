@@ -83,6 +83,7 @@ export function Ventana({
   children: React.ReactNode;
 }) {
   const id = React.useId();
+  const hoja = React.useRef<HTMLDivElement>(null);
   const cerrar = async () => {
     if (
       cambios &&
@@ -98,7 +99,9 @@ export function Ventana({
   });
   React.useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector("dialog[open]")) void alPulsar.current();
+      if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      // Con una ventana encima de otra se cierra solo la de arriba.
+      if ([...document.querySelectorAll('.pnl-hoja[role="dialog"]')].pop() === hoja.current) void alPulsar.current();
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
@@ -106,7 +109,7 @@ export function Ventana({
 
   return (
     <div className="pnl-fondo fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm">
-      <div role="dialog" aria-modal="true" aria-labelledby={id} className={cn("pnl-hoja my-4 w-full rounded-2xl border border-border bg-card shadow-2xl", ancho)}>
+      <div ref={hoja} role="dialog" aria-modal="true" aria-labelledby={id} className={cn("pnl-hoja my-4 w-full rounded-2xl border border-border bg-card shadow-2xl", ancho)}>
         <div className="pnl-hoja-cab flex items-center justify-between gap-4 border-b border-border p-6">
           <div className="min-w-0">
             <h3 id={id} className="text-xl font-bold text-foreground">{titulo}</h3>
@@ -166,14 +169,21 @@ export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
 }
 
 /** El pie de un formulario: lo que falló, cancelar y guardar. */
+/** El botón queda fijo abajo y lo que falta sale encima de él: si está tapado, se trae a la vista. */
+function LoQueFalta({ texto }: { texto: string }) {
+  const aqui = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => aqui.current?.scrollIntoView({ block: "center", behavior: "smooth" }), [texto]);
+  return (
+    <div ref={aqui} className="px-6 pb-4">
+      <Fallo texto={texto} />
+    </div>
+  );
+}
+
 export function PieFormulario({ guardando, texto, error, extra }: { guardando: boolean; texto: string; error?: string; extra?: React.ReactNode }) {
   return (
     <>
-      {error && (
-        <div className="px-6 pb-4">
-          <Fallo texto={error} />
-        </div>
-      )}
+      {error && <LoQueFalta texto={error} />}
       <div className="pnl-hoja-pie flex justify-end gap-3 rounded-b-2xl border-t border-border bg-secondary/5 p-6">
         {extra}
         <button

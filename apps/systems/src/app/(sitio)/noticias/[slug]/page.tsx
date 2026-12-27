@@ -1,125 +1,175 @@
+import * as React from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { conPermiso } from "@voltac/core/permiso";
-import { getDB } from "@/lib/db";
-import { VISIBLE, etiquetasDe } from "@/lib/noticias";
-import { CONTACT } from "@/content/services";
-import { fechaLarga } from "@/content/fechas";
-import { Copiar } from "@/components/sitio/contacto/Copiar";
+import { Bloque, anchoDe } from "@/components/sitio/articulo/Bloque";
+import { Compartir } from "@/components/sitio/articulo/Compartir";
+import { Indice } from "@/components/sitio/articulo/Indice";
+import { T } from "@/components/sitio/articulo/T";
+import { Tarjeta } from "@/components/sitio/articulo/Tarjeta";
 import { Borrador } from "@/components/sitio/lectura/Borrador";
+import { fechaLarga } from "@/content/fechas";
+import { CONTACT, MAIN_ACTION } from "@/content/services";
+import { conIndice, partes, type Parte } from "@/lib/articulo/cuerpo";
+import { esquemaDe } from "@/lib/articulo/esquema";
+import { articuloDe, relacionados, type Articulo } from "@/lib/articulo/leer";
+import { temaDe } from "@/lib/articulo/tonos";
+import { VISTA_PREVIA } from "@/lib/noticias";
 import "@/components/sitio/lectura/lectura.css";
+import "@/components/sitio/articulo/nota.css";
 
+// La base de datos no existe mientras se construye el sitio.
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const db = await getDB();
-  const entry = await db.get(`SELECT titulo, cuerpo, imagen_portada, keywords FROM news_entries WHERE slug = ? AND ${VISIBLE}`, [slug]);
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ borrador?: string }> };
 
-  if (!entry) return {};
-
-  const plainText = entry.cuerpo.replace(/<[^>]+>/g, "").substring(0, 160);
-
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const hallado = await articuloDe((await params).slug, !!(await searchParams).borrador);
+  if (!hallado) return {};
+  const { articulo: a, previa } = hallado;
+  const url = `/noticias/${a.slug}`;
+  const descripcion = a.descripcion || a.resumen.slice(0, 160);
+  const imagen = a.portada ? { url: a.portada, alt: a.portadaAlt || a.titulo } : { url: "/og-voltac.jpg?v=3", width: 1200, height: 630, alt: "Voltac Systems" };
   return {
-    title: entry.titulo,
-    description: plainText,
-    keywords: etiquetasDe(entry.keywords),
-    alternates: { canonical: `/noticias/${slug}` },
-    openGraph: {
-      title: entry.titulo,
-      description: plainText,
-      images: entry.imagen_portada ? [entry.imagen_portada] : [],
-      type: "article",
-    },
+    title: a.titulo,
+    description: descripcion,
+    keywords: a.etiquetas,
+    authors: [{ name: "Voltac Systems", url: CONTACT.site }],
+    alternates: { canonical: url, types: { "text/markdown": `${url}/texto.md` } },
+    robots: previa ? { index: false, follow: false } : undefined,
+    openGraph: { type: "article", locale: "es_CO", siteName: "Voltac Systems", url, title: a.titulo, description: descripcion, images: [imagen], publishedTime: a.publicado, modifiedTime: a.actualizado || undefined, tags: a.etiquetas },
+    twitter: { card: "summary_large_image" },
   };
 }
 
-export default async function NewsArticlePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ borrador?: string }> }) {
+type Renglon = { clase: "texto" | "ancho" | "toda"; notas: (Parte & { id?: string })[]; parte: (Parte & { id?: string }) | null; n: number };
+
+/** Los recuadros van al margen del texto que sigue. Si no sigue texto, quedan en la columna. */
+function enRenglones(lista: (Parte & { id?: string })[]): Renglon[] {
+  const sale: Renglon[] = [];
+  let notas: Renglon["notas"] = [];
+  const soltar = () => {
+    if (notas.length) sale.push({ clase: "texto", notas, parte: null, n: sale.length });
+    notas = [];
+  };
+  for (const p of lista) {
+    if ("tipo" in p && p.tipo === "nota") {
+      notas.push(p);
+      continue;
+    }
+    const clase = "html" in p ? "texto" : anchoDe(p.tipo, p.datos);
+    if (clase !== "texto") soltar();
+    sale.push({ clase, notas, parte: p, n: sale.length });
+    notas = [];
+  }
+  soltar();
+  return sale;
+}
+
+const Pinta = ({ parte: p, slug, n }: { parte: Parte & { id?: string }; slug: string; n: number }) =>
+  "html" in p ? <div className="texto" dangerouslySetInnerHTML={{ __html: p.html }} /> : <Bloque tipo={p.tipo} datos={p.datos} id={p.id} slug={slug} n={n} />;
+
+export default async function NotaPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const db = await getDB();
-  let articulo = await db.get(`SELECT * FROM news_entries WHERE slug = ? AND ${VISIBLE}`, [slug]);
-  // Quien escribe la puede ver antes de publicarla. Para los demás, no existe.
-  const esBorrador = !articulo && !!(await searchParams).borrador && !!(await conPermiso("/admin/news"));
-  if (esBorrador) articulo = await db.get("SELECT * FROM news_entries WHERE slug = ?", [slug]);
-
-  if (!articulo) return notFound();
-
-  const otras: { id: number; titulo: string; slug: string; fecha_publicacion: string }[] = await db.all(
-    `SELECT id, titulo, slug, fecha_publicacion FROM news_entries WHERE ${VISIBLE} AND id != ? ORDER BY fecha_publicacion DESC LIMIT 4`,
-    [articulo.id],
-  );
-  const url = `${CONTACT.site}/noticias/${articulo.slug}`;
-  const temas = etiquetasDe(articulo.keywords);
+  const hallado = await articuloDe(slug, !!(await searchParams).borrador);
+  if (!hallado) notFound();
+  const { articulo: a, previa } = hallado;
+  const tema = temaDe(a.tema);
+  const { partes: lista, indice } = conIndice(partes(a.cuerpo));
+  const otros = await relacionados(a);
+  const url = `${CONTACT.site}/noticias/${a.slug}`;
 
   return (
-    <article className="articulo" data-abre="claro">
-      {esBorrador && <Borrador />}
-      <header className="articulo__cabeza">
-        <h1>{articulo.titulo}</h1>
-        <time dateTime={articulo.fecha_publicacion}>{fechaLarga(articulo.fecha_publicacion)}</time>
+    <article className="nota" style={{ "--tono": a.tono.fondo, "--tono-tinta": a.tono.tinta } as React.CSSProperties}>
+      {previa && slug !== VISTA_PREVIA && <Borrador />}
+      {!previa && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: esquemaDe(a) }} />}
+
+      <header className="nota-abre" data-abre={a.tono.oscuro ? undefined : "claro"} data-sin-foto={a.portada ? undefined : ""}>
+        <div className="nota-abre__texto">
+          <h1>{a.titulo}</h1>
+          {a.resumen && <T como="p" className="nota-abre__corta" de={a.resumen} />}
+          <Datos a={a} />
+        </div>
+        {a.portada && (
+          <div className="nota-abre__foto">
+            <Image src={a.portada} alt={a.portadaAlt} fill sizes="(max-width: 900px) 100vw, 50vw" preload />
+          </div>
+        )}
       </header>
 
-      {articulo.imagen_portada && (
-        <div className="articulo__foto">
-          <Image src={articulo.imagen_portada} alt="" fill sizes="100vw" priority />
-        </div>
+      <div className="nota__cuerpo" data-indice={indice.length > 2 ? "" : undefined}>
+        {indice.length > 2 && <Indice entradas={indice} />}
+        {enRenglones(lista).map(({ clase, notas, parte, n }) => (
+          <div key={n} className={`en-${clase}`}>
+            {notas.map((p, i) => (
+              <Pinta key={i} parte={p} slug={a.slug} n={n} />
+            ))}
+            {parte && <Pinta parte={parte} slug={a.slug} n={n} />}
+          </div>
+        ))}
+
+        <footer className="en-texto nota__cierre">
+          {a.fuentes.length > 0 && (
+            <section>
+              <h2>Fuentes</h2>
+              <ul>
+                {a.fuentes.map((f, i) => (
+                  <li key={i}>
+                    <T de={/^https?:\/\/\S+$/.test(f) ? `[${f.replace(/^https?:\/\/(www\.)?/, "")}](${f})` : f} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <Compartir url={url} titulo={a.titulo} cita={`Voltac Systems (${new Date(a.publicado).getFullYear() || ""}). ${a.titulo}. ${url}`} />
+        </footer>
+      </div>
+
+      {otros.length > 0 && (
+        <section className="nota-otros" aria-labelledby="siga">
+          <h2 id="siga">Siga leyendo</h2>
+          <ul className="tarjetas tarjetas--tres">
+            {otros.map((o) => (
+              <Tarjeta key={o.id} a={o} />
+            ))}
+          </ul>
+        </section>
       )}
 
-      <div className="articulo__columnas">
+      <section className="nota-fin">
+        <h2>¿Así le pasa en su empresa?</h2>
         <div>
-          <div className="texto" dangerouslySetInnerHTML={{ __html: articulo.cuerpo }} />
-
-          {articulo.fuentes && (
-            <p className="articulo__fuentes">
-              <strong>Fuentes:</strong> {articulo.fuentes}
-            </p>
-          )}
-
-          <div className="articulo__compartir">
-            <Copiar texto={url}>Copiar enlace</Copiar>
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(`${articulo.titulo} ${url}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="copiar"
-            >
-              Compartir por WhatsApp
-            </a>
-            <a
-              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="copiar"
-            >
-              Compartir en LinkedIn
-            </a>
-          </div>
-
-          {temas.length > 0 && <p className="articulo__temas">Etiquetas relacionadas: {temas.join(", ")}</p>}
+          <p>Cuéntenos cómo trabaja hoy. En 30 minutos vemos qué le sirve y le decimos cuánto cuesta.</p>
+          <p className="acciones">
+            <Link href={tema ? `/cotizar?servicio=${tema.slug}` : "/cotizar"} className="boton">
+              {MAIN_ACTION}
+            </Link>
+            {tema?.modulo && (
+              <Link href={`/servicios#${tema.slug}`} className="enlace">
+                Conocer Quantycs {tema.modulo}
+              </Link>
+            )}
+          </p>
         </div>
-
-        <aside>
-          <h2>Noticias de interés</h2>
-          {otras.length === 0 ? (
-            <p>Por ahora no hay más noticias publicadas.</p>
-          ) : (
-            <ul>
-              {otras.map((o) => (
-                <li key={o.id}>
-                  <Link href={`/noticias/${o.slug}`}>
-                    <span>{o.titulo}</span>
-                    <time dateTime={o.fecha_publicacion}>{fechaLarga(o.fecha_publicacion)}</time>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Link href="/noticias" className="enlace">
-            Ver todas
-          </Link>
-        </aside>
-      </div>
+      </section>
     </article>
+  );
+}
+
+function Datos({ a }: { a: Articulo }) {
+  const tema = temaDe(a.tema);
+  return (
+    <p className="nota-abre__datos">
+      {a.actualizado ? (
+        <span>
+          Actualizado el <time dateTime={a.actualizado}>{fechaLarga(a.actualizado)}</time>
+        </span>
+      ) : (
+        <time dateTime={a.publicado}>{fechaLarga(a.publicado)}</time>
+      )}
+      <span>{a.minutos === 1 ? "1 minuto" : `${a.minutos} minutos`}</span>
+      {tema && <Link href={`/noticias?tema=${a.tema}`}>{tema.nombre}</Link>}
+    </p>
   );
 }

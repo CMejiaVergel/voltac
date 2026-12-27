@@ -27,6 +27,8 @@ export interface Trazo {
   enciende?: readonly [number, number, number, number];
   /** Si le toca el corte. */
   corta?: boolean;
+  /** Las chispas y las burbujas no la dan. */
+  sinSombra?: boolean;
 }
 
 export interface Vista {
@@ -256,6 +258,7 @@ export async function abrirPintor(lienzo: OffscreenCanvas, mallas: Malla[], { ba
         gl.uniform3f(p.u.uTapa, ...(tapa as [number, number, number]));
       }
       for (const t of trazos) {
+        if (!conColor && t.sinSombra) continue;
         gl.uniformMatrix4fv(p.u.uLugar, false, t.lugar);
         gl.uniform2f(p.u.uCorte, corte ?? 0, corte !== undefined && t.corta ? 1 : 0);
         if (conColor) {

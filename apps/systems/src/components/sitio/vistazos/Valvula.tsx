@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { seguirVista, type Cercania } from "../motor/a-la-vista";
 import { mezcla, pedirCuadro } from "../motor/cuadro";
 import { seguirEscena } from "../motor/guia";
 import { abrirLienzo, direccion, escalaLienzo, puedeDibujar, type Lienzo } from "../motor/lienzo";
@@ -34,7 +35,7 @@ export function Valvula({ paso, hecho, tactil }: { paso: number; hecho: number; 
     const c = caja.current;
     const chapa = placa.current;
     const raya = linea.current;
-    const seccion = c?.closest<HTMLElement>(".escena");
+    const seccion = c?.closest<HTMLElement>(".escena, .vistazo");
     const estado = c?.parentElement?.querySelector<HTMLElement>(".historial__estado");
     if (!tactil || !c || !chapa || !raya || !estado || !seccion) return;
     let lienzo: Lienzo<"valvula"> | null = null;
@@ -79,7 +80,9 @@ export function Valvula({ paso, hecho, tactil }: { paso: number; hecho: number; 
     };
     const vida = puedeDibujar() && hayMovimiento() ? vidaDeLienzo(dibujar) : null;
 
-    const quitar = seguirEscena(seccion, (a, ahora, dt) => {
+    // En el inicio la lleva la guía; dentro de un artículo, el desplazamiento de la página.
+    const seguir = seccion.matches(".escena") ? seguirEscena : seguirVista;
+    const quitar = seguir(seccion, (a: Cercania, ahora: number, dt: number) => {
       vida?.seguir(a.falta);
       if (!a.visible || !tam.ancho) return;
       const { paso: p, hecho: h } = pide.current;

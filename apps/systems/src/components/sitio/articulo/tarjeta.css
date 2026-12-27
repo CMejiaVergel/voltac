@@ -1,0 +1,76 @@
+/* Un artículo en una lista. La portada arriba y el título sobre el color del artículo. */
+
+.sitio .tarjetas {
+  display: grid;
+  gap: clamp(14px, 1.5vw, 26px);
+}
+
+.sitio .tarjetas--tres {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+
+.sitio .tarjeta {
+  display: grid;
+}
+
+.sitio .tarjeta a {
+  display: flex;
+  flex-direction: column;
+  background: var(--tono);
+  color: var(--tono-tinta);
+}
+
+.sitio .tarjeta__foto {
+  position: relative;
+  display: block;
+  flex: none;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tono) 80%, var(--tono-tinta));
+}
+
+.sitio .tarjeta__foto img {
+  object-fit: cover;
+  transition: transform 0.9s var(--sale);
+}
+
+.sitio .tarjeta a:hover .tarjeta__foto img {
+  transform: scale(1.035);
+}
+
+.sitio .tarjeta__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(18px, 1.5vw, 26px) clamp(18px, 1.6vw, 28px) clamp(18px, 1.5vw, 24px);
+}
+
+.sitio .tarjeta h3 {
+  font-size: clamp(1.3rem, 1.75vw, 1.95rem);
+  font-stretch: 108%;
+  line-height: 1.06;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+  transition: text-decoration-color 0.2s linear;
+}
+
+.sitio .tarjeta a:hover h3 {
+  text-decoration-color: currentColor;
+}
+
+.sitio .tarjeta__corta {
+  display: -webkit-box;
+  margin-top: 12px;
+  overflow: hidden;
+  line-height: 1.42;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.sitio .tarjeta__datos {
+  margin-top: auto;
+  padding-top: 18px;
+  font-weight: 560;
+}

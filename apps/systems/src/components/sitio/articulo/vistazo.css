@@ -1,0 +1,112 @@
+/* La sección de Quantycs dentro de un artículo: de lado a lado, del color de su módulo. */
+
+.sitio .vistazo {
+  display: grid;
+  grid-template: "dice ventana" auto "como ventana" 1fr / minmax(0, 40fr) minmax(0, 60fr);
+  gap: clamp(20px, 2.4vw, 40px) clamp(32px, 4.4vw, 90px);
+  padding: clamp(52px, 6vw, 108px) var(--margen);
+  background: var(--fondo);
+  color: var(--tinta-v);
+}
+
+.sitio .vistazo__dice {
+  grid-area: dice;
+}
+
+.sitio .vistazo__dice .marca-q {
+  margin-bottom: 1.1em;
+}
+
+.sitio .vistazo h2 {
+  max-width: 15em;
+  font-size: clamp(1.9rem, 3.1vw, 3.5rem);
+  font-stretch: 112%;
+  scroll-margin-top: calc(var(--cab) + 56px);
+}
+
+.sitio .vistazo__texto {
+  max-width: 34em;
+  margin-top: clamp(14px, 1.5vw, 24px);
+  font-size: clamp(1.0625rem, 1.2vw, 1.2rem);
+  line-height: 1.5;
+}
+
+.sitio .vistazo__texto p + p {
+  margin-top: 0.8em;
+}
+
+.sitio .vistazo__texto a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sitio .vistazo__ventana {
+  grid-area: ventana;
+  align-self: center;
+  width: 100%;
+  max-width: 940px;
+}
+
+.sitio .vistazo__ventana .ventana {
+  box-shadow: 0 1px 2px rgb(15 15 19 / 0.4), 0 40px 60px -34px rgb(15 15 19 / 0.7);
+}
+
+.sitio .vistazo__como {
+  grid-area: como;
+}
+
+/* Sin pantalla al lado: el texto toma el ancho y los pasos van en fila. */
+.sitio .vistazo[data-solo-texto] {
+  grid-template: "dice" auto "como" auto / minmax(0, 1fr);
+}
+
+.sitio .vistazo[data-solo-texto] h2 {
+  font-size: clamp(2rem, 4.2vw, 5rem);
+}
+
+.sitio .vistazo[data-solo-texto] .vistazo__texto {
+  max-width: 42em;
+}
+
+.sitio .vistazo__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 26px clamp(24px, 3vw, 56px);
+  margin-top: clamp(8px, 1vw, 18px);
+}
+
+.sitio .vistazo__lista li {
+  padding-top: 14px;
+  border-top: 3px solid currentColor;
+}
+
+.sitio .vistazo__lista h3 {
+  font-size: 1.35rem;
+  font-stretch: 106%;
+}
+
+.sitio .vistazo__lista p {
+  max-width: 28em;
+  margin-top: 8px;
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .vistazo:not([data-solo-texto]) {
+    grid-template: "dice" auto "ventana" auto "como" auto / minmax(0, 1fr);
+  }
+
+  .sitio .vistazo__ventana {
+    justify-self: center;
+    width: min(100vw - 20px, 620px);
+    margin-inline: calc(10px - var(--margen));
+  }
+
+  .sitio .vistazo__ventana .ventana {
+    aspect-ratio: 1.05;
+  }
+
+  .sitio .vistazo .pasos {
+    grid-template-columns: repeat(var(--cuantos), minmax(0, 1fr));
+  }
+}

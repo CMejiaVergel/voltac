@@ -9,12 +9,38 @@ export interface Noticia {
   imagen_portada: string | null;
   keywords: string | null;
   fuentes: string | null;
+  resumen: string | null;
+  descripcion: string | null;
+  portada_alt: string | null;
+  tono: string | null;
+  tema: string | null;
+  tipo: string | null;
   estado: number;
   fecha_creacion: string;
   fecha_publicacion: string;
   /** Cuántas veces se ha abierto en la página. */
   lecturas: number;
 }
+
+/** Lo que se escribe en el formulario, tal como viaja al guardar. */
+export interface Escrito {
+  titulo: string;
+  slug: string;
+  resumen: string;
+  cuerpo: string;
+  imagen: string | null;
+  portada_alt: string;
+  tema: string;
+  tono: string;
+  tipo: string;
+  descripcion: string;
+  keywords: string[];
+  fuentes: string;
+  /** En blanco: sale apenas se publique. */
+  fecha: string;
+}
+
+export const LARGO_RESUMEN = 700;
 
 export type Estado = "Borrador" | "Programada" | "Publicada";
 
