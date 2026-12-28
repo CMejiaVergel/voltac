@@ -5,13 +5,13 @@
   --alto-i-movil: 350px;
 }
 
-.sitio .etiqueta {
+.sitio .instrumento {
   display: grid;
   gap: clamp(24px, 2.6vw, 44px);
 }
 
 /* Una lámina atornillada: se escribe encima. */
-.sitio .etiqueta__chapa {
+.sitio .instrumento__chapa {
   position: relative;
   display: block;
   width: min(100%, 760px);
@@ -22,8 +22,8 @@
   cursor: text;
 }
 
-.sitio .etiqueta__chapa::before,
-.sitio .etiqueta__chapa::after {
+.sitio .instrumento__chapa::before,
+.sitio .instrumento__chapa::after {
   content: "";
   position: absolute;
   top: 50%;
@@ -34,15 +34,15 @@
   transform: translateY(-50%);
 }
 
-.sitio .etiqueta__chapa::before {
+.sitio .instrumento__chapa::before {
   left: clamp(11px, 1.6vw, 26px);
 }
 
-.sitio .etiqueta__chapa::after {
+.sitio .instrumento__chapa::after {
   right: clamp(11px, 1.6vw, 26px);
 }
 
-.sitio .etiqueta__chapa input {
+.sitio .instrumento__chapa input {
   width: 100%;
   padding: 0.12em 0 0.1em;
   background: none;
@@ -55,26 +55,26 @@
   caret-color: #ee1550;
 }
 
-.sitio .etiqueta__chapa input:focus {
+.sitio .instrumento__chapa input:focus {
   outline: none;
 }
 
-.sitio .etiqueta__chapa:focus-within {
+.sitio .instrumento__chapa:focus-within {
   outline: 3px solid var(--tinta-i);
   outline-offset: 5px;
 }
 
-.sitio .etiqueta__dice {
+.sitio .instrumento__dice {
   min-height: 7.4em;
 }
 
-.sitio .etiqueta__dice ol {
+.sitio .instrumento__dice ol {
   display: flex;
   flex-wrap: wrap;
   gap: 18px clamp(28px, 4vw, 74px);
 }
 
-.sitio .etiqueta__dice b {
+.sitio .instrumento__dice b {
   display: block;
   font-size: clamp(2.6rem, 4.6vw, 4.8rem);
   font-weight: 700;
@@ -83,7 +83,7 @@
   color: #ffc23c;
 }
 
-.sitio .etiqueta__dice span {
+.sitio .instrumento__dice span {
   display: block;
   max-width: 9em;
   margin-top: 6px;
@@ -94,32 +94,32 @@
 
 /* En lo ancho, la chapa a un lado y lo que dice cada letra al otro. */
 @media (min-width: 900px) {
-  .sitio .etiqueta {
+  .sitio .instrumento {
     grid-template: "chapa dice" auto "escoge dice" 1fr / minmax(0, 57fr) minmax(0, 43fr);
     column-gap: clamp(40px, 6vw, 120px);
     align-items: start;
   }
 
-  .sitio .etiqueta__chapa {
+  .sitio .instrumento__chapa {
     grid-area: chapa;
   }
 
-  .sitio .etiqueta .escoge {
+  .sitio .instrumento .escoge {
     grid-area: escoge;
   }
 
-  .sitio .etiqueta__dice {
+  .sitio .instrumento__dice {
     grid-area: dice;
     min-height: 0;
   }
 
-  .sitio .etiqueta__dice ol {
+  .sitio .instrumento__dice ol {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0 clamp(20px, 2vw, 36px);
   }
 
-  .sitio .etiqueta__dice li {
+  .sitio .instrumento__dice li {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
@@ -128,13 +128,13 @@
     border-bottom: 1px solid var(--linea-i);
   }
 
-  .sitio .etiqueta__dice span {
+  .sitio .instrumento__dice span {
     max-width: none;
     margin-top: 0;
   }
 }
 
-.sitio .etiqueta__no {
+.sitio .instrumento__no {
   max-width: 24em;
   font-size: clamp(1.2rem, 1.7vw, 1.7rem);
   line-height: 1.3;

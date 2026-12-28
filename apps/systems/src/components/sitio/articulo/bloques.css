@@ -438,13 +438,13 @@
   gap: 2px;
 }
 
-.sitio .barra {
+.sitio .barras__valor {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.sitio .barra i {
+.sitio .barras__valor i {
   flex: none;
   width: calc((100% - 7.5em) * var(--v) + 2px);
   height: 26px;
@@ -453,16 +453,16 @@
   transform-origin: 0 50%;
 }
 
-.sitio .barra b {
+.sitio .barras__valor b {
   font-weight: 640;
   white-space: nowrap;
 }
 
-.sitio[data-movimiento="si"] .grafica__todo:not([data-vista]) .barra i {
+.sitio[data-movimiento="si"] .grafica__todo:not([data-vista]) .barras__valor i {
   transform: scaleX(0);
 }
 
-.sitio[data-movimiento="si"] .grafica__todo[data-vista] .barra i {
+.sitio[data-movimiento="si"] .grafica__todo[data-vista] .barras__valor i {
   transition: transform 0.9s calc(var(--i) * 70ms) var(--sale);
 }
 
@@ -745,7 +745,7 @@
 }
 
 @media (forced-colors: active) {
-  .sitio .barra i,
+  .sitio .barras__valor i,
   .sitio .grafica__leyenda i {
     border: 1px solid CanvasText;
   }

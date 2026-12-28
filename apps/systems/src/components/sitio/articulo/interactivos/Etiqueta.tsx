@@ -11,13 +11,13 @@ export default function Etiqueta() {
   const partes = leerEtiqueta(etiqueta);
   const numero = /\d+[A-Z]?/i.exec(etiqueta)?.[0];
   return (
-    <div className="etiqueta">
-      <label htmlFor={id} className="etiqueta__chapa">
+    <div className="instrumento">
+      <label htmlFor={id} className="instrumento__chapa">
         <span className="solo-lector">Escriba la etiqueta de un instrumento</span>
         <input id={id} value={etiqueta} maxLength={9} spellCheck={false} autoComplete="off" autoCapitalize="characters" onChange={(e) => setEtiqueta(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""))} />
       </label>
 
-      <div className="etiqueta__dice" aria-live="polite">
+      <div className="instrumento__dice" aria-live="polite">
         {partes ? (
           <ol key={etiqueta}>
             {partes.map((p, i) => (
@@ -34,7 +34,7 @@ export default function Etiqueta() {
             )}
           </ol>
         ) : (
-          <p className="etiqueta__no">{etiqueta ? "Esas letras no van juntas en la norma. Revise la etiqueta o pruebe con una de estas." : "Escriba una etiqueta o escoja una de estas."}</p>
+          <p className="instrumento__no">{etiqueta ? "Esas letras no van juntas en la norma. Revise la etiqueta o pruebe con una de estas." : "Escriba una etiqueta o escoja una de estas."}</p>
         )}
       </div>
 

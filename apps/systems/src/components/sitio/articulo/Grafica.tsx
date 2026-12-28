@@ -75,7 +75,7 @@ function Barras({ unidad, series, nombres, valores }: Omit<Props, "titulo" | "fo
           <p>{n}</p>
           <div>
             {valores[i].map((v, j) => (
-              <span key={j} className="barra" title={series.length > 1 ? `${series[j]}: ${con(v, unidad)}` : undefined} style={{ "--v": Math.max(0, v) / mayor, "--c": COLORES[j], "--i": i } as React.CSSProperties}>
+              <span key={j} className="barras__valor" title={series.length > 1 ? `${series[j]}: ${con(v, unidad)}` : undefined} style={{ "--v": Math.max(0, v) / mayor, "--c": COLORES[j], "--i": i } as React.CSSProperties}>
                 <i />
                 <b>{con(v, unidad)}</b>
               </span>
