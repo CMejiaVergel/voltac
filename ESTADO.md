@@ -28,6 +28,15 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-28 — La pieza «¿Qué dice esa etiqueta?» se dañaba al llegar navegando (rama `feat/web-quantycs`)
+- **Causa:** al pasar de una página a otra sin recargar, los estilos de la anterior siguen cargados. La pieza de `/noticias/que-es-un-pid` y la escena de Mantenimiento del inicio usaban la misma clase, `.etiqueta`; las barras de las gráficas y las de la escena de los informes, `.barra`. Abierta directo, la página se veía bien; llegando desde el inicio, no. También al revés: después de ese artículo, la etiqueta amarilla del inicio salía angosta.
+- **Arreglo:** en los artículos pasaron a llamarse `.instrumento` y `.barras__valor`.
+- **Para que no se repita:** `npm run build` corre primero `scripts/estilos-repetidos.mjs` y se detiene si una clase tiene reglas en dos grupos de páginas (`escenas`, `servicios`, `contacto`, `lectura`, `articulo`). Un grupo nuevo de páginas se agrega en `GRUPOS`.
+- **Al revisar una página, llegar también navegando desde el inicio**, no solo abriendo su dirección. Lo compara `arrastre.mjs` (`_herramientas/creador-contenido/pagina-web/noticias/pruebas`).
+- Publicado el 28-dic-2026 (2d42f59), después de un ensayo en el servidor con una copia de los datos reales: 79 comprobaciones. En vivo, los diez artículos y las páginas principales se ven igual de las dos formas.
+- `Guides/search_console_setup.md` se rehízo con los pasos comprobados en la ayuda de Google y de Hostinger.
+- Para volver atrás: en `/var/www/voltac-systems`, `git switch --detach bedfc17`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-bedfc17` y `pm2 restart voltac-systems`.
+
 ### 2026-12-26 — Noticias: editor nuevo y diez artículos (rama `feat/web-quantycs`)
 - **Los artículos viven en la base** (`news_entries`) y se cambian desde el panel, en Noticias. Los diez se subieron primero por ese mismo editor en una copia y después se cargaron en el servidor con un guion que solo agrega.
 - **El editor** (`app/admin/news`): pestañas Escribir, Portada y datos, Revisar y Ver. Cuatro plantillas y 13 bloques (recuadro, pasos, línea de tiempo, lista, fórmula, cifras, tabla, gráfica, foto, interactivo, video, Quantycs y preguntas). «Revisar» dice qué falta y lleva al campo; sin eso no se puede publicar. «Ver» muestra el artículo ya puesto en la página, solo para quien tiene sesión. Si se cierra la ventana, al volver ofrece recuperar lo escrito. Se pueden pegar tablas de Excel.
