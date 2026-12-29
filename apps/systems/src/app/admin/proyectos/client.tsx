@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Eye, Pencil, Plus, Trash2, X } from "lucide-react";
 import { avisar, confirmar, confirmarConClave, mensajeDe } from "@voltac/core/dialogos";
 import { BotonIcono, CAMPO, Campo, PieFormulario, Ventana } from "@voltac/core/piezas";
-import { Portada } from "@/components/panel/Portada";
+import { Portada } from "@voltac/core/panel/Portada";
 import { cn } from "@/lib/utils";
 import { borrarProyecto, guardarProyecto, publicarProyecto } from "./actions";
 import { TIPOS, cifrasDe, enLista, falta, type Cifra, type Proyecto } from "./comun";

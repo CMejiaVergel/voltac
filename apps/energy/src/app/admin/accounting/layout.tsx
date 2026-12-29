@@ -1,3 +1,9 @@
-/* Puente al nucleo: la implementacion vive en @voltac/core y la comparten
-   las dos lineas de negocio. No editar aqui. */
-export { default } from "@voltac/core/accounting/ui/layout";
+import type { ReactNode } from "react";
+import AccountingLayout from "@voltac/core/accounting/ui/layout";
+
+/** Lo contable que tiene fecha sale en el calendario general del panel. */
+const SIN = ["/admin/accounting/calendario"];
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return <AccountingLayout sin={SIN}>{children}</AccountingLayout>;
+}

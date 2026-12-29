@@ -1,23 +1,9 @@
-import * as React from "react";
-import { getDB } from "@/lib/db";
-import LeadsClient from "./LeadsClient";
-import { asistenteDisponible } from "@voltac/core/ia-assistant/cliente";
+import { PaginaLeads } from "@voltac/core/panel/paginas/leads";
 
-export const dynamic = 'force-dynamic';
+const TIPOS = ["Sistema conectado a la red", "Sistema híbrido con baterías", "Sistema aislado", "Mantenimiento", "Aún no lo sé"];
 
-export default async function AdminLeadsPage() {
-  const db = await getDB();
-  
-  const leads = await db.all('SELECT * FROM quotes WHERE isDeleted = 0 OR isDeleted IS NULL ORDER BY id DESC');
-  const allNotes = await db.all('SELECT * FROM notes ORDER BY id DESC');
-  
-  const notesMap: Record<number, any[]> = {};
-  for (const n of allNotes) {
-    if (!notesMap[n.quoteId]) notesMap[n.quoteId] = [];
-    notesMap[n.quoteId].push(n);
-  }
+export const dynamic = "force-dynamic";
 
-  const leadsWithNotes = leads.map(l => ({ ...l, notes: notesMap[l.id] || [] }));
-
-  return <LeadsClient initialLeads={leadsWithNotes} whatsappActivo={asistenteDisponible()} />;
+export default function LeadsPage({ searchParams }: { searchParams: Promise<{ id?: string; lead?: string; ver?: string }> }) {
+  return <PaginaLeads tipos={TIPOS} searchParams={searchParams} />;
 }

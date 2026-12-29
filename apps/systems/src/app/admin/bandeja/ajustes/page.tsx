@@ -4,7 +4,7 @@ import { baseBandeja, misBuzones } from "@/lib/bandeja/base";
 import { herramientas } from "@/lib/bandeja/mensajes";
 import { firmaHtml } from "@/lib/bandeja/diseno";
 import { ALCANCES } from "@/lib/bandeja/zoho";
-import { empresasCortas } from "@/lib/gestion/clientes";
+import { empresasCortas } from "@voltac/core/gestion/clientes";
 import { Ajustes } from "./client";
 
 export const dynamic = "force-dynamic";

@@ -2,10 +2,6 @@ import { getDB } from "../db";
 import { currentVertical } from "../vertical";
 import { ESTADO_AL_ENTRAR, avanza, cerrada, etapaDe } from "./etapas";
 
-/** El panel de Energy conserva dos nombres distintos en sus desplegables. */
-const comoLaLlamaLaMarca = (etapa: string) =>
-  currentVertical() === "energy" ? ({ "Cotización Enviada": "Propuesta enviada", "Reunión Agendada": "En análisis" }[etapa] ?? etapa) : etapa;
-
 export async function anotarEnLead(id: number | string, texto: string, autor: string, automatica = true): Promise<void> {
   const db = await getDB();
   await db.run("INSERT INTO notes (quoteId, content, author, isSystem) VALUES (?, ?, ?, ?)", [id, texto, autor, automatica ? 1 : 0]);
@@ -29,7 +25,7 @@ export async function ponerEnEtapa(
             closedAt = ${cierra ? "COALESCE(closedAt, CURRENT_TIMESTAMP)" : "NULL"},
             followUpDate = ${cierra ? "NULL" : "COALESCE(?, followUpDate)"}
      WHERE id = ?`,
-    [comoLaLlamaLaMarca(etapa), estado ?? ESTADO_AL_ENTRAR[etapaDe(etapa)], motivo ?? null, ...(cierra ? [] : [seguimiento || null]), id],
+    [etapa, estado ?? ESTADO_AL_ENTRAR[etapaDe(etapa)], motivo ?? null, ...(cierra ? [] : [seguimiento || null]), id],
   );
 }
 

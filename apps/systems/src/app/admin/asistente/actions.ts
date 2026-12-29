@@ -6,8 +6,8 @@ import * as base from "@/lib/asistente/base";
 import { leerJson } from "@/lib/bandeja/base";
 import { escapar } from "@/lib/bandeja/comun";
 import { enviar, guardarBorrador } from "@/lib/bandeja/enviar";
-import { agendarReunion, guardarRecordatorio, moverCita } from "../calendario/actions";
-import { crearTicket, guardarTarea } from "../gestion/actions";
+import { agendarReunion, guardarRecordatorio, moverCita } from "@voltac/core/calendario/ui/acciones";
+import { crearTicket, guardarTarea } from "@voltac/core/gestion/ui/acciones";
 
 const RUTA = "/admin/asistente";
 type Respuesta = { error?: string; charla?: number; dicho?: string };

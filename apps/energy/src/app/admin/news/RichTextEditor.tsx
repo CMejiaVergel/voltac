@@ -9,6 +9,7 @@ import Image from '@tiptap/extension-image';
 import { Bold, Italic, Underline as UnderlineIcon, Strikethrough, AlignLeft, AlignCenter, AlignRight, AlignJustify, List, ListOrdered, Quote, Link as LinkIcon, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useEffect } from 'react';
+import { avisar, preguntar } from '@voltac/core/dialogos';
 
 export function RichTextEditor({ content, onChange }: { content: string, onChange: (str: string) => void }) {
   const editor = useEditor({
@@ -24,6 +25,7 @@ export function RichTextEditor({ content, onChange }: { content: string, onChang
       }),
     ],
     content,
+    immediatelyRender: false,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
     },
@@ -42,9 +44,9 @@ export function RichTextEditor({ content, onChange }: { content: string, onChang
 
   if (!editor) return null;
 
-  const toggleLink = () => {
+  const toggleLink = async () => {
     const previousUrl = editor.getAttributes('link').href;
-    const url = window.prompt('URL', previousUrl);
+    const url = await preguntar({ titulo: 'Poner un enlace', texto: 'Déjalo vacío para quitar el que tenga.', aceptar: 'Listo', campo: { etiqueta: 'Dirección', vacio: true, valor: previousUrl ?? '' } });
     if (url === null) return;
     if (url === '') { editor.chain().focus().extendMarkRange('link').unsetLink().run(); return; }
     editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
@@ -65,10 +67,10 @@ export function RichTextEditor({ content, onChange }: { content: string, onChang
           if (data.url) {
             editor.chain().focus().setImage({ src: data.url }).run();
           } else {
-             alert(data.error || "Error subiendo imagen");
+             avisar(data.error || "No se pudo subir la imagen.", "mal");
           }
         } catch (err) {
-          alert("Error de red");
+          avisar("No hay conexión. Intenta de nuevo.", "mal");
         }
       }
     };
@@ -85,10 +87,9 @@ export function RichTextEditor({ content, onChange }: { content: string, onChang
              if (val === 'p') editor.chain().focus().setParagraph().run();
              else editor.chain().focus().toggleHeading({ level: parseInt(val) as any }).run();
            }}>
-             <option value="p">Párrafo normal</option>
-             <option value="1">Título 1 (H1)</option>
-             <option value="2">Título 2 (H2)</option>
-             <option value="3">Título 3 (H3)</option>
+             <option value="p">Texto</option>
+             <option value="2">Subtítulo</option>
+             <option value="3">Subtítulo menor</option>
          </select>
          <div className="w-px h-6 bg-border mx-1 my-auto"></div>
          <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleBold().run()} className={editor.isActive('bold') ? 'bg-primary/20 text-primary' : ''}><Bold size={16}/></Button>

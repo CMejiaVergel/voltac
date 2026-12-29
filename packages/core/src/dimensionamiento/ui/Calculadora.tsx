@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Calculator, Loader2, Save, AlertTriangle, CheckCircle2, RotateCcw } from "lucide-react";
 import { cn } from "../../utils";
 import { calcular, guardarEstudio } from "../acciones";
@@ -28,15 +29,18 @@ const INICIAL: EntradaDimensionamiento = {
   cubrimiento: 1,
 };
 
-export function Calculadora({ leads }: { leads: Lead[] }) {
-  const [entrada, setEntrada] = React.useState<EntradaDimensionamiento>(INICIAL);
+export function Calculadora({ leads, lead }: { leads: Lead[]; lead?: number | null }) {
+  /** Se llega desde la ficha de un lead: su consumo ya viene puesto. */
+  const suyo = leads.find((l) => l.id === lead);
+  const [entrada, setEntrada] = React.useState<EntradaDimensionamiento>({ ...INICIAL, consumoMensualKwh: suyo?.consumoKwh ?? 0 });
   const [senales, setSenales] = React.useState({
     esPropietario: undefined as boolean | undefined,
     preguntoFinanciacion: false,
     pidioCotizacion: false,
     cuandoLoHaria: undefined as "ya" | "este-ano" | "explorando" | undefined,
   });
-  const [leadId, setLeadId] = React.useState<number | null>(null);
+  const [leadId, setLeadId] = React.useState<number | null>(suyo?.id ?? null);
+  const [estudio, setEstudio] = React.useState<number | null>(null);
 
   const [resultado, setResultado] = React.useState<ResultadoDimensionamiento | null>(null);
   const [calificacion, setCalificacion] = React.useState<CalificacionProspecto | null>(null);
@@ -80,6 +84,7 @@ export function Calculadora({ leads }: { leads: Lead[] }) {
       setError(r.error ?? "No se pudo guardar.");
       return;
     }
+    setEstudio(r.datos?.id ?? null);
     setAviso(
       leadId
         ? "Estudio guardado y asociado al prospecto. El asistente ya lo puede consultar."
@@ -114,14 +119,15 @@ export function Calculadora({ leads }: { leads: Lead[] }) {
         <div className="flex gap-2 items-center text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl p-3">
           <CheckCircle2 size={16} className="shrink-0" />
           {aviso}
+          {estudio && <Link href={`/admin/gestion?nuevo=1&estudio=${estudio}`} className="ml-auto font-semibold underline">Crear el proyecto</Link>}
         </div>
       )}
 
       {/* --- Datos de la factura ------------------------------------------ */}
       <section className="bg-card border border-border rounded-xl p-5 space-y-5">
         <div>
-          <h3 className="font-bold uppercase tracking-wider text-sm text-secondary">Datos de la factura</h3>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
+          <h3 className="font-bold text-lg text-secondary">Datos de la factura</h3>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Los dos primeros son los que importan. Cada uno trae la ayuda de dónde encontrarlo, con el nombre que
             le da cada operador.
           </p>
@@ -173,7 +179,7 @@ export function Calculadora({ leads }: { leads: Lead[] }) {
           </Campo>
         </div>
 
-        <p className="text-[11px] text-muted-foreground -mt-1">
+        <p className="text-sm text-muted-foreground -mt-1">
           {REGIONES.find((r) => r.id === entrada.region)?.cubre}
         </p>
       </section>
@@ -181,8 +187,8 @@ export function Calculadora({ leads }: { leads: Lead[] }) {
       {/* --- Sistema ------------------------------------------------------- */}
       <section className="bg-card border border-border rounded-xl p-5 space-y-5">
         <div>
-          <h3 className="font-bold uppercase tracking-wider text-sm text-secondary">El sistema</h3>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
+          <h3 className="font-bold text-lg text-secondary">El sistema</h3>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Qué tipo de instalación y sobre qué se monta.
           </p>
         </div>
@@ -201,7 +207,7 @@ export function Calculadora({ leads }: { leads: Lead[] }) {
               )}
             >
               <div className="font-bold text-sm text-secondary">{m.nombre}</div>
-              <div className="text-[10px] text-muted-foreground mt-0.5">
+              <div className="text-sm text-muted-foreground mt-0.5">
                 Rendimiento {Math.round(m.pr * 100)}%
                 {m.requiereBaterias && " · con baterías"}
               </div>
@@ -209,7 +215,7 @@ export function Calculadora({ leads }: { leads: Lead[] }) {
           ))}
         </div>
 
-        <p className="text-[12px] text-muted-foreground leading-relaxed bg-muted/40 rounded-lg p-3">
+        <p className="text-sm text-muted-foreground leading-relaxed bg-muted/40 rounded-lg p-3">
           {modalidad.descripcion}
         </p>
 
@@ -264,7 +270,7 @@ export function Calculadora({ leads }: { leads: Lead[] }) {
                 className={cn(entradaClase, "pr-8")}
               />
             </Campo>
-            <p className="md:col-span-2 text-[11px] text-muted-foreground self-end pb-2">
+            <p className="md:col-span-2 text-sm text-muted-foreground self-end pb-2">
               Cuánto debe aguantar el sistema sin sol. Es lo que dimensiona el banco de baterías, y las baterías
               son el renglón más caro de todos.
             </p>
@@ -275,8 +281,8 @@ export function Calculadora({ leads }: { leads: Lead[] }) {
       {/* --- Señales del prospecto ----------------------------------------- */}
       <section className="bg-card border border-border rounded-xl p-5 space-y-4">
         <div>
-          <h3 className="font-bold uppercase tracking-wider text-sm text-secondary">Sobre el prospecto</h3>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
+          <h3 className="font-bold text-lg text-secondary">Sobre el prospecto</h3>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Opcional. Afina la calificación, que es lo que decide si vale la pena ofrecerle reunión. Sin esto se
             califica solo por el tamaño del proyecto.
           </p>
@@ -386,7 +392,7 @@ export function Calculadora({ leads }: { leads: Lead[] }) {
       </div>
 
       {!listo && (
-        <p className="text-[12px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Faltan el consumo mensual y el costo del kWh. Son los dos únicos datos sin los que no se puede calcular
           nada.
         </p>
@@ -417,7 +423,7 @@ function Casilla({
         className="accent-primary w-4 h-4"
       />
       <span className="text-secondary">{etiqueta}</span>
-      {nota && <span className="text-[11px] text-muted-foreground">({nota})</span>}
+      {nota && <span className="text-sm text-muted-foreground">({nota})</span>}
     </label>
   );
 }

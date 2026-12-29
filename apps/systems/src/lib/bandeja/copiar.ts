@@ -2,7 +2,7 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { crearReunion } from "@voltac/core/meetings";
 import { hoy } from "@voltac/core/fechas";
-import { dominioDe } from "@/lib/gestion/comun";
+import { dominioDe } from "@voltac/core/gestion/comun";
 import { ajustesBandeja, baseBandeja, carpetaCorreo, leerJson } from "./base";
 import { aTexto, direcciones, type Regla, type ReunionDelCorreo } from "./comun";
 import { reunionDe } from "./reunion";

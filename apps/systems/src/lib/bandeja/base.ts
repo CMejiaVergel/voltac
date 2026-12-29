@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { dataDir, operationalPath } from "@voltac/core/paths";
 import type { Persona } from "@voltac/core/permiso";
 import { currentVertical } from "@voltac/core/vertical";
-import { baseGestion } from "@/lib/gestion/base";
+import { baseGestion } from "@voltac/core/gestion/base";
 import { AJUSTES, type Ajustes, type Buzon } from "./comun";
 
 /**

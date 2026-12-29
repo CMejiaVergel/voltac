@@ -1,4 +1,5 @@
 import { getDB } from "../db";
+import { currentVertical } from "../vertical";
 import { mismoContacto } from "../contacto";
 import { estadoCotizacion } from "./comun";
 import { anotar, enTransaccion } from "./servidor";
@@ -41,11 +42,12 @@ export async function clienteDelLead(lead: { fullName: string; company?: string 
     const clientes = await db.all("SELECT id, name, email, phone FROM acc_clients WHERE is_active = 1");
     const suyo = clientes.find((c) => mismoContacto(c, lead)) ?? clientes.find((c) => llano(c.name) === llano(nombre));
     if (suyo) return { id: suyo.id as number, nuevo: false };
-    const { lastID } = await db.run("INSERT INTO acc_clients (name, email, phone, notes) VALUES (?, ?, ?, ?)", [
+    const { lastID } = await db.run("INSERT INTO acc_clients (name, email, phone, notes, marca) VALUES (?, ?, ?, ?, ?)", [
       nombre,
       correo,
       lead.phone?.trim() ?? "",
       nombre === lead.fullName.trim() ? "" : `Contacto: ${lead.fullName.trim()}`,
+      currentVertical(),
     ]);
     return { id: lastID as number, nuevo: true };
   });

@@ -1,5 +1,6 @@
 import ExcelJS from "exceljs";
 import { getDB } from "../db";
+import { currentVertical } from "../vertical";
 import { estadoCotizacion, estadoFactura } from "./comun";
 import { COBRADO } from "./ciclo";
 import { Aviso, anotar, cuerpo, enTransaccion, responder, type Contexto } from "./servidor";
@@ -76,6 +77,7 @@ export const crear = (clase: Clase) =>
         `INSERT INTO ${clase.tabla} (${clase.campos.join(", ")}) VALUES (${clase.campos.map(() => "?").join(", ")})`,
         clase.campos.map((c) => ficha[c]),
       );
+      if (clase === CLIENTES) await db.run("UPDATE acc_clients SET marca = ? WHERE id = ?", [currentVertical(), lastID]);
       return { id: lastID, ...ficha };
     });
   });

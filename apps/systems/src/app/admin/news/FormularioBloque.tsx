@@ -4,7 +4,7 @@ import * as React from "react";
 import { ArrowDown, ArrowUp, Loader2, Plus, X } from "lucide-react";
 import { avisar, mensajeDe } from "@voltac/core/dialogos";
 import { BotonIcono, CAMPO, Campo, PieFormulario, Ventana } from "@voltac/core/piezas";
-import { Portada } from "@/components/panel/Portada";
+import { Portada } from "@voltac/core/panel/Portada";
 import { BLOQUES, bloqueDe, type CampoBloque, type Datos, type Fila, type Rejilla } from "@/lib/articulo/bloques";
 import { PIEZAS } from "@/lib/articulo/piezas";
 import { ICONOS, type Pedido } from "./NodoBloque";

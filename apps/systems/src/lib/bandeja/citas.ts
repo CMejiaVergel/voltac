@@ -1,9 +1,10 @@
 import { esDia, verDia } from "@voltac/core/fechas";
 import type { Persona } from "@voltac/core/permiso";
 import type { Rol } from "@voltac/core/roles";
-import type { Aviso } from "@/lib/avisos/comun";
-import type { Cita } from "@/lib/calendario/comun";
+import type { Aviso } from "@voltac/core/avisos/comun";
+import type { Cita } from "@voltac/core/calendario/comun";
 import { aUniversal } from "@/lib/correos/base";
+import type { CorreoCorto } from "@voltac/core/panel/correo";
 import { baseBandeja, leerJson, misBuzones } from "./base";
 import type { ReunionDelCorreo } from "./comun";
 
@@ -71,13 +72,6 @@ export async function avisosDelCorreo(usuario: string, rol: Rol): Promise<Omit<A
   ];
 }
 
-export interface CorreoCorto {
-  clave: string;
-  asunto: string;
-  de: string;
-  en: string;
-  leido: boolean;
-}
 export async function correosDeEmpresa(empresa: number, usuario: string, rol: Rol): Promise<CorreoCorto[]> {
   const filas = await (await baseBandeja()).all(`SELECT id, asunto, de_nombre, de, para, carpeta, MAX(en) en, SUM(leido = 0) = 0 leido FROM cartas WHERE empresa_id = ? AND carpeta IN ('entrada', 'enviados', 'archivo') AND buzon_id IN (${await suyosDe(usuario, rol)}) GROUP BY buzon_id, hilo ORDER BY en DESC LIMIT 6`, [empresa]);
   return filas.map((f) => ({ clave: String(f.id), asunto: f.asunto, de: f.carpeta === "enviados" ? `Para ${f.para}` : f.de_nombre || f.de, en: f.en, leido: !!f.leido }));

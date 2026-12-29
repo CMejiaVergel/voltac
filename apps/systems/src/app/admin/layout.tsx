@@ -6,9 +6,9 @@ import { InstalarApp, RegistrarServiceWorker } from "@voltac/core/admin-shell";
 import { Dialogos } from "@voltac/core/dialogos";
 import { letra } from "@/components/letra";
 import { Panel } from "@/components/panel/Panel";
-import "@/components/panel/panel.css";
-import "@/components/panel/piezas.css";
-import "@/components/panel/inicio.css";
+import "@voltac/core/panel/panel.css";
+import "@voltac/core/panel/piezas.css";
+import "@voltac/core/panel/inicio.css";
 import { logout } from "./login/actions";
 
 /**
@@ -17,8 +17,7 @@ import { logout } from "./login/actions";
  * Es el unico sitio donde se puede leer la cookie firmada una sola vez y
  * repartir la identidad a todo lo que hay debajo. La interfaz vive en `Panel`,
  * que es de cliente porque necesita estado propio --barra plegada, hoja de
- * secciones--. Es de esta marca: la misma letra y los mismos colores del sitio.
- * Energy sigue con `AdminShell`; las pantallas de adentro son las mismas.
+ * secciones--. El armazón es del núcleo; aquí van el menú, los logos y la letra.
  *
  * `logout` viaja como propiedad y no se importa dentro del componente: la
  * sesion es una cookie httpOnly y solo el servidor puede borrarla.

@@ -5,7 +5,7 @@ import { CircleAlert, CircleCheck, Loader2, X } from "lucide-react";
 import { avisar, mensajeDe } from "@voltac/core/dialogos";
 import { verInstante } from "@voltac/core/fechas";
 import { CAMPO, Campo, Fallo, PieFormulario, Ventana } from "@voltac/core/piezas";
-import { Portada } from "@/components/panel/Portada";
+import { Portada } from "@voltac/core/panel/Portada";
 import { BLOQUES, bloqueDe, type Datos } from "@/lib/articulo/bloques";
 import { PLANTILLAS } from "@/lib/articulo/plantillas";
 import { revisar, type Revision } from "@/lib/articulo/revision";

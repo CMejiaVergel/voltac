@@ -629,6 +629,8 @@ async function abrir(): Promise<Database> {
     if (!columnNames.includes('gridType')) alterQueries.push("ALTER TABLE quotes ADD COLUMN gridType TEXT;");
     if (!columnNames.includes('filePath')) alterQueries.push("ALTER TABLE quotes ADD COLUMN filePath TEXT;");
     // Cómo terminó: cuándo se cerró y, si se perdió, por qué.
+    // Energy nació sin estas tres, que usan la ficha del lead y la del cliente.
+    for (const c of ['company', 'requirement', 'budget']) if (!columnNames.includes(c)) alterQueries.push(`ALTER TABLE quotes ADD COLUMN ${c} TEXT;`);
     if (!columnNames.includes('closedAt')) alterQueries.push("ALTER TABLE quotes ADD COLUMN closedAt DATETIME;");
     if (!columnNames.includes('lostReason')) alterQueries.push("ALTER TABLE quotes ADD COLUMN lostReason TEXT;");
     /*
@@ -696,6 +698,8 @@ async function abrir(): Promise<Database> {
      */
     for (const [tabla, columnas] of Object.entries({
       acc_quotes: { lead_ref: "TEXT" },
+      /* Por cuál marca llegó. Vacío, de antes de que hubiera dos paneles: es de Systems. */
+      acc_clients: { marca: "TEXT" },
       acc_payments: { withheld: "REAL DEFAULT 0" },
       acc_invoices: { account_id: "INTEGER", quote_id: "INTEGER", quote_pct: "REAL" },
     })) {

@@ -2,6 +2,7 @@
 
 
 import { confirmarAccionSensible } from "@voltac/core/confirmar";
+import { SIN_PERMISO, conPermiso } from "@voltac/core/permiso";
 import { uploadsDir, uploadsUrl } from "@voltac/core/paths";
 import { currentVertical } from "@voltac/core/vertical";
 
@@ -32,6 +33,7 @@ async function compressAndSave(file: File): Promise<string> {
 }
 
 export async function togglePublishProject(id: number, currentPublished: boolean) {
+  if (!(await conPermiso("/admin/proyectos"))) return { success: false, error: SIN_PERMISO };
   const db = await getDB();
   
   if (!currentPublished) {
@@ -49,6 +51,7 @@ export async function togglePublishProject(id: number, currentPublished: boolean
 }
 
 export async function bulkPublishProjects(ids: number[], publish: boolean) {
+  if (!(await conPermiso("/admin/proyectos"))) return { success: false, error: SIN_PERMISO };
   const db = await getDB();
   if (publish) {
     const pub = await db.all("SELECT id FROM projects WHERE isPublished = 1");
@@ -67,6 +70,7 @@ export async function bulkPublishProjects(ids: number[], publish: boolean) {
 }
 
 export async function deleteProject(id: number, pass: string) {
+  if (!(await conPermiso("/admin/proyectos"))) return { success: false, error: SIN_PERMISO };
   const confirmacion = await confirmarAccionSensible(pass, "proyecto_eliminado", `proyecto ${id}`);
   if (!confirmacion.ok) return { success: false, error: confirmacion.error };
   const db = await getDB();
@@ -78,6 +82,7 @@ export async function deleteProject(id: number, pass: string) {
 }
 
 export async function bulkDeleteProjects(ids: number[], pass: string) {
+  if (!(await conPermiso("/admin/proyectos"))) return { success: false, error: SIN_PERMISO };
   const confirmacion = await confirmarAccionSensible(pass, "proyectos_eliminados", `${ids.length} proyecto(s)`);
   if (!confirmacion.ok) return { success: false, error: confirmacion.error };
   const db = await getDB();
@@ -90,6 +95,7 @@ export async function bulkDeleteProjects(ids: number[], pass: string) {
 }
 
 export async function createProject(formData: FormData) {
+  if (!(await conPermiso("/admin/proyectos"))) return { success: false, error: SIN_PERMISO };
   try {
     const db = await getDB();
     const name = formData.get("name") as string;
@@ -137,6 +143,7 @@ export async function createProject(formData: FormData) {
 }
 
 export async function updateProject(id: number, formData: FormData) {
+  if (!(await conPermiso("/admin/proyectos"))) return { success: false, error: SIN_PERMISO };
   try {
     const db = await getDB();
     const name = formData.get("name") as string;

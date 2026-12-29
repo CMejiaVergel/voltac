@@ -1,0 +1,131 @@
+/* Lo propio de un proyecto fotovoltaico; lo demás sale de gestion.css. */
+.sol-ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+
+.ges-datos .sol-falta {
+  color: var(--gris);
+  font-weight: 400;
+}
+
+.sol-cotiza {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.sol-ancha {
+  grid-column: 1 / -1;
+}
+
+.sol-cuentas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 9px 18px;
+  margin: 10px 0 14px;
+}
+
+.sol-cuentas dd {
+  text-align: right;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+.sol-cuentas .sol-total {
+  padding-top: 9px;
+  border-top: 2px solid var(--tinta);
+  font-size: 1.25rem;
+  font-weight: 660;
+}
+
+.sol-renglones {
+  margin-top: 14px;
+}
+
+.sol-renglones li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 18px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.sol-renglones span {
+  overflow-wrap: anywhere;
+}
+
+.sol-renglones b {
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+.ges-caja > .sol-aviso {
+  color: var(--sale-plata);
+  font-weight: 560;
+}
+
+.sol-tramites {
+  border-radius: 6px;
+  background: #fff;
+}
+
+.sol-tramites li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 18px;
+}
+
+.sol-tramites li + li {
+  border-top: 1px solid var(--linea);
+}
+
+.sol-tramites li > button {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sol-tramites b {
+  font-size: 1.0625rem;
+  font-weight: 620;
+}
+
+.sol-tramites :is(small, li > button > span) {
+  max-width: 68ch;
+  color: var(--gris);
+  font-size: 0.9375rem;
+}
+
+.sol-tramites small.text-red-700 {
+  color: var(--sale-plata);
+}
+
+.sol-tramites li[data-listo] b {
+  font-weight: 480;
+}
+
+@media (max-width: 899px) {
+  .sol-cotiza {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sol-tramites li {
+    flex-wrap: wrap;
+  }
+
+  .sol-tramites li > button {
+    flex-basis: 100%;
+  }
+
+  .sol-tramites li > select {
+    flex: 1;
+    min-height: 44px;
+  }
+}

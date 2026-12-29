@@ -8,12 +8,12 @@ import { diaDe, hoy, verInstante } from "@voltac/core/fechas";
 import { Buscador, Cargando, Fallo, Ventana } from "@voltac/core/piezas";
 import { CARPETAS, type Ajustes, type EnLista, type Firma, type Regla, type Respuesta, type Salida } from "@/lib/bandeja/comun";
 import type { cuentas } from "@/lib/bandeja/mensajes";
-import { TONOS } from "@/lib/gestion/comun";
+import { TONOS } from "@voltac/core/gestion/comun";
 import { cn } from "@/lib/utils";
 import { borrarBorrador, detenerCorreo, guardarCarpeta, leerBorrador, marcar } from "./actions";
 import { Lector } from "./Lector";
 import { Redactar, type Arranque } from "./Redactar";
-import "@/components/panel/gestion.css";
+import "@voltac/core/panel/gestion.css";
 import "@/components/panel/editor.css";
 import "./bandeja.css";
 

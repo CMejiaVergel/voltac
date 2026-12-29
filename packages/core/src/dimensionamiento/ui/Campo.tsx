@@ -34,12 +34,12 @@ export function Campo({
   return (
     <div className={cn("space-y-1.5", className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <label className="text-xs font-bold text-secondary/70 uppercase tracking-wider">{etiqueta}</label>
+        <label className="text-xs font-bold text-secondary/70">{etiqueta}</label>
         {ayuda && (
           <button
             type="button"
             onClick={() => setAbierta((v) => !v)}
-            className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline shrink-0"
+            className="flex items-center gap-1 text-sm font-semibold text-primary hover:underline shrink-0"
           >
             <HelpCircle size={12} />
             ¿Dónde lo encuentro?
@@ -58,7 +58,7 @@ export function Campo({
       </div>
 
       {ayuda && abierta && (
-        <div className="rounded-lg border border-border bg-muted/40 p-3 space-y-2.5 text-[12px] leading-relaxed">
+        <div className="rounded-lg border border-border bg-muted/40 p-3 space-y-2.5 text-sm leading-relaxed">
           <p className="text-secondary">{ayuda.queEs}</p>
 
           <div className="space-y-1">

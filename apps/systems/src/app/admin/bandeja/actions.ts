@@ -8,7 +8,7 @@ import { puedeAcceder } from "@voltac/core/roles";
 import { auditar } from "@voltac/core/usuarios";
 import { currentVertical } from "@voltac/core/vertical";
 import { aUniversal } from "@/lib/correos/base";
-import { TONOS } from "@/lib/gestion/comun";
+import { TONOS } from "@voltac/core/gestion/comun";
 import { ajustesBandeja, baseBandeja, leerJson, misBuzones, puedeBuzon } from "@/lib/bandeja/base";
 import { AJUSTES, DISENOS, FIRMA_VACIA, type Ajustes, type Ausente, type DatosFirma, type Regla, type ReunionDelCorreo } from "@/lib/bandeja/comun";
 import { aplicarReglas, cambiar, citarAsistente, clasificar, copiar } from "@/lib/bandeja/copiar";

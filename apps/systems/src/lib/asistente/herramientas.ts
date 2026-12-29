@@ -3,15 +3,15 @@ import { estadoCotizacion } from "@voltac/core/accounting/comun";
 import { informes, pendientes as porPagar } from "@voltac/core/accounting/informes";
 import { esDia, hoy, sumarDias } from "@voltac/core/fechas";
 import { compromisosAbiertos, reunionPorId } from "@voltac/core/meetings";
-import { avisosDe } from "@/lib/avisos/leer";
+import { avisosDe } from "@voltac/core/avisos/leer";
 import { aTexto, correoValido, direcciones } from "@/lib/bandeja/comun";
 import { misBuzones } from "@/lib/bandeja/base";
 import { abrir, listar } from "@/lib/bandeja/mensajes";
-import { TIPOS_RECORDATORIO } from "@/lib/calendario/comun";
-import { citasEntre } from "@/lib/calendario/leer";
-import { leerEmpresa, listarEmpresas } from "@/lib/gestion/clientes";
-import { CLASES_TICKET, PRIORIDADES } from "@/lib/gestion/comun";
-import { leerProyecto, leerTicket, listarProyectos, listarTickets } from "@/lib/gestion/proyectos";
+import { TIPOS_RECORDATORIO } from "@voltac/core/calendario/comun";
+import { citasEntre } from "@voltac/core/calendario/leer";
+import { leerEmpresa, listarEmpresas } from "@voltac/core/gestion/clientes";
+import { CLASES_TICKET, PRIORIDADES } from "@voltac/core/gestion/comun";
+import { leerProyecto, leerTicket, listarProyectos, listarTickets } from "@voltac/core/gestion/proyectos";
 import { proponer } from "./base";
 
 /**

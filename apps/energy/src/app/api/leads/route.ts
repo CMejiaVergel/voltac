@@ -62,7 +62,7 @@ export async function POST(req: Request) {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         data.modality || 'manual', data.fullName, data.phone, data.email || null, data.projectType || null, data.message || null,
-        data.stage || 'Nuevo', data.status || 'Pendiente de contacto', priority, data.assignedTo || null, data.followUpDate || null, 
+        data.stage || 'Nuevo Prospecto', data.status || 'Pendiente de contacto', priority, data.assignedTo || null, data.followUpDate || null, 
         data.tags || '[]', data.source || 'API'
       ]
     );

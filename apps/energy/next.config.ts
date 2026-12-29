@@ -6,6 +6,14 @@ import { baseConfig } from "@voltac/core/next-config";
 const nextConfig: NextConfig = {
   ...baseConfig,
 
+  // Los calendarios de cada módulo son uno solo.
+  async redirects() {
+    return [
+      { source: "/admin/contenido", destination: "/admin/calendario", permanent: false },
+      { source: "/admin/accounting/calendario", destination: "/admin/calendario?ver=contabilidad", permanent: false },
+    ];
+  },
+
   experimental: {
     ...baseConfig.experimental,
 

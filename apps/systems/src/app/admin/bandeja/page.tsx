@@ -2,8 +2,8 @@ import { conPermiso } from "@voltac/core/permiso";
 import { puedeAcceder } from "@voltac/core/roles";
 import { baseBandeja } from "@/lib/bandeja/base";
 import { cuentas, herramientas, listar, mios } from "@/lib/bandeja/mensajes";
-import { empresasCortas } from "@/lib/gestion/clientes";
-import { listarProyectos } from "@/lib/gestion/proyectos";
+import { empresasCortas } from "@voltac/core/gestion/clientes";
+import { listarProyectos } from "@voltac/core/gestion/proyectos";
 import { Bandeja, type Vista } from "./client";
 
 export const dynamic = "force-dynamic";

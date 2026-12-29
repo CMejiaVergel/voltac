@@ -8,11 +8,11 @@ import { avisar, confirmar } from "@voltac/core/dialogos";
 import { hoy, sumarDias, verDia } from "@voltac/core/fechas";
 import { CAMPO, Campo, Fallo, PieFormulario, Ventana } from "@voltac/core/piezas";
 import { DISENOS, FIRMA_VACIA, type Ajustes as Preferencias, type Buzon, type CarpetaPropia, type DatosFirma, type Diseno, type Firma, type Regla, type Respuesta } from "@/lib/bandeja/comun";
-import { TONOS } from "@/lib/gestion/comun";
+import { TONOS } from "@voltac/core/gestion/comun";
 import { borrarHerramienta, conectarBuzon, guardarAjustes, guardarCarpeta, guardarCuenta, guardarFirma, guardarRegla, guardarRespuesta, ponerAcceso, ponerAusente, quitarBuzon, subirFoto } from "../actions";
 import { inicial } from "../client";
 import { Editor } from "../Editor";
-import "@/components/panel/gestion.css";
+import "@voltac/core/panel/gestion.css";
 import "@/components/panel/editor.css";
 import "../bandeja.css";
 

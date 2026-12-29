@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { Entrada, Rama } from "@voltac/core/panel/menu";
 import { BarChart3, Calculator, CalendarDays, Eye, FolderKanban, Globe, Images, LayoutDashboard, Mail, MessageCircle, MessagesSquare, Newspaper, Send, Settings, ShieldCheck, Sparkles, UserPlus, Users, Video } from "lucide-react";
 
 /**
@@ -9,15 +10,6 @@ import { BarChart3, Calculator, CalendarDays, Eye, FolderKanban, Globe, Images, 
  *
  * Las cuatro primeras son las que quedan a un pulgar en el celular.
  */
-export interface Rama {
-  label: string;
-  href: string;
-  icono: React.ReactNode;
-}
-export interface Entrada extends Rama {
-  corto: string;
-  ramas?: Rama[];
-}
 
 const CLIENTES: Rama[] = [
   { label: "Empresas", href: "/admin/clientes", icono: <Users size={18} /> },
@@ -48,23 +40,3 @@ export const MENU: Entrada[] = [
   { label: "Página web", corto: "Página", href: WEB[0].href, icono: <Globe size={20} />, ramas: WEB },
   { label: "Ajustes", corto: "Ajustes", href: AJUSTES[0].href, icono: <Settings size={20} />, ramas: AJUSTES },
 ];
-
-/** El menú de una persona: solo lo que puede abrir, y una entrada con ramas lleva a la primera que le sirva. */
-export function menuDe(puede: (href: string) => boolean): Entrada[] {
-  return MENU.flatMap((e) => {
-    if (!e.ramas) return puede(e.href) ? [e] : [];
-    const ramas = e.ramas.filter((r) => puede(r.href));
-    return ramas.length ? [{ ...e, href: ramas[0].href, ramas }] : [];
-  });
-}
-
-const dentroDe = (ruta: string, href: string) => (href === "/admin" ? ruta === "/admin" : ruta === href || ruta.startsWith(`${href}/`));
-
-/** En qué entrada y en qué rama se está. */
-export function dondeEsta(menu: Entrada[], ruta: string): { entrada?: Entrada; rama?: Rama } {
-  for (const entrada of menu) {
-    const rama = entrada.ramas?.find((r) => dentroDe(ruta, r.href));
-    if (rama || (!entrada.ramas && dentroDe(ruta, entrada.href))) return { entrada, rama };
-  }
-  return {};
-}

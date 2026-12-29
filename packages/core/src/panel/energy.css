@@ -1,0 +1,17 @@
+/*
+ * Los colores de Voltac Energy sobre el mismo panel: verde donde Systems usa azul y noche.
+ * Los de cada sección no cambian.
+ */
+.pnl-raiz[data-marca="energy"] {
+  --noche: #0d1f14;
+  --primary: #1a7a3c;
+  --ring: #1a7a3c;
+}
+
+.pnl-raiz[data-marca="energy"] .pnl-puerta__plano > i:nth-child(2) {
+  --c: #1a7a3c;
+}
+
+.pnl-raiz[data-marca="energy"] .pnl-puerta__plano > i:nth-child(3) {
+  --c: #0d1f14;
+}

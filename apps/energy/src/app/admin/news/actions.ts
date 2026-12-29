@@ -2,6 +2,7 @@
 
 
 import { confirmarAccionSensible } from "@voltac/core/confirmar";
+import { SIN_PERMISO, conPermiso } from "@voltac/core/permiso";
 import { uploadsDir, uploadsUrl } from "@voltac/core/paths";
 import { currentVertical } from "@voltac/core/vertical";
 
@@ -34,6 +35,7 @@ async function compressAndSaveCover(file: File): Promise<string> {
 // ── CRUD Actions ──
 
 export async function createNewsEntry(formData: FormData) {
+  if (!(await conPermiso("/admin/news"))) return { success: false, error: SIN_PERMISO };
   try {
     const db = await getDB();
     const titulo = formData.get("titulo") as string;
@@ -75,6 +77,7 @@ export async function createNewsEntry(formData: FormData) {
 }
 
 export async function updateNewsEntry(id: number, formData: FormData) {
+  if (!(await conPermiso("/admin/news"))) return { success: false, error: SIN_PERMISO };
   try {
     const db = await getDB();
     const titulo = formData.get("titulo") as string;
@@ -118,6 +121,7 @@ export async function updateNewsEntry(id: number, formData: FormData) {
 }
 
 export async function toggleNewsStatus(id: number, currentStatus: number) {
+  if (!(await conPermiso("/admin/news"))) return { success: false, error: SIN_PERMISO };
   const db = await getDB();
   const nextStatus = currentStatus === 1 ? 0 : 1;
   const entry = await db.get("SELECT slug FROM news_entries WHERE id = ?", [id]);
@@ -131,6 +135,7 @@ export async function toggleNewsStatus(id: number, currentStatus: number) {
 }
 
 export async function bulkToggleNewsStatus(ids: number[], publish: boolean) {
+  if (!(await conPermiso("/admin/news"))) return { success: false, error: SIN_PERMISO };
   const db = await getDB();
   const placeholders = ids.map(() => '?').join(',');
   await db.run(`UPDATE news_entries SET estado = ?, fecha_actualizacion = CURRENT_TIMESTAMP WHERE id IN (${placeholders})`, [publish ? 1 : 0, ...ids]);
@@ -142,6 +147,7 @@ export async function bulkToggleNewsStatus(ids: number[], publish: boolean) {
 }
 
 export async function deleteNewsEntry(id: number, pass: string) {
+  if (!(await conPermiso("/admin/news"))) return { success: false, error: SIN_PERMISO };
   const confirmacion = await confirmarAccionSensible(pass, "noticia_eliminada", `noticia ${id}`);
   if (!confirmacion.ok) return { success: false, error: confirmacion.error };
   const db = await getDB();
@@ -153,6 +159,7 @@ export async function deleteNewsEntry(id: number, pass: string) {
 }
 
 export async function bulkDeleteNewsEntries(ids: number[], pass: string) {
+  if (!(await conPermiso("/admin/news"))) return { success: false, error: SIN_PERMISO };
   const confirmacion = await confirmarAccionSensible(pass, "noticias_eliminadas", `${ids.length} noticia(s)`);
   if (!confirmacion.ok) return { success: false, error: confirmacion.error };
   const db = await getDB();

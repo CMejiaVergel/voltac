@@ -2,18 +2,23 @@ import * as React from "react";
 import type { Metadata, Viewport } from "next";
 import { sesionActual } from "@voltac/core/sesion";
 import { SesionProvider } from "@voltac/core/sesion-cliente";
+import { InstalarApp, RegistrarServiceWorker } from "@voltac/core/admin-shell";
 import { Dialogos } from "@voltac/core/dialogos";
-import { AdminShell, InstalarApp, RegistrarServiceWorker } from "@voltac/core/admin-shell";
+import { letra } from "@/components/letra";
+import { Panel } from "@/components/panel/Panel";
+import "@voltac/core/panel/panel.css";
+import "@voltac/core/panel/piezas.css";
+import "@voltac/core/panel/inicio.css";
+import "@voltac/core/panel/energy.css";
 import { logout } from "./login/actions";
 
 /**
  * El layout del panel es de servidor.
  *
  * Es el unico sitio donde se puede leer la cookie firmada una sola vez y
- * repartir la identidad a todo lo que hay debajo. La interfaz vive en
- * `AdminShell`, que es de cliente porque necesita estado propio --barra
- * plegada, hoja de secciones-- y que ahora es compartido: estaba duplicado en
- * las dos aplicaciones y la unica diferencia real era el logo.
+ * repartir la identidad a todo lo que hay debajo. La interfaz vive en `Panel`,
+ * que es de cliente porque necesita estado propio --barra plegada, hoja de
+ * secciones--. El armazón es del núcleo; aquí van el menú, los logos y la letra.
  *
  * `logout` viaja como propiedad y no se importa dentro del componente: la
  * sesion es una cookie httpOnly y solo el servidor puede borrarla.
@@ -29,6 +34,8 @@ import { logout } from "./login/actions";
  */
 export const metadata: Metadata = {
   manifest: "/panel.webmanifest",
+  // El iPhone no lee los iconos del manifiesto si encuentra otro: se le dice cuál es.
+  icons: { icon: "/icon.png", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: {
     capable: true,
     title: "Panel",
@@ -65,15 +72,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <SesionProvider valor={sesion ? { usuario: sesion.sub, rol: sesion.rol } : null}>
       <RegistrarServiceWorker />
-      <InstalarApp />
-      <Dialogos />
-      <AdminShell
-        marca="energy"
-        logos={{ horizontal: "/logo_horizontal_fondo_oscuro.png", isotipo: "/isotipo_fondo_oscuro.png" }}
-        logout={logout}
-      >
-        {children}
-      </AdminShell>
+      <div className={`pnl-raiz ${letra.variable}`} data-marca="energy">
+        <InstalarApp />
+        <Panel logout={logout}>{children}</Panel>
+        <Dialogos />
+      </div>
     </SesionProvider>
   );
 }

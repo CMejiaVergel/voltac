@@ -116,7 +116,7 @@ function Titular({ r }: { r: ResultadoDimensionamiento }) {
           pie={
             <span
               className={cn(
-                "inline-block px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wide",
+                "inline-block px-2 py-0.5 rounded-full border text-sm font-bold",
                 COLOR_CALIFICACION[r.retorno.calificacion],
               )}
             >
@@ -126,7 +126,7 @@ function Titular({ r }: { r: ResultadoDimensionamiento }) {
         />
       </div>
 
-      <div className="border-t border-border bg-muted/30 px-5 py-3 flex flex-wrap gap-x-6 gap-y-1.5 text-[12px] text-muted-foreground">
+      <div className="border-t border-border bg-muted/30 px-5 py-3 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Ruler size={12} /> Necesita <strong className="text-secondary">{num(s.areaRequeridaM2)} m²</strong> de
           cubierta
@@ -160,12 +160,12 @@ function Cifra({
 }) {
   return (
     <div className="p-5">
-      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-sm font-bold text-muted-foreground">
         {icono}
         {etiqueta}
       </div>
       <div className="text-2xl font-bold text-secondary mt-1.5 leading-tight">{valor}</div>
-      <div className="text-[11px] text-muted-foreground mt-1">{pie}</div>
+      <div className="text-sm text-muted-foreground mt-1">{pie}</div>
     </div>
   );
 }
@@ -236,7 +236,7 @@ function RetornoGrafica({ r }: { r: ResultadoDimensionamiento }) {
         />
       </div>
 
-      <p className="text-[11px] text-muted-foreground mt-3 flex gap-1.5 items-start">
+      <p className="text-sm text-muted-foreground mt-3 flex gap-1.5 items-start">
         <Info size={12} className="shrink-0 mt-0.5" />
         En 25 años el sistema deja {cop(r.ahorro.acumulado25Anios)} netos, ya descontada la inversión y el
         mantenimiento.
@@ -263,11 +263,11 @@ function Escenario({
         destacado ? "border-primary/30 bg-primary/5" : "border-border bg-muted/30",
       )}
     >
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold leading-tight">
+      <div className="text-sm text-muted-foreground font-bold leading-tight">
         {etiqueta}
       </div>
       <div className="text-lg font-bold text-secondary mt-0.5">{valor === null ? "—" : `${valor} a`}</div>
-      <div className="text-[10px] text-muted-foreground">{nota}</div>
+      <div className="text-sm text-muted-foreground">{nota}</div>
     </div>
   );
 }
@@ -302,7 +302,7 @@ function InversionGrafica({ r }: { r: ResultadoDimensionamiento }) {
 
         <div className="flex-1 w-full space-y-1">
           {r.inversion.desglose.map((d, i) => (
-            <div key={d.concepto} className="flex items-center gap-2 text-[12px]">
+            <div key={d.concepto} className="flex items-center gap-2 text-sm">
               <span
                 className="w-2.5 h-2.5 rounded-sm shrink-0"
                 style={{ backgroundColor: PALETA[i % PALETA.length] }}
@@ -338,7 +338,7 @@ function Renglon({
   verde?: boolean;
 }) {
   return (
-    <div className={cn("flex justify-between text-[12px]", fuerte && "font-bold text-secondary text-sm")}>
+    <div className={cn("flex justify-between text-sm", fuerte && "font-bold text-secondary text-sm")}>
       <span className={cn(verde ? "text-green-700" : fuerte ? "" : "text-muted-foreground")}>{etiqueta}</span>
       <span className={cn("font-mono", verde && "text-green-700")}>{valor}</span>
     </div>
@@ -385,7 +385,7 @@ function Impacto({ r }: { r: ResultadoDimensionamiento }) {
         </ResponsiveContainer>
       </div>
 
-      <p className="text-[11px] text-muted-foreground mt-2 leading-relaxed">{i.notaSocial}</p>
+      <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{i.notaSocial}</p>
     </section>
   );
 }
@@ -395,7 +395,7 @@ function Mini({ icono, valor, etiqueta }: { icono: React.ReactNode; valor: strin
     <div className="rounded-lg border border-border bg-muted/30 p-2.5 text-center">
       <div className="flex justify-center text-green-600">{icono}</div>
       <div className="text-lg font-bold text-secondary mt-0.5 leading-none">{valor}</div>
-      <div className="text-[10px] text-muted-foreground mt-1 leading-tight">{etiqueta}</div>
+      <div className="text-sm text-muted-foreground mt-1 leading-tight">{etiqueta}</div>
     </div>
   );
 }
@@ -415,11 +415,11 @@ function Incentivos({ r }: { r: ResultadoDimensionamiento }) {
 
       {total > 0 && (
         <div className="mt-3 rounded-lg border border-green-200 bg-green-50 p-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-green-700">
+          <div className="text-sm font-bold text-green-700">
             Beneficio estimado
           </div>
           <div className="text-2xl font-bold text-green-800 leading-tight mt-0.5">{cop(total)}</div>
-          <div className="text-[11px] text-green-700 mt-1">
+          <div className="text-sm text-green-700 mt-1">
             {i.ahorroPorExclusionIva > 0 && `${cop(i.ahorroPorExclusionIva)} de IVA excluido`}
             {i.ahorroTributarioEstimado > 0 &&
               `${i.ahorroPorExclusionIva > 0 ? " + " : ""}${cop(i.ahorroTributarioEstimado)} de menor renta`}
@@ -429,7 +429,7 @@ function Incentivos({ r }: { r: ResultadoDimensionamiento }) {
 
       <ul className="mt-3 space-y-2">
         {i.notas.map((n, k) => (
-          <li key={k} className="flex gap-2 text-[12px] text-muted-foreground leading-relaxed">
+          <li key={k} className="flex gap-2 text-sm text-muted-foreground leading-relaxed">
             <span className="text-primary mt-1.5 shrink-0 w-1 h-1 rounded-full bg-primary" />
             {n}
           </li>
@@ -452,7 +452,7 @@ function Calificacion({ c }: { c: CalificacionProspecto }) {
         <div className="flex items-center gap-2 shrink-0">
           <span
             className={cn(
-              "px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wide",
+              "px-3 py-1 rounded-full border text-xs font-bold",
               COLOR_NIVEL[c.nivel],
             )}
           >
@@ -466,7 +466,7 @@ function Calificacion({ c }: { c: CalificacionProspecto }) {
       <div className="mt-4 space-y-2">
         {c.factores.map((f) => (
           <div key={f.factor}>
-            <div className="flex justify-between text-[12px]">
+            <div className="flex justify-between text-sm">
               <span className="font-semibold text-secondary">{f.factor}</span>
               <span className="font-mono text-muted-foreground">
                 {f.puntos}
@@ -481,20 +481,20 @@ function Calificacion({ c }: { c: CalificacionProspecto }) {
                 />
               </div>
             )}
-            <p className="text-[11px] text-muted-foreground mt-0.5">{f.nota}</p>
+            <p className="text-sm text-muted-foreground mt-0.5">{f.nota}</p>
           </div>
         ))}
       </div>
 
       <div
         className={cn(
-          "mt-4 rounded-lg border p-3 text-[12px] leading-relaxed",
+          "mt-4 rounded-lg border p-3 text-sm leading-relaxed",
           c.ofrecerReunion
             ? "bg-green-50 border-green-200 text-green-800"
             : "bg-muted/40 border-border text-secondary",
         )}
       >
-        <div className="font-bold uppercase text-[10px] tracking-wider mb-1 flex items-center gap-1.5">
+        <div className="font-bold uppercase text-sm tracking-wider mb-1 flex items-center gap-1.5">
           <TrendingUp size={12} />
           {c.ofrecerReunion ? "Ofrecer reunión" : "Todavía no ofrecer reunión"}
         </div>
@@ -503,12 +503,12 @@ function Calificacion({ c }: { c: CalificacionProspecto }) {
 
       {c.faltaPorSaber.length > 0 && (
         <div className="mt-3">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+          <div className="text-sm font-bold text-muted-foreground mb-1.5">
             Falta por preguntar
           </div>
           <ul className="space-y-1">
             {c.faltaPorSaber.map((f, k) => (
-              <li key={k} className="text-[12px] text-muted-foreground flex gap-2">
+              <li key={k} className="text-sm text-muted-foreground flex gap-2">
                 <span className="text-primary">·</span>
                 {f}
               </li>
@@ -528,7 +528,7 @@ function Advertencias({ items }: { items: string[] }) {
       {items.map((a, i) => (
         <div
           key={i}
-          className="flex gap-2 items-start text-[12px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 leading-relaxed"
+          className="flex gap-2 items-start text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 leading-relaxed"
         >
           <AlertTriangle size={15} className="shrink-0 mt-0.5" />
           {a}
@@ -548,8 +548,8 @@ function Supuestos({ items }: { items: string[] }) {
         className="flex items-center justify-between w-full text-left"
       >
         <div>
-          <h3 className="font-bold uppercase tracking-wider text-sm text-secondary">Supuestos del cálculo</h3>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
+          <h3 className="font-bold text-sm text-secondary">Supuestos del cálculo</h3>
+          <p className="text-sm text-muted-foreground mt-0.5">
             Todo lo que se dio por hecho para llegar a estas cifras. Nada de esto puede quedar implícito frente a
             un cliente.
           </p>
@@ -562,7 +562,7 @@ function Supuestos({ items }: { items: string[] }) {
       {abierto && (
         <ul className="mt-3 space-y-1.5">
           {items.map((s, i) => (
-            <li key={i} className="text-[12px] text-muted-foreground flex gap-2 leading-relaxed">
+            <li key={i} className="text-sm text-muted-foreground flex gap-2 leading-relaxed">
               <span className="text-primary shrink-0">·</span>
               {s}
             </li>
@@ -570,7 +570,7 @@ function Supuestos({ items }: { items: string[] }) {
         </ul>
       )}
 
-      <p className="mt-4 pt-3 border-t border-border text-[11px] text-muted-foreground leading-relaxed">
+      <p className="mt-4 pt-3 border-t border-border text-sm text-muted-foreground leading-relaxed">
         <strong className="text-secondary">Este es un estimado, no una cotización.</strong> El valor final depende
         de la inspección del sitio: estado de la cubierta, distancia al tablero, sombras, nivel de tensión y
         trámite ante el operador de red. Para un número en firme hace falta el estudio de viabilidad.
@@ -582,8 +582,8 @@ function Supuestos({ items }: { items: string[] }) {
 function Encabezado({ titulo, nota }: { titulo: string; nota: string }) {
   return (
     <div>
-      <h3 className="font-bold uppercase tracking-wider text-sm text-secondary">{titulo}</h3>
-      <p className="text-[11px] text-muted-foreground mt-0.5">{nota}</p>
+      <h3 className="font-bold text-sm text-secondary">{titulo}</h3>
+      <p className="text-sm text-muted-foreground mt-0.5">{nota}</p>
     </div>
   );
 }
