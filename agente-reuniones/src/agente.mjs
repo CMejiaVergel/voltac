@@ -52,6 +52,7 @@ class Sesion {
       r = await this.asistir(this.reunion, {
         segundo: this.segundo,
         cancelado: () => this.cancelada,
+        hayOtra: () => this.hayOtra,
         personas: (p) => (this.personas = p),
         segmentos: (lista) => {
           for (const s of lista) {
@@ -277,6 +278,7 @@ export async function correrAgente({ asistir, cerebro, leerCalendarios = null, l
       }
       // Una llamada a la vez: el perfil de Chrome no se puede abrir dos veces.
       const siguiente = !cerrando() && p.entrar.find((x) => mia(x.id));
+      for (const s of sesiones.values()) s.hayOtra = Boolean(siguiente);
       if (siguiente && !sesiones.size) {
         log(`[${siguiente.id}] entrando a «${siguiente.titulo}»`);
         const s = new Sesion(siguiente, { asistir, cerebro, avisoClaude, medir, cerrando });

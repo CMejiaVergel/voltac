@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plug, Plus, LogOut } from "lucide-react";
+import { confirmar } from "../../dialogos";
 import { cn } from "../../utils";
 import { ACTIVOS, PLATAFORMA_ETIQUETA, plataformaDe, type Compromiso, type EstadoAgente, type Reunion } from "../tipos";
 import { Aviso, CAMPO, Estado, Modal, PRIMARIO, SECUNDARIO, pedir } from "./comun";
@@ -70,7 +71,7 @@ export default function MeetingsPage() {
   };
 
   const sacar = async (r: Reunion) => {
-    if (!window.confirm("El asistente saldrá de la llamada y hará el acta con lo que lleva. La reunión sigue para los demás.")) return;
+    if (!(await confirmar({ titulo: "¿Sacar al asistente?", texto: "Saldrá de la llamada y hará el acta con lo que lleva. La reunión sigue para los demás.", aceptar: "Sacar al asistente" }))) return;
     const x = await pedir(`/api/meetings/${r.id}`, "POST", { accion: "salir" });
     if (!x.success) setError(x.error);
     void cargar();

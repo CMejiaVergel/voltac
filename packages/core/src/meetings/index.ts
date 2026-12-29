@@ -407,6 +407,8 @@ const resumenAgente = (r: Reunion) => ({
   estado: r.estado,
   contexto_previo: r.contexto_previo,
   iniciada_en: r.iniciada_en,
+  inicia_en: r.inicia_en,
+  duracion_min: r.duracion_min,
 });
 
 /**

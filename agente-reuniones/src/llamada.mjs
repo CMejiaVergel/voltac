@@ -5,6 +5,48 @@ import { leerPagina, plataformas } from "./plataformas.mjs";
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Hora de fin prevista, en milisegundos. Sin horario conocido, cero. */
+export const finPrevisto = (r) => (r.inicia_en ? Date.parse(`${r.inicia_en}:00-05:00`) + (r.duracion_min ?? 0) * 60_000 : 0);
+
+/**
+ * Espera en la sala hasta que lo admitan. Vuelve sin nada cuando ya está dentro.
+ *
+ * Pide entrada hasta la hora de fin de la reunión, y como mínimo
+ * ESPERA_SALA_MIN. Meet caduca cada solicitud a los once minutos más o menos y
+ * lo devuelve a la portada: entonces se vuelve a pedir. Se rinde antes si lo
+ * rechazan, si lo sacan varias veces seguidas nada más pedir, o si pasado el
+ * mínimo empieza otra reunión, porque solo puede estar en una.
+ */
+export async function esperarAdmision({ page, p, reunion, estado, cancelado, hayOtra, pedir, espera = dormir, ahora = Date.now }) {
+  const minimo = ahora() + config.esperaSalaMin * 60_000;
+  const limite = Math.max(minimo, finPrevisto(reunion));
+  let avisado = false;
+  let seguidas = 0;
+  let pedida = ahora();
+  while (!(await p.dentro(page))) {
+    if (cancelado()) return { motivo: "Se canceló antes de entrar", dentro: false };
+    const cuerpo = await page.locator("body").innerText().catch(() => "");
+    if (p.rechazado.test(cuerpo)) throw new Error("El anfitrión no admitió al asistente.");
+    if (ahora() > limite) throw new Error("Nadie admitió al asistente antes de la hora de fin.");
+    if (ahora() > minimo && hayOtra()) throw new Error("Nadie admitió al asistente y empezaba otra reunión.");
+    if (await p.perdido?.(page)) {
+      console.log(`[${reunion.id}] Meet lo sacó antes de entrar. Mostraba: ${cuerpo.replace(/\s+/g, " ").slice(0, 160)}`);
+      seguidas = ahora() - pedida < 60_000 ? seguidas + 1 : 1;
+      if (seguidas > 3) throw new Error("La plataforma sacó al asistente varias veces antes de entrar.");
+      await espera(4000);
+      pedida = ahora();
+      await pedir();
+      await espera(3000);
+      continue;
+    }
+    if (!avisado) {
+      avisado = true;
+      await estado("sala_espera", "Esperando a que lo admitan. En Meet: Personas > tres puntos junto al asistente > Admitir ingreso.");
+    }
+    await espera(1500);
+  }
+}
+
 /**
  * Una presencia en una llamada: entra, espera a que lo admitan, lee subtítulos
  * y sale. No sabe nada de Claude ni del panel; avisa por los manejadores.
@@ -13,38 +55,19 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
  * sabe quién habla en cada momento: salen gratis, con nombre y sin cargar este
  * equipo, donde transcribir en local a la vez que corre la reunión no cabe.
  */
-export async function asistir(reunion, { estado, segmentos, personas, segundo, cancelado }) {
+export async function asistir(reunion, { estado, segmentos, personas, segundo, cancelado, hayOtra = () => false }) {
   const p = plataformas[reunion.plataforma];
   const ctx = await abrirChrome();
   try {
     const page = ctx.pages()[0] ?? (await ctx.newPage());
     await estado("entrando");
-    await page.goto(p.url(reunion.enlace), { waitUntil: "domcontentloaded", timeout: 60_000 });
-    await p.pedirEntrada(page, config.nombre);
-
-    const limite = Date.now() + config.esperaSalaMin * 60_000;
-    let avisado = false;
-    let reintentos = 0;
-    while (!(await p.dentro(page))) {
-      if (cancelado()) return { motivo: "Se canceló antes de entrar", dentro: false };
-      const cuerpo = await page.locator("body").innerText().catch(() => "");
-      if (p.rechazado.test(cuerpo)) throw new Error("El anfitrión no admitió al asistente.");
-      if (await p.perdido?.(page)) {
-        console.log(`[${reunion.id}] Meet lo sacó antes de entrar. Mostraba: ${cuerpo.replace(/\s+/g, " ").slice(0, 160)}`);
-        if (++reintentos > 3) throw new Error("La plataforma sacó al asistente varias veces antes de entrar.");
-        await dormir(4000);
-        await page.goto(p.url(reunion.enlace), { waitUntil: "domcontentloaded", timeout: 60_000 });
-        await p.pedirEntrada(page, config.nombre);
-        await dormir(3000);
-        continue;
-      }
-      if (Date.now() > limite) throw new Error(`Nadie admitió al asistente en ${config.esperaSalaMin} minutos.`);
-      if (!avisado) {
-        avisado = true;
-        await estado("sala_espera", "Esperando a que lo admitan en la reunión");
-      }
-      await dormir(1500);
-    }
+    const pedir = async () => {
+      await page.goto(p.url(reunion.enlace), { waitUntil: "domcontentloaded", timeout: 60_000 });
+      await p.pedirEntrada(page, config.nombre);
+    };
+    await pedir();
+    const salida = await esperarAdmision({ page, p, reunion, estado, cancelado, hayOtra, pedir });
+    if (salida) return salida;
 
     await estado("en_curso");
     await p.subtitulos(page);

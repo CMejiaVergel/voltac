@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Copy, FileText, LogIn, LogOut, RefreshCw, SendHorizontal, Sparkles, Trash2 } from "lucide-react";
+import { confirmar } from "../../dialogos";
 import { cn } from "../../utils";
 import {
   ACTIVOS,
@@ -164,7 +165,7 @@ export default function SalaPage() {
                 aria-label="Borrar reunión"
                 className={cn(SECUNDARIO, "px-3 text-destructive")}
                 onClick={async () => {
-                  if (!window.confirm("Se borran la transcripción, el acta y los pendientes de esta reunión. No se puede deshacer.")) return;
+                  if (!(await confirmar({ titulo: "¿Borrar la reunión?", texto: "Se borran la transcripción, el acta y los pendientes de esta reunión. No se puede deshacer.", aceptar: "Borrar", peligro: true }))) return;
                   const r = await pedir(url, "DELETE");
                   if (r.success) router.push("/admin/meetings");
                   else setAviso(r.error);

@@ -8,8 +8,15 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 
 ## Estado actual
 - Fase / versión:
-- En producción: https://voltac.com.co. Desde 2026-12-26 el servidor corre la rama `feat/web-quantycs`, no `main`. Sale de `feat/web-narrativa`: contiene todo `feat/meetings` más el sitio público nuevo. Solo se reconstruyó Systems.
-- **Antes de volver a desplegar desde `feat/meetings`, fusionar en ella `feat/web-quantycs`** (ya incluye `feat/web-narrativa` y `feat/web-interfaz`). Si no, el sitio público vuelve a una versión anterior.
+- En producción: https://voltac.com.co. Desde 2026-12-26 el servidor corre `feat/web-quantycs` (b4aaecd desde el 29 de diciembre, con el panel rediseñado, cambios de funciones en los demás módulos y el editor de noticias nuevo), que incluye `feat/web-narrativa`, `feat/web-interfaz`, `main` y todo el código de `feat/meetings` (hasta ad62620; lo posterior son notas). La rama del sitio público cambia a menudo: antes de desplegar, mirar cuál corre con `git branch --show-current` en `/var/www/voltac-systems`.
+- `feat/meetings` ya tiene unida `feat/web-quantycs` hasta b4aaecd (2026-12-29). **Antes de desplegar desde aquí, mirar si el sitio avanzó y volver a unirla**: si no, el sitio público y el panel vuelven a una versión anterior.
+- `apps/systems/src/app/(sitio)`, `apps/systems/src/components/sitio` y `apps/systems/src/content` los trabaja otra sesión: no editarlos desde aquí.
+- El panel tiene estilo nuevo (clases `pnl-…`, reglas en `apps/systems/src/components/panel`). En Meetings solo cambió lo visual. Las tablas y ventanas nuevas deben usar esas clases para verse bien en celular; está explicado en el `ESTADO.md` de `feat/web-quantycs`.
+- En `feat/web-quantycs`, las acciones de servidor nuevas comprueban el rol con `conPermiso("/admin/…")` (`packages/core/src/permiso.ts`), y hay piezas compartidas: `dialogos.tsx`, `piezas.tsx`, `fechas.ts` y `texto.ts`.
+- 2026-12-26: Meetings probado con el código de esa rama y datos temporales (acta, pendientes al calendario, mover fecha, rehacer y borrar): funciona.
+- `npm run build` de Systems corre primero `scripts/estilos-repetidos.mjs` y se detiene si una clase CSS tiene reglas en dos grupos de páginas del sitio público.
+- **2026-12-28: el asistente no entró a la mentoría de las 11:00.** Pidió entrar a las 10:59, nadie lo admitió, Meet lo devolvió a la portada, volvió a pedir entrada y desistió a las 11:14 (`ESPERA_SALA_MIN`, 15). La reunión iba hasta las 11:55 y no estaba en el calendario de su cuenta. Sin transcripción. **Corregido, sin desplegar:** pide entrada hasta la hora de fin (mínimo 15 min) y vuelve a pedirla cuando Meet lo devuelve a la portada; se rinde si lo rechazan o si empieza otra reunión. Hay que desplegar el panel y el asistente, porque la hora de fin la envía el panel.
+- El formulario del sitio acepta solo teléfono: en ese caso `quotes.email` guarda el texto «No dejó correo». Hoy el panel solo lo muestra, busca y exporta; si algo llega a escribir a ese correo, debe saltarse ese valor.
 - Funciona: 
 - Roto / pendiente: tres cotizaciones y tres facturas (dos de ellas anuladas) perdieron sus ítems con el error anterior y no hay copia de donde recuperarlos. Conservan el total; al editarlas, la ventana propone un renglón con ese valor.
 
@@ -152,7 +159,7 @@ npm install
 - Calendario cada 30 s; sale 45 s después de quedarse solo (contador de Meet) o con «Sacar al asistente». Mide tokens por reunión y el uso del plan (`/usage`, no gasta). Sin cupo o sesión de Claude la transcripción sigue y el acta espera y se reintenta cada 10 min.
 - Asistente instalado en el VPS como servicio `voltac-reuniones` (`/opt/voltac-reuniones`, ver README de `agente-reuniones`). Entra como «Voltac Assistant». Probado en Meet real desde el servidor: detecta el evento al que se invita a su cuenta, entra solo, transcribe, recomienda, sale al quedarse solo y hace el acta con sus pendientes.
 - Meet rechaza a invitados sin cuenta en navegador automatizado: el asistente necesita sesión de Google.
-- Panel desplegado en el VPS. Para volver atrás: `git switch --detach c20050c` en `/var/www/voltac-systems`, sustituir `apps/systems/.next` por `/root/voltac-systems-next-c20050c` y `pm2 restart voltac-systems`.
+- Panel desplegado en el VPS. Copias de lo anterior: compilación en `/root/voltac-systems-next-bedfc17`; datos de antes del editor de noticias en `/root/voltac-datos-4ac33de`. Para volver: en `/var/www/voltac-systems`, `git switch --detach bedfc17`, sustituir `apps/systems/.next` por la copia y `pm2 restart voltac-systems`. La base solo ganó columnas: no hace falta restaurar los datos, y hacerlo borraría lo registrado después. No usar la copia `c20050c`: es anterior al sitio nuevo.
 - Panel `/admin/meetings` + agente local `agente-reuniones/` (ver su README).
 - Decisiones: transcripción por los subtítulos de la plataforma (el PC no da para Whisper en vivo y así salen los nombres);
   Claude por suscripción con el CLI oficial, sin clave de API; calendario por iCal secreto; datos en `reuniones.db`.
