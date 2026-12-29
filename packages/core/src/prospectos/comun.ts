@@ -45,7 +45,7 @@ export interface Lead {
 
 /** Con qué nombre se muestra lo que la página de Energy guarda en clave. */
 export const SOLAR = {
-  modality: { express: "Exprés, con su factura", manual: "Con su consumo", detailed: "Detallada", detallada: "Detallada" },
+  modality: { contacto: "Escribió por el formulario de contacto", investment: "Quiere invertir en proyectos solares", express: "Exprés, con su factura", manual: "Con su consumo", detailed: "Detallada", detallada: "Detallada" },
   installType: { Residencial: "Vivienda", Empresa: "Empresa u oficina", Hotel: "Hotel", Tienda: "Tienda o local", Industria: "Industria" },
   objective: { Autoconsumo: "Pagar menos en la factura", Inyeccion: "Vender lo que sobre", Aislado: "Tener energía sin red", Hibrido: "Respaldo con baterías" },
   gridType: { Monofasica: "Monofásica, 2 hilos", Bifasica: "Bifásica, 3 hilos", Trifasica: "Trifásica", No_se: "No está seguro" },

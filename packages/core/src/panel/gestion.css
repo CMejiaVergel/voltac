@@ -309,7 +309,7 @@
   color: var(--tinta);
 }
 
-.ges-caja > :is(a, div) {
+.ges-caja > :is(a, div:not(.pnl-segmentos)) {
   display: flex;
   gap: 12px;
   align-items: center;

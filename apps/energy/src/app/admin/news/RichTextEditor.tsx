@@ -14,7 +14,7 @@ import { avisar, preguntar } from '@voltac/core/dialogos';
 export function RichTextEditor({ content, onChange }: { content: string, onChange: (str: string) => void }) {
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ link: false, underline: false }),
       Underline,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Link.configure({ openOnClick: false }),
@@ -78,7 +78,7 @@ export function RichTextEditor({ content, onChange }: { content: string, onChang
   };
 
   return (
-    <div className="border border-border rounded-xl bg-white overflow-hidden flex flex-col">
+    <div className="isolate border border-border rounded-xl bg-white overflow-hidden flex flex-col">
       <div className="bg-muted/50 border-b border-border p-2 flex flex-wrap gap-1 sticky top-0 z-10">
          <select 
            className="border border-border rounded px-2 text-sm bg-white"

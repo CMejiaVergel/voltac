@@ -1,7 +1,10 @@
 import { dinero, estadoCotizacion, totales } from "@voltac/core/accounting/comun";
 import { anotar, enTransaccion, guardarRenglones, siguienteNumero } from "@voltac/core/accounting/servidor";
+import { buscarTecho } from "@voltac/core/dimensionamiento";
 import type { EntradaDimensionamiento, ResultadoDimensionamiento } from "@voltac/core/dimensionamiento";
 import { hoy, sumarDias } from "@voltac/core/fechas";
+import { anotarEnLead, ponerEnEtapa } from "@voltac/core/prospectos";
+import { avanza } from "@voltac/core/prospectos/etapas";
 import { esSolar } from "../comun";
 import { abrirContable, empresaDelLead } from "../clientes";
 import { anotarProyecto, crearProyecto, marcarTarea, type DatosProyecto, type Falla } from "../proyectos";
@@ -55,7 +58,7 @@ export async function crearSolar(d: DatosProyecto & { lead_id?: number | null; e
   const calculo = estudio ? (JSON.parse(estudio.resultado) as ResultadoDimensionamiento) : null;
   const s = calculo?.sistema;
   const f = {
-    lead_id: lead?.id ?? null, estudio_id: estudio?.id ?? null, direccion: texto(lead?.address), municipio: texto(lead?.location), acometida: texto(lead?.gridType), techo: texto(entrada?.tipoTecho),
+    lead_id: lead?.id ?? null, estudio_id: estudio?.id ?? null, direccion: texto(lead?.address), municipio: texto(lead?.location), acometida: texto(lead?.gridType), techo: entrada?.tipoTecho ? buscarTecho(entrada.tipoTecho).nombre : "",
     consumo_kwh: entrada?.consumoMensualKwh ?? (Number(lead?.consumption) || 0), potencia_kwp: s?.potenciaKwp ?? 0, paneles: s?.numeroPaneles ?? 0, panel_wp: s?.panelWp ?? 0,
     generacion_kwh: Math.round(s?.generacionMensualKwh ?? 0), area_m2: s?.areaRequeridaM2 ?? 0, bateria_kwh: d.tipo === "fv_red" ? 0 : (s?.bateriaKwh ?? 0), estimado: Math.round(calculo?.inversion.subtotal ?? 0),
   };
@@ -63,6 +66,10 @@ export async function crearSolar(d: DatosProyecto & { lead_id?: number | null; e
   await db.run(`INSERT INTO fv_fichas (gestion_id, ${campos.join(", ")}) VALUES (?, ${campos.map(() => "?").join(", ")})`, [r.id, ...Object.values(f)]);
   for (const m of materialesDe(d.tipo!, f)) await db.run("INSERT INTO fv_materiales (gestion_id, grupo, nombre, cantidad, unidad) VALUES (?, ?, ?, ?, ?)", [r.id, m.grupo, m.nombre, m.cantidad, m.unidad]);
   for (const t of TRAMITES[d.tipo!] ?? []) await db.run("INSERT INTO fv_tramites (gestion_id, clave, nombre, ante, nota) VALUES (?, ?, ?, ?, ?)", [r.id, t.clave, t.nombre, t.ante, t.nota]);
+  if (lead) {
+    if (avanza(lead.stage, "En análisis")) await ponerEnEtapa(lead.id, "En análisis");
+    await anotarEnLead(lead.id, `Se creó el proyecto «${texto(d.nombre)}».`, autor);
+  }
   if (estudio) await anotarProyecto(r.id, `Sale del estudio «${estudio.titulo}».`, autor);
   return r;
 }

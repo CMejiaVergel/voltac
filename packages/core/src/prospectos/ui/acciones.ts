@@ -136,8 +136,8 @@ export async function crearLead(datos: Datos, aunqueSeRepita = false): Promise<R
       if (suyo) return { repetido: { id: suyo.id, fullName: suyo.fullName, stage: etapaDe(suyo.stage) } };
     }
     const { lastID } = await db.run(
-      `INSERT INTO quotes (fullName, phone, email, company, projectType, requirement, priority, assignedTo, followUpDate, stage, status, source, consumption, installType, location, address)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO quotes (modality, fullName, phone, email, company, projectType, requirement, priority, assignedTo, followUpDate, stage, status, source, consumption, installType, location, address)
+       VALUES ('manual', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         limpio(datos.fullName),
         limpio(datos.phone),

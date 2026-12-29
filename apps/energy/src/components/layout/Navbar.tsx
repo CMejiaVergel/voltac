@@ -25,10 +25,6 @@ export function Navbar() {
   const isHome = pathname === "/";
   const isNewsArticle = pathname.startsWith("/noticias/");
 
-  if (pathname.startsWith("/admin")) {
-    return null;
-  }
-
   React.useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
@@ -37,6 +33,10 @@ export function Navbar() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  if (pathname.startsWith("/admin")) {
+    return null;
+  }
 
   // Determine text colors based on scroll state and background context
   const hasDarkBg = (isHome || isNewsArticle) && !scrolled;

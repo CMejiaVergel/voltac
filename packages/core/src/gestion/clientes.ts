@@ -217,10 +217,15 @@ export async function empresaDelLead(lead: number): Promise<Falla | { id: number
   if (ya) return ya;
   const l = await db.get("SELECT fullName, company, email, phone FROM quotes WHERE id = ? AND COALESCE(isDeleted, 0) = 0", [lead]);
   if (!l) return { error: "Ese lead ya no está." };
-  const r = await guardarEmpresa(null, { nombre: texto(l.company) || l.fullName, dominios: l.email ?? "" });
+  const nombre = texto(l.company) || texto(l.fullName);
+  // Si ya hay una ficha con ese nombre, el lead es de ella: no se crea otra ni se frena el proceso.
+  const hay = (await db.all("SELECT id, nombre FROM empresas WHERE archivada = 0")).find((e) => raiz(e.nombre) === raiz(nombre));
+  const r = hay ? { id: hay.id as number } : await guardarEmpresa(null, { nombre, dominios: l.email ?? "" });
   if ("error" in r) return r;
   await ponerLead(lead, r.id);
-  await guardarPersona(r.id, { nombre: l.fullName, correo: l.email?.includes("@") ? l.email : "", telefono: l.phone ?? "" });
+  const correo = l.email?.includes("@") ? l.email : "";
+  const esta = hay && (await db.all("SELECT nombre, correo FROM empresa_personas WHERE empresa_id = ?", [hay.id])).some((p) => raiz(p.nombre) === raiz(l.fullName) || (correo && p.correo?.toLowerCase() === correo.toLowerCase()));
+  if (!esta) await guardarPersona(r.id, { nombre: l.fullName, correo, telefono: l.phone ?? "" });
   return r;
 }
 
