@@ -431,7 +431,7 @@
   width: 100%;
   min-height: 56px;
   border-radius: 4px;
-  background: #0a57f5;
+  background: var(--primary, #0a57f5);
   color: #fff;
   font-size: 1.0625rem;
   font-weight: 600;

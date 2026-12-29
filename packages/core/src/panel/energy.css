@@ -15,3 +15,9 @@
 .pnl-raiz[data-marca="energy"] .pnl-puerta__plano > i:nth-child(3) {
   --c: #0d1f14;
 }
+
+@media (hover: hover) {
+  .pnl-raiz[data-marca="energy"] .pnl-puerta button:hover {
+    background: #14602f;
+  }
+}

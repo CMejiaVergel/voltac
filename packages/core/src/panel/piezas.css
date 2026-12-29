@@ -1040,15 +1040,15 @@ dialog.pnl-hoja::backdrop {
 }
 
 .pnl-raiz [fill="#2563eb"] {
-  fill: #0a57f5;
+  fill: var(--primary, #0a57f5);
 }
 
 .pnl-raiz [stroke="#2563eb"] {
-  stroke: #0a57f5;
+  stroke: var(--primary, #0a57f5);
 }
 
 .pnl-raiz [stop-color="#2563eb"] {
-  stop-color: #0a57f5;
+  stop-color: var(--primary, #0a57f5);
 }
 
 .pnl-raiz [fill="#f59e0b"] {

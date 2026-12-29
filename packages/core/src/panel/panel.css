@@ -188,12 +188,12 @@ html:has(.pnl-raiz) body {
 }
 
 .pnl-raiz ::selection {
-  background: #0a57f5;
+  background: var(--primary, #0a57f5);
   color: #fff;
 }
 
 .pnl-raiz :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid #0a57f5;
+  outline: 3px solid var(--primary, #0a57f5);
   outline-offset: 2px;
 }
 
@@ -247,7 +247,7 @@ html:has(.pnl-raiz) body {
 }
 
 .pnl-raiz :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus {
-  border-color: #0a57f5;
+  border-color: var(--primary, #0a57f5);
   box-shadow: 0 0 0 3px rgb(10 87 245 / 0.18);
 }
 
@@ -283,7 +283,7 @@ html:has(.pnl-raiz) body {
 }
 
 .pnl-raiz :is(input[type="checkbox"], input[type="radio"]) {
-  accent-color: #0a57f5;
+  accent-color: var(--primary, #0a57f5);
 }
 
 .pnl-raiz label.uppercase,
@@ -1026,7 +1026,7 @@ html:has(.pnl-raiz) body {
   height: 10px;
   margin-top: 6px;
   border-radius: 50%;
-  background: #0a57f5;
+  background: var(--primary, #0a57f5);
 }
 
 @media (hover: hover) {
