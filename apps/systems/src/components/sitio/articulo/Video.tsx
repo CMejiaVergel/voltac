@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { claveYoutube } from "@/lib/articulo/bloques";
+import { claveYoutube } from "@/lib/articulo/video";
 
 /** Un video de YouTube. Hasta que alguien lo toque no carga nada de allá. */
 export function Video({ url, titulo, texto }: { url: string; titulo: string; texto: string }) {

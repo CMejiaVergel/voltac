@@ -28,7 +28,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const hallado = await articuloDe((await params).slug, !!(await searchParams).borrador);
   if (!hallado) return {};
   const { articulo: a, previa } = hallado;
-  const url = `/noticias/${a.slug}`;
+  const url = `/blog/${a.slug}`;
   const descripcion = a.descripcion || a.resumen.slice(0, 160);
   const imagen = a.portada ? { url: a.portada, alt: a.portadaAlt || a.titulo } : { url: "/og-voltac.jpg?v=3", width: 1200, height: 630, alt: "Voltac Systems" };
   return {
@@ -79,7 +79,7 @@ export default async function NotaPage({ params, searchParams }: Props) {
   const tema = temaDe(a.tema);
   const { partes: lista, indice } = conIndice(partes(a.cuerpo));
   const otros = await relacionados(a);
-  const url = `${CONTACT.site}/noticias/${a.slug}`;
+  const url = `${CONTACT.site}/blog/${a.slug}`;
 
   return (
     <article className="nota" style={{ "--tono": a.tono.fondo, "--tono-tinta": a.tono.tinta } as React.CSSProperties}>
@@ -170,7 +170,7 @@ function Datos({ a }: { a: Articulo }) {
         <time dateTime={a.publicado}>{fechaLarga(a.publicado)}</time>
       )}
       <span>{a.minutos === 1 ? "1 minuto" : `${a.minutos} minutos`}</span>
-      {tema && <Link href={`/noticias?tema=${a.tema}`}>{tema.nombre}</Link>}
+      {tema && <Link href={`/blog?tema=${a.tema}`}>{tema.nombre}</Link>}
     </p>
   );
 }

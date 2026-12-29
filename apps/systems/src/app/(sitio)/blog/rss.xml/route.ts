@@ -25,7 +25,7 @@ export async function GET() {
     ].join("");
   };
   return entregar(
-    `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><channel>${dato("title", "Noticias de Voltac Systems")}${dato("link", `${CONTACT.site}/noticias`)}<atom:link href="${CONTACT.site}/noticias/rss.xml" rel="self" type="application/rss+xml"/>${dato("description", "Equipos, normas y maneras de trabajar en planta, obra y bodega, explicados sin tecnicismos.")}${dato("language", "es-co")}${lista.map(cual).join("")}</channel></rss>`,
+    `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><channel>${dato("title", "Blog de Voltac Systems")}${dato("link", `${CONTACT.site}/blog`)}<atom:link href="${CONTACT.site}/blog/rss.xml" rel="self" type="application/rss+xml"/>${dato("description", "Equipos, normas y maneras de trabajar en planta, obra y bodega, explicados sin tecnicismos.")}${dato("language", "es-co")}${lista.map(cual).join("")}</channel></rss>`,
     "application/rss+xml",
   );
 }

@@ -20,7 +20,7 @@ const AQUI = "/admin/news";
 const AHORA = () => new Date().toISOString().slice(0, 19).replace("T", " ");
 
 function refrescar(...slugs: string[]) {
-  for (const ruta of [AQUI, "/noticias", "/", "/sitemap.xml", "/llms.txt", "/noticias/rss.xml", ...slugs.map((s) => `/noticias/${s}`)]) revalidatePath(ruta);
+  for (const ruta of [AQUI, "/blog", "/", "/sitemap.xml", "/llms.txt", "/blog/rss.xml", ...slugs.map((s) => `/blog/${s}`)]) revalidatePath(ruta);
 }
 
 const anotar = (p: Persona, accion: string, detalle: string) => auditar({ usuario: p.usuario, rol: p.rol, vertical: currentVertical(), accion, detalle });
@@ -56,7 +56,7 @@ export async function guardarNoticia(id: number | null, e: Escrito, publicar: bo
   try {
     const db = await getDB();
     const antes = id ? await db.get("SELECT * FROM news_entries WHERE id = ?", [id]) : null;
-    if (id && !antes) return { error: "Esa noticia ya no existe." };
+    if (id && !antes) return { error: "Esa publicación ya no existe." };
 
     const escrito = aFila(e);
     if (!escrito.titulo) return { error: "Ponle un título." };
@@ -64,7 +64,7 @@ export async function guardarNoticia(id: number | null, e: Escrito, publicar: bo
     const pega = publicar && impide(escrito.cuerpo, escrito.resumen);
     if (pega) return { error: pega };
 
-    let pedida = direccion(String(e.slug ?? "")) || direccion(escrito.titulo) || "noticia";
+    let pedida = direccion(String(e.slug ?? "")) || direccion(escrito.titulo) || "publicacion";
     if (pedida === VISTA_PREVIA) pedida += "-1";
     let slug = pedida;
     for (let n = 2; await db.get("SELECT 1 FROM news_entries WHERE slug = ? AND id <> ?", [slug, id ?? 0]); n++) slug = `${pedida}-${n}`;

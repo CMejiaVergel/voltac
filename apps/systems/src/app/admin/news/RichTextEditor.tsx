@@ -54,7 +54,7 @@ export function RichTextEditor({
     onCreate: ({ editor }) => void (enPagina.current = editor),
     onUpdate: ({ editor }) => onChange(editor.isEmpty ? "" : editor.getHTML()),
     editorProps: {
-      attributes: { class: "pnl-editor", "aria-label": "Texto de la noticia" },
+      attributes: { class: "pnl-editor", "aria-label": "Texto de la publicación" },
       transformPastedHTML: arreglarPegado,
       // Una captura de pantalla recién copiada se sube y queda puesta.
       handlePaste: (_vista, e) => {

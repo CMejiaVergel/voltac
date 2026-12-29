@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-const PAGINAS = { "/": "Portada", "/servicios": "Servicios", "/proyectos": "Proyectos", "/noticias": "Noticias", "/cotizar": "Contacto" };
+const PAGINAS = { "/": "Portada", "/servicios": "Servicios", "/proyectos": "Proyectos", "/blog": "Blog", "/nosotros": "Nosotros", "/cotizar": "Contacto" };
 
 /** La página como la ve quien la visita, sin salir del panel. */
 export default function PreviewPage() {

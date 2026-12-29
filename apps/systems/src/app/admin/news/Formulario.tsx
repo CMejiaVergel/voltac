@@ -107,7 +107,7 @@ export function Formulario({ noticia: n, etiquetas, alCerrar }: { noticia?: Noti
   return (
     <>
       <Ventana
-        titulo={n ? "Editar noticia" : "Nueva noticia"}
+        titulo={n ? "Editar publicación" : "Nueva publicación"}
         detalle={n && (estado === "Publicada" ? "Está en la página: lo que guardes se ve de una vez." : estado === "Programada" ? "Todavía no sale en la página." : "Borrador: solo se ve aquí.")}
         ancho="pnl-hoja--editor max-w-6xl"
         cambios={cambios}
@@ -243,7 +243,7 @@ export function Formulario({ noticia: n, etiquetas, alCerrar }: { noticia?: Noti
                 <div>
                   <Campo rotulo="Dirección en la página"><input value={f.slug} onChange={(e) => pon({ slug: e.target.value })} onBlur={() => setF((x) => ({ ...x, slug: direccion(x.slug) || direccion(x.titulo) }))} className={CAMPO} autoCapitalize="none" spellCheck={false} /></Campo>
                   <p className={cn("mt-1 break-all text-sm", estado === "Publicada" && f.slug !== inicio.slug ? "font-medium text-orange-700" : "text-muted-foreground")}>
-                    {estado === "Publicada" && f.slug !== inicio.slug ? "Los enlaces que ya compartiste van a dejar de abrir." : `voltac.com.co/noticias/${direccion(f.slug) || "…"}`}
+                    {estado === "Publicada" && f.slug !== inicio.slug ? "Los enlaces que ya compartiste van a dejar de abrir." : `voltac.com.co/blog/${direccion(f.slug) || "…"}`}
                   </p>
                 </div>
                 <div data-campo="etiquetas"><Etiquetas puestas={f.keywords} usadas={etiquetas} alCambiar={(keywords) => pon({ keywords })} /></div>
@@ -390,7 +390,7 @@ function Revisar({ f, puntos, irA }: { f: Escrito; puntos: Revision[]; irA: (don
       <section>
         <h4 className="mb-3 text-lg font-semibold">Así saldría en Google</h4>
         <div className="pnl-google">
-          <span>voltac.com.co › noticias › {f.slug || "…"}</span>
+          <span>voltac.com.co › blog › {f.slug || "…"}</span>
           <strong>{f.titulo || "Título del artículo"}</strong>
           <p>{f.descripcion || f.resumen || "Aquí sale la descripción."}</p>
         </div>
@@ -437,7 +437,7 @@ function Ver({ f }: { f: Escrito }) {
       </div>
       {error && <Fallo texto={error} />}
       <div ref={marco} className="pnl-ver__marco">
-        {lista && <iframe src={`/noticias/${VISTA_PREVIA}`} title="Así va a quedar" style={pc ? { width: 1440, height: `${100 / escala}%`, transform: `scale(${escala})` } : undefined} />}
+        {lista && <iframe src={`/blog/${VISTA_PREVIA}`} title="Así va a quedar" style={pc ? { width: 1440, height: `${100 / escala}%`, transform: `scale(${escala})` } : undefined} />}
       </div>
     </div>
   );

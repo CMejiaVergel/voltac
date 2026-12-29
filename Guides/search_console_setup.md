@@ -63,18 +63,18 @@ Esa lista se actualiza sola: cada noticia que se publica desde el panel entra ah
 
    ```text
    https://voltac.com.co/
-   https://voltac.com.co/noticias
+   https://voltac.com.co/blog
    https://voltac.com.co/servicios
-   https://voltac.com.co/noticias/que-es-una-caldera
-   https://voltac.com.co/noticias/que-es-un-pid
-   https://voltac.com.co/noticias/control-de-herramientas
-   https://voltac.com.co/noticias/mantenimiento-correctivo-preventivo-predictivo
-   https://voltac.com.co/noticias/gemelo-digital-modelo-3d-scada
-   https://voltac.com.co/noticias/curva-s
-   https://voltac.com.co/noticias/simbiosis-industrial
-   https://voltac.com.co/noticias/accidentes-mayores-informe-de-seguridad
-   https://voltac.com.co/noticias/cobro-por-carbono-en-la-frontera
-   https://voltac.com.co/noticias/realidad-virtual-entrenamiento-seguridad
+   https://voltac.com.co/blog/que-es-una-caldera
+   https://voltac.com.co/blog/que-es-un-pid
+   https://voltac.com.co/blog/control-de-herramientas
+   https://voltac.com.co/blog/mantenimiento-correctivo-preventivo-predictivo
+   https://voltac.com.co/blog/gemelo-digital-modelo-3d-scada
+   https://voltac.com.co/blog/curva-s
+   https://voltac.com.co/blog/simbiosis-industrial
+   https://voltac.com.co/blog/accidentes-mayores-informe-de-seguridad
+   https://voltac.com.co/blog/cobro-por-carbono-en-la-frontera
+   https://voltac.com.co/blog/realidad-virtual-entrenamiento-seguridad
    ```
 
 Hay un límite diario y Google no dice de cuánto es. Si lo pasas, sigue al otro día. Pedir la misma página dos veces no la acelera.

@@ -89,7 +89,7 @@ export default async function InicioPage() {
           </Bloque>
         )}
         {ve("/admin/news") && (
-          <Bloque href="/admin/news" cifra={noticias.length} que={noticias.length === 1 ? "Noticia publicada" : "Noticias publicadas"} nota="En la página" vacio="No hay noticias publicadas.">
+          <Bloque href="/admin/news" cifra={noticias.length} que={noticias.length === 1 ? "Publicación en el blog" : "Publicaciones en el blog"} nota="En la página" vacio="No hay publicaciones en el blog.">
             {noticias.slice(0, 3).map((n) => (
               <Link href="/admin/news" key={n.id}>
                 <Miniatura src={n.imagen_portada} />

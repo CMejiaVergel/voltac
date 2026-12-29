@@ -8,7 +8,8 @@ import "./pie.css";
 const RAPIDOS = [
   { nombre: "Servicios", href: "/servicios" },
   { nombre: "Trabajos entregados", href: "/proyectos" },
-  { nombre: "Noticias", href: "/noticias" },
+  { nombre: "Blog", href: "/blog" },
+  { nombre: "Nosotros", href: "/nosotros" },
   { nombre: "Contacto", href: "/cotizar" },
 ];
 

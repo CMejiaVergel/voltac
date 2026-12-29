@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Node, NodeViewWrapper, ReactNodeViewRenderer, type Editor, type NodeViewProps } from "@tiptap/react";
 import { NodeSelection } from "@tiptap/pm/state";
-import { ArrowDown, ArrowUp, Box, CalendarDays, ChartColumn, CircleHelp, Image as Foto, Layers, Lightbulb, ListChecks, ListOrdered, Pencil, Play, Sigma, Table, TextCursorInput, Trash2, TrendingUp, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, Box, CalendarDays, ChartColumn, CircleHelp, Image as Foto, Layers, Lightbulb, ListChecks, ListOrdered, Pencil, Play, Shapes, Sigma, Table, TextCursorInput, Trash2, TrendingUp, type LucideIcon } from "lucide-react";
 import { bloqueDe, guardado, ordenar, texto, type Datos, type TipoBloque } from "@/lib/articulo/bloques";
 import { piezaDe } from "@/lib/articulo/piezas";
 import { escapar } from "@/lib/articulo/texto";
@@ -20,6 +20,7 @@ export const ICONOS: Record<TipoBloque, LucideIcon> = {
   figura: Foto,
   interactivo: Box,
   video: Play,
+  simbologia: Shapes,
   quantycs: Layers,
   preguntas: CircleHelp,
 };

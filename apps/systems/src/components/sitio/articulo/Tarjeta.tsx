@@ -20,7 +20,7 @@ interface Props {
 export function Tarjeta({ a, sizes = "(max-width: 700px) 100vw, 33vw", prioridad = false, ancho, titular = false }: Props) {
   return (
     <li className={titular ? "tarjeta tarjeta--titular" : "tarjeta"} data-ancho={ancho} style={{ "--tono": a.tono.fondo, "--tono-tinta": a.tono.tinta, "--ancho": ancho } as CSSProperties}>
-      <Link href={`/noticias/${a.slug}`}>
+      <Link href={`/blog/${a.slug}`}>
         <span className="tarjeta__foto">{a.portada && <Image src={a.portada} alt="" fill sizes={sizes} preload={prioridad} />}</span>
         <span className="tarjeta__texto">
           <h3>{a.titulo}</h3>

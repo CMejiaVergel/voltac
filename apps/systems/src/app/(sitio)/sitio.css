@@ -273,53 +273,49 @@ html:has(.sitio dialog[open]) {
   cursor: pointer;
 }
 
-/* Páginas que abren sobre un fondo claro */
-.sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] {
-  color: var(--tinta);
+/* En computador es una barra firme e igual en todas las páginas. */
+@media (min-width: 1024px) {
+  /* Mide menos que `--cab`: así los títulos de arriba respiran debajo de ella. */
+  .sitio .cabecera {
+    height: 64px;
+    background: var(--noche);
+  }
 }
 
-.sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] .cabecera__logo-claro {
-  display: none;
-}
+/* En celular no tiene fondo mientras se está arriba: toma la tinta de lo que va debajo. */
+@media (max-width: 1023px) {
+  /* Páginas que abren sobre un fondo claro */
+  .sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] {
+    color: var(--tinta);
+  }
 
-.sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] .cabecera__logo-oscuro {
-  display: block;
-}
+  .sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] .cabecera__logo-claro {
+    display: none;
+  }
 
-/* Página partida: logo sobre la mitad oscura, enlaces sobre la clara */
-.sitio:has([data-abre="mitad"]) .cabecera[data-estado="arriba"] .cabecera__nav {
-  color: var(--tinta);
-}
+  .sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] .cabecera__logo-oscuro {
+    display: block;
+  }
 
-/* En el inicio guiado no tiene fondo: toma la tinta de la escena que va debajo. El
-   azul queda para la acción de cada escena. */
-.sitio[data-guia="si"] .cabecera {
-  background: none;
-  transform: none;
-  transition: color 0.25s linear;
-}
+  /* En el inicio guiado no tiene fondo: toma la tinta de la escena que va debajo. El
+     azul queda para la acción de cada escena. */
+  .sitio[data-guia="si"] .cabecera {
+    background: none;
+    transform: none;
+    transition: color 0.25s linear;
+  }
 
-.sitio[data-guia="si"][data-tinta="oscura"] .cabecera {
-  color: var(--tinta);
-}
+  .sitio[data-guia="si"][data-tinta="oscura"] .cabecera {
+    color: var(--tinta);
+  }
 
-.sitio[data-guia="si"][data-tinta="oscura"] .cabecera__logo-claro {
-  display: none;
-}
+  .sitio[data-guia="si"][data-tinta="oscura"] .cabecera__logo-claro {
+    display: none;
+  }
 
-.sitio[data-guia="si"][data-tinta="oscura"] .cabecera__logo-oscuro {
-  display: block;
-}
-
-/* El inicio no tiene enlaces a la vista: están en el menú. */
-.sitio .cabecera[data-corta] .cabecera__abrir {
-  display: inline-flex;
-  align-items: center;
-}
-
-/* En la página de agendar sobra el botón que lleva a ella misma. */
-.sitio:has([data-abre="mitad"]) .cabecera > .boton--barra {
-  display: none;
+  .sitio[data-guia="si"][data-tinta="oscura"] .cabecera__logo-oscuro {
+    display: block;
+  }
 }
 
 @media (max-width: 1023px) {

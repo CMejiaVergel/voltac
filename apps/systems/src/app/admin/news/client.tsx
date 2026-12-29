@@ -14,7 +14,7 @@ import { borrarNoticias, publicarNoticias } from "./actions";
 import { COLOR, estadoDe, type Estado, type Noticia } from "./comun";
 import { Formulario } from "./Formulario";
 
-const verEn = (n: Noticia) => `/noticias/${n.slug}${estadoDe(n) === "Publicada" ? "" : "?borrador=1"}`;
+const verEn = (n: Noticia) => `/blog/${n.slug}${estadoDe(n) === "Publicada" ? "" : "?borrador=1"}`;
 
 export default function NoticiasClient({ noticias }: { noticias: Noticia[] }) {
   const [abrir, setAbrir] = React.useState<{ noticia?: Noticia } | null>(null);
@@ -28,7 +28,7 @@ export default function NoticiasClient({ noticias }: { noticias: Noticia[] }) {
 
   const publicar = (cuales: Noticia[], si: boolean) =>
     confirmar({
-      titulo: si ? (cuales.length === 1 ? "¿Publicarla ya?" : `¿Publicar ${cuales.length} noticias ya?`) : cuales.length === 1 ? "¿Pasarla a borrador?" : `¿Pasar ${cuales.length} noticias a borrador?`,
+      titulo: si ? (cuales.length === 1 ? "¿Publicarla ya?" : `¿Publicar ${cuales.length} publicaciones ya?`) : cuales.length === 1 ? "¿Pasarla a borrador?" : `¿Pasar ${cuales.length} publicaciones a borrador?`,
       texto: si ? "Sale en la página con la fecha de hoy." : "Deja de verse en la página. Se puede volver a publicar.",
       aceptar: si ? "Publicar" : "Pasar a borrador",
       hacer: async () => {
@@ -41,7 +41,7 @@ export default function NoticiasClient({ noticias }: { noticias: Noticia[] }) {
 
   const borrar = (cuales: Noticia[]) =>
     confirmarConClave({
-      titulo: cuales.length === 1 ? `¿Borrar «${cuales[0].titulo}»?` : `¿Borrar ${cuales.length} noticias?`,
+      titulo: cuales.length === 1 ? `¿Borrar «${cuales[0].titulo}»?` : `¿Borrar ${cuales.length} publicaciones?`,
       texto: "No se puede recuperar. Si solo quieres esconderla, pásala a borrador.",
       aceptar: "Borrar para siempre",
       hacer: async (clave) => {
@@ -56,11 +56,11 @@ export default function NoticiasClient({ noticias }: { noticias: Noticia[] }) {
     <div className="space-y-6">
       <div className="pnl-cartel flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-secondary">Noticias</h1>
+          <h1 className="text-3xl font-black tracking-tight text-secondary">Blog</h1>
           <p className="text-secondary/60">Se escriben en borrador, se revisan como van a quedar y se publican hoy o el día que elijas.</p>
         </div>
         <button type="button" onClick={() => setAbrir({})} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white">
-          <Plus size={18} /> Nueva noticia
+          <Plus size={18} /> Nueva publicación
         </button>
       </div>
 
@@ -85,7 +85,7 @@ export default function NoticiasClient({ noticias }: { noticias: Noticia[] }) {
           <thead className="border-b border-border text-xs font-medium text-muted-foreground">
             <tr>
               <th className="w-12 p-4"><input type="checkbox" aria-label="Elegir todas" className="h-4 w-4 accent-primary" checked={visibles.length > 0 && elegidas.length === visibles.length} onChange={(e) => setMarcadas(e.target.checked ? visibles.map((n) => n.id) : [])} /></th>
-              <th className="p-4">Noticia</th>
+              <th className="p-4">Publicación</th>
               <th className="p-4">Estado</th>
               <th className="p-4">Fecha</th>
               <th className="p-4">Lecturas</th>
@@ -94,7 +94,7 @@ export default function NoticiasClient({ noticias }: { noticias: Noticia[] }) {
           </thead>
           <tbody className="divide-y divide-border">
             {visibles.length === 0 && (
-              <tr><td colSpan={6} className="px-6 py-14 text-center text-muted-foreground">{noticias.length === 0 ? "Todavía no hay noticias. Una buena primera: algo que aprendieron en un proyecto y que le sirva a otra empresa." : "Ninguna coincide."}</td></tr>
+              <tr><td colSpan={6} className="px-6 py-14 text-center text-muted-foreground">{noticias.length === 0 ? "Todavía no hay publicaciones. Una buena primera: algo que aprendieron en un proyecto y que le sirva a otra empresa." : "Ninguna coincide."}</td></tr>
             )}
             {visibles.map((n) => {
               const e = estadoDe(n);

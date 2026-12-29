@@ -11,10 +11,10 @@ import { MAIN_ACTION } from "@/content/services";
 import { ENLACES } from "./enlaces";
 
 /**
- * Se aparta al bajar y vuelve al subir, para dejarle la pantalla a lo que se lee.
- * En el inicio solo van el logo y el menú: quien está leyendo no debería irse antes
- * de entender qué es lo que hay. Si el inicio va guiado, no se mueve y toma la tinta
- * de cada escena.
+ * En computador es la misma en todas las páginas: logo, enlaces y botón, siempre a la
+ * vista y en el mismo sitio. En celular los enlaces van en el menú, y la barra se aparta
+ * al bajar y vuelve al subir para dejarle la pantalla a lo que se lee. Si el inicio va
+ * guiado, no se mueve y toma la tinta de cada escena.
  */
 export function Cabecera() {
   const pathname = usePathname();
@@ -60,15 +60,18 @@ export function Cabecera() {
       el.dataset.estado = "arriba";
       return;
     }
+    const amplia = window.matchMedia("(min-width: 1024px)");
     let previo = window.scrollY;
     let pedido = 0;
     // Si la página ya va por la mitad (al recargar o al girar el celular), no tapa lo que se lee.
-    if (previo >= 24) el.dataset.estado = "oculta";
+    if (previo >= 24) el.dataset.estado = amplia.matches ? "fija" : "oculta";
     const revisar = () => {
       pedido = 0;
       const y = window.scrollY;
       if (y < 24) {
         el.dataset.estado = "arriba";
+      } else if (amplia.matches) {
+        el.dataset.estado = "fija";
       } else if (y > previo + 6) {
         el.dataset.estado = "oculta";
       } else if (y < previo - 6) {
@@ -98,27 +101,23 @@ export function Cabecera() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header ref={barra} className="cabecera" data-estado="arriba" data-corta={inicio ? "" : undefined}>
+    <header ref={barra} className="cabecera" data-estado="arriba">
       <Link href="/" className="cabecera__logo" aria-label="Voltac Systems, inicio">
         {/* Los dos cargan de entrada: cada escena usa uno u otro y no debe faltar ninguno. */}
         <Image src="/Logo_fondo_oscuro.png" alt="" width={73} height={44} className="cabecera__logo-claro" loading="eager" />
         <Image src="/Logo_fondo_claro.png" alt="" width={73} height={44} className="cabecera__logo-oscuro" loading="eager" />
       </Link>
 
-      {!inicio && (
-        <>
-          <nav className="cabecera__nav" aria-label="Principal">
-            {ENLACES.map((e) => (
-              <Link key={e.href} href={e.href} aria-current={activo(e.href) ? "page" : undefined}>
-                {e.nombre}
-              </Link>
-            ))}
-          </nav>
-          <Link href={contacto} className="boton boton--barra">
-            {MAIN_ACTION}
+      <nav className="cabecera__nav" aria-label="Principal">
+        {ENLACES.map((e) => (
+          <Link key={e.href} href={e.href} aria-current={activo(e.href) ? "page" : undefined}>
+            {e.nombre}
           </Link>
-        </>
-      )}
+        ))}
+      </nav>
+      <Link href={contacto} className="boton boton--barra">
+        {MAIN_ACTION}
+      </Link>
 
       <button
         type="button"

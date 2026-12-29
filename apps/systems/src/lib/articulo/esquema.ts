@@ -10,7 +10,7 @@ import { TIPOS, temaDe, type ClaveTipo } from "./tonos";
  * qué es, quién lo escribe, cuándo cambió, qué preguntas contesta y de dónde salen los datos.
  */
 export function esquemaDe(a: Articulo): string {
-  const url = `${CONTACT.site}/noticias/${a.slug}`;
+  const url = `${CONTACT.site}/blog/${a.slug}`;
   const iso = (f: string) => instante(f)?.toISOString();
   const empresa = { "@type": "Organization", name: "Voltac Systems", url: CONTACT.site, logo: { "@type": "ImageObject", url: `${CONTACT.site}/Logo_fondo_claro.png` } };
   const preguntas = preguntasDe(partes(a.cuerpo));
@@ -40,7 +40,7 @@ export function esquemaDe(a: Articulo): string {
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Noticias", item: `${CONTACT.site}/noticias` },
+        { "@type": "ListItem", position: 1, name: "Blog", item: `${CONTACT.site}/blog` },
         { "@type": "ListItem", position: 2, name: a.titulo, item: url },
       ],
     },

@@ -5,7 +5,7 @@ import type { Articulo } from "./leer";
 import { plano } from "./texto";
 
 /** Los artículos en los formatos que leen las máquinas: Markdown, RSS y `llms.txt`. */
-export const direccionDe = (a: Articulo) => `${CONTACT.site}/noticias/${a.slug}`;
+export const direccionDe = (a: Articulo) => `${CONTACT.site}/blog/${a.slug}`;
 export const cortaDe = (a: Articulo) => plano(a.resumen) || a.descripcion || comienzo(a.cuerpo);
 
 export function enMarkdown(a: Articulo): string {

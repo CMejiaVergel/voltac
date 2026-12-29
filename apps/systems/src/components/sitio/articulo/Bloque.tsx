@@ -5,6 +5,7 @@ import { ancla, parrafos } from "@/lib/articulo/texto";
 import { Grafica } from "./Grafica";
 import { Interactivo } from "./Interactivo";
 import { Lista } from "./Lista";
+import { Simbologia } from "./Simbologia";
 import { T } from "./T";
 import { Video } from "./Video";
 import { Vistazo } from "./Vistazo";
@@ -17,7 +18,7 @@ const NOMBRE_NOTA: Record<string, string> = { dato: "Dato", ojo: "Ojo", ejemplo:
 
 /** Hasta dónde llega cada bloque: la columna del texto, también el margen, o la página de lado a lado. */
 export function anchoDe(tipo: string, d: Datos): "texto" | "ancho" | "toda" {
-  if (tipo === "interactivo" || tipo === "quantycs") return "toda";
+  if (tipo === "interactivo" || tipo === "quantycs" || tipo === "simbologia") return "toda";
   if (tipo === "figura") return texto(d, "ancho") === "toda" ? "toda" : texto(d, "ancho") === "ancha" ? "ancho" : "texto";
   return ["tabla", "grafica", "cifras", "linea", "video"].includes(tipo) ? "ancho" : "texto";
 }
@@ -158,6 +159,8 @@ export function Bloque({ tipo, datos: d, id, slug, n }: { tipo: string; datos: D
           pasos={filas(d, "pasos").map((p) => ({ verbo: texto(p, "verbo"), texto: texto(p, "texto") }))}
         />
       );
+    case "simbologia":
+      return <Simbologia titulo={texto(d, "titulo")} />;
     case "preguntas":
       return (
         <section className="preguntas-nota" aria-labelledby={id}>

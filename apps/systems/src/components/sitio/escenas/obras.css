@@ -134,7 +134,8 @@
   }
 
   .sitio[data-guia="si"] .ventana--celular {
-    width: calc((100svh - var(--guia) - var(--u) * 5.4) * 0.53);
+    width: calc((100svh - var(--guia) - 64px - var(--u) * 4.4) * 0.53);
+    translate: 0 32px;
   }
 
   .sitio[data-guia="si"] .tela--amarilla {

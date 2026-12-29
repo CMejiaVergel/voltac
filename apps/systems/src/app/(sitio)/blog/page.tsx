@@ -12,8 +12,8 @@ import "@/components/sitio/articulo/lista.css";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  alternates: { canonical: "/noticias", types: { "application/rss+xml": "/noticias/rss.xml" } },
-  title: "Noticias y guías para la industria",
+  alternates: { canonical: "/blog", types: { "application/rss+xml": "/blog/rss.xml" } },
+  title: "Blog: guías y normas para la industria",
   description: "Cómo funciona una caldera, cómo se lee un P&ID, qué piden las normas y cómo llevar equipos, herramientas y obras. Explicado sin tecnicismos.",
 };
 
@@ -29,7 +29,7 @@ function reparto(n: number): number[] {
   return sale;
 }
 
-export default async function NoticiasPage({ searchParams }: { searchParams: Promise<{ tema?: string }> }) {
+export default async function BlogPage({ searchParams }: { searchParams: Promise<{ tema?: string }> }) {
   const todos = await publicados();
   const pedido = (await searchParams).tema;
   const tema = temaDe(pedido) ? pedido : undefined;
@@ -41,11 +41,11 @@ export default async function NoticiasPage({ searchParams }: { searchParams: Pro
   const esquema = {
     "@context": "https://schema.org",
     "@type": "Blog",
-    "@id": `${CONTACT.site}/noticias`,
-    name: "Noticias de Voltac Systems",
+    "@id": `${CONTACT.site}/blog`,
+    name: "Blog de Voltac Systems",
     inLanguage: "es-CO",
     publisher: { "@type": "Organization", name: "Voltac Systems", url: CONTACT.site },
-    blogPost: todos.map((a) => ({ "@type": "BlogPosting", headline: a.titulo, url: `${CONTACT.site}/noticias/${a.slug}`, datePublished: instante(a.publicado)?.toISOString() })),
+    blogPost: todos.map((a) => ({ "@type": "BlogPosting", headline: a.titulo, url: `${CONTACT.site}/blog/${a.slug}`, datePublished: instante(a.publicado)?.toISOString() })),
   };
 
   return (
@@ -53,7 +53,7 @@ export default async function NoticiasPage({ searchParams }: { searchParams: Pro
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(esquema).replace(/</g, "\\u003c") }} />
       <section className="apertura apertura--noticias" data-abre="claro">
         <div className="apertura__texto">
-          <h1>Noticias para planta, obra y bodega.</h1>
+          <h1>Blog para planta, obra y bodega.</h1>
           <p>Cómo funcionan los equipos, qué cambió en las normas y cómo lo resuelven otros. Explicado sin tecnicismos.</p>
         </div>
         <Retrato foto={FOTOS.carpeta} prioridad sizes="(max-width: 900px) 74vw, 40vw" className="apertura__persona" />
@@ -62,11 +62,11 @@ export default async function NoticiasPage({ searchParams }: { searchParams: Pro
       <div className="revista" id="lista">
         {hay.length > 1 && (
           <nav className="revista__temas" aria-label="Temas">
-            <Link href="/noticias#lista" scroll={false} aria-current={tema ? undefined : "page"}>
+            <Link href="/blog#lista" scroll={false} aria-current={tema ? undefined : "page"}>
               Todo
             </Link>
             {hay.map((t) => (
-              <Link key={t} href={`/noticias?tema=${t}#lista`} scroll={false} aria-current={tema === t ? "page" : undefined}>
+              <Link key={t} href={`/blog?tema=${t}#lista`} scroll={false} aria-current={tema === t ? "page" : undefined}>
                 {TEMAS[t].nombre}
               </Link>
             ))}

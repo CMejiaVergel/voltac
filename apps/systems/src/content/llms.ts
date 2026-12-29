@@ -30,5 +30,6 @@ Se firma confidencialidad antes de ver el primer plano. Cada empresa tiene su pr
 ## Páginas
 - [Servicios](https://voltac.com.co/servicios): qué hace cada módulo y cómo funciona.
 - [Proyectos](https://voltac.com.co/proyectos): lo que ya se ha hecho.
-- [Noticias](https://voltac.com.co/noticias): explicaciones y normas para la industria.
+- [Blog](https://voltac.com.co/blog): explicaciones y normas para la industria.
+- [Nosotros](https://voltac.com.co/nosotros): quiénes somos y cómo trabajamos.
 - [Contacto](https://voltac.com.co/cotizar): sales@voltac.com.co, +57 305 246 1088.`;

@@ -110,8 +110,8 @@ export function conIndice(lista: Parte[]): { partes: (Parte & { id?: string })[]
 export const preguntasDe = (lista: Parte[]) =>
   lista.flatMap((p) => ("tipo" in p && p.tipo === "preguntas" ? filas(p.datos, "preguntas").map((f) => ({ pregunta: plano(texto(f, "p")), respuesta: plano(texto(f, "r")) })) : []));
 
-/** Todo lo que se lee, para contar palabras y buscar. */
-export const textoDe = (cuerpo: string) => sinHtml(cuerpo.replace(/<section\b[^>]*>/g, " ").replace(/<\/section>/g, " "));
+/** Todo lo que se lee, para contar palabras. La tabla de símbolos se consulta, no se lee. */
+export const textoDe = (cuerpo: string) => sinHtml(cuerpo.replace(/<section data-bloque="simbologia"[\s\S]*?<\/section>/g, " ").replace(/<section\b[^>]*>/g, " ").replace(/<\/section>/g, " "));
 
 /** El primer párrafo, para la lista cuando el artículo no tiene respuesta corta. */
 export function comienzo(cuerpo: string, largo = 180): string {

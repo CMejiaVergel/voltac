@@ -55,7 +55,7 @@ export function revisar(n: Revisable): Revision[] {
     { donde: "cuerpo", bien: total >= 450, que: "Texto suficiente", como: `Va en ${total} palabras. Con menos de 450 es difícil que aparezca en los buscadores.` },
     { donde: "cuerpo", bien: subtitulos >= 3, que: "Subtítulos para encontrar cada cosa", como: "Pon al menos tres. Con ellos se arma el índice del comienzo." },
     { donde: "cuerpo", bien: !largos, que: "Párrafos cortos", como: largos === 1 ? "Hay un párrafo de más de 95 palabras: pártelo en dos." : `Hay ${largos} párrafos de más de 95 palabras: pártelos.` },
-    { donde: "cuerpo", bien: hay("interactivo", "grafica", "tabla", "figura", "cifras", "linea", "video") || corrido.some((h) => /<img\b/.test(h)), que: "Algo que ver, además del texto", como: "Una tabla, una gráfica, una foto o un interactivo." },
+    { donde: "cuerpo", bien: hay("interactivo", "grafica", "tabla", "figura", "cifras", "linea", "video", "simbologia") || corrido.some((h) => /<img\b/.test(h)), que: "Algo que ver, además del texto", como: "Una tabla, una gráfica, una foto o un interactivo." },
     { donde: "cuerpo", bien: hay("quantycs"), que: "Cómo lo resuelve Quantycs", como: "Agrega el bloque, casi al final." },
     { donde: "cuerpo", bien: preguntas >= 3, que: "Al menos tres preguntas frecuentes", como: preguntas ? `Van ${preguntas}.` : "Agrega el bloque: Google y los asistentes las leen aparte." },
     { donde: "fuentes", bien: citas > 0, que: "Fuentes con su enlace", como: "Una cifra o una norma sin fuente no la cita nadie." },

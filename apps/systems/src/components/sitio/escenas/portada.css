@@ -641,17 +641,19 @@
   }
 }
 
-/* La cabecera va sobre el color del módulo que se esté viendo */
-.sitio:not([data-guia="si"]):has(.frente__barra:is([data-cual="herramientas"], [data-cual="obras"])) .cabecera[data-estado="arriba"] {
-  color: var(--tinta);
-}
+/* En celular, la cabecera va sobre el color del módulo que se esté viendo */
+@media (max-width: 1023px) {
+  .sitio:not([data-guia="si"]):has(.frente__barra:is([data-cual="herramientas"], [data-cual="obras"])) .cabecera[data-estado="arriba"] {
+    color: var(--tinta);
+  }
 
-.sitio:not([data-guia="si"]):has(.frente__barra:is([data-cual="herramientas"], [data-cual="obras"])) .cabecera[data-estado="arriba"] .cabecera__logo-claro {
-  display: none;
-}
+  .sitio:not([data-guia="si"]):has(.frente__barra:is([data-cual="herramientas"], [data-cual="obras"])) .cabecera[data-estado="arriba"] .cabecera__logo-claro {
+    display: none;
+  }
 
-.sitio:not([data-guia="si"]):has(.frente__barra:is([data-cual="herramientas"], [data-cual="obras"])) .cabecera[data-estado="arriba"] .cabecera__logo-oscuro {
-  display: block;
+  .sitio:not([data-guia="si"]):has(.frente__barra:is([data-cual="herramientas"], [data-cual="obras"])) .cabecera[data-estado="arriba"] .cabecera__logo-oscuro {
+    display: block;
+  }
 }
 
 /* ── Una sola columna ─────────────────────────────────────────────── */

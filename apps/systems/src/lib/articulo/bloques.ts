@@ -1,6 +1,8 @@
+import { CODIGOS, GRUPOS, LETRAS, PDF, TOTAL } from "@/content/simbologia";
 import { TEMAS } from "./tonos";
 import { PIEZAS, piezaDe } from "./piezas";
 import { enLinea, enlaceBueno, escapar, parrafos, plano } from "./texto";
+import { claveYoutube } from "./video";
 
 /**
  * Los bloques de un artículo: todo lo que no es texto corrido.
@@ -245,6 +247,16 @@ export const BLOQUES = {
       return v ? `<p><a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener noreferrer">${enLinea(plano(texto(d, "titulo")))}</a>${texto(d, "texto") ? `. ${enLinea(texto(d, "texto"))}` : ""}</p>` : "";
     },
   },
+  simbologia: {
+    nombre: "Tabla de símbolos ISA 5.1",
+    para: `Los ${TOTAL} símbolos, las letras de la norma y el PDF para descargar.`,
+    grupo: "Mostrar",
+    campos: [{ ...TITULO, ayuda: "Vacío: sale con el suyo." }],
+    nuevo: () => ({ titulo: "" }),
+    falta: () => null,
+    html: () =>
+      `<p><a href="${PDF.ruta}">Descargar la tabla en PDF (${PDF.paginas} páginas)</a></p><h3>Letras de la norma</h3><ul>${LETRAS.map(([l, primera, modifica, muestra, hace, funcion]) => `<li><strong>${l}.</strong> ${escapar([`De primera: ${primera.toLowerCase()}`, modifica && `como modificador: ${modifica.toLowerCase()}`, [muestra, hace].some(Boolean) && `después: ${[muestra, hace].filter(Boolean).join(" o ").toLowerCase()}`, funcion && `al final: ${funcion.toLowerCase()}`].filter(Boolean).join("; "))}.</li>`).join("")}</ul><h3>Etiquetas comunes</h3><p>${CODIGOS.map(([c, n]) => `${c}: ${escapar(n.toLowerCase())}`).join("; ")}.</p>${GRUPOS.map((g) => `<h3>${escapar(g.nombre)}</h3><p>${escapar(g.nota)}</p><ul>${g.simbolos.map(([, nombre, ingles]) => `<li>${escapar(nombre)} (${escapar(ingles)})</li>`).join("")}</ul>`).join("")}`,
+  },
   quantycs: {
     nombre: "Cómo lo resuelve Quantycs",
     para: "Un vistazo al programa, unido al tema del artículo.",
@@ -275,11 +287,6 @@ export const BLOQUES = {
 
 export type TipoBloque = keyof typeof BLOQUES;
 export const bloqueDe = (tipo: string): Bloque | undefined => (Object.hasOwn(BLOQUES, tipo) ? (BLOQUES as Record<string, Bloque>)[tipo] : undefined);
-
-/** La clave del video, venga como venga el enlace. */
-export function claveYoutube(url: string): string | null {
-  return /^https?:\/\/(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/.exec(url.trim())?.[1] ?? null;
-}
 
 /** Cómo se llama en la lista del panel: lo primero que diga. */
 export function resumenDe(tipo: string, d: Datos): string {

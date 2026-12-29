@@ -84,7 +84,7 @@ export const ROL_ETIQUETA: Record<Rol, string> = {
 export const ROL_DESCRIPCION: Record<Rol, string> = {
   propietario: "Acceso completo a las dos líneas de negocio.",
   contador: "Contabilidad, calendario tributario y documentación de la empresa.",
-  moderador: "Métricas, calendario de contenido, proyectos y noticias.",
+  moderador: "Métricas, calendario de contenido, proyectos y blog.",
   asesor:
     "Leads y asistente de WhatsApp: atiende conversaciones y agenda reuniones a su nombre.",
   operador:

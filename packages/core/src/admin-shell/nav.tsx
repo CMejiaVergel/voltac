@@ -70,7 +70,7 @@ export function itemsNav(marca: Extract<Marca, "systems" | "energy">, size = 20)
   items.push(
     { label: "Contabilidad", corto: "Contable", href: "/admin/accounting", icono: ico(Calculator, size) },
     { label: "Proyectos", corto: "Proyectos", href: "/admin/proyectos", icono: ico(FolderKanban, size) },
-    { label: "Noticias", corto: "Noticias", href: "/admin/news", icono: ico(Newspaper, size) },
+    { label: "Blog", corto: "Blog", href: "/admin/news", icono: ico(Newspaper, size) },
     { label: "Contenido", corto: "Contenido", href: "/admin/contenido", icono: ico(CalendarDays, size) },
     { label: "Analítica", corto: "Analítica", href: "/admin/analytics", icono: ico(BarChart3, size) },
     { label: "Vista previa", corto: "Ver página", href: "/admin/preview", icono: ico(Eye, size) },
