@@ -143,7 +143,7 @@ export function Bloque({ tipo, datos: d, id, slug, n }: { tipo: string; datos: D
       );
     }
     case "video":
-      return <Video url={texto(d, "url")} titulo={texto(d, "titulo")} texto={texto(d, "texto")} />;
+      return <Video url={texto(d, "url")} titulo={texto(d, "titulo")} texto={texto(d, "texto")} portada={texto(d, "portada")} dura={texto(d, "dura")} />;
     case "interactivo": {
       const pieza = piezaDe(texto(d, "pieza"));
       return pieza ? <Interactivo pieza={texto(d, "pieza")} titulo={texto(d, "titulo") || pieza.titulo} pie={texto(d, "pie")} alterno={pieza.alterno} /> : null;

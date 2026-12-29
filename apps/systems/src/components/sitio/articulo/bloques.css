@@ -630,6 +630,42 @@
   transform: translateX(6px);
 }
 
+.sitio .video-nota__marco video {
+  background: #000;
+  object-fit: contain;
+}
+
+.sitio .video-nota__marco[data-portada] button {
+  position: relative;
+  justify-content: flex-end;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sitio .video-nota__marco[data-portada] img {
+  object-fit: cover;
+  transition: transform 0.9s var(--sale);
+}
+
+.sitio .video-nota__marco[data-portada] button:hover img {
+  transform: scale(1.03);
+}
+
+.sitio .video-nota__marco[data-portada] .video-nota__ver {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.7em 1.1em 0.75em 0.9em;
+  background: var(--tinta, #17181f);
+  color: #fff;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+}
+
+.sitio .video-nota__marco[data-portada] .video-nota__ver svg {
+  width: 1.5em;
+}
+
 /* ── Preguntas frecuentes ─────────────────────────────────────────── */
 
 .sitio .preguntas-nota h2 {

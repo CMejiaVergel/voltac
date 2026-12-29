@@ -28,6 +28,15 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-29 — Noticias ahora es Blog, menú completo, tabla ISA 5.1 y videos en los artículos
+
+- **Blog:** `/noticias` pasó a `/blog` y la dirección anterior redirige. En el panel la sección sigue en `/admin/news`.
+- **Menú:** en computador se ve completo y es el mismo en todas las páginas; en celular se despliega.
+- **`/blog/que-es-un-pid`** tiene la tabla de símbolos ISA 5.1 con buscador y su PDF en `/sitio/isa/`.
+- **Videos propios:** el bloque «Video» acepta `/api/uploads/news/<nombre>.mp4`, con foto y duración. Se entregan por partes (respuesta 206), porque el iPhone no los reproduce de otra forma, y salen en los datos estructurados como `VideoObject`.
+- **Los videos no están en git.** Viven en `uploads/systems/news` del servidor, como `video-<artículo>-v1.mp4`. El navegador los guarda para siempre: al cambiar uno, subirlo con otro nombre (`-v2`) y cambiar el enlace del bloque.
+- Fuentes y guiones: `_herramientas/creador-contenido/pagina-web/blog/videos`. Salieron sin voz; falta grabarla en ElevenLabs cuando se aprueben los guiones.
+
 ### 2026-12-28 — La pieza «¿Qué dice esa etiqueta?» se dañaba al llegar navegando (rama `feat/web-quantycs`)
 - **Causa:** al pasar de una página a otra sin recargar, los estilos de la anterior siguen cargados. La pieza de `/noticias/que-es-un-pid` y la escena de Mantenimiento del inicio usaban la misma clase, `.etiqueta`; las barras de las gráficas y las de la escena de los informes, `.barra`. Abierta directo, la página se veía bien; llegando desde el inicio, no. También al revés: después de ese artículo, la etiqueta amarilla del inicio salía angosta.
 - **Arreglo:** en los artículos pasaron a llamarse `.instrumento` y `.barras__valor`.

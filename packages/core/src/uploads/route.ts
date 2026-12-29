@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { join, resolve, sep } from "path";
-import { readFile } from "fs/promises";
+import { createReadStream } from "fs";
+import { readFile, stat } from "fs/promises";
+import { Readable } from "stream";
 import { uploadsDir } from "../paths";
 import { currentVertical } from "../vertical";
 
@@ -42,10 +44,36 @@ const CONTENT_TYPES: Record<string, string> = {
   gif: "image/gif",
   avif: "image/avif",
   pdf: "application/pdf",
+  mp4: "video/mp4",
 };
 
+/**
+ * Un video se entrega por pedazos. Sin esto Safari no lo reproduce, nadie puede
+ * adelantarlo y cada visita cargaria el archivo entero en memoria.
+ */
+async function entregarVideo(filePath: string, rango: string | null, cabeceras: Record<string, string>) {
+  const { size } = await stat(filePath);
+  const m = rango ? /^bytes=(\d*)-(\d*)$/.exec(rango.trim()) : null;
+  const pide = m && (m[1] || m[2]);
+  const desde = !pide ? 0 : m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const hasta = pide && m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (desde > hasta) {
+    return new NextResponse(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  }
+  const flujo = Readable.toWeb(createReadStream(filePath, { start: desde, end: hasta })) as ReadableStream<Uint8Array>;
+  return new NextResponse(flujo, {
+    status: pide ? 206 : 200,
+    headers: {
+      ...cabeceras,
+      "Accept-Ranges": "bytes",
+      "Content-Length": String(hasta - desde + 1),
+      ...(pide ? { "Content-Range": `bytes ${desde}-${hasta}/${size}` } : {}),
+    },
+  });
+}
+
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ path: string[] }> | { path: string[] } },
 ) {
   try {
@@ -82,10 +110,7 @@ export async function GET(
       return new NextResponse("File not found", { status: 404 });
     }
 
-    const fileBuffer = await readFile(filePath);
-
-    return new NextResponse(new Uint8Array(fileBuffer), {
-      headers: {
+    const headers = {
         "Content-Type": contentType,
         // `inline` para que la factura se abra en el visor del navegador en vez
         // de descargarse: quien atiende el CRM quiere mirarla, no guardarla.
@@ -93,8 +118,12 @@ export async function GET(
         "Content-Security-Policy": "default-src 'none'; sandbox",
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "public, max-age=31536000, immutable",
-      },
-    });
+    };
+
+    if (ext === "mp4") return await entregarVideo(filePath, request.headers.get("range"), headers);
+
+    const fileBuffer = await readFile(filePath);
+    return new NextResponse(new Uint8Array(fileBuffer), { headers });
   } catch {
     return new NextResponse("File not found", { status: 404 });
   }

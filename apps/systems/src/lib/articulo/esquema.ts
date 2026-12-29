@@ -1,8 +1,9 @@
 import { instante } from "@voltac/core/fechas";
 import { CONTACT } from "@/content/services";
-import { partes, preguntasDe } from "./cuerpo";
+import { partes, preguntasDe, videosDe } from "./cuerpo";
 import type { Articulo } from "./leer";
 import { sinHtml } from "./texto";
+import { duracionIso } from "./video";
 import { TIPOS, temaDe, type ClaveTipo } from "./tonos";
 
 /**
@@ -50,6 +51,21 @@ export function esquemaDe(a: Articulo): string {
       "@type": "FAQPage",
       "@id": `${url}#preguntas`,
       mainEntity: preguntas.map((p) => ({ "@type": "Question", name: p.pregunta, acceptedAnswer: { "@type": "Answer", text: sinHtml(p.respuesta) } })),
+    });
+  }
+  for (const v of videosDe(a.cuerpo)) {
+    grafo.push({
+      "@type": "VideoObject",
+      "@id": `${url}#video`,
+      name: v.titulo,
+      description: v.texto || a.descripcion || a.resumen,
+      thumbnailUrl: v.portada ? [new URL(v.portada, CONTACT.site).href] : a.portada ? [new URL(a.portada, CONTACT.site).href] : undefined,
+      contentUrl: new URL(v.url, CONTACT.site).href,
+      uploadDate: iso(a.actualizado || a.publicado),
+      duration: duracionIso(v.dura),
+      inLanguage: "es-CO",
+      publisher: empresa,
+      isPartOf: { "@id": `${url}#articulo` },
     });
   }
   // Un «</script>» dentro de un texto cerraría la etiqueta antes de tiempo.

@@ -1,5 +1,6 @@
 import { aSeccion, bloqueDe, filas, ordenar, rejilla, texto, type Datos } from "./bloques";
 import { ancla, desescapar, enlaceBueno, plano, sinHtml } from "./texto";
+import { videoPropio } from "./video";
 
 /** El cuerpo de un artículo: leerlo, limpiarlo y sacarle el índice, las preguntas y el texto. */
 export type Parte = { html: string } | { tipo: string; datos: Datos };
@@ -82,6 +83,14 @@ export function limpiarCuerpo(cuerpo: string): string {
 }
 
 /* ── Leer ─────────────────────────────────────────────────────────── */
+
+/** Los videos propios de un artículo, para contárselos a los buscadores. */
+export const videosDe = (cuerpo: string) =>
+  partes(cuerpo).flatMap((p) => {
+    if (!("tipo" in p) || p.tipo !== "video") return [];
+    const v = { url: texto(p.datos, "url"), titulo: texto(p.datos, "titulo"), texto: texto(p.datos, "texto"), portada: texto(p.datos, "portada"), dura: texto(p.datos, "dura") };
+    return videoPropio(v.url) ? [v] : [];
+  });
 
 export interface Entrada {
   id: string;

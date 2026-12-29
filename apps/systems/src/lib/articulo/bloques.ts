@@ -2,7 +2,7 @@ import { CODIGOS, GRUPOS, LETRAS, PDF, TOTAL } from "@/content/simbologia";
 import { TEMAS } from "./tonos";
 import { PIEZAS, piezaDe } from "./piezas";
 import { enLinea, enlaceBueno, escapar, parrafos, plano } from "./texto";
-import { claveYoutube } from "./video";
+import { claveYoutube, videoPropio } from "./video";
 
 /**
  * Los bloques de un artículo: todo lo que no es texto corrido.
@@ -233,18 +233,22 @@ export const BLOQUES = {
   },
   video: {
     nombre: "Video",
-    para: "Un video de YouTube. No carga hasta que lo toquen.",
+    para: "Uno propio o de YouTube. No carga hasta que lo toquen.",
     grupo: "Mostrar",
     campos: [
-      { clave: "url", rotulo: "Enlace de YouTube", tipo: "renglon", ejemplo: "https://www.youtube.com/watch?v=…" },
+      { clave: "url", rotulo: "Enlace del video", tipo: "renglon", ayuda: "De YouTube, o la dirección de uno propio que ya esté en el sitio.", ejemplo: "https://www.youtube.com/watch?v=…" },
       { ...TITULO, ejemplo: "Así se arma un gemelo digital" },
       { clave: "texto", rotulo: "De qué trata, en una frase", tipo: "renglon" },
+      { clave: "portada", rotulo: "Imagen antes de darle play", tipo: "foto" },
+      { clave: "dura", rotulo: "Cuánto dura", tipo: "renglon", ejemplo: "1:07" },
     ],
-    nuevo: () => ({ url: "", titulo: "", texto: "" }),
-    falta: (d) => (!claveYoutube(texto(d, "url")) ? "Ese enlace no es de un video de YouTube." : !texto(d, "titulo") ? "Falta el título." : null),
+    nuevo: () => ({ url: "", titulo: "", texto: "", portada: "", dura: "" }),
+    falta: (d) => (!claveYoutube(texto(d, "url")) && !videoPropio(texto(d, "url")) ? "Ese enlace no es de YouTube ni de un video del sitio." : !texto(d, "titulo") ? "Falta el título." : null),
     html: (d) => {
       const v = claveYoutube(texto(d, "url"));
-      return v ? `<p><a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener noreferrer">${enLinea(plano(texto(d, "titulo")))}</a>${texto(d, "texto") ? `. ${enLinea(texto(d, "texto"))}` : ""}</p>` : "";
+      const propio = videoPropio(texto(d, "url"));
+      const enlace = v ? `href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener noreferrer"` : propio ? `href="${escapar(propio)}"` : "";
+      return enlace ? `<p><a ${enlace}>${enLinea(plano(texto(d, "titulo")))}</a>${texto(d, "texto") ? `. ${enLinea(texto(d, "texto"))}` : ""}</p>` : "";
     },
   },
   simbologia: {

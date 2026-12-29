@@ -53,7 +53,12 @@ Para saber si el código ya se ve desde afuera: `nslookup -type=TXT voltac.com.c
 3. Pulsa **Enviar**.
 4. El estado debe quedar en **Correcto**. Si dice **No se ha podido obtener**, revisa que la dirección esté bien escrita y vuelve a mirar al día siguiente.
 
-Esa lista se actualiza sola: cada noticia que se publica desde el panel entra ahí. No hay que volver a enviarla.
+Esa lista se actualiza sola: cada artículo que se publica desde el panel entra ahí. No hay que volver a enviarla.
+
+### Un artículo por día, con su video
+
+Google limita cuántas direcciones se le pueden pedir a mano cada día. Por eso van de a una: el día que sale el video de un artículo en redes, se pega la dirección de ese artículo arriba en Search Console y se toca «Solicitar indexación». El orden de los diez está en `_herramientas/creador-contenido/pagina-web/blog/videos/entregas/PLAN.md`.
+
 
 ## 5. Pedir que revise primero lo importante
 
