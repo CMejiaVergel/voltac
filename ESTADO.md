@@ -8,7 +8,7 @@ _(Qué es el proyecto en 2-3 líneas. Completar en la primera sesión.)_
 
 ## Estado actual
 - Fase / versión:
-- En producción: https://voltac.com.co. Desde 2026-12-26 el servidor corre `feat/web-quantycs` (b4aaecd desde el 29 de diciembre, con el panel rediseñado, cambios de funciones en los demás módulos y el editor de noticias nuevo), que incluye `feat/web-narrativa`, `feat/web-interfaz`, `main` y todo el código de `feat/meetings` (hasta ad62620; lo posterior son notas). La rama del sitio público cambia a menudo: antes de desplegar, mirar cuál corre con `git branch --show-current` en `/var/www/voltac-systems`.
+- En producción: https://voltac.com.co. Desde el 29 de diciembre de 2026 el servidor corre `feat/energy-panel` (6bad6b6), que sigue a `feat/web-quantycs` (antes b4aaecd desde el 29 de diciembre, con el panel rediseñado, cambios de funciones en los demás módulos y el editor de noticias nuevo), que incluye `feat/web-narrativa`, `feat/web-interfaz`, `main` y todo el código de `feat/meetings` (hasta ad62620; lo posterior son notas). La rama del sitio público cambia a menudo: antes de desplegar, mirar cuál corre con `git branch --show-current` en `/var/www/voltac-systems`.
 - `feat/meetings` ya tiene unida `feat/web-quantycs` hasta b4aaecd (2026-12-29). **Antes de desplegar desde aquí, mirar si el sitio avanzó y volver a unirla**: si no, el sitio público y el panel vuelven a una versión anterior.
 - `apps/systems/src/app/(sitio)`, `apps/systems/src/components/sitio` y `apps/systems/src/content` los trabaja otra sesión: no editarlos desde aquí.
 - El panel tiene estilo nuevo (clases `pnl-…`, reglas en `apps/systems/src/components/panel`). En Meetings solo cambió lo visual. Las tablas y ventanas nuevas deben usar esas clases para verse bien en celular; está explicado en el `ESTADO.md` de `feat/web-quantycs`.
@@ -35,6 +35,12 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-29 — Panel de Energy y proyectos fotovoltaicos (rama `feat/energy-panel`, publicado)
+- El panel, la gestión, el calendario, los avisos y los leads pasaron de `apps/systems` a `packages/core`; cada marca solo define su menú, su logo y sus rutas. El correo se conecta con `panel/correo.ts` y Energy no lo registra.
+- Lo solar está en `packages/core/src/gestion/solar` (tablas `fv_*`, en la base de Energy).
+- **Systems y Energy corren desde el mismo directorio del servidor:** al cambiar el núcleo hay que compilar, ensayar y reiniciar los dos.
+- Volver atrás: `git switch --detach f76a2e0`, devolver `/root/next-energy-f76a2e0` y `/root/next-systems-f76a2e0` a sus `.next` y reiniciar `voltac-energy` y `voltac-systems`. Las bases de antes están en `/root/datos-f76a2e0`.
+
 ### 2026-12-29 — El panel como centro de control (rama `feat/web-quantycs`, publicado)
 - **Menú de diez:** Inicio, Correo, Calendario, Asistente, Clientes, Proyectos, Reuniones, Contabilidad, Página web y Ajustes. Los proyectos que se muestran en el sitio quedaron en Página web (`/admin/proyectos`); los que se están haciendo, en `/admin/gestion`. `/admin/contenido` lleva al calendario.
 - **Calendario único** (`lib/calendario`): no guarda nada propio salvo los recordatorios; lee cada módulo y mover una cita la cambia allá.
