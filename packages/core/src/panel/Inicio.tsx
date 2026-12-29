@@ -103,7 +103,7 @@ export async function Inicio({ notaProyectos, proyectos: publicados, noticias: a
         )}
         {ve("/admin/leads") && (
           <Bloque href="/admin/leads" cifra={leads.filter((l) => !cerrada(l.stage)).length} que="Leads abiertos" nota="Sin ganar ni perder todavía" vacio="No hay leads todavía.">
-            {leads.slice(0, 5).map((l) => (
+            {leads.filter((l) => !cerrada(l.stage)).slice(0, 5).map((l) => (
               <Link href={`/admin/leads?id=${l.id}`} key={l.id}>
                 <span>
                   <b>
