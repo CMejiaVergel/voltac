@@ -14,7 +14,8 @@ import { LayoutDashboard, ArrowLeftRight, FileText, FileSignature, Users, Calend
  * se muestra, guardado donde el propio navegador puede reescribirlo desde la
  * consola. Ahora llega del token de sesion firmado en el servidor.
  */
-export default function AccountingLayout({ children }: { children: React.ReactNode }) {
+/** `sin`: pestañas que en ese panel viven en otra parte. */
+export default function AccountingLayout({ sin = [], children }: { sin?: string[]; children: React.ReactNode }) {
   const pathname = usePathname();
   const sesion = useSesion();
   const rol: Rol | null = sesion?.rol ?? null;
@@ -50,7 +51,7 @@ export default function AccountingLayout({ children }: { children: React.ReactNo
         <nav className="flex gap-2 overflow-x-auto no-scrollbar pb-[1px]">
           {navItems.map((item) => {
             // Mismo mapa que aplica el proxy: una sola lista que revisar.
-            if (!puedeAcceder(rol, item.href)) return null;
+            if (sin.includes(item.href) || !puedeAcceder(rol, item.href)) return null;
             const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
             
             return (

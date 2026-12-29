@@ -51,7 +51,7 @@ export default function ProyectosClient({ proyectos }: { proyectos: Proyecto[] }
     <div className="space-y-6">
       <div className="pnl-cartel flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-secondary">Proyectos</h1>
+          <h1 className="text-3xl font-black tracking-tight text-secondary">Proyectos publicados</h1>
           <p className="mt-1 text-sm text-secondary/60">Los trabajos que se ven en la página. Primero en borrador; cuando esté completo, se publica.</p>
         </div>
         <button type="button" onClick={() => setAbrir({})} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white">

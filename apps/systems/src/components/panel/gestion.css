@@ -1,0 +1,741 @@
+/* Clientes, proyectos y tickets: lo que no estaba en las piezas de siempre. */
+
+.ges-vacio {
+  padding: 56px 24px;
+  border: 1.5px dashed var(--input);
+  border-radius: 6px;
+  text-align: center;
+}
+
+.ges-vacio h2 {
+  font-size: 1.375rem;
+  font-weight: 640;
+}
+
+.ges-vacio p {
+  max-width: 52ch;
+  margin: 8px auto 0;
+  color: var(--gris);
+}
+
+/* ── Tarjetas de empresas y de proyectos ── */
+
+.ges-empresas,
+.ges-proyectos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 14px;
+}
+
+.ges-proyectos {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr));
+}
+
+.ges-empresas a,
+.ges-proyectos a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+  transition: transform 0.32s var(--sale);
+}
+
+.ges-empresas__cab {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  padding: 18px;
+}
+
+.ges-empresas__cab i {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px currentColor;
+  font-size: 1.125rem;
+  font-style: normal;
+  font-weight: 680;
+}
+
+.ges-empresas__cab b {
+  align-self: end;
+  font-size: 1.1875rem;
+  font-weight: 650;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.ges-empresas__cab small {
+  align-self: start;
+  font-size: 0.875rem;
+}
+
+.ges-empresas__cuerpo,
+.ges-proyectos__cuerpo {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  flex: 1;
+  padding: 14px 18px 18px;
+  font-size: 0.9375rem;
+}
+
+.ges-empresas__cuerpo strong {
+  font-weight: 640;
+}
+
+.ges-empresas__cuerpo em,
+.ges-proyectos__cuerpo em {
+  font-style: normal;
+  font-weight: 560;
+}
+
+.ges-proyectos__cuerpo em {
+  color: #970930;
+}
+
+.ges-proyectos__cab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: end;
+  padding: 18px;
+}
+
+.ges-proyectos__cab small {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+}
+
+.ges-proyectos__cab b {
+  align-self: start;
+  font-size: 1.375rem;
+  font-weight: 650;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.ges-proyectos__cab strong {
+  font-size: 2.25rem;
+  font-weight: 650;
+  font-stretch: 110%;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+}
+
+.ges-proyectos__cab > i {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 6px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.ges-proyectos__cab > i::before,
+.ges-proyectos__cab > i > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: currentColor;
+}
+
+.ges-proyectos__cab > i::before {
+  content: "";
+  opacity: 0.22;
+}
+
+/* ── El cartel de una empresa o de un proyecto lleva su propio color ── */
+
+.pnl-raiz .ges-cartel h1 {
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+
+.ges-cartel__fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 22px;
+  align-items: center;
+}
+
+.ges-cartel__fila > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 6px;
+  background: var(--sec-tinta);
+  color: var(--sec);
+  font-size: 1.625rem;
+  font-style: normal;
+  font-weight: 680;
+}
+
+.ges-cartel__fila > div:not(.ges-cartel__botones) {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.ges-cartel__botones {
+  display: flex;
+  gap: 8px;
+}
+
+.ges-cartel__botones button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.pnl-raiz .ges-cartel__botones select {
+  padding-left: 16px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 4px;
+  background-color: #fff;
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+/* ── Qué sigue ── */
+
+.ges-sigue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: 6px;
+  background: var(--sol);
+}
+
+.ges-sigue p {
+  flex: 1 1 14rem;
+}
+
+.ges-sigue b {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 640;
+}
+
+.ges-sigue p span {
+  display: block;
+}
+
+.ges-sigue > div {
+  display: flex;
+  gap: 8px;
+}
+
+.ges-sigue button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 4px;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ges-sigue button:first-child:not(:only-child) {
+  background: #fff;
+  color: var(--tinta);
+}
+
+/* ── La ficha: lo que pasa a la izquierda, quién es a la derecha ── */
+
+.ges-ficha {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.ges-ficha > * {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ges-caja {
+  min-width: 0;
+  padding: 18px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.ges-caja header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.ges-caja h2 {
+  font-size: 1.25rem;
+  font-weight: 640;
+}
+
+.ges-caja header :is(a, button) {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 40px;
+  color: var(--primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ges-caja > p {
+  color: var(--gris);
+}
+
+.ges-caja > .ges-caja__nota {
+  margin-bottom: 6px;
+  color: var(--tinta);
+}
+
+.ges-caja > :is(a, div) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.ges-caja > a > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+
+.ges-caja > :is(a, div) b {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ges-caja > :is(a, div) small {
+  color: var(--gris);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.ges-caja > div > button {
+  cursor: pointer;
+}
+
+.ges-punto {
+  flex: none;
+  width: 14px;
+  height: 34px;
+  border-radius: 3px;
+}
+
+.ges-icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+}
+
+.ges-datos {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 18px;
+}
+
+.ges-datos dt {
+  color: var(--gris);
+}
+
+.ges-datos dd {
+  font-weight: 540;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ── Formularios ── */
+
+.ges-tonos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pnl-raiz .ges-tonos button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.ges-tonos button[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--tinta);
+}
+
+.ges-clases {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.ges-clases button {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 14px;
+  border-radius: 5px;
+  background: #e3e9e5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ges-clases b {
+  font-size: 1.0625rem;
+  font-weight: 640;
+}
+
+.ges-clases span {
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.ges-suelto {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ges-objetivo {
+  max-width: 75ch;
+  font-size: 1.0625rem;
+  white-space: pre-line;
+}
+
+/* ── Cronograma ── */
+
+.ges-gantt {
+  --alto: 44px;
+  display: grid;
+  grid-template-columns: minmax(12rem, 21rem) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.ges-gantt__nombres {
+  border-right: 2px solid var(--tinta);
+}
+
+.ges-gantt__nombres > div,
+.ges-gantt__dias {
+  height: 38px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.ges-gantt__nombres button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  height: var(--alto);
+  padding: 0 14px 0 28px;
+  border-bottom: 1px solid #e3e9e5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ges-gantt__nombres button[data-clase="etapa"] {
+  padding-left: 14px;
+  background: #f0f4f1;
+  font-weight: 640;
+}
+
+.ges-gantt__nombres span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ges-gantt__nombres small {
+  flex: none;
+  color: var(--gris);
+  font-size: 0.8125rem;
+}
+
+.ges-gantt__nombres button[data-hecha] span {
+  color: var(--gris);
+  text-decoration: line-through;
+}
+
+.ges-gantt__marco {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+.ges-gantt__marco > div {
+  position: relative;
+  min-width: 100%;
+}
+
+.ges-gantt__dias {
+  position: relative;
+}
+
+.ges-gantt__dias span {
+  position: absolute;
+  top: 10px;
+  padding-left: 5px;
+  color: var(--gris);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.ges-gantt__raya,
+.ges-gantt__hoy {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #e3e9e5;
+  pointer-events: none;
+}
+
+.ges-gantt__hoy {
+  z-index: 1;
+  width: 2px;
+  background: #c70f41;
+}
+
+.ges-gantt__fila {
+  position: relative;
+  height: var(--alto);
+  border-bottom: 1px solid #e3e9e5;
+}
+
+.pnl-raiz .ges-gantt__fila button {
+  position: absolute;
+  top: 10px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--b);
+  cursor: pointer;
+}
+
+.pnl-raiz .ges-gantt__fila button[data-clase="etapa"] {
+  top: 17px;
+  height: 10px;
+  background: var(--tinta);
+}
+
+.pnl-raiz .ges-gantt__fila button[data-clase="hito"] {
+  top: 13px;
+  width: 18px;
+  height: 18px;
+  background: var(--tinta);
+  transform: rotate(45deg);
+}
+
+.pnl-raiz .ges-gantt__fila button[data-tarde] {
+  background: #e8386a;
+}
+
+.pnl-raiz .ges-gantt__fila button[data-hecha] {
+  background: #1d8a5b;
+}
+
+/* ── Tablero de tareas ── */
+
+.ges-tablero {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(15rem, 1fr));
+  gap: 14px;
+  overflow-x: auto;
+}
+
+/* ── Notas ── */
+
+.ges-bitacora form {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.ges-bitacora ol {
+  margin-top: 16px;
+}
+
+.ges-bitacora li {
+  padding: 12px 0;
+  border-top: 1px solid var(--linea);
+  color: var(--gris);
+}
+
+.ges-bitacora li p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.ges-bitacora li[data-suya] p {
+  color: var(--tinta);
+  font-size: 1.0313rem;
+}
+
+.ges-bitacora small {
+  font-size: 0.875rem;
+}
+
+.ges-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ges-acciones > * {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :is(.ges-empresas, .ges-proyectos) a:hover {
+    transform: translateY(-4px);
+  }
+
+  .ges-caja > a:hover b {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  :is(.ges-suelto, .ges-acciones > *):hover {
+    background: #f0f4f1;
+  }
+
+  .ges-icono:hover {
+    background: #e3e9e5;
+  }
+}
+
+@media (max-width: 1023px) {
+  .ges-ficha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .ges-cartel__fila {
+    gap: 14px;
+  }
+
+  .ges-cartel__fila > i {
+    width: 56px;
+    height: 56px;
+    font-size: 1.25rem;
+  }
+
+  .ges-cartel__fila > div:not(.ges-cartel__botones) {
+    flex-basis: 60%;
+  }
+
+  .ges-cartel__botones {
+    width: 100%;
+  }
+
+  .ges-cartel__botones > :not([aria-label="Archivar"], [aria-label="Volver a activar"]) {
+    flex: 1;
+  }
+
+  .ges-sigue > div {
+    width: 100%;
+  }
+
+  .ges-sigue button {
+    flex: 1;
+  }
+
+  .ges-clases {
+    grid-template-columns: 1fr;
+  }
+
+  /* El nombre va encima de su barra: al lado no cabrían los dos. */
+  .ges-gantt {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+  }
+
+  .ges-gantt__nombres button {
+    padding: 0 8px 0 12px;
+    font-size: 0.875rem;
+    line-height: 1.15;
+  }
+
+  .ges-gantt__nombres span {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .ges-gantt__nombres small {
+    display: none;
+  }
+
+  .ges-tablero {
+    grid-template-columns: repeat(4, 84%);
+  }
+
+  .ges-tablero > * {
+    width: auto;
+  }
+
+  .ges-bitacora form {
+    flex-direction: column;
+  }
+
+  .ges-bitacora form button {
+    min-height: 48px;
+  }
+}
+
+@media (min-width: 768px) {
+  .pnl-raiz .ges-cartel .pnl-atras {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+}

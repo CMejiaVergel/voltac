@@ -5,11 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, KeyRound, LayoutGrid, LogOut, PanelLeft, X } from "lucide-react";
-import { itemsNav, seccionActiva } from "@voltac/core/admin-shell";
 import { ROL_ETIQUETA, puedeAcceder } from "@voltac/core/roles";
 import { useSesion } from "@voltac/core/sesion-cliente";
 import { MiClave } from "@voltac/core/usuarios/ui/MiClave";
 import { arrastrarHojas } from "./arrastrar";
+import { Campana } from "./Campana";
+import { dondeEsta, menuDe } from "./menu";
 import { colorDe } from "./secciones";
 
 /**
@@ -20,8 +21,8 @@ import { colorDe } from "./secciones";
  * desplazarse se desenfoca y se apaga bajo la barra de arriba, para que la hora y la
  * batería del teléfono siempre se lean.
  *
- * Energy sigue con `AdminShell`. El menú, los permisos y la sección activa salen del mismo
- * sitio para las dos marcas; aquí solo vive cómo se ve.
+ * Energy sigue con `AdminShell` y su propio menú. Los permisos son los mismos para las dos
+ * marcas; las secciones de esta salen de `menu.tsx`.
  */
 
 /** Pantallas sin menú: todavía no hay sesión, o se abren en una pestaña aparte. */
@@ -43,7 +44,7 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
   React.useEffect(() => {
     hoja.current?.close();
     cuerpo.current?.scrollTo(0, 0);
-    cuerpo.current?.querySelector(".pnl-pestanas [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
+    for (const p of cuerpo.current?.querySelectorAll(".pnl-pestanas [aria-current], .pnl-ramas [aria-current]") ?? []) p.scrollIntoView({ block: "nearest", inline: "center" });
     raiz.current?.querySelector(".pnl-lado__nav [aria-current]")?.scrollIntoView({ block: "nearest" });
   }, [pathname]);
 
@@ -70,9 +71,9 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
 
   /* El mismo mapa que aplica el servidor: un enlace visible siempre lleva a algo que se
      puede abrir. Ocultar aquí es comodidad; quien decide es el servidor. */
-  const items = itemsNav("systems").filter((i) => !sesion || puedeAcceder(sesion.rol, i.href));
-  const activa = seccionActiva(items, pathname);
-  const color = colorDe(activa?.href);
+  const items = menuDe((href) => !sesion || puedeAcceder(sesion.rol, href));
+  const { entrada: activa, rama } = dondeEsta(items, pathname);
+  const color = colorDe(rama?.href ?? activa?.href);
   const caben = items.length > 5 ? 4 : items.length;
   const abajo = items.slice(0, caben);
   const lugar = items.findIndex((i) => i.href === activa?.href);
@@ -80,7 +81,7 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
   const enBarra = lugar < 0 ? (conMas ? caben : -1) : Math.min(lugar, caben);
 
   const salir = () => void logout().then(() => router.replace("/admin/login"));
-  const volver = () => (window.history.length > 1 ? router.back() : router.push(activa?.href ?? "/admin"));
+  const volver = () => (window.history.length > 1 ? router.back() : router.push(rama?.href ?? activa?.href ?? "/admin"));
   const inicial = (sesion?.usuario ?? "V").slice(0, 1).toUpperCase();
 
   /** Tocar la sección en la que ya se está sube al principio, como en cualquier aplicación. */
@@ -117,13 +118,16 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
 
         <div className="pnl-lado__pie">
           {sesion && (
-            <p className="pnl-quien">
-              <i aria-hidden="true">{inicial}</i>
-              <span>
-                <b>{sesion.usuario}</b>
-                {ROL_ETIQUETA[sesion.rol]}
-              </span>
-            </p>
+            <div className="pnl-lado__cuenta">
+              <p className="pnl-quien">
+                <i aria-hidden="true">{inicial}</i>
+                <span>
+                  <b>{sesion.usuario}</b>
+                  {ROL_ETIQUETA[sesion.rol]}
+                </span>
+              </p>
+              <Campana ruta={pathname} />
+            </div>
           )}
           <button type="button" onClick={() => setClave(true)} title="Cambiar mi contraseña">
             <KeyRound size={20} />
@@ -146,7 +150,7 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
 
       {/* ── Celular: arriba ── */}
       <header className="pnl-arriba">
-        {activa && pathname !== activa.href ? (
+        {activa && pathname !== (rama ?? activa).href ? (
           <button type="button" onClick={volver} aria-label="Volver" className="pnl-arriba__boton">
             <ChevronLeft size={26} />
           </button>
@@ -158,6 +162,7 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
         <p className="pnl-arriba__titulo" aria-hidden="true">
           {activa?.label ?? "Panel"}
         </p>
+        <Campana ruta={pathname} />
         <button type="button" onClick={() => hoja.current?.showModal()} aria-label="Mi cuenta y secciones" className="pnl-arriba__boton">
           <i aria-hidden="true">{inicial}</i>
         </button>
@@ -166,6 +171,16 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
       {/* ── Contenido ── */}
       <div ref={cuerpo} className="pnl-cuerpo">
         <div className="pnl-pagina">
+          {activa?.ramas && activa.ramas.length > 1 && (
+            <nav className="pnl-ramas" aria-label={activa.label}>
+              {activa.ramas.map((r) => (
+                <Link key={r.href} href={r.href} aria-current={r.href === rama?.href ? "page" : undefined} onClick={(e) => alTocar(e, r.href)}>
+                  {r.icono}
+                  {r.label}
+                </Link>
+              ))}
+            </nav>
+          )}
           {children}
           {clave && <MiClave alCerrar={() => setClave(false)} />}
         </div>

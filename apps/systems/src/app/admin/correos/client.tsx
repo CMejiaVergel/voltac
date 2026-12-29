@@ -36,7 +36,7 @@ export function CorreosClient(d: { ajustes: Ajustes; contactos: Contacto[]; plan
     <div className="flex h-full flex-col space-y-6">
       <div className="pnl-cartel flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-secondary">Correos</h1>
+          <h1 className="text-3xl font-black tracking-tight text-secondary">Correos masivos</h1>
           <p className="text-secondary/60">Quién dejó su correo, qué se le escribe y cuándo sale.</p>
         </div>
         <button type="button" onClick={() => nuevoEnvio()} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white">

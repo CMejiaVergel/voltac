@@ -175,6 +175,16 @@ export const ACCESO: readonly ReglaAcceso[] = [
   { prefijo: "/admin/meetings", roles: ["propietario"] },
   /* Direcciones de personas, y escribirles en nombre de la empresa: solo el dueño. */
   { prefijo: "/admin/correos", roles: ["propietario"] },
+  /* Panel de Voltac (Systems). El calendario, el correo y los avisos los abre cualquiera: cada
+     quien ve allí solo lo de los módulos y buzones que alcanza. */
+  { prefijo: "/admin/calendario", roles: ROLES },
+  { prefijo: "/admin/bandeja", roles: ROLES },
+  { prefijo: "/api/panel", roles: ROLES },
+  { prefijo: "/api/bandeja", roles: ROLES },
+  { prefijo: "/admin/clientes", roles: ["propietario", "asesor", "operador"] },
+  { prefijo: "/admin/gestion", roles: ["propietario", "operador"] },
+  /* Alcanza a leer todo el panel y gasta la cuota del dueño: solo él. */
+  { prefijo: "/admin/asistente", roles: ["propietario"] },
   { prefijo: "/admin/preview", roles: ["propietario", "moderador"] },
   { prefijo: "/admin/accounting", roles: ["propietario", "contador"] },
   { prefijo: "/admin/accounting/configuracion", roles: ["propietario"] },

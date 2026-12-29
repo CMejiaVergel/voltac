@@ -297,8 +297,8 @@ html:has(.pnl-raiz) body {
 
 .pnl {
   --lado: 236px;
-  /* Alto de cada sección del menú: caben las doce sin tener que desplazarse. */
-  --fila: clamp(36px, calc((100dvh - 290px) / 12), 44px);
+  /* Alto de cada sección del menú: caben las diez sin tener que desplazarse. */
+  --fila: clamp(38px, calc((100dvh - 290px) / 10), 48px);
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -519,7 +519,7 @@ html:has(.pnl-raiz) body {
 /* En un portátil bajito, la cuenta y sus botones van en un solo renglón, sin la inicial. */
 @media (max-height: 760px) and (min-width: 1100px) {
   .pnl:not([data-lado="corto"]) {
-    --fila: clamp(34px, calc((100dvh - 146px) / 12), 44px);
+    --fila: clamp(36px, calc((100dvh - 146px) / 10), 46px);
   }
 
   .pnl:not([data-lado="corto"]) .pnl-lado__logo {
@@ -817,5 +817,247 @@ html:has(.pnl-raiz) body {
       opacity: 0;
       transform: translateY(26px);
     }
+  }
+}
+
+/* ── Las pantallas de una misma sección ───────────────────────────────── */
+
+.pnl-ramas {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  margin: 0 calc(-1 * var(--pad));
+  padding: 0 calc(var(--pad) - 14px);
+  overflow: auto hidden;
+  scrollbar-width: none;
+  background: var(--noche);
+}
+
+.pnl-ramas a {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 14px;
+  color: #c9cbdd;
+  font-size: 0.9375rem;
+  font-weight: 540;
+  white-space: nowrap;
+}
+
+.pnl-ramas a[aria-current] {
+  background: var(--sec);
+  color: var(--sec-tinta);
+  font-weight: 640;
+}
+
+@media (hover: hover) {
+  .pnl-ramas a:not([aria-current]):hover {
+    background: rgb(255 255 255 / 0.09);
+    color: #fff;
+  }
+}
+
+@media (max-width: 767px) {
+  .pnl-ramas {
+    padding: 0 6px 8px;
+  }
+
+  .pnl-ramas a {
+    min-height: 44px;
+    border-radius: 999px;
+  }
+}
+
+/* ── La campana ───────────────────────────────────────────────────────── */
+
+.pnl-lado__cuenta {
+  display: flex;
+  align-items: center;
+  padding-right: 14px;
+}
+
+.pnl-lado__cuenta .pnl-quien {
+  flex: 1;
+}
+
+.pnl-raiz .pnl-campana {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+}
+
+.pnl-campana b {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--sol);
+  color: #17181f;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .pnl-campana:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+}
+
+.pnl-arriba .pnl-campana {
+  pointer-events: auto;
+}
+
+@media (max-width: 767px) {
+  .pnl-arriba {
+    grid-template-columns: 48px 1fr 44px 48px;
+  }
+
+  .pnl-arriba__titulo {
+    padding-left: 44px;
+  }
+}
+
+.pnl[data-lado="corto"] .pnl-lado__cuenta {
+  flex-direction: column-reverse;
+  padding: 0;
+}
+
+@media (max-width: 1099px) {
+  .pnl:not([data-lado="ancho"]) .pnl-lado__cuenta {
+    flex-direction: column-reverse;
+    padding: 0;
+  }
+}
+
+.pnl-raiz dialog.pnl-avisos {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(440px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0 10px 10px 0;
+  background: var(--cal);
+}
+
+.pnl-avisos[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.pnl-avisos::backdrop {
+  background: rgb(18 19 43 / 0.55);
+}
+
+.pnl-avisos__lista {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 12px 28px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.pnl-avisos__lista h3 {
+  padding: 12px 6px 8px;
+  font-size: 1rem;
+  font-weight: 640;
+}
+
+.pnl-avisos__lista a {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 2px 12px;
+  align-items: start;
+  margin-bottom: 6px;
+  padding: 12px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.pnl-avisos__lista a[data-visto] {
+  background: #f3f6f4;
+}
+
+.pnl-avisos__lista a > span:first-child {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+}
+
+.pnl-avisos__lista b {
+  font-weight: 620;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.pnl-avisos__lista a[data-visto] b {
+  font-weight: 460;
+}
+
+.pnl-avisos__lista small {
+  grid-column: 2 / -1;
+  color: var(--gris);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.pnl-avisos__lista a > i {
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #0a57f5;
+}
+
+@media (hover: hover) {
+  .pnl-avisos__lista a:hover {
+    background: #dfe7e2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pnl-avisos[open] {
+    animation: pnl-de-lado 0.36s var(--sale);
+  }
+
+  @keyframes pnl-de-lado {
+    from {
+      translate: -40px 0;
+      opacity: 0;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .pnl-raiz dialog.pnl-avisos {
+    inset: auto 0 0;
+    width: 100%;
+    height: min(86dvh, 760px);
+    border-radius: 18px 18px 0 0;
+  }
+
+  .pnl-avisos__lista {
+    padding-bottom: calc(28px + var(--seg-inf));
   }
 }

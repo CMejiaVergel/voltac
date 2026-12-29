@@ -1,9 +1,8 @@
 import { caeEn, estadoCotizacion } from "@voltac/core/accounting/comun";
 import { cotizacionesVivas, pendientes as facturas, porFacturar } from "@voltac/core/accounting/informes";
-import { actividadesAtrasadas, actividadesEntre } from "@voltac/core/contenido";
 import { diasHasta, esDia, hoy, sumarDias } from "@voltac/core/fechas";
 import { puedeAcceder, type Rol } from "@voltac/core/roles";
-import { getDB } from "@/lib/db";
+import { baseGestion } from "@/lib/gestion/base";
 import { sinContactar, toca } from "./leads/comun";
 
 export interface Pendiente {
@@ -16,7 +15,7 @@ export interface Pendiente {
 
 /** Lo que pide atención hoy en cada sección, solo de las que la persona puede abrir. */
 export async function pendientes(rol: Rol): Promise<Pendiente[]> {
-  const db = await getDB();
+  const db = await baseGestion();
   const dia = hoy();
   const lista: Pendiente[] = [];
   const poner = (seccion: string, resto: string, cuantos: number, una: string, varias: string) => {
@@ -42,10 +41,17 @@ export async function pendientes(rol: Rol): Promise<Pendiente[]> {
     poner("/admin/accounting", "/cotizaciones", vencePronto, "Cotización que vence en tres días o menos", "Cotizaciones que vencen en tres días o menos");
     poner("/admin/accounting", "/calendario", impuestos.filter((e) => semana.some((d) => caeEn(e, d))).length, "Impuesto en los próximos siete días", "Impuestos en los próximos siete días");
   }
-  if (puedeAcceder(rol, "/admin/contenido")) {
-    const [atrasadas, deHoy] = await Promise.all([actividadesAtrasadas(), actividadesEntre(dia, dia)]);
-    const abiertas = deHoy.filter((a) => a.estado === "planificada" || a.estado === "en_proceso").length;
-    poner("/admin/contenido", "", atrasadas.length + abiertas, "Actividad de contenido para hoy", "Actividades de contenido para hoy");
+  if (puedeAcceder(rol, "/admin/gestion")) {
+    const [tickets, tareas] = await Promise.all([
+      db.get("SELECT COUNT(*) n FROM tickets WHERE estado != 'resuelto' AND limite <= ?", [dia]),
+      db.get("SELECT COUNT(*) n FROM gestion_tareas t JOIN gestion g ON g.id = t.gestion_id WHERE g.estado IN ('planeado', 'activo') AND t.clase != 'etapa' AND t.estado != 'hecha' AND t.termina <= ?", [dia]),
+    ]);
+    poner("/admin/gestion", "?ver=tickets", tickets.n, "Ticket por resolver hoy", "Tickets por resolver hoy");
+    poner("/admin/gestion", "", tareas.n, "Tarea de proyecto para hoy", "Tareas de proyecto para hoy");
+  }
+  if (puedeAcceder(rol, "/admin/clientes")) {
+    const { n } = await db.get("SELECT COUNT(*) n FROM empresas WHERE archivada = 0 AND siguiente_en <= ?", [dia]);
+    poner("/admin/clientes", "", n, "Cliente por retomar hoy", "Clientes por retomar hoy");
   }
   return lista;
 }
