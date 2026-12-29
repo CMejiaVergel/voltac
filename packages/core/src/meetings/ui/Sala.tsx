@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Copy, FileText, LogIn, LogOut, RefreshCw, SendHorizontal, Sparkles, Trash2 } from "lucide-react";
+import { confirmar } from "../../dialogos";
 import { cn } from "../../utils";
 import {
   ACTIVOS,
@@ -123,8 +124,8 @@ export default function SalaPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <Link href="/admin/meetings" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-2">
+      <div className="pnl-cartel pnl-cartel--detalle">
+        <Link href="/admin/meetings" className="pnl-atras inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-2">
           <ArrowLeft size={15} /> Meetings
         </Link>
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
@@ -164,7 +165,7 @@ export default function SalaPage() {
                 aria-label="Borrar reunión"
                 className={cn(SECUNDARIO, "px-3 text-destructive")}
                 onClick={async () => {
-                  if (!window.confirm("Se borran la transcripción, el acta y los pendientes de esta reunión. No se puede deshacer.")) return;
+                  if (!(await confirmar({ titulo: "¿Borrar la reunión?", texto: "Se borran la transcripción, el acta y los pendientes de esta reunión. No se puede deshacer.", aceptar: "Borrar", peligro: true }))) return;
                   const r = await pedir(url, "DELETE");
                   if (r.success) router.push("/admin/meetings");
                   else setAviso(r.error);
@@ -380,7 +381,7 @@ function Chat({ mensajes, onPreguntar, className }: { mensajes: Mensaje[]; onPre
       <h2 className="px-4 py-3 text-sm font-semibold border-b border-border shrink-0">Pregúntale a la reunión</h2>
       <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
         {!mensajes.length && (
-          <div className="flex flex-wrap gap-2">
+          <div className="pnl-sugerencias flex flex-wrap gap-2">
             {["¿Qué fue lo último que dijeron?", "¿Qué me recomiendas responder?", "¿Qué hemos acordado?"].map((q) => (
               <button key={q} onClick={() => enviar(q)} className="rounded-lg border border-border bg-white px-3 py-2 text-sm text-left hover:border-primary/50">
                 {q}

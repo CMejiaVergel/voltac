@@ -1,0 +1,278 @@
+/* 12:00 m. — tres personas, tres telas: la pregunta, la obra y la oficina */
+
+.sitio .obras {
+  --fondo: #f4e063;
+  --letras: #221b04;
+}
+
+.sitio .tela {
+  position: relative;
+  overflow: clip;
+}
+
+.sitio .tela__dentro {
+  position: relative;
+  min-height: 640px;
+}
+
+.sitio .tela--rosa {
+  background: #f86ca9;
+  color: #2b0718;
+}
+
+.sitio .tela--roja {
+  background: #dd2e2a;
+  color: #fff;
+}
+
+.sitio .tela--amarilla {
+  background: #f4e063;
+  color: #221b04;
+}
+
+.sitio .persona {
+  position: absolute;
+  bottom: 0;
+  height: min(600px, 62vw);
+}
+
+.sitio .persona img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+
+.sitio .persona--derecha {
+  right: 9vw;
+}
+
+.sitio .persona--izquierda {
+  left: -1vw;
+}
+
+.sitio .tela--amarilla .persona {
+  right: -4vw;
+}
+
+.sitio .obras__pregunta {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: var(--margen);
+  font-size: clamp(3rem, 9vw, 10rem);
+  font-stretch: 118%;
+  line-height: 0.95;
+  white-space: pre-line;
+  transform: translateY(-50%);
+}
+
+.sitio .obras__frente {
+  /* Por delante de la persona: lo que se lee nunca queda tapado. */
+  position: relative;
+  display: grid;
+  gap: 24px;
+  align-content: center;
+  min-height: 640px;
+  margin-left: 50vw;
+  padding: 48px var(--margen) 48px 0;
+}
+
+.sitio .obras__frente h3 {
+  max-width: 13em;
+  font-size: clamp(1.75rem, 3.6vw, 3.8rem);
+  font-stretch: 114%;
+  line-height: 1.02;
+}
+
+/* Por paradas: las telas entran por la derecha */
+.sitio[data-guia="si"] .tela {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.sitio[data-guia="si"] .tela + .tela {
+  transform: translate3d(100%, 0, 0);
+}
+
+.sitio[data-guia="si"] .tela__dentro {
+  height: 100%;
+  min-height: 0;
+}
+
+.sitio[data-guia="si"] .persona {
+  bottom: var(--guia);
+  height: min(calc(100svh - var(--guia) - var(--cab) * 0.96), 62vw);
+}
+
+.sitio[data-guia="si"] .obras__pregunta {
+  top: calc((var(--cab) + 100svh - var(--guia)) / 2);
+  font-size: calc(var(--u) * 12);
+}
+
+/* El celular a un lado y, junto a él, lo que está pasando */
+.sitio[data-guia="si"] .obras__frente {
+  position: absolute;
+  inset: 0 0 var(--guia) 43.8vw;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--margen) 0 0;
+}
+
+/* La ventana le deja un lado a quien la está mirando */
+@media (min-width: 901px) and (min-aspect-ratio: 11/10) {
+  .sitio .obras__frente h3 {
+    order: 1;
+  }
+
+  .sitio .ventana--celular {
+    width: 300px;
+    rotate: -2deg;
+  }
+
+  .sitio[data-guia="si"] .ventana--celular {
+    width: calc((100svh - var(--guia) - 64px - var(--u) * 4.4) * 0.53);
+    translate: 0 32px;
+  }
+
+  .sitio[data-guia="si"] .tela--amarilla {
+    --alta: min(calc(100svh - var(--guia) - var(--cab) * 0.96), 62vw);
+    --w: min(43vw, calc((100svh - var(--cab) - var(--guia) - var(--u) * 3) * 4 / 3));
+    --lado: calc(100vw - var(--margen) - 31vw - var(--u) * 4 - var(--w));
+  }
+
+  .sitio[data-guia="si"] .tela--amarilla .modulo {
+    grid-template-columns: 31vw var(--w);
+    column-gap: calc(var(--u) * 4);
+    justify-content: start;
+  }
+
+  .sitio[data-guia="si"] .tela--amarilla .modulo__dice h3 {
+    font-size: calc(var(--u) * 3.25);
+  }
+
+  .sitio[data-guia="si"] .tela--amarilla .persona {
+    right: calc(var(--lado) / 2 - var(--alta) * 0.379);
+  }
+}
+
+.sitio[data-guia="si"] .obras__frente h3 {
+  font-size: calc(var(--u) * 4.25);
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .obras__pregunta {
+    top: 40px;
+    transform: none;
+    font-size: 15vw;
+  }
+
+  .sitio .tela--rosa .persona {
+    right: 50%;
+    height: 480px;
+    transform: translateX(50%);
+  }
+
+  .sitio .obras__frente {
+    align-content: space-between;
+    min-height: 760px;
+    margin: 0;
+    padding: 40px var(--margen) 24px;
+  }
+
+  .sitio .tela--roja .persona {
+    bottom: 0;
+    height: 560px;
+  }
+
+  .sitio .tela--amarilla .persona {
+    display: none;
+  }
+
+  .sitio[data-guia="si"] .obras__pregunta {
+    top: calc(var(--cab) + var(--u) * 0.8);
+    max-width: none;
+    width: max-content;
+    font-size: min(calc(var(--u) * 6.9), 16.2vw);
+  }
+
+  .sitio[data-guia="si"] .tela--rosa .persona {
+    height: calc((100svh - var(--guia) - var(--cab) - var(--u) * 14) * 1.16);
+    bottom: auto;
+    top: calc(var(--cab) + var(--u) * 14.6);
+    transform: translateX(46%);
+  }
+
+  .sitio[data-guia="si"] .obras__frente {
+    inset: var(--cab) 0 var(--guia);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    padding: calc(var(--u) * 0.8) 10px calc(var(--u) * 1.4);
+  }
+
+  .sitio .obras__frente h3 {
+    padding-inline: calc(var(--margen) - 10px);
+  }
+
+  .sitio .ventana--celular {
+    justify-self: center;
+    width: min(100%, 620px);
+    height: clamp(296px, 38svh, 465px);
+    aspect-ratio: auto;
+    box-shadow: 0 -1px 0 rgb(255 255 255 / 0.14), 0 -30px 60px -20px rgb(40 8 4 / 0.6);
+  }
+
+  .sitio[data-guia="si"] .obras__frente h3 {
+    font-size: calc(var(--u) * 3.1);
+    text-wrap: balance;
+  }
+
+  /* La cara queda entre el titular y la ficha */
+  .sitio[data-guia="si"] .tela--roja .persona {
+    top: calc(var(--cab) + var(--u) * 8.2);
+    bottom: auto;
+    left: 50%;
+    height: 62svh;
+    transform: translateX(-46%);
+  }
+
+}
+
+/* Celular acostado: se lee de corrido y el ancho alcanza para la persona y su pantalla. */
+@media (max-width: 900px) and (min-aspect-ratio: 11/10) {
+  .sitio:not([data-guia="si"]) :is(.tela__dentro, .obras__frente) {
+    min-height: max(100svh, 350px);
+  }
+
+  .sitio:not([data-guia="si"]) .obras__pregunta {
+    top: 50%;
+    font-size: 10vw;
+    transform: translateY(-50%);
+  }
+
+  .sitio:not([data-guia="si"]) .tela--rosa .persona {
+    right: 3vw;
+    height: min(330px, 94svh);
+    transform: none;
+  }
+
+  .sitio:not([data-guia="si"]) .tela--roja .persona {
+    left: -4vw;
+    height: min(400px, 52vw);
+  }
+
+  .sitio:not([data-guia="si"]) .obras__frente {
+    align-content: center;
+    gap: 14px;
+    margin-left: 44vw;
+    padding: 24px var(--margen) 24px 0;
+  }
+
+  /* El ancho que le queda al lado de la persona: de ahí sale su letra */
+  .sitio:not([data-guia="si"]) .ventana--celular {
+    --q: calc(56vw - var(--margen));
+  }
+}

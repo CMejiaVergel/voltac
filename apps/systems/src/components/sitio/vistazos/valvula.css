@@ -1,0 +1,188 @@
+/*
+ * El gemelo de la válvula, a la izquierda de su ficha.
+ *
+ * Primero sobre lo oscuro del programa; al leer la placa en campo, sobre el cielo
+ * de la planta. La placa va pegada a la válvula y se mueve con ella.
+ */
+.sitio .gemelo {
+  position: absolute;
+  inset: 0 55% 0 0;
+  overflow: hidden;
+  container-type: size;
+  opacity: 0;
+  transition: opacity 0.3s linear;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.sitio .ventana:is([data-paso="1"], [data-paso="2"]) .gemelo {
+  opacity: 1;
+  transition-delay: 0.3s;
+}
+
+/* El cielo de la planta */
+.sitio .gemelo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#c3cecd, #e9eeec 78%);
+  opacity: 0;
+  transition: opacity 0.5s linear;
+}
+
+.sitio .ventana[data-paso="2"] .gemelo::before {
+  opacity: 1;
+}
+
+.sitio .gemelo[data-viva][data-tactil] {
+  cursor: grab;
+}
+
+.sitio .gemelo[data-viva][data-tactil]:active {
+  cursor: grabbing;
+}
+
+.sitio .ventana[data-paso="2"] .gemelo {
+  cursor: default;
+}
+
+/* El mismo encuadre de `encuadrar()`: 1,62 por 3,42 unidades */
+.sitio .gemelo__fija {
+  position: absolute;
+  top: 51.5cqh;
+  left: 50cqw;
+  width: auto;
+  max-width: none;
+  height: min(100cqh, 211.1cqw);
+  transform: translate(-50%, -51.5%);
+}
+
+.sitio .gemelo[data-viva] .gemelo__fija {
+  visibility: hidden;
+}
+
+.sitio .gemelo__placa {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 132px;
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sitio .ventana[data-paso="2"] .gemelo__placa {
+  opacity: 1;
+  transition: opacity 0.2s 0.35s linear;
+}
+
+.sitio .gemelo__placa .placa {
+  width: 100%;
+}
+
+/* Del empaque encendido a lo que dice la ficha */
+.sitio .gemelo__linea {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sitio .gemelo__linea path {
+  fill: none;
+  stroke: var(--q-ojo);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.sitio .gemelo__linea path[data-se-ve] {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.6s var(--sale);
+}
+
+/* Lo que ve la cámara del celular */
+.sitio .gemelo__mira {
+  --l: 3px;
+  --d: 18px;
+  position: absolute;
+  inset: -16px;
+  background:
+    linear-gradient(#17181f 0 0) 0 0 / var(--d) var(--l), linear-gradient(#17181f 0 0) 0 0 / var(--l) var(--d),
+    linear-gradient(#17181f 0 0) 100% 0 / var(--d) var(--l), linear-gradient(#17181f 0 0) 100% 0 / var(--l) var(--d),
+    linear-gradient(#17181f 0 0) 0 100% / var(--d) var(--l), linear-gradient(#17181f 0 0) 0 100% / var(--l) var(--d),
+    linear-gradient(#17181f 0 0) 100% 100% / var(--d) var(--l), linear-gradient(#17181f 0 0) 100% 100% / var(--l) var(--d);
+  background-repeat: no-repeat;
+}
+
+.sitio .ventana[data-paso="2"] .gemelo__mira {
+  animation: enfoca 0.55s 0.55s var(--sale) both;
+}
+
+@keyframes enfoca {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+.sitio .gemelo__lee,
+.sitio .gemelo__gira {
+  position: absolute;
+  right: 0.9em;
+  bottom: 0.8em;
+  left: 0.9em;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.sitio .gemelo__lee {
+  padding: 0.45em 0.6em;
+  background: #17181f;
+  color: #fff;
+  opacity: 0;
+}
+
+.sitio .ventana[data-paso="2"] .gemelo__lee {
+  opacity: 1;
+  transition: opacity 0.25s 1.05s linear;
+}
+
+/* Se puede girar: lo dice hasta que alguien lo hace */
+.sitio .gemelo__gira {
+  display: none;
+  width: max-content;
+  margin-inline: auto;
+  padding: 0.35em 0.7em;
+  background: #17181f;
+  pointer-events: none;
+}
+
+.sitio .ventana[data-paso="1"] .gemelo[data-viva]:not([data-girada]) .gemelo__gira {
+  display: block;
+  animation: asoma-q 0.3s 1.8s linear both;
+}
+
+.sitio .gemelo__gira::before {
+  content: "↔";
+  margin-right: 0.45em;
+}
+
+@container vistazo (max-width: 470px) {
+  .sitio .gemelo {
+    right: 60%;
+  }
+
+  .sitio .gemelo__lee {
+    right: 0.4em;
+    bottom: 0.5em;
+    left: 0.4em;
+    padding-inline: 0.3em;
+    font-size: 0.94em;
+  }
+}

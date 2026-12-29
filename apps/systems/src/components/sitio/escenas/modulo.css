@@ -1,0 +1,285 @@
+/* Cómo responde un módulo: a la izquierda qué se logra y cómo, a la derecha la pantalla */
+
+.sitio .modulo {
+  display: grid;
+  grid-template: "dice ventana" auto "como ventana" 1fr / minmax(0, 40fr) minmax(0, 60fr);
+  align-items: start;
+  gap: clamp(18px, 2vw, 34px) clamp(32px, 4.4vw, 90px);
+  padding: clamp(40px, 5vw, 90px) var(--margen);
+}
+
+.sitio .modulo__dice {
+  grid-area: dice;
+}
+
+.sitio .modulo__dice .marca-q {
+  margin-bottom: 0.9em;
+}
+
+.sitio .modulo__dice h3 {
+  font-size: clamp(1.9rem, 3.2vw, 3.6rem);
+  font-stretch: 110%;
+}
+
+.sitio .modulo__ventana {
+  grid-area: ventana;
+  align-self: center;
+  max-width: 940px;
+}
+
+.sitio .modulo__ventana .ventana {
+  box-shadow: 0 1px 2px rgb(15 15 19 / 0.4), 0 40px 60px -34px rgb(15 15 19 / 0.7);
+}
+
+.sitio .modulo__como {
+  grid-area: como;
+}
+
+.sitio .pasos__texto {
+  display: none;
+}
+
+.sitio .pasos button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0.62em 0 0.66em 1.15em;
+  text-align: left;
+  line-height: 1.38;
+  cursor: pointer;
+}
+
+.sitio .pasos strong {
+  display: block;
+  font-size: 1.18em;
+  font-weight: 640;
+  line-height: 1.25;
+}
+
+/* Una sola raya para los tres; se llena la del que se está viendo */
+.sitio .pasos button::before,
+.sitio .pasos button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: currentColor;
+  opacity: 0.22;
+}
+
+.sitio .pasos button[aria-pressed="true"]::after {
+  opacity: 1;
+  transform-origin: 50% 0;
+}
+
+.sitio .pasos button[data-corre]::after {
+  animation: llena-paso var(--cada) linear;
+}
+
+@keyframes llena-paso {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.sitio .pasos button:not([aria-pressed="true"]):hover::before {
+  opacity: 0.5;
+}
+
+.sitio .modulo__sigue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: clamp(18px, 1.9vw, 30px);
+}
+
+.sitio .modulo__sigue p {
+  flex: 1 1 14em;
+  max-width: 22em;
+  font-weight: 560;
+  line-height: 1.35;
+}
+
+.sitio[data-guia="si"] .modulo {
+  position: absolute;
+  inset: var(--cab) 0 var(--guia);
+  height: fit-content;
+  margin-block: auto;
+  gap: calc(var(--u) * 1.6) calc(var(--u) * 4.6);
+  padding-block: 0;
+  font-size: var(--cuerpo);
+  line-height: 1.42;
+  pointer-events: none;
+}
+
+.sitio[data-guia="si"] .modulo__dice {
+  --i: 0;
+}
+
+.sitio[data-guia="si"] .modulo__como {
+  --i: 1;
+}
+
+.sitio[data-guia="si"] .modulo__ventana {
+  --i: 2;
+  /* Cuatro de ancho por tres de alto: que quepa entre la cabecera y la guía */
+  width: 100%;
+  max-width: calc((100svh - var(--cab) - var(--guia) - var(--u) * 3) * 4 / 3);
+}
+
+.sitio[data-guia="si"] .modulo__dice h3 {
+  font-size: calc(var(--u) * 3.5);
+}
+
+.sitio[data-guia="si"] .modulo__sigue {
+  margin-top: calc(var(--u) * 1.8);
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .modulo,
+  .sitio[data-guia="si"] .modulo {
+    grid-template: "dice" auto "ventana" auto "como" auto / minmax(0, 1fr);
+  }
+
+  /* La pantalla toma todo el alto que dejan el titular y los pasos */
+  .sitio[data-guia="si"] .modulo {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: auto;
+    margin-block: 0;
+    gap: calc(var(--u) * 1.4);
+    padding-block: 0 calc(var(--u) * 1.6);
+  }
+
+  .sitio .modulo__dice .marca-q {
+    margin-bottom: 0.55em;
+  }
+
+  .sitio[data-guia="si"] .modulo__dice h3 {
+    font-size: min(calc(var(--u) * 3.05), 4.3svh);
+  }
+
+  .sitio .modulo__ventana,
+  .sitio[data-guia="si"] .modulo__ventana {
+    justify-self: center;
+    width: min(100vw - 20px, 620px);
+    max-width: none;
+    margin-inline: calc(10px - var(--margen));
+  }
+
+  .sitio .modulo__ventana .ventana {
+    aspect-ratio: 1.05;
+  }
+
+  .sitio[data-guia="si"] .modulo__ventana {
+    height: 100%;
+    max-height: min(92vw, 465px);
+  }
+
+  .sitio[data-guia="si"] .modulo__ventana .ventana {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  /* Los tres verbos quedan como pestañas y solo se lee el del momento. */
+  .sitio .pasos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .sitio .pasos button {
+    min-height: 44px;
+    padding: 9px 0 8px;
+  }
+
+  .sitio .pasos strong {
+    font-size: 1.06em;
+    font-stretch: 94%;
+  }
+
+  .sitio .pasos button > span {
+    display: none;
+  }
+
+  .sitio .pasos button::before,
+  .sitio .pasos button[aria-pressed="true"]::after {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 4px;
+  }
+
+  .sitio .pasos button[aria-pressed="true"]::after {
+    transform-origin: 0 50%;
+  }
+
+  .sitio .pasos button[data-corre]::after {
+    animation-name: corre;
+  }
+
+  .sitio .pasos__texto {
+    display: block;
+    min-height: calc(2 * 1.42em);
+    margin-top: 0.3em;
+  }
+
+  .sitio .modulo__sigue,
+  .sitio[data-guia="si"] .modulo__sigue {
+    flex-wrap: nowrap;
+    gap: 14px;
+    margin-top: calc(var(--u) * 0.8);
+  }
+
+  .sitio .modulo__sigue p {
+    flex: 1 1 0;
+    font-size: 0.94em;
+    line-height: 1.28;
+  }
+}
+
+/* Con poco alto, el logo ya está en la pantalla */
+@media (max-width: 900px) and (max-height: 740px) {
+  .sitio[data-guia="si"] .modulo__dice .marca-q {
+    display: none;
+  }
+}
+
+@media (max-width: 350px) {
+  .sitio .pasos__texto {
+    min-height: calc(3 * 1.42em);
+  }
+}
+
+/* Los pasos cuando no hay pantalla que acompañar: solo se leen */
+.sitio .pasos--lista li {
+  position: relative;
+  padding: 0.62em 0 0.66em 1.15em;
+  line-height: 1.38;
+}
+
+.sitio .pasos--lista li::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+.sitio .pasos--lista span {
+  display: block;
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .pasos--lista {
+    display: block;
+  }
+
+  .sitio .pasos--lista li {
+    padding-block: 0.8em;
+  }
+
+  .sitio .pasos--lista strong {
+    font-size: 1.3em;
+  }
+}

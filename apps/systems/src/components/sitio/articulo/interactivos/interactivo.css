@@ -1,0 +1,204 @@
+/*
+ * El marco de las piezas interactivas: de lado a lado, cada una de su color.
+ *
+ * Adentro hay dos partes: `.pieza__escena`, que se toca, y `.pieza__dice`, que explica. En lo
+ * ancho van lado a lado; en el celular, una debajo de la otra.
+ */
+.sitio .interactivo {
+  --fondo: #dfe7e2;
+  --tinta-i: var(--tinta);
+  --suave: color-mix(in srgb, var(--tinta-i) 78%, var(--fondo));
+  --linea-i: color-mix(in srgb, var(--tinta-i) 30%, var(--fondo));
+  padding: clamp(40px, 4.4vw, 80px) var(--margen) clamp(30px, 3.4vw, 60px);
+  background: var(--fondo);
+  color: var(--tinta-i);
+}
+
+/* Los modelos en 3D se salen un poco de su caja: el texto va encima. */
+.sitio .interactivo :is(.interactivo__titulo, .interactivo__texto, .pieza__dice) {
+  position: relative;
+  z-index: 1;
+}
+
+.sitio .interactivo__titulo {
+  max-width: 17em;
+  margin-bottom: clamp(18px, 2vw, 34px);
+  font-size: clamp(1.8rem, 3.1vw, 3.4rem);
+  font-stretch: 112%;
+  line-height: 1.02;
+}
+
+/* Cada una mide distinto; el lugar se aparta antes de que llegue. */
+.sitio .interactivo__escena {
+  min-height: var(--alto-i, 520px);
+}
+
+.sitio .interactivo__pie {
+  max-width: 46em;
+  margin-top: 18px;
+}
+
+.sitio .interactivo__texto {
+  margin-top: 14px;
+}
+
+.sitio .interactivo__texto > div {
+  max-width: 46em;
+  padding: 6px 0 14px;
+}
+
+.sitio .interactivo__texto :is(ul, ol) {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.sitio .interactivo__texto ol {
+  list-style: decimal;
+}
+
+.sitio .interactivo__texto li {
+  margin-top: 0.5em;
+}
+
+.sitio .pieza {
+  display: grid;
+  grid-template-columns: minmax(0, 63fr) minmax(0, 37fr);
+  gap: clamp(20px, 2.6vw, 48px);
+  align-items: center;
+}
+
+.sitio .pieza__escena {
+  position: relative;
+  min-width: 0;
+}
+
+.sitio .pieza__dice h4 {
+  font-size: clamp(1.5rem, 2.1vw, 2.3rem);
+  font-weight: 640;
+  font-stretch: 108%;
+  line-height: 1.06;
+  letter-spacing: -0.014em;
+}
+
+.sitio .pieza__dice h4 + p {
+  max-width: 30em;
+  margin-top: 10px;
+}
+
+/* Lo que cambia al tocar entra de abajo, sin saltos. */
+.sitio .pieza__entra {
+  animation: entra-pieza 0.45s var(--sale) both;
+}
+
+@keyframes entra-pieza {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
+/* Botones para escoger: nombres sueltos, el escogido va lleno. */
+.sitio .escoge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sitio .escoge button {
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px var(--linea-i);
+  font-weight: 560;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s linear, color 0.18s linear;
+}
+
+.sitio .escoge i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 9px;
+  border-radius: 50%;
+}
+
+.sitio .escoge button:hover {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.sitio .escoge button[aria-pressed="true"] {
+  background: var(--tinta-i);
+  color: var(--fondo);
+  box-shadow: none;
+}
+
+/* Un control deslizante grande, con su valor a la vista. */
+.sitio .desliza {
+  display: grid;
+  gap: 4px;
+}
+
+.sitio .desliza > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-weight: 540;
+}
+
+.sitio .desliza output {
+  flex: none;
+  font-size: 1.35em;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+}
+
+.sitio .desliza input {
+  --lleno: calc(var(--v, 0) * 100%);
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: linear-gradient(currentColor, currentColor) 0 50% / var(--lleno) 5px no-repeat, linear-gradient(var(--linea-i), var(--linea-i)) 0 50% / 100% 5px no-repeat;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.sitio .desliza input:active {
+  cursor: grabbing;
+}
+
+.sitio .desliza input::-webkit-slider-thumb {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border: 5px solid var(--tinta-i);
+  border-radius: 50%;
+  background: var(--fondo);
+}
+
+.sitio .desliza input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  border: 5px solid var(--tinta-i);
+  border-radius: 50%;
+  background: var(--fondo);
+}
+
+@media (max-width: 900px) {
+  .sitio .pieza {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sitio .interactivo__escena {
+    min-height: var(--alto-i-movil, 560px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sitio .pieza__entra {
+    animation: none;
+  }
+}

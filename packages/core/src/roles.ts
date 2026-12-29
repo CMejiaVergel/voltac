@@ -84,11 +84,11 @@ export const ROL_ETIQUETA: Record<Rol, string> = {
 export const ROL_DESCRIPCION: Record<Rol, string> = {
   propietario: "Acceso completo a las dos líneas de negocio.",
   contador: "Contabilidad, calendario tributario y documentación de la empresa.",
-  moderador: "Métricas, calendario de contenido, proyectos y noticias.",
+  moderador: "Métricas, calendario de contenido, proyectos y blog.",
   asesor:
-    "Prospectos y asistente de WhatsApp: atiende conversaciones y agenda reuniones a su nombre.",
+    "Leads y asistente de WhatsApp: atiende conversaciones y agenda reuniones a su nombre.",
   operador:
-    "Operación de una línea de negocio: tablero, prospectos, dimensionamiento y asistente de WhatsApp.",
+    "Operación de una línea de negocio: tablero, leads, dimensionamiento y asistente de WhatsApp.",
 };
 
 /**
@@ -146,9 +146,9 @@ export interface ReglaAcceso {
  *    evento y no expone lectura.
  *  - `/api/quote` es el formulario público de cotización.
  *
- * Las acciones de servidor no necesitan entrada propia: viajan como POST a la
- * dirección de la página que las usa, así que quedan cubiertas por la regla de
- * esa página.
+ * Las acciones de servidor no se protegen aquí: se pueden invocar con un POST a
+ * cualquier dirección, también a una pública. Cada una comprueba su permiso con
+ * `conPermiso` (`permiso.ts`), usando la misma regla que su página.
  */
 export const ACCESO: readonly ReglaAcceso[] = [
   /* El tablero general. Al ser el prefijo mas corto, tambien es la regla que
@@ -158,6 +158,9 @@ export const ACCESO: readonly ReglaAcceso[] = [
      /admin/configuracion, que hasta entonces se protegian solos por caer en
      esta linea. */
   { prefijo: "/admin", roles: ["propietario", "operador"] },
+  /* A donde el portero manda lo que no le toca a cada quien. La ven todos: si a alguien
+     también le faltara permiso aquí, el portero se la devolvería a sí mismo sin parar. */
+  { prefijo: "/admin/no-existe", roles: ROLES },
   /* Crear cuentas y cambiar credenciales de la empresa es del dueno y de nadie
      mas. Antes no hacia falta escribirlo. */
   { prefijo: "/admin/usuarios", roles: ["propietario"] },

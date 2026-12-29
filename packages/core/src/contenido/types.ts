@@ -1,3 +1,5 @@
+import { sumarDias } from "../fechas";
+
 /**
  * Formas del calendario editorial.
  *
@@ -67,6 +69,12 @@ export type ActividadNueva = Pick<
   responsable?: string | null;
   notas?: string | null;
 };
+
+/** El último día que ocupa. Solo una campaña dura varios. */
+export function ultimoDia(a: Pick<Actividad, "tipo" | "inicia_en" | "duracion_min">): string {
+  const dia = a.inicia_en.slice(0, 10);
+  return a.tipo === "campana" ? sumarDias(dia, Math.max(1, Math.ceil(a.duracion_min / 1440)) - 1) : dia;
+}
 
 export function esMarca(v: unknown): v is Marca {
   return typeof v === "string" && (MARCAS as readonly string[]).includes(v);

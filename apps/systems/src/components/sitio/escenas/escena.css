@@ -1,0 +1,116 @@
+/*
+ * Lo que comparten las escenas del inicio.
+ *
+ * Con `data-guia="si"` la página va por paradas (`motor/guia.ts`): cada escena
+ * mide tantas pantallas como paradas tiene y su etapa se queda quieta. Sin eso,
+ * las mismas piezas se leen de corrido, una debajo de otra.
+ */
+
+.sitio .escena {
+  position: relative;
+  background: var(--fondo);
+  color: var(--letras);
+}
+
+.sitio .etapa {
+  position: relative;
+  overflow: clip;
+}
+
+.sitio[data-guia="si"] {
+  /* Lo que ocupa la guía, abajo */
+  --guia: 60px;
+  /* Todo crece junto con la pantalla: por eso cabe siempre en una sola */
+  --u: min(1vw, 1.78svh);
+  --cuerpo: clamp(15px, calc(var(--u) * 1.42), 23px);
+  --chica: clamp(14px, calc(var(--u) * 1.2), 18px);
+}
+
+.sitio[data-guia="si"] .escena {
+  height: calc(var(--n, var(--pc)) * 100svh);
+}
+
+.sitio[data-guia="si"] .escena[data-fuera] {
+  display: none;
+}
+
+.sitio[data-guia="si"] .etapa {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.sitio[data-guia="si"] .etapa__cuerpo {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio[data-guia="si"] {
+    --u: min(2.56vw, 1.5svh);
+    --cuerpo: clamp(15px, calc(var(--u) * 1.62), 20px);
+    --chica: clamp(13.5px, calc(var(--u) * 1.42), 17px);
+  }
+
+  .sitio[data-guia="si"] .escena {
+    height: calc(var(--n, var(--cel)) * 100svh);
+  }
+}
+
+/* Al girar el celular, la página puede pasar a leerse de corrido: lo que movía la
+   guía vuelve a su lugar. */
+.sitio:not([data-guia="si"]) [data-mueve] {
+  --iguala: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  visibility: visible !important;
+}
+
+/* ── Lo que solo se ve en algunas paradas ─────────────────────────── */
+
+/* Se apaga, no se quita: así el lector de pantalla y el teclado lo encuentran,
+   y la página va hasta allá. */
+.sitio[data-guia="si"] [data-en] {
+  opacity: 0;
+  translate: var(--viene, 0 18px);
+  pointer-events: none;
+  transition: opacity 0.24s linear, translate 0s linear 0.24s;
+}
+
+.sitio[data-guia="si"] [data-en][data-ve="si"] {
+  opacity: 1;
+  translate: none;
+  pointer-events: auto;
+  transition: opacity 0.5s linear calc(var(--i, 0) * 90ms), translate 1s var(--sale) calc(var(--i, 0) * 90ms);
+}
+
+/* Lo de la próxima parada ya está dibujado, aunque no se vea (`dibujar`, en `motor/guia.ts`). */
+.sitio[data-guia="si"] [data-en][data-cerca] {
+  will-change: opacity, translate;
+}
+
+.sitio[data-guia="si"] [data-en][data-cerca]:not([data-ve="si"], [data-propio]) {
+  opacity: 0.002;
+}
+
+/* Lo que entra y sale a su manera: lo mueve la escena y no se desvanece con lo demás. */
+.sitio[data-guia="si"] [data-en][data-propio] {
+  opacity: 1;
+  translate: none;
+  transition: none;
+}
+
+/* Donde dibuja la gráfica (`motor/lienzo.ts`) */
+.sitio .lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sitio[data-guia="si"] .escena .boton {
+  min-height: clamp(44px, calc(var(--u) * 4.4), 60px);
+}
+

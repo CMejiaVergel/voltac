@@ -1,0 +1,64 @@
+.sitio .interactivo[data-pieza="parque"] {
+  --fondo: #bfe0f7;
+  --tinta-i: #0e2440;
+  --alto-i: 580px;
+  --alto-i-movil: 640px;
+  --alto-m: 580px;
+  --alto-m-movil: 350px;
+}
+
+.sitio .parque__nombre {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s linear;
+}
+
+.sitio .modelo[data-viva] .parque__nombre[data-va] {
+  opacity: 1;
+}
+
+.sitio .parque__nombre b {
+  display: block;
+  padding: 4px 9px 5px;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--tinta-i);
+  font-size: clamp(0.875rem, 1.05vw, 1.05rem);
+  font-weight: 620;
+  line-height: 1.1;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+
+.sitio .parque__texto {
+  min-height: 13em;
+  margin-top: 26px;
+}
+
+.sitio .parque .pieza__dice h4 {
+  font-size: clamp(1.8rem, 2.7vw, 2.9rem);
+}
+
+.sitio .parque__texto h4 ~ p {
+  margin-top: 10px;
+  font-size: clamp(1.0625rem, 1.2vw, 1.2rem);
+  line-height: 1.45;
+}
+
+.sitio .parque__texto .parque__va {
+  font-weight: 640;
+}
+
+@media (max-width: 900px) {
+  .sitio .parque .pieza__dice {
+    min-width: 0;
+  }
+
+  .sitio .parque__texto {
+    min-height: 11.5em;
+    margin-top: 16px;
+  }
+}

@@ -1,7 +1,6 @@
 "use server";
 
 import {
-  asistenteDisponible,
   devolverAlBot,
   listarConversaciones,
   novedades,
@@ -13,6 +12,7 @@ import {
   type EstadoAsistente,
   type Novedades,
 } from "./cliente";
+import { intentar, type Resultado } from "./intentar";
 
 /**
  * Acciones de la bandeja.
@@ -26,23 +26,6 @@ import {
  * navegador, y el control de acceso del panel decide quién puede llamar antes
  * de que la petición exista.
  */
-
-export interface Resultado<T> {
-  ok: boolean;
-  error?: string;
-  datos?: T;
-}
-
-async function intentar<T>(fn: () => Promise<T>): Promise<Resultado<T>> {
-  if (!asistenteDisponible()) {
-    return { ok: false, error: "Esta línea todavía no tiene asistente de WhatsApp configurado." };
-  }
-  try {
-    return { ok: true, datos: await fn() };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Falló la operación." };
-  }
-}
 
 export async function traerConversaciones(): Promise<Resultado<ConversacionResumen[]>> {
   const r = await intentar(() => listarConversaciones());

@@ -1,138 +1,227 @@
 "use server";
 
-import { getDB } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { clienteDelLead, pasarCotizaciones } from "@voltac/core/accounting/leads";
 import { confirmarAccionSensible } from "@voltac/core/confirmar";
+import { mismoContacto } from "@voltac/core/contacto";
+import { diaDe, esDia, verDia } from "@voltac/core/fechas";
+import { SIN_PERMISO, conPermiso, type Persona } from "@voltac/core/permiso";
+import { anotarEnLead, ponerEnEtapa } from "@voltac/core/prospectos";
+import { ESTADOS, ESTADO_AL_ENTRAR, ETAPAS, MOTIVOS, PRIORIDADES, cerrada, etapaDe } from "@voltac/core/prospectos/etapas";
+import { budgetLabel } from "@/content/services";
+import { getDB } from "@/lib/db";
 
-export async function updateLeadStage(id: number, stage: string, status: string, author: string = "Admin") {
-  const db = await getDB();
-  
-  await db.run(
-    `UPDATE quotes SET stage = ?, status = ? WHERE id = ?`,
-    [stage, status, id]
-  );
-
-  await db.run(
-    `INSERT INTO notes (quoteId, content, author, isSystem) VALUES (?, ?, ?, 1)`,
-    [id, `Lead cambiado a etapa: ${stage} (Estado: ${status})`, author]
-  );
-
-  revalidatePath('/admin/leads');
+export interface Respuesta {
+  error?: string;
+  id?: number;
+  /** Ya hay una ficha con ese teléfono o ese correo. */
+  repetido?: { id: number; fullName: string; stage: string };
 }
 
-export async function updateLead(id: number, data: any, author: string = "Admin") {
-  const db = await getDB();
-  
-  // Calculate differences to note
-  const oldLead = await db.get(`SELECT * FROM quotes WHERE id = ?`, [id]);
-  
-  const updates: string[] = [];
-  const values: any[] = [];
-  
-  const fields = ['stage', 'status', 'followUpDate', 'priority', 'tags', 'assignedTo', 'projectType', 'fullName', 'phone', 'email', 'company', 'budget', 'requirement'];
-  
-  let changesDesc = [];
-  for (const f of fields) {
-    if (data[f] !== undefined && data[f] !== oldLead[f]) {
-      updates.push(`${f} = ?`);
-      values.push(data[f]);
-      changesDesc.push(`${f}: '${oldLead[f] || ''}' -> '${data[f] || ''}'`);
+/** Comprueba quién llama, hace lo suyo y refresca la pantalla. Si algo falla, lo dice con palabras. */
+async function comoPersona(trabajo: (quien: Persona) => Promise<Respuesta | void>, ruta = "/admin/leads"): Promise<Respuesta> {
+  try {
+    const persona = await conPermiso(ruta);
+    if (!persona) return { error: SIN_PERMISO };
+    const respuesta = (await trabajo(persona)) ?? {};
+    revalidatePath("/admin/leads");
+    return respuesta;
+  } catch (error) {
+    console.error(error);
+    return { error: "No se pudo guardar. Intenta de nuevo." };
+  }
+}
+
+const VIGENTE = "(isDeleted = 0 OR isDeleted IS NULL)";
+const NO_ESTA: Respuesta = { error: "Ese lead ya no está. Puede que alguien lo haya pasado a la papelera." };
+
+const leer = async (id: number) => (await getDB()).get(`SELECT * FROM quotes WHERE id = ? AND ${VIGENTE}`, [id]);
+
+/** Lo pasa a otra etapa. Para darlo por perdido hay que decir por qué. */
+export async function moverEtapa(id: number, etapa: string, { motivo, seguimiento }: { motivo?: string; seguimiento?: string } = {}): Promise<Respuesta> {
+  return comoPersona(async ({ nombre }) => {
+    if (!ETAPAS.includes(etapa)) return { error: "Esa etapa no existe." };
+    const perdido = etapa === "Perdido";
+    if (perdido && !MOTIVOS.includes(motivo ?? "")) return { error: "Elige por qué se perdió." };
+    if (seguimiento && !esDia(seguimiento)) return { error: "Esa fecha no es válida." };
+    const lead = await leer(id);
+    if (!lead) return NO_ESTA;
+
+    await ponerEnEtapa(id, etapa, { motivo: perdido ? motivo : undefined, seguimiento });
+    const detalle = perdido
+      ? ` Motivo: ${motivo!.toLowerCase()}.`
+      : seguimiento && !cerrada(etapa)
+        ? ` ${etapa === "Reunión Agendada" ? "Reunión" : "Seguimiento"}: ${verDia(seguimiento)}.`
+        : "";
+    await anotarEnLead(id, `Pasó de «${etapaDe(lead.stage)}» a «${etapa}».${detalle}`, nombre);
+  });
+}
+
+const CAMPOS: Record<string, string> = {
+  fullName: "Nombre",
+  company: "Empresa",
+  phone: "Teléfono",
+  email: "Correo",
+  projectType: "Tipo",
+  budget: "Presupuesto",
+  priority: "Prioridad",
+  assignedTo: "Responsable",
+  status: "Estado",
+  followUpDate: "Seguimiento",
+};
+
+type Datos = Record<string, unknown>;
+
+const limpio = (valor: unknown) => String(valor ?? "").trim();
+
+function revisar(d: Datos): string | undefined {
+  if (limpio(d.fullName).length < 2) return "Escribe el nombre.";
+  if (!limpio(d.phone) && !limpio(d.email)) return "Deja al menos un teléfono o un correo: sin eso no hay cómo contactarlo.";
+  if (limpio(d.email) && !/^\S+@\S+\.\S+$/.test(limpio(d.email))) return "El correo no está bien escrito.";
+  if (limpio(d.phone) && limpio(d.phone).replace(/\D/g, "").length < 7) return "Ese teléfono está incompleto.";
+  if (limpio(d.priority) && !PRIORIDADES.includes(limpio(d.priority))) return "Elige la prioridad.";
+  if (limpio(d.followUpDate) && !esDia(d.followUpDate)) return "Esa fecha no es válida.";
+  return undefined;
+}
+
+/** Guarda los datos de la ficha y deja en el historial qué cambió. */
+export async function guardarLead(id: number, datos: Datos): Promise<Respuesta> {
+  return comoPersona(async ({ nombre }) => {
+    const lead = await leer(id);
+    if (!lead) return NO_ESTA;
+    const error = revisar({ ...lead, email: lead.email?.includes("@") ? lead.email : "", ...datos });
+    if (error) return { error };
+    if (datos.status !== undefined && !ESTADOS.includes(limpio(datos.status))) return { error: "Elige el estado." };
+
+    const cambios = Object.keys(CAMPOS).filter((c) => datos[c] !== undefined && limpio(datos[c]) !== limpio(lead[c]).slice(0, c === "followUpDate" ? 10 : undefined));
+    if (!cambios.length) return;
+    const db = await getDB();
+    await db.run(`UPDATE quotes SET ${cambios.map((c) => `${c} = ?`).join(", ")} WHERE id = ?`, [
+      // La tabla exige un correo: vacío, no nulo.
+      ...cambios.map((c) => limpio(datos[c]) || (c === "email" ? "" : null)),
+      id,
+    ]);
+    const ver = (campo: string, valor: unknown) =>
+      (campo === "followUpDate" ? (esDia(valor) ? verDia(valor) : "") : campo === "budget" ? budgetLabel(limpio(valor)) : limpio(valor)) || "sin dato";
+    await anotarEnLead(id, cambios.map((c) => `${CAMPOS[c]}: ${ver(c, lead[c])} → ${ver(c, datos[c])}`).join("\n"), nombre);
+  });
+}
+
+export async function anotar(id: number, texto: string): Promise<Respuesta> {
+  return comoPersona(async ({ nombre }) => {
+    if (!limpio(texto)) return { error: "Escribe la nota." };
+    if (!(await leer(id))) return NO_ESTA;
+    await anotarEnLead(id, limpio(texto), nombre, false);
+  });
+}
+
+/** Registra a alguien que llegó por fuera de la página. Si ya hay una ficha suya, lo dice antes. */
+export async function crearLead(datos: Datos, aunqueSeRepita = false): Promise<Respuesta> {
+  return comoPersona(async ({ nombre }) => {
+    const error = revisar(datos);
+    if (error) return { error };
+    const etapa = ETAPAS.includes(limpio(datos.stage)) && !cerrada(limpio(datos.stage)) ? limpio(datos.stage) : ETAPAS[0];
+    const db = await getDB();
+    if (!aunqueSeRepita) {
+      const hay = await db.all(`SELECT id, fullName, phone, email, stage FROM quotes WHERE ${VIGENTE} ORDER BY id DESC`);
+      const suyo = hay.find((l) => mismoContacto(l, datos));
+      if (suyo) return { repetido: { id: suyo.id, fullName: suyo.fullName, stage: etapaDe(suyo.stage) } };
     }
-  }
-
-  if (updates.length > 0) {
-    values.push(id);
-    await db.run(`UPDATE quotes SET ${updates.join(', ')} WHERE id = ?`, values);
-    
-    await db.run(
-      `INSERT INTO notes (quoteId, content, author, isSystem) VALUES (?, ?, ?, 1)`,
-      [id, `Lead editado manualmente.\nCambios: ${changesDesc.join(', ')}`, author]
+    const { lastID } = await db.run(
+      `INSERT INTO quotes (fullName, phone, email, company, projectType, requirement, priority, assignedTo, followUpDate, stage, status, source)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        limpio(datos.fullName),
+        limpio(datos.phone),
+        limpio(datos.email),
+        limpio(datos.company) || null,
+        limpio(datos.projectType) || null,
+        limpio(datos.requirement) || null,
+        limpio(datos.priority) || "Media",
+        limpio(datos.assignedTo) || null,
+        limpio(datos.followUpDate) || null,
+        etapa,
+        ESTADO_AL_ENTRAR[etapa],
+        limpio(datos.source) || "Manual",
+      ],
     );
-    
-    // Auto status update logic
-    if (data.stage === 'Contactado' && oldLead.stage !== 'Contactado' && !data.status) {
-      await db.run(`UPDATE quotes SET status = 'Esperando respuesta' WHERE id = ?`, [id]);
-    }
-  }
-  
-  revalidatePath('/admin/leads');
+    await anotarEnLead(lastID!, "Registrado a mano.", nombre);
+    if (limpio(datos.note)) await anotarEnLead(lastID!, limpio(datos.note), nombre, false);
+    return { id: lastID };
+  });
 }
 
-export async function addNote(quoteId: number, content: string, author: string = "Admin") {
-  const db = await getDB();
-  await db.run(
-    `INSERT INTO notes (quoteId, content, author, isSystem) VALUES (?, ?, ?, 0)`,
-    [quoteId, content, author]
-  );
-  revalidatePath('/admin/leads');
+/**
+ * Deja una sola ficha de quien escribió dos veces.
+ *
+ * El historial, las tareas y las cotizaciones de la otra pasan a esta, y lo que le faltaba se
+ * completa. La otra va a la papelera, por si se unió por error.
+ */
+export async function unirLeads(id: number, otro: number): Promise<Respuesta> {
+  return comoPersona(async ({ nombre }) => {
+    const [queda, sobra] = await Promise.all([leer(id), leer(otro)]);
+    if (!queda || !sobra || id === otro) return NO_ESTA;
+    const db = await getDB();
+    await pasarCotizaciones("systems", otro, id);
+    await db.run("UPDATE notes SET quoteId = ? WHERE quoteId = ?", [id, otro]);
+    await db.run("UPDATE tareas SET quoteId = ? WHERE quoteId = ?", [id, otro]);
+    const faltan = ["company", "phone", "projectType", "budget", "assignedTo", "followUpDate"].filter((c) => !limpio(queda[c]) && limpio(sobra[c]));
+    if (!queda.email?.includes("@") && sobra.email?.includes("@")) faltan.push("email");
+    if (faltan.length) await db.run(`UPDATE quotes SET ${faltan.map((c) => `${c} = ?`).join(", ")} WHERE id = ?`, [...faltan.map((c) => sobra[c]), id]);
+    await db.run("UPDATE quotes SET isDeleted = 1 WHERE id = ?", [otro]);
+    const dijo = limpio(sobra.requirement) || limpio(sobra.message);
+    await anotarEnLead(id, `Se unió con el lead #${otro}, que llegó el ${verDia(diaDe(sobra.createdAt))}.${dijo ? `\nDecía: «${dijo}»` : ""}`, nombre);
+  });
 }
 
-export async function createManualLead(data: any, author: string = "Admin") {
-  const db = await getDB();
-  
-  const priority = data.modality === 'detallada' ? 'Alta' : (data.priority || 'Media');
-  
-  const result = await db.run(
-    `INSERT INTO quotes (
-      fullName, phone, email, projectType, message, requirement, company, budget,
-      stage, status, priority, assignedTo, followUpDate, tags, source
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?,  ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      data.fullName, data.phone, data.email || null, data.projectType || null, data.message || null, data.requirement || null, data.company || null, data.budget || null,
-      data.stage || 'Nuevo Prospecto', data.status || 'Pendiente de contacto', priority, data.assignedTo || null, data.followUpDate || null, 
-      data.tags || '[]', data.source || 'Manual'
-    ]
-  );
-
-  const newId = result.lastID;
-
-  if (data.note) {
-    await db.run(
-      `INSERT INTO notes (quoteId, content, author, isSystem) VALUES (?, ?, ?, 0)`,
-      [newId, data.note, author]
-    );
-  }
-
-  revalidatePath('/admin/leads');
-  return newId;
+/** El cliente de contabilidad que le corresponde, para cotizarle. */
+export async function prepararCotizacion(id: number): Promise<Respuesta> {
+  return comoPersona(async () => {
+    const lead = await leer(id);
+    return lead ? { id: await clienteDelLead(lead) } : NO_ESTA;
+  }, "/admin/accounting/cotizaciones");
 }
 
-export async function deleteLeads(ids: number[], pass: string) {
-  const confirmacion = await confirmarAccionSensible(pass, "leads_archivados", `${ids.length} lead(s)`);
-  if (!confirmacion.ok) return { success: false, error: confirmacion.error };
-  
-  const db = await getDB();
-  const placeholders = ids.map(() => '?').join(',');
-  
-  // Soft Delete Instead of Hard Delete
-  await db.run(`UPDATE quotes SET isDeleted = 1 WHERE id IN (${placeholders})`, ids);
-  
-  revalidatePath('/admin/leads');
-  revalidatePath('/admin');
-  revalidatePath('/admin/settings');
-  return { success: true };
+/* ── Papelera ────────────────────────────────────────────────────────── */
+
+const enteros = (ids: unknown) => (Array.isArray(ids) ? ids : []).map(Number).filter(Number.isInteger);
+const huecos = (ids: number[]) => ids.map(() => "?").join(",");
+const cuantos = (ids: number[]) => (ids.length === 1 ? "1 lead" : `${ids.length} leads`);
+
+export async function archivarLeads(crudos: number[], clave: string): Promise<Respuesta> {
+  return comoPersona(async () => {
+    const ids = enteros(crudos);
+    if (!ids.length) return { error: "Elige al menos un lead." };
+    const confirmacion = await confirmarAccionSensible(clave, "leads_archivados", cuantos(ids));
+    if (!confirmacion.ok) return { error: confirmacion.error };
+    await (await getDB()).run(`UPDATE quotes SET isDeleted = 1 WHERE id IN (${huecos(ids)})`, ids);
+  });
 }
 
-export async function restoreLeads(ids: number[]) {
-  const db = await getDB();
-  const placeholders = ids.map(() => '?').join(',');
-  await db.run(`UPDATE quotes SET isDeleted = 0 WHERE id IN (${placeholders})`, ids);
-  revalidatePath('/admin/leads');
-  revalidatePath('/admin');
-  revalidatePath('/admin/settings');
-  return { success: true };
+export async function restaurarLeads(crudos: number[]): Promise<Respuesta> {
+  return comoPersona(async ({ nombre }) => {
+    const ids = enteros(crudos);
+    if (!ids.length) return { error: "Elige al menos un lead." };
+    await (await getDB()).run(`UPDATE quotes SET isDeleted = 0 WHERE id IN (${huecos(ids)})`, ids);
+    for (const id of ids) await anotarEnLead(id, "Recuperado de la papelera.", nombre);
+    revalidatePath("/admin/configuracion");
+  }, "/admin/configuracion");
 }
 
-export async function permanentDeleteLeads(ids: number[], pass: string) {
-  const confirmacion = await confirmarAccionSensible(pass, "leads_eliminados_definitivamente", `${ids.length} lead(s)`);
-  if (!confirmacion.ok) return { success: false, error: confirmacion.error };
-  
-  const db = await getDB();
-  const placeholders = ids.map(() => '?').join(',');
-  
-  await db.run(`DELETE FROM notes WHERE quoteId IN (${placeholders})`, ids);
-  await db.run(`DELETE FROM quotes WHERE id IN (${placeholders})`, ids);
-  
-  revalidatePath('/admin/settings');
-  return { success: true };
+/** Lo borra del todo, con sus notas y sus tareas: también es lo que se hace si alguien pide que se eliminen sus datos. */
+export async function borrarLeads(crudos: number[], clave: string): Promise<Respuesta> {
+  return comoPersona(async () => {
+    const ids = enteros(crudos);
+    if (!ids.length) return { error: "Elige al menos un lead." };
+    const confirmacion = await confirmarAccionSensible(clave, "leads_eliminados_definitivamente", cuantos(ids));
+    if (!confirmacion.ok) return { error: confirmacion.error };
+    const db = await getDB();
+    // Solo lo que ya está en la papelera: nadie borra de un tirón un lead vigente.
+    const suyos = (await db.all(`SELECT id FROM quotes WHERE isDeleted = 1 AND id IN (${huecos(ids)})`, ids)).map((l) => l.id as number);
+    if (!suyos.length) return { error: "Esos leads ya no están en la papelera." };
+    await db.run(`DELETE FROM notes WHERE quoteId IN (${huecos(suyos)})`, suyos);
+    await db.run(`DELETE FROM tareas WHERE quoteId IN (${huecos(suyos)})`, suyos);
+    await db.run(`DELETE FROM quotes WHERE id IN (${huecos(suyos)})`, suyos);
+    revalidatePath("/admin/configuracion");
+  }, "/admin/configuracion");
 }

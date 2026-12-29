@@ -1,0 +1,77 @@
+.sitio .interactivo[data-pieza="umbral"] {
+  --fondo: #f7b08a;
+  --tinta-i: #33140a;
+  --alto-i: 440px;
+  --alto-i-movil: 660px;
+}
+
+.sitio .umbral svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 470px;
+}
+
+.sitio .umbral__vacio {
+  fill: #fff4ea;
+}
+
+.sitio .umbral__lleno {
+  fill: #2f7fe8;
+  transition: transform 0.6s var(--sale), fill 0.3s linear;
+}
+
+.sitio .umbral[data-pasa] .umbral__lleno {
+  fill: #ee1550;
+}
+
+.sitio .umbral :is(.umbral__borde, .umbral__escalera, .umbral__limite path) {
+  fill: none;
+  stroke: var(--tinta-i);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.sitio .umbral .umbral__escalera {
+  stroke-width: 3;
+}
+
+.sitio .umbral .umbral__limite path {
+  stroke-width: 4;
+  stroke-dasharray: 12 8;
+}
+
+.sitio .umbral__limite text {
+  fill: var(--tinta-i);
+  font-size: 27px;
+  font-weight: 660;
+}
+
+.sitio .umbral .umbral__guarda {
+  fill: #fff;
+  stroke: var(--tinta-i);
+  stroke-width: 7;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-size: 58px;
+  font-weight: 700;
+  font-stretch: 80%;
+}
+
+.sitio .umbral .desliza {
+  margin-top: 22px;
+}
+
+.sitio .umbral__sale {
+  min-height: 11.5em;
+  margin-top: 18px;
+}
+
+.sitio .umbral__sale h4 {
+  font-size: clamp(1.9rem, 2.9vw, 3.1rem);
+}
+
+.sitio .umbral__sale h4 + p {
+  font-size: clamp(1.0625rem, 1.2vw, 1.2rem);
+  line-height: 1.42;
+}

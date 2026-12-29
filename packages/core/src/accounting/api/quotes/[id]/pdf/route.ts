@@ -1,41 +1,23 @@
-import { NextResponse } from "next/server";
-import { getDB } from "../../../../../db";
-import { renderToBuffer } from "@react-pdf/renderer";
-import { QuotePDF } from "../../../../../accounting/pdf/VoltacPDF";
 import React from "react";
+import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
+import { getDB } from "../../../../../db";
+import { estadoCotizacion } from "../../../../comun";
+import { leerEmpresa } from "../../../../empresa";
+import { QuotePDF } from "../../../../pdf/VoltacPDF";
+import { Aviso, archivoPDF, responder, type Contexto } from "../../../../servidor";
 
-export async function GET(req: Request, context: any) {
-  try {
-    const { id } = await context.params;
-    const db = await getDB();
+export const GET = responder("No se pudo armar el PDF de la cotización.", async (_req, { params }: Contexto) => {
+  const { id } = await params;
+  const db = await getDB();
+  const quote = await db.get("SELECT * FROM acc_quotes WHERE id = ?", [id]);
+  if (!quote) throw new Aviso("Esa cotización ya no existe.", 404);
+  quote.status = estadoCotizacion(quote);
 
-    const quote = await db.get(`
-      SELECT q.*, c.name as client_name
-      FROM acc_quotes q
-      LEFT JOIN acc_clients c ON q.client_id = c.id
-      WHERE q.id = ?
-    `, [id]);
-
-    if (!quote) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
-    }
-
-    const items = await db.all("SELECT * FROM acc_quote_items WHERE quote_id = ?", [id]);
-    const client = await db.get("SELECT * FROM acc_clients WHERE id = ?", [quote.client_id]);
-
-    const buffer = await renderToBuffer(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      React.createElement(QuotePDF, { quote, items, client }) as any
-    );
-
-    return new NextResponse(new Uint8Array(buffer), {
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="${quote.number}.pdf"`,
-      },
-    });
-  } catch (error) {
-    console.error("PDF generation error:", error);
-    return NextResponse.json({ error: "Error generating PDF" }, { status: 500 });
-  }
-}
+  const [items, client, empresa] = await Promise.all([
+    db.all("SELECT * FROM acc_quote_items WHERE quote_id = ? ORDER BY id", [id]),
+    db.get("SELECT * FROM acc_clients WHERE id = ?", [quote.client_id]),
+    leerEmpresa(),
+  ]);
+  const papel = React.createElement(QuotePDF, { quote, items, client, empresa });
+  return archivoPDF(await renderToBuffer(papel as React.ReactElement<DocumentProps>), quote.number);
+});

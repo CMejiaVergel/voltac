@@ -1,0 +1,598 @@
+/*
+ * El editor de noticias.
+ *
+ * Se desplaza solo el cuerpo: las pestañas, la barra de formato y los botones de guardar quedan
+ * siempre a la mano, que en un artículo largo es lo que más se busca.
+ */
+
+.pnl-raiz .pnl-hoja.pnl-hoja--editor {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 40px);
+  max-height: none;
+  overflow: hidden;
+}
+
+.pnl-raiz .pnl-fondo:has(> .pnl-hoja--editor) {
+  padding-block: 4px;
+}
+
+.pnl-hoja--editor > .pnl-hoja-cab {
+  flex: none;
+}
+
+.pnl-escribir {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pnl-escribir__partes {
+  flex: none;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--linea);
+  background: #fff;
+}
+
+.pnl-escribir__cuenta {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  margin-left: 8px;
+  padding: 0 6px;
+  place-items: center;
+  border-radius: 11px;
+  background: #ff9a35;
+  color: #2a1200;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.pnl-escribir__cuenta[data-bien="true"] {
+  background: #1d6b41;
+  color: #fff;
+}
+
+.pnl-escribir__cuerpo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 24px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.pnl-escribir > .px-6 {
+  padding-top: 14px;
+}
+
+.pnl-raiz .pnl-titular {
+  min-height: 56px;
+  font-size: 1.375rem;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+}
+
+/* Crece con lo que se escribe: una caja con su propia barra esconde la mitad del texto. */
+.pnl-crece {
+  field-sizing: content;
+  min-height: 5.2em;
+  max-height: 26em;
+  line-height: 1.5;
+}
+
+/* ── Recuperar y plantillas ─────────────────────────────────────────── */
+
+.pnl-recupera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+  margin-bottom: 22px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  background: #f4df5f;
+  color: #241f04;
+}
+
+.pnl-recupera p {
+  flex: 1 1 16rem;
+}
+
+.pnl-recupera button {
+  min-height: 44px;
+  font-weight: 640;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pnl-plantillas ul,
+.pnl-paleta,
+.pnl-piezas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: 8px;
+}
+
+.pnl-plantillas button,
+.pnl-paleta button,
+.pnl-piezas label {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: #f0f4f1;
+  color: var(--tinta);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.pnl-plantillas button {
+  flex-direction: column;
+}
+
+.pnl-paleta button,
+.pnl-piezas label {
+  gap: 13px;
+}
+
+.pnl-paleta svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.pnl-paleta strong,
+.pnl-piezas strong,
+.pnl-plantillas strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 640;
+}
+
+.pnl-piezas input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+}
+
+.pnl-piezas label:has(:checked) {
+  background: color-mix(in srgb, var(--sec) 34%, #fff);
+}
+
+.pnl-piezas label:focus-within {
+  outline: 3px solid var(--tinta);
+}
+
+@media (hover: hover) {
+  .pnl-plantillas button:hover,
+  .pnl-paleta button:hover,
+  .pnl-piezas label:hover {
+    background: color-mix(in srgb, var(--sec) 24%, #fff);
+  }
+}
+
+/* ── El texto y sus bloques ─────────────────────────────────────────── */
+
+.pnl-raiz .pnl-escrito {
+  overflow: clip;
+  border-radius: 8px;
+}
+
+.pnl-raiz .pnl-barra-texto {
+  position: sticky;
+  z-index: 2;
+  top: -24px;
+  flex-wrap: wrap;
+  background: #f4f7f5;
+}
+
+.pnl-raiz .pnl-agrega {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.pnl-escrito .pnl-editor {
+  max-width: 47rem;
+  min-height: 420px;
+  margin-inline: auto;
+  padding-bottom: 80px;
+}
+
+.pnl-trozo {
+  margin-block: 22px;
+  border-radius: 7px;
+  background: #f0f4f1;
+  overflow: hidden;
+}
+
+.pnl-trozo[data-puesto] {
+  box-shadow: 0 0 0 3px var(--tinta);
+}
+
+.pnl-trozo__cab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 4px 6px 4px 16px;
+  background: #dfe7e2;
+  font-size: 0.9375rem;
+  cursor: grab;
+}
+
+.pnl-trozo__cab strong {
+  flex: 1 1 auto;
+  font-weight: 640;
+}
+
+.pnl-trozo__botones {
+  display: flex;
+  margin-left: auto;
+}
+
+.pnl-trozo__botones button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .pnl-trozo__botones button:hover {
+    background: rgb(18 19 43 / 0.12);
+  }
+}
+
+.pnl-trozo__falta {
+  padding: 8px 16px;
+  background: #ffdcb4;
+  color: #4a2400;
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+.pnl-trozo__dentro {
+  max-height: 23rem;
+  padding: 14px 18px 18px;
+  overflow: auto;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.pnl-trozo__dentro:empty {
+  display: none;
+}
+
+.pnl-trozo__dentro :is(p, ul, ol, table, h2, h3, figure) + * {
+  margin-top: 0.7em;
+}
+
+.pnl-trozo__dentro :is(h2, h3) {
+  font-size: 1.0625rem;
+}
+
+.pnl-trozo__dentro table {
+  border-collapse: collapse;
+}
+
+.pnl-trozo__dentro caption {
+  padding-bottom: 6px;
+  font-weight: 640;
+  text-align: left;
+}
+
+.pnl-trozo__dentro :is(td, th) {
+  padding: 6px 14px 6px 0;
+  border-bottom: 1px solid #c7d1cb;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pnl-trozo__dentro a {
+  pointer-events: none;
+}
+
+.pnl-trozo__dentro figure img {
+  max-height: 15rem;
+}
+
+/* ── Formularios de los bloques ─────────────────────────────────────── */
+
+.pnl-fila {
+  padding: 8px 14px 16px;
+  border-radius: 6px;
+  background: #f0f4f1;
+}
+
+.pnl-fila__cab {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+}
+
+.pnl-fila__cab strong {
+  flex: 1;
+  font-size: 1.125rem;
+}
+
+.pnl-fila__cab button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+}
+
+.pnl-rejilla {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.pnl-rejilla td {
+  min-width: 9.5rem;
+  padding: 0;
+  border: 1px solid var(--linea);
+  background: #fff;
+  vertical-align: top;
+}
+
+.pnl-rejilla tr:first-child td {
+  background: #e6ece8;
+  font-weight: 640;
+}
+
+.pnl-rejilla textarea {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 12px;
+  background: none;
+  font-size: 1rem;
+  font-weight: inherit;
+  line-height: 1.4;
+  resize: none;
+  field-sizing: content;
+}
+
+.pnl-rejilla td:focus-within {
+  outline: 2px solid var(--tinta);
+  outline-offset: -2px;
+}
+
+.pnl-rejilla th {
+  text-align: center;
+}
+
+.pnl-rejilla th button {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+}
+
+/* ── Portada y datos ────────────────────────────────────────────────── */
+
+.pnl-tonos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr));
+  gap: 7px;
+}
+
+.pnl-tonos label {
+  display: flex;
+  min-height: 48px;
+  padding: 0 14px;
+  align-items: center;
+  border-radius: 5px;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.pnl-tonos input {
+  position: absolute;
+  opacity: 0;
+}
+
+.pnl-tonos label:has(:checked) {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+  font-weight: 700;
+}
+
+.pnl-tonos label:has(:focus-visible) {
+  outline: 3px dashed var(--tinta);
+  outline-offset: 2px;
+}
+
+/* ── Revisar ────────────────────────────────────────────────────────── */
+
+.pnl-revision li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid var(--linea);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.pnl-revision svg {
+  flex: none;
+  margin-top: 2px;
+  color: #c14a00;
+}
+
+.pnl-revision [data-bien="true"] svg {
+  color: #1d6b41;
+}
+
+.pnl-revision strong {
+  display: block;
+  font-weight: 640;
+}
+
+.pnl-revision [data-bien="true"] strong {
+  font-weight: 480;
+}
+
+.pnl-revision li > span {
+  flex: 1;
+}
+
+.pnl-revision button {
+  min-width: 56px;
+  min-height: 42px;
+  border-radius: 5px;
+  background: var(--tinta);
+  color: #fff;
+  font-weight: 600;
+}
+
+.pnl-google {
+  padding: 18px 20px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--linea);
+  font-family: Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.pnl-google span {
+  color: #4d5156;
+  font-size: 0.8125rem;
+}
+
+.pnl-google strong {
+  display: block;
+  margin: 4px 0;
+  color: #1a0dab;
+  font-size: 1.1875rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.pnl-google p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  color: #3c4043;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.pnl-google--ia strong {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 14px auto;
+  padding: 9px 16px;
+  border-radius: 18px;
+  background: #eceff1;
+  color: #1f2328;
+  font-size: 0.9375rem;
+}
+
+.pnl-google--ia p {
+  display: block;
+  margin-bottom: 10px;
+}
+
+/* ── Ver ────────────────────────────────────────────────────────────── */
+
+.pnl-ver {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+.pnl-ver__marco {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #dfe7e2;
+}
+
+.pnl-ver iframe {
+  display: block;
+  width: 390px;
+  max-width: 100%;
+  height: 100%;
+  margin-inline: auto;
+  border: 0;
+  background: #fff;
+}
+
+.pnl-ver[data-pc] iframe {
+  max-width: none;
+  margin: 0;
+  transform-origin: 0 0;
+}
+
+@media (max-width: 767px) {
+  .pnl-raiz .pnl-hoja.pnl-hoja--editor {
+    height: calc(100dvh - env(safe-area-inset-top) - 14px);
+  }
+
+  .pnl-raiz .pnl-fondo:has(> .pnl-hoja--editor) {
+    padding: 0;
+  }
+
+  .pnl-escribir__partes {
+    padding: 8px 10px;
+  }
+
+  .pnl-escribir__partes button {
+    padding: 0 10px;
+  }
+
+  .pnl-escribir__cuenta {
+    margin-left: 6px;
+  }
+
+  .pnl-escribir__cuerpo {
+    padding: 18px 16px 28px;
+  }
+
+  /* La barra de formato es una sola fila que se corre con el dedo. */
+  .pnl-raiz .pnl-barra-texto {
+    top: -18px;
+    flex-wrap: nowrap;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .pnl-barra-texto button {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .pnl-escrito .pnl-editor {
+    padding: 16px 14px 60px;
+  }
+
+  .pnl-trozo__botones {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  .pnl-trozo__botones button {
+    width: 46px;
+    height: 44px;
+  }
+}

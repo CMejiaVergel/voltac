@@ -1,247 +1,201 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { useForm, useFieldArray } from "react-hook-form";
-import { X, Loader2, Plus, Trash2, AlertCircle } from "lucide-react";
-import { cn } from "../../../../utils";
+import * as React from "react";
+import Link from "next/link";
+import { FormProvider, useForm } from "react-hook-form";
+import { Copy } from "lucide-react";
+import { avisar, mensajeDe } from "../../../../dialogos";
+import { hoy, sumarDias } from "../../../../fechas";
+import { puedeAcceder } from "../../../../roles";
+import { useSesion } from "../../../../sesion-cliente";
+import { COTIZACION_A_MANO, MONEDAS, verEstado } from "../../../comun";
+import { RENGLON, Renglones, renglonesDe, type DatosDocumento } from "../../documento/Renglones";
+import { Tercero } from "../../documento/Tercero";
+import { useDocumento } from "../../documento/useDocumento";
+import { pedir } from "../../../../pedir";
+import { CAMPO, Campo, Cargando, Fallo, Nota, PieFormulario, Ventana } from "../../../../piezas";
 
-const TAX_RATES: Record<string, number> = { "1": 19, "2": 5, "3": 0 };
-const TAX_OPTIONS = [
-  { id: "", label: "Sin impuesto" },
-  { id: "1", label: "IVA 19%" },
-  { id: "2", label: "IVA 5%" },
-  { id: "3", label: "Excluido 0%" },
-];
-
-const fmt = (n: number) =>
-  new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", minimumFractionDigits: 0 }).format(n);
-
-interface QuoteItem {
-  description: string;
-  quantity: number;
-  unit_price: number;
-  discount_pct: number;
-  tax_id: string;
+/** Qué cotización se abre. Sin `id` es nueva; con `copia`, nueva pero con los datos de otra. */
+export interface AbrirCotizacion {
+  id?: number;
+  copia?: boolean;
+  /** Para quién, cuando se viene de la ficha de un lead o de un cliente. */
+  cliente?: string;
+  /** De qué lead sale: «systems:12». */
+  lead?: string;
 }
 
-interface QuoteFormData {
+interface Datos extends DatosDocumento {
   client_id: string;
   issue_date: string;
   expiry_date: string;
-  currency: string;
-  discount: number;
   status: string;
-  items: QuoteItem[];
 }
 
 interface Props {
-  isOpen: boolean;
-  onClose: () => void;
-  onSuccess: () => void;
-  initialData?: any;
+  abrir: AbrirCotizacion;
+  alCerrar: () => void;
+  alGuardar: () => void;
+  alCopiar: (id: number) => void;
 }
 
-export function QuoteModal({ isOpen, onClose, onSuccess, initialData }: Props) {
-  const isEditing = !!initialData;
-  const [clients, setClients] = useState<any[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [saveError, setSaveError] = useState("");
-  const submittedRef = useRef(false); // prevent double-submit
-  const defaultItem: QuoteItem = { description: "", quantity: 1, unit_price: 0, discount_pct: 0, tax_id: "" };
+const RUTA = "/api/accounting/quotes";
 
-  const { register, handleSubmit, control, watch, reset } = useForm<QuoteFormData>({
-    defaultValues: {
-      client_id: "", issue_date: new Date().toISOString().split("T")[0],
-      expiry_date: "", currency: "COP", discount: 0, status: "Borrador",
-      items: [defaultItem],
-    },
-  });
+export function QuoteModal({ abrir, ...resto }: Omit<Props, "abrir"> & { abrir: AbrirCotizacion | null }) {
+  return abrir ? <Carga key={`${abrir.id}-${abrir.copia}-${abrir.cliente}`} abrir={abrir} {...resto} /> : null;
+}
 
-  const { fields, append, remove } = useFieldArray({ control, name: "items" });
-  const watchedItems = watch("items");
-  const watchedDiscount = Number(watch("discount")) || 0;
-
-  const subtotal = watchedItems.reduce((acc, item) => {
-    const base = (Number(item.quantity) || 0) * (Number(item.unit_price) || 0);
-    return acc + base * (1 - (Number(item.discount_pct) || 0) / 100);
-  }, 0);
-
-  const taxTotal = watchedItems.reduce((acc, item) => {
-    const base = (Number(item.quantity) || 0) * (Number(item.unit_price) || 0);
-    const afterDiscount = base * (1 - (Number(item.discount_pct) || 0) / 100);
-    const taxRate = item.tax_id ? TAX_RATES[item.tax_id] || 0 : 0;
-    return acc + afterDiscount * (taxRate / 100);
-  }, 0);
-
-  const globalDiscount = subtotal * (watchedDiscount / 100);
-  const total = subtotal + taxTotal - globalDiscount;
-
-  useEffect(() => {
-    if (!isOpen) { submittedRef.current = false; setSaveError(""); return; }
-    fetch("/api/accounting/clients").then(r => r.json()).then(j => {
-      if (j.success) setClients(j.data.filter((c: any) => c.is_active));
-    });
-    if (initialData) {
-      reset({ ...initialData, client_id: String(initialData.client_id), items: initialData.items?.length ? initialData.items : [defaultItem] });
-    } else {
-      reset({ client_id: "", issue_date: new Date().toISOString().split("T")[0], expiry_date: "", currency: "COP", discount: 0, status: "Borrador", items: [defaultItem] });
-    }
-  }, [isOpen, initialData, reset]);
-
-  if (!isOpen) return null;
-
-  const onSubmit = async (data: QuoteFormData) => {
-    // Prevent double-submit (protects against "error but saved" scenario)
-    if (submittedRef.current || isSubmitting) return;
-    submittedRef.current = true;
-    setIsSubmitting(true);
-    setSaveError("");
-    const payload = { ...data, subtotal, tax_total: taxTotal, total, discount: Number(data.discount) || 0 };
-    const url = isEditing ? `/api/accounting/quotes/${initialData.id}` : "/api/accounting/quotes";
-    const method = isEditing ? "PUT" : "POST";
-    try {
-      const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok || json?.success) {
-        onSuccess();
-        onClose();
-      } else {
-        // Show inline error but DON'T reset submittedRef (prevents duplicate on retry)
-        setSaveError(json?.error || "Error al guardar. Recarga la página para verificar.");
-        setIsSubmitting(false);
-        // Allow retry only for true validation errors (4xx), not server errors
-        if (res.status < 500) submittedRef.current = false;
-      }
-    } catch {
-      setSaveError("Error de conexión. Verifica la red e intenta de nuevo.");
-      setIsSubmitting(false);
-      submittedRef.current = false;
-    }
-  };
-
+function Carga(props: Props) {
+  const { carga, fallo, reintentar } = useDocumento(RUTA, props.abrir.id);
+  if (carga) return <Formulario {...props} {...carga} />;
   return (
-    <div className="fixed inset-0 bg-black/60 z-50 flex items-start justify-center p-4 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-card w-full max-w-4xl rounded-2xl border border-border shadow-2xl my-4">
-        <div className="flex items-center justify-between p-6 border-b border-border">
-          <h3 className="text-xl font-bold text-foreground">{isEditing ? "Editar" : "Nueva"} Cotización</h3>
-          <button onClick={onClose} className="p-2 hover:bg-secondary/10 rounded-full"><X size={20} className="text-muted-foreground" /></button>
-        </div>
-
-        <form id="quote-form" onSubmit={handleSubmit(onSubmit)}>
-          <div className="p-6 space-y-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium mb-1">Cliente *</label>
-                <select {...register("client_id", { required: true })} className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm focus:outline-none text-foreground">
-                  <option value="">Seleccionar cliente...</option>
-                  {clients.map(c => <option key={c.id} value={String(c.id)}>{c.name}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Estado</label>
-                <select {...register("status")} className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm focus:outline-none text-foreground">
-                  {["Borrador", "Enviada", "Aceptada", "Rechazada"].map(s => <option key={s}>{s}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Moneda</label>
-                <select {...register("currency")} className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm focus:outline-none text-foreground">
-                  <option>COP</option><option>USD</option><option>EUR</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Fecha Emisión *</label>
-                <input type="date" {...register("issue_date", { required: true })} className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm focus:outline-none" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Válida Hasta *</label>
-                <input type="date" {...register("expiry_date", { required: true })} className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm focus:outline-none" />
-              </div>
-            </div>
-
-            {/* Items */}
-            <div>
-              <div className="flex justify-between items-center mb-3">
-                <h4 className="font-semibold text-sm text-foreground">Ítems</h4>
-                <button type="button" onClick={() => append(defaultItem)} className="flex items-center gap-1.5 text-primary text-sm font-medium hover:underline">
-                  <Plus size={15} /> Agregar ítem
-                </button>
-              </div>
-              <div className="border border-border rounded-xl overflow-hidden">
-                <table className="w-full text-sm">
-                  <thead className="bg-secondary/5 border-b border-border text-muted-foreground text-xs">
-                    <tr>
-                      <th className="px-3 py-2.5 text-left">Descripción</th>
-                      <th className="px-3 py-2.5 text-right w-20">Cant.</th>
-                      <th className="px-3 py-2.5 text-right w-32">Precio Unit.</th>
-                      <th className="px-3 py-2.5 text-right w-20">Dto%</th>
-                      <th className="px-3 py-2.5 text-left w-36">Impuesto</th>
-                      <th className="px-3 py-2.5 text-right w-32">Subtotal</th>
-                      <th className="w-10"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {fields.map((field, idx) => {
-                      const qty = Number(watchedItems[idx]?.quantity) || 0;
-                      const price = Number(watchedItems[idx]?.unit_price) || 0;
-                      const dto = Number(watchedItems[idx]?.discount_pct) || 0;
-                      const taxId = watchedItems[idx]?.tax_id;
-                      const taxRate = taxId ? TAX_RATES[taxId] || 0 : 0;
-                      const lineTotal = qty * price * (1 - dto / 100) * (1 + taxRate / 100);
-                      return (
-                        <tr key={field.id} className="border-b border-border last:border-0">
-                          <td className="px-3 py-2"><input {...register(`items.${idx}.description`)} placeholder="Ej. Consultoría" className="w-full bg-transparent focus:outline-none text-foreground" /></td>
-                          <td className="px-3 py-2"><input type="number" min="0.01" step="0.01" {...register(`items.${idx}.quantity`)} className="w-full bg-transparent focus:outline-none text-right text-foreground" /></td>
-                          <td className="px-3 py-2"><input type="number" min="0" {...register(`items.${idx}.unit_price`)} className="w-full bg-transparent focus:outline-none text-right text-foreground" /></td>
-                          <td className="px-3 py-2"><input type="number" min="0" max="100" {...register(`items.${idx}.discount_pct`)} className="w-full bg-transparent focus:outline-none text-right text-foreground" /></td>
-                          <td className="px-3 py-2">
-                            <select {...register(`items.${idx}.tax_id`)} className="w-full bg-transparent focus:outline-none text-sm text-foreground">
-                              {TAX_OPTIONS.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
-                            </select>
-                          </td>
-                          <td className="px-3 py-2 text-right font-medium text-foreground">{fmt(lineTotal)}</td>
-                          <td className="px-3 py-2">
-                            {fields.length > 1 && <button type="button" onClick={() => remove(idx)} className="text-destructive hover:bg-destructive/10 p-1 rounded"><Trash2 size={14} /></button>}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Totals */}
-            <div className="flex justify-end">
-              <div className="w-72 space-y-2">
-                <div className="flex justify-between text-sm text-muted-foreground"><span>Subtotal</span><span>{fmt(subtotal)}</span></div>
-                <div className="flex justify-between text-sm text-muted-foreground items-center">
-                  <span>Descuento global (%)</span>
-                  <input type="number" min="0" max="100" {...register("discount")} className="w-20 bg-background border border-border rounded px-2 py-0.5 text-sm text-right focus:outline-none" />
-                </div>
-                <div className="flex justify-between text-sm text-muted-foreground"><span>IVA</span><span>{fmt(taxTotal)}</span></div>
-                <div className="flex justify-between font-bold text-foreground text-base border-t border-border pt-2"><span>Total</span><span className="text-primary">{fmt(total)}</span></div>
-              </div>
-            </div>
-          </div>
-
-          {/* Error inline */}
-          {saveError && (
-            <div className="mx-6 mb-4 flex items-start gap-2 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl">
-              <AlertCircle size={15} className="shrink-0 mt-0.5" />
-              <span>{saveError}</span>
-            </div>
-          )}
-
-          <div className="p-6 border-t border-border flex justify-end gap-3 bg-secondary/5 rounded-b-2xl">
-            <button onClick={onClose} type="button" className="px-4 py-2 text-sm font-medium border border-border rounded-lg hover:bg-background transition-colors text-foreground">Cancelar</button>
-            <button type="submit" disabled={isSubmitting || (submittedRef.current && !saveError)}
-              className="flex items-center gap-2 px-6 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-70">
-              {isSubmitting && <Loader2 size={16} className="animate-spin" />} Guardar Cotización
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <Ventana titulo="Cotización" alCerrar={props.alCerrar}>
+      {fallo ? <div className="p-6"><Fallo texto={fallo} reintentar={reintentar} /></div> : <Cargando />}
+    </Ventana>
   );
 }
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+function Formulario({ abrir, alCerrar, alGuardar, alCopiar, doc, ajustes }: Props & { doc: any; ajustes: any }) {
+  const edita = !!abrir.id && !abrir.copia;
+  const { items, perdidos } = doc ? renglonesDe(doc) : { items: [RENGLON], perdidos: false };
+  const facturas: any[] = edita ? (doc.invoices ?? []) : [];
+  const facturada = edita && (facturas.length > 0 || doc.status === "Convertida");
+  // Lo que el cliente aceptó y ya se cobró no cambia por detrás.
+  const cerrada = edita && !perdidos && (facturada || doc.status === "Anulada");
+  const sesion = useSesion();
+  const lead = abrir.lead ?? doc?.lead_ref;
+  const form = useForm<Datos>({
+    defaultValues: {
+      client_id: String(doc?.client_id ?? abrir.cliente ?? ""),
+      issue_date: edita ? doc.issue_date?.slice(0, 10) : hoy(),
+      expiry_date: edita ? doc.expiry_date?.slice(0, 10) : sumarDias(hoy(), 30),
+      currency: doc?.currency || "COP",
+      discount: doc?.discount || "",
+      // Vencida es una enviada a la que se le pasó la fecha: al ampliarla vuelve sola.
+      status: !edita ? "Borrador" : doc.status === "Vencida" ? "Enviada" : doc.status,
+      notes: doc?.notes ?? "",
+      terms: doc ? (doc.terms ?? "") : (ajustes.condiciones_cotizacion ?? ""),
+      items,
+    },
+  });
+  const { register, watch, setValue, setError, formState } = form;
+  const { errors, isSubmitting, isDirty } = formState;
+
+  const guardar = form.handleSubmit(async (d) => {
+    try {
+      const { number } = (await pedir(edita ? `${RUTA}/${abrir.id}` : RUTA, { metodo: edita ? "PUT" : "POST", datos: { ...d, lead_ref: lead } })) ?? {};
+      avisar(edita ? "Cotización guardada." : `Cotización ${number} creada.`);
+      alGuardar();
+      alCerrar();
+    } catch (e) {
+      setError("root", { message: mensajeDe(e) });
+    }
+  });
+
+  const detalles = [
+    abrir.copia && `Copia de ${doc.number}`,
+    edita && doc.version > 1 && `Versión ${doc.version}`,
+    lead &&
+      (edita && sesion && puedeAcceder(sesion.rol, "/admin/leads") ? (
+        <Link href={`/admin/leads?lead=${lead.split(":")[1]}`} className="font-medium text-primary underline underline-offset-4">Ver el lead</Link>
+      ) : (
+        "Viene de un lead"
+      )),
+  ].filter(Boolean);
+
+  const duplicar = (
+    <button type="button" onClick={() => alCopiar(abrir.id!)} className="flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-background">
+      <Copy size={16} /> Duplicar
+    </button>
+  );
+
+  return (
+    <Ventana
+      titulo={edita ? `Cotización ${doc.number}` : "Nueva cotización"}
+      detalle={detalles.length ? detalles.map((d, i) => <React.Fragment key={i}>{i > 0 && " · "}{d}</React.Fragment>) : undefined}
+      cambios={isDirty}
+      alCerrar={alCerrar}
+    >
+      <FormProvider {...form}>
+        <form onSubmit={guardar}>
+          <div className="pnl-hoja-cuerpo space-y-6 p-6">
+            {perdidos && (
+              <Fallo texto="Esta cotización se quedó sin ítems por un error que ya está corregido. Dejé uno con su valor para que no se pierda: escribe la descripción y guarda." />
+            )}
+            {cerrada && (
+              <Nota>
+                {doc.status === "Anulada" ? (
+                  "Está anulada. Para cambiarla, recupérala desde la lista."
+                ) : (
+                  <>
+                    Ya se facturó{facturas.length > 0 && " en "}
+                    {facturas.map((f, i) => (
+                      <React.Fragment key={f.id}>
+                        {i > 0 && ", "}
+                        <Link href={`/admin/accounting/facturacion?factura=${f.id}`} className="font-semibold text-primary underline underline-offset-4">{f.number}</Link>
+                        {f.quote_pct < 100 && ` (${f.quote_pct}%)`}
+                      </React.Fragment>
+                    ))}
+                    . Para ofrecer otra cosa, duplícala.
+                  </>
+                )}
+              </Nota>
+            )}
+            <fieldset disabled={cerrada} className="min-w-0 space-y-6">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              <Tercero
+                emitida
+                fijo={cerrada}
+                valor={watch("client_id")}
+                nombre={doc?.client_name}
+                error={errors.client_id?.message}
+                alElegir={(id) => setValue("client_id", id, { shouldDirty: true, shouldValidate: true })}
+              />
+              <input type="hidden" {...register("client_id", { required: "Elige un cliente." })} />
+              <Campo rotulo="Estado">
+                {facturada || cerrada ? (
+                  <input value={verEstado(doc.status)} disabled className={CAMPO} />
+                ) : (
+                  <select {...register("status")} className={CAMPO}>
+                    {COTIZACION_A_MANO.map((e) => <option key={e}>{e}</option>)}
+                  </select>
+                )}
+              </Campo>
+              <Campo rotulo="Moneda">
+                <select {...register("currency")} className={CAMPO}>{MONEDAS.map((m) => <option key={m}>{m}</option>)}</select>
+              </Campo>
+              <Campo rotulo="Fecha de emisión *" error={errors.issue_date?.message}>
+                <input type="date" aria-invalid={!!errors.issue_date} {...register("issue_date", { required: "Falta la fecha." })} className={CAMPO} />
+              </Campo>
+              <Campo rotulo="Válida hasta *" error={errors.expiry_date?.message}>
+                <input
+                  type="date"
+                  aria-invalid={!!errors.expiry_date}
+                  {...register("expiry_date", {
+                    required: "Falta la fecha.",
+                    validate: (v, d) => v >= d.issue_date || "Es anterior a la de emisión.",
+                  })}
+                  className={CAMPO}
+                />
+              </Campo>
+            </div>
+            <Renglones bloqueado={cerrada} />
+            </fieldset>
+          </div>
+          {cerrada ? (
+            <div className="pnl-hoja-pie flex justify-end rounded-b-2xl border-t border-border bg-secondary/5 p-6">{duplicar}</div>
+          ) : (
+            <PieFormulario
+              guardando={isSubmitting}
+              texto="Guardar cotización"
+              error={errors.root?.message ?? (errors.items ? "Revisa los ítems: cada uno lleva descripción y cantidad." : undefined)}
+              extra={edita && !isDirty && duplicar}
+            />
+          )}
+        </form>
+      </FormProvider>
+    </Ventana>
+  );
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */

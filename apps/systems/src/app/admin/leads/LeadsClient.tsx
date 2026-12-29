@@ -1,375 +1,359 @@
 "use client";
 
 import * as React from "react";
-import { Users, Search, Filter, Plus, Calendar, CheckCircle2, AlertTriangle, Presentation, Activity, Trash2, Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import LeadDetailModal from "./LeadDetailModal";
-import LeadCreateModal from "./LeadCreateModal";
-import { updateLeadStage, deleteLeads } from "./actions";
+import { Download, MessageCircle, Plus, Trash2 } from "lucide-react";
+import { enlaceWhatsApp } from "@voltac/core/contacto";
+import { avisar, confirmarConClave } from "@voltac/core/dialogos";
+import { diaDe, verDia } from "@voltac/core/fechas";
+import { Buscador, contiene } from "@voltac/core/piezas";
+import { ETAPAS, PRIORIDADES, etapaDe } from "@voltac/core/prospectos/etapas";
+import { cn } from "@/lib/utils";
 import { budgetLabel } from "@/content/services";
+import LeadCreateModal from "./LeadCreateModal";
+import LeadDetailModal from "./LeadDetailModal";
+import { archivarLeads } from "./actions";
+import { COLOR_ETAPA, TIPOS, abierto, correoDe, cotizado, descargarCSV, pendiente, sinContactar, toca, type Lead } from "./comun";
+import { mover } from "./mover";
+
+/** Lo que se puede mirar aparte con un toque en su cifra. */
+const GRUPOS: Record<string, { rotulo: string; es: (l: Lead) => boolean; alerta?: boolean }> = {
+  abiertos: { rotulo: "Abiertos", es: abierto },
+  nuevos: { rotulo: "Sin contactar", es: sinContactar, alerta: true },
+  seguimiento: { rotulo: "Seguimiento para hoy", es: toca, alerta: true },
+  cotizados: { rotulo: "Con cotización", es: cotizado },
+};
+
+const FILTRO = "rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground";
+const nadie = "Sin asignar";
 
 export default function LeadsClient({
-  initialLeads,
-  whatsappActivo = false,
+  leads,
+  personas,
+  cotiza,
+  abrir,
+  ver,
+  whatsappActivo,
 }: {
-  initialLeads: any[];
-  /** Si esta línea de negocio tiene asistente de WhatsApp configurado. */
-  whatsappActivo?: boolean;
+  leads: Lead[];
+  /** Quiénes atienden leads en este panel. */
+  personas: string[];
+  cotiza: boolean;
+  /** Se llegó con un enlace a uno concreto. */
+  abrir: number | null;
+  /** Un grupo de `GRUPOS`: se llega desde Inicio a lo que está pendiente. */
+  ver: string;
+  whatsappActivo: boolean;
 }) {
-  const [leads, setLeads] = React.useState(initialLeads);
-  const [search, setSearch] = React.useState("");
-  
-  // Filters
-  const [filterStage, setFilterStage] = React.useState("Todas");
-  const [filterStatus, setFilterStatus] = React.useState("Todos");
-  const [filterPriority, setFilterPriority] = React.useState("Todas");
-  const [filterProject, setFilterProject] = React.useState("Todos");
-  const [filterSource, setFilterSource] = React.useState("Todas");
-  const [onlyOverdue, setOnlyOverdue] = React.useState(false);
-  const [onlyUncontacted, setOnlyUncontacted] = React.useState(false);
-  
-  // Modals & Selections
-  const [activeLead, setActiveLead] = React.useState<any | null>(null);
-  const [isCreateOpen, setIsCreateOpen] = React.useState(false);
-  
-  const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
-  const [isDeleting, setIsDeleting] = React.useState(false);
-  const [deletePass, setDeletePass] = React.useState("");
-  const [deleteError, setDeleteError] = React.useState("");
+  const [vista, setVista] = React.useState<"tablero" | "lista">("tablero");
+  const [ficha, setFicha] = React.useState<number | null>(abrir);
+  const [creando, setCreando] = React.useState(false);
+  const [busca, setBusca] = React.useState("");
+  const [grupo, setGrupo] = React.useState(ver in GRUPOS ? ver : "");
+  const [f, setF] = React.useState({ etapa: "", tipo: "", prioridad: "", responsable: "" });
+  const [marcados, setMarcados] = React.useState<number[]>([]);
+  const [sobre, setSobre] = React.useState("");
 
+  const abierta = leads.find((l) => l.id === ficha);
   React.useEffect(() => {
-    setLeads(initialLeads);
-    if (activeLead) {
-      const updated = initialLeads.find(l => l.id === activeLead.id);
-      if (updated) setActiveLead(updated);
-    }
-  }, [initialLeads]);
+    if (!abrir) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (!leads.some((l) => l.id === abrir)) avisar("Ese lead ya no está. Puede estar en la papelera.", "mal");
+    // Solo al llegar: después la lista cambia y ese aviso ya no viene al caso.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Derived Metrics
-  const activeLeads = leads.filter(l => l.stage !== 'Ganado' && l.stage !== 'Perdido');
-  
-  const sevenDaysAgo = new Date();
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-  const newLeadsCount = leads.filter(l => new Date(l.createdAt) >= sevenDaysAgo).length;
-  
-  const overdueFollowUps = activeLeads.filter(l => l.followUpDate && new Date(l.followUpDate) < new Date());
-  const proposalLeads = activeLeads.filter(l => l.stage === 'Cotización Enviada');
-  const wonLeads = leads.filter(l => l.stage === 'Ganado').length;
-  const conversionRate = leads.length > 0 ? ((wonLeads / leads.length) * 100).toFixed(1) : "0.0";
-
-  // Applied Filters
-  const filteredLeads = leads.filter(l => {
-    const isOverdue = l.followUpDate && new Date(l.followUpDate) < new Date();
-    const isUncontacted = l.status === "Pendiente de contacto";
-    
-    const matchesSearch = search ? 
-      [l.fullName, l.email, l.phone, l.company].some(val => val?.toString().toLowerCase().includes(search.toLowerCase())) 
-      : true;
-      
-    const matchesStage = filterStage === "Todas" || l.stage === filterStage;
-    const matchesStatus = filterStatus === "Todos" || l.status === filterStatus;
-    const matchesPriority = filterPriority === "Todas" || l.priority === filterPriority;
-    const matchesProject = filterProject === "Todos" || l.projectType === filterProject;
-    const matchesSource = filterSource === "Todas" || l.source === filterSource;
-    
-    const matchesOverdue = !onlyOverdue || isOverdue;
-    const matchesUncontacted = !onlyUncontacted || isUncontacted;
-    
-    return matchesSearch && matchesStage && matchesStatus && matchesPriority && matchesProject && matchesSource && matchesOverdue && matchesUncontacted;
-  });
-
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) setSelectedIds(filteredLeads.map((l:any) => l.id));
-    else setSelectedIds([]);
+  const hallados = leads.filter(
+    (l) =>
+      contiene(busca, l.fullName, l.company, l.phone, l.email, l.requirement, `#${l.id}`) &&
+      (!grupo || GRUPOS[grupo].es(l)) &&
+      (!f.etapa || etapaDe(l.stage) === f.etapa) &&
+      (!f.tipo || !!l.projectType?.includes(f.tipo)) &&
+      (!f.prioridad || l.priority === f.prioridad) &&
+      (!f.responsable || (l.assignedTo || nadie) === f.responsable),
+  );
+  const filtrando = !!(busca || grupo || f.etapa || f.tipo || f.prioridad || f.responsable);
+  const limpiar = () => {
+    setBusca("");
+    setGrupo("");
+    setF({ etapa: "", tipo: "", prioridad: "", responsable: "" });
   };
 
-  const handleSelectOne = (e: React.MouseEvent, id: number) => {
-    e.stopPropagation();
-    if (selectedIds.includes(id)) setSelectedIds(selectedIds.filter(x => x !== id));
-    else setSelectedIds([...selectedIds, id]);
-  };
+  const ganados = leads.filter((l) => etapaDe(l.stage) === "Ganado").length;
+  const cerrados = leads.filter((l) => !abierto(l)).length;
+  const elegidos = marcados.filter((id) => hallados.some((l) => l.id === id));
 
-  const executeDelete = async () => {
-    setDeleteError("");
-    const res = await deleteLeads(selectedIds, deletePass);
-    if (res?.success) {
-      setSelectedIds([]);
-      setIsDeleting(false);
-      setDeletePass("");
-    } else {
-      setDeleteError(res?.error || "Error desconocido");
-    }
-  };
+  const archivar = () =>
+    confirmarConClave({
+      titulo: elegidos.length === 1 ? "¿Pasar este lead a la papelera?" : `¿Pasar ${elegidos.length} leads a la papelera?`,
+      texto: "Salen de aquí con su historial. Se pueden recuperar desde Ajustes, en Papelera.",
+      aceptar: "Pasar a la papelera",
+      hacer: async (clave) => {
+        const { error } = await archivarLeads(elegidos, clave);
+        if (error) return error;
+        setMarcados([]);
+        avisar("Quedaron en la papelera.");
+      },
+    });
 
-  const handleExportCSV = () => {
-    const headers = ["ID", "Fecha", "Nombre", "Empresa", "Celular", "Correo", "Presupuesto", "Etapa", "Estado", "Prioridad", "Requerimiento", "Fuente"];
-    const rows = filteredLeads.map((l:any) => [
-      l.id,
-      new Date(l.createdAt).toLocaleDateString('es-CO'),
-      `"${l.fullName}"`,
-      `"${l.company || ''}"`,
-      l.phone,
-      l.email || "",
-      `"${budgetLabel(l.budget)}"`,
-      l.stage,
-      l.status,
-      l.priority,
-      `"${l.requirement || ''}"`,
-      l.source
-    ]);
-    const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", `Leads_Sistemas_${new Date().getTime()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  const exportar = () =>
+    descargarCSV(
+      [
+        ["Número", "Llegó", "Origen", "Nombre", "Empresa", "Teléfono", "Correo", "Qué necesita", "Qué pidió", "Presupuesto", "Etapa", "Estado", "Prioridad", "Responsable", "Seguimiento", "Cerrado", "Motivo"],
+        ...hallados.map((l) => [
+          l.id, diaDe(l.createdAt), l.source, l.fullName, l.company, l.phone, correoDe(l), l.projectType, l.requirement || l.message, budgetLabel(l.budget),
+          etapaDe(l.stage), l.status, l.priority, l.assignedTo, l.followUpDate?.slice(0, 10), l.closedAt ? diaDe(l.closedAt) : "", l.lostReason,
+        ]),
+      ],
+      "leads",
+    );
 
   return (
-    <div className="space-y-8 pb-12">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-6 pb-12">
+      <div className="pnl-cartel flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-3xl font-black text-secondary tracking-tight">Leads & CRM</h1>
-          <p className="text-secondary/60">Gestiona prospectos tecnológicos, agentes IA y aplicaciones B2B.</p>
+          <h1 className="text-3xl font-black tracking-tight text-secondary">Leads</h1>
+          <p className="text-secondary/60">Quién preguntó, en qué va cada uno y qué sigue.</p>
         </div>
-        <div className="flex gap-2 shrink-0 overflow-x-auto pb-2 md:pb-0">
-          <Button variant="outline" onClick={handleExportCSV} className="gap-2">
-             <Download size={18}/> Exportar CSV
-          </Button>
-          <Button onClick={() => setIsCreateOpen(true)} className="gap-2">
-            <Plus size={18}/> Agregar Lead Manual
-          </Button>
+        <div className="flex shrink-0 gap-2">
+          <button type="button" onClick={exportar} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-primary px-6 text-sm font-semibold text-primary">
+            <Download size={18} /> Exportar
+          </button>
+          <button type="button" onClick={() => setCreando(true)} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-white">
+            <Plus size={18} /> Agregar lead
+          </button>
         </div>
       </div>
 
-      {/* Analytics Dashboard */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-border shadow-sm flex flex-col justify-between">
-           <div className="flex items-center gap-2 text-secondary/50 mb-4"><Activity size={18}/><span className="text-xs font-bold uppercase tracking-wider">Activos</span></div>
-           <div className="text-3xl font-black text-secondary">{activeLeads.length}</div>
+      <div className="pnl-cifras grid grid-cols-2 gap-4 lg:grid-cols-5">
+        {Object.entries(GRUPOS).map(([clave, g]) => {
+          const cuantos = leads.filter(g.es).length;
+          return (
+            <button key={clave} type="button" aria-pressed={grupo === clave} onClick={() => setGrupo(grupo === clave ? "" : clave)} className="rounded-xl border border-border bg-white p-5 text-left">
+              <span className="block text-xs font-medium text-muted-foreground">{g.rotulo}</span>
+              <span className={cn("mt-1 block text-3xl font-bold", g.alerta && cuantos ? "text-orange-700" : "text-foreground")}>{cuantos}</span>
+            </button>
+          );
+        })}
+        <div className="rounded-xl border border-border bg-white p-5">
+          <span className="block text-xs font-medium text-muted-foreground">Ganados de los cerrados</span>
+          <span className="mt-1 block text-3xl font-bold text-foreground">{cerrados ? `${ganados} de ${cerrados}` : "Ninguno"}</span>
         </div>
-        <div className="bg-white p-5 rounded-2xl border border-border shadow-sm flex flex-col justify-between">
-           <div className="flex items-center gap-2 text-secondary/50 mb-4"><Users size={18}/><span className="text-xs font-bold uppercase tracking-wider">Últimos 7 Días</span></div>
-           <div className="text-3xl font-black text-primary">{newLeadsCount}</div>
-        </div>
-        <div className="bg-white p-5 rounded-2xl border border-border shadow-sm flex flex-col justify-between">
-           <div className="flex items-center gap-2 text-secondary/50 mb-4"><Presentation size={18}/><span className="text-xs font-bold uppercase tracking-wider">Propuestas Env.</span></div>
-           <div className="text-3xl font-black text-secondary">{proposalLeads.length}</div>
-        </div>
-        <div className="bg-white p-5 rounded-2xl border border-red-500/20 shadow-sm flex flex-col justify-between relative overflow-hidden">
-           <div className="absolute top-0 right-0 w-16 h-16 bg-red-500/5 rounded-bl-full" />
-           <div className="flex items-center gap-2 text-red-500 mb-4"><AlertTriangle size={18}/><span className="text-xs font-bold uppercase tracking-wider">Vencidos</span></div>
-           <div className="text-3xl font-black text-red-600">{overdueFollowUps.length}</div>
-         </div>
-         <div className="bg-white p-5 rounded-2xl border border-green-500/20 shadow-sm flex flex-col justify-between">
-           <div className="flex items-center gap-2 text-green-600 mb-4"><CheckCircle2 size={18}/><span className="text-xs font-bold uppercase tracking-wider">Conversión</span></div>
-           <div className="text-3xl font-black text-green-600">{conversionRate}%</div>
-         </div>
       </div>
 
-      <div className="bg-white border border-border rounded-3xl shadow-sm overflow-hidden flex flex-col">
-        {/* Filters */}
-        <div className="p-4 border-b border-border flex flex-col lg:flex-row gap-4 items-center justify-between bg-muted/30">
-          <div className="flex flex-wrap items-center gap-3 w-full">
-            <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary/40 w-5 h-5" />
-              <input 
-                type="text" 
-                placeholder="Buscar cliente, empresa..." 
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm bg-white" 
-              />
-            </div>
-            
-            <select className="px-3 py-2 border border-border rounded-xl text-sm bg-white outline-none cursor-pointer text-secondary/70 shrink-0"
-              value={filterStage} onChange={e => setFilterStage(e.target.value)}>
-              <option value="Todas">Etapas</option>
-              <option value="Nuevo Prospecto">Nuevo Prospecto</option>
-              <option value="Reunión Agendada">Reunión Agendada</option>
-              <option value="Cotización Enviada">Cotización Enviada</option>
-              <option value="Ganado">Ganado</option>
-              <option value="Perdido">Perdido</option>
-            </select>
-            
-            <select className="px-3 py-2 border border-border rounded-xl text-sm bg-white outline-none cursor-pointer text-secondary/70 shrink-0"
-              value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-              <option value="Todos">Estados</option>
-              <option value="Pendiente de contacto">Pdte. contacto</option>
-              <option value="Esperando respuesta">En espera</option>
-              <option value="Requiere seguimiento">Requiere follow</option>
-              <option value="Cerrado">Cerrado</option>
-            </select>
-            
-            <select className="px-3 py-2 border border-border rounded-xl text-sm bg-white outline-none cursor-pointer text-secondary/70 shrink-0"
-              value={filterPriority} onChange={e => setFilterPriority(e.target.value)}>
-              <option value="Todas">Prioridad</option>
-              <option value="Alta">Alta</option><option value="Media">Media</option><option value="Baja">Baja</option>
-            </select>
-            
-            <select className="px-3 py-2 border border-border rounded-xl text-sm bg-white outline-none cursor-pointer text-secondary/70 shrink-0"
-              value={filterProject} onChange={e => setFilterProject(e.target.value)}>
-              <option value="Todos">Tipo de Lead</option>
-              <option value="Desarrollo Web">Desarrollo Web</option>
-              <option value="IA / Agentes">IA / Agentes</option>
-              <option value="Automatización">Automatización</option>
-              <option value="IoT">IoT</option>
-            </select>
-            
-            <div className="flex items-center gap-4 border border-border px-4 py-2 rounded-xl bg-white shrink-0 ml-auto">
-              <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer text-secondary/70 hover:text-secondary">
-                <input type="checkbox" checked={onlyOverdue} onChange={e=>setOnlyOverdue(e.target.checked)} className="accent-red-500 w-4 h-4 rounded text-red-500"/>
-                Vencidos🚨
-              </label>
-              <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer text-secondary/70 hover:text-secondary">
-                <input type="checkbox" checked={onlyUncontacted} onChange={e=>setOnlyUncontacted(e.target.checked)} className="accent-primary w-4 h-4 rounded text-primary"/>
-                Incontactados
-              </label>
-            </div>
-          </div>
+      <div className="pnl-filtrar flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="pnl-segmentos flex shrink-0 overflow-hidden rounded-lg border border-border">
+          {(["tablero", "lista"] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={vista === v} onClick={() => setVista(v)} className={cn("px-4 py-2 text-sm font-medium transition-colors", vista === v ? "bg-secondary text-white" : "text-muted-foreground hover:bg-secondary/5")}>
+              {v === "tablero" ? "Tablero" : "Lista"}
+            </button>
+          ))}
         </div>
-        
-        {/* Selection Execution Bar */}
-        {selectedIds.length > 0 && (
-          <div className="bg-primary/10 border-b border-primary/20 px-6 py-3 flex items-center justify-between animate-in fade-in slide-in-from-top-2">
-             <span className="text-sm font-bold text-primary">{selectedIds.length} lead(s) seleccionado(s)</span>
-             <Button variant="default" size="sm" onClick={() => setIsDeleting(true)} className="gap-2 h-8 bg-red-500 hover:bg-red-600 border-none text-white shadow-md">
-               <Trash2 size={14}/> Eliminar Selección
-             </Button>
-          </div>
-        )}
-
-        {/* Table */}
-        <div className="overflow-x-auto min-h-[400px]">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className="bg-secondary/5 text-secondary/60 uppercase tracking-widest text-[#10px] sm:text-xs font-bold border-b border-border">
-              <tr>
-                <th className="px-6 py-4 w-10 text-center">
-                  <input type="checkbox" className="accent-primary w-4 h-4 rounded cursor-pointer" 
-                    checked={filteredLeads.length > 0 && selectedIds.length === filteredLeads.length}
-                    onChange={handleSelectAll} 
-                  />
-                </th>
-                <th className="px-6 py-4">Fecha / Fuente</th>
-                <th className="px-6 py-4">Cliente / Contacto</th>
-                <th className="px-6 py-4">Pipeline</th>
-                <th className="px-6 py-4">Empresa / Proyecto</th>
-                <th className="px-6 py-4">Seguimiento</th>
-                <th className="px-6 py-4 text-center">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filteredLeads.map((lead: any) => {
-                const isOverdue = lead.followUpDate && new Date(lead.followUpDate) < new Date();
-                const isUrgentNew = lead.stage === 'Nuevo Prospecto' && (new Date().getTime() - new Date(lead.createdAt).getTime() > 7*24*60*60*1000);
-                
-                return (
-                  <tr key={lead.id} className={`hover:bg-muted/30 transition-colors group cursor-pointer ${selectedIds.includes(lead.id) ? 'bg-primary/5' : ''}`} onClick={() => setActiveLead(lead)}>
-                    <td className="px-6 py-4 text-center" onClick={e => e.stopPropagation()}>
-                       <input type="checkbox" className="accent-primary w-4 h-4 rounded cursor-pointer"
-                         checked={selectedIds.includes(lead.id)}
-                         onChange={() => {}} 
-                         onClick={(e) => handleSelectOne(e, lead.id)}
-                       />
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="font-bold text-secondary">{new Date(lead.createdAt).toLocaleDateString('es-CO')}</div>
-                      <div className="text-xs text-secondary/50 font-medium">#{lead.id} · {lead.source}</div>
-                      {isUrgentNew && <div className="text-[10px] font-bold text-red-500 uppercase mt-1">Stale Lead</div>}
-                    </td>
-                    
-                    <td className="px-6 py-4">
-                      <div className="font-black text-secondary flex items-center gap-2">
-                        {lead.fullName} 
-                        {lead.priority === 'Alta' && <span className="w-2 h-2 rounded-full bg-red-500 shadow" title="Prioridad Alta"/>}
-                      </div>
-                      <div className="text-xs text-secondary/70">{lead.phone}</div>
-                    </td>
-                    
-                    <td className="px-6 py-4" onClick={e => e.stopPropagation()}>
-                       <select 
-                         className="bg-primary/5 border border-primary/20 text-primary font-bold text-xs rounded-lg px-2 py-1 outline-none cursor-pointer"
-                         value={lead.stage}
-                         onChange={(e) => updateLeadStage(lead.id, e.target.value, lead.status)}
-                       >
-                         <option value="Nuevo Prospecto">Nuevo Prospecto</option>
-                         <option value="Reunión Agendada">Reunión Agendada</option>
-                         <option value="Cotización Enviada">Cotización Enviada</option>
-                         <option disabled>──────────</option>
-                         <option value="Ganado">✓ Ganado / Proyecto en Marcha</option>
-                         <option value="Perdido">✗ Perdido</option>
-                       </select>
-                       <div className="text-[10px] text-secondary/50 mt-1 uppercase tracking-wider">{lead.status}</div>
-                    </td>
-                    
-                    <td className="px-6 py-4">
-                       <div className="flex flex-col items-start gap-1">
-                          <span className="text-xs font-bold text-secondary truncate max-w-[150px]">{lead.company || "Independiente"}</span>
-                          <span className="text-[10px] uppercase font-semibold text-secondary/60 bg-muted px-2 py-0.5 rounded">{budgetLabel(lead.budget) || "Sin estimar"}</span>
-                       </div>
-                    </td>
-
-                    <td className="px-6 py-4">
-                       {lead.followUpDate ? (
-                         <div className={`flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-md border ${isOverdue ? 'bg-red-50 border-red-200 text-red-600' : 'bg-secondary/5 border-border text-secondary/70'}`}>
-                           <Calendar size={14}/> {new Date(lead.followUpDate).toLocaleDateString('es-CO')}
-                         </div>
-                       ) : <span className="text-secondary/30 text-xs">—</span>}
-                    </td>
-
-                    <td className="px-6 py-4 text-center">
-                      <Button variant="ghost" size="sm" className="font-semibold text-primary group-hover:bg-primary group-hover:text-white transition-colors" onClick={(e) => { e.stopPropagation(); setActiveLead(lead); }}>
-                        Ver Tablero
-                      </Button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {filteredLeads.length === 0 && (
-             <div className="text-center py-20 text-secondary/50 font-light flex flex-col items-center">
-                <Users size={40} className="mb-4 text-secondary/20"/>
-                <p className="text-lg">No hay leads que coincidan con la búsqueda.</p>
-             </div>
+        <Buscador valor={busca} alCambiar={setBusca} pista="Buscar por nombre, empresa o teléfono" />
+        <div className="grid grid-cols-2 gap-2 lg:flex">
+          {vista === "lista" && (
+            <select aria-label="Filtrar por etapa" value={f.etapa} onChange={(e) => setF({ ...f, etapa: e.target.value })} className={FILTRO}>
+              <option value="">Etapa</option>
+              {ETAPAS.map((e) => <option key={e}>{e}</option>)}
+            </select>
           )}
+          <select aria-label="Filtrar por lo que necesita" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })} className={cn(FILTRO, "lg:max-w-48")}>
+            <option value="">Qué necesita</option>
+            {[...new Set([...TIPOS, ...leads.map((l) => l.projectType ?? "").filter((t) => t && !TIPOS.some((x) => t.includes(x)))])].map((t) => <option key={t}>{t}</option>)}
+          </select>
+          <select aria-label="Filtrar por prioridad" value={f.prioridad} onChange={(e) => setF({ ...f, prioridad: e.target.value })} className={FILTRO}>
+            <option value="">Prioridad</option>
+            {PRIORIDADES.map((p) => <option key={p}>{p}</option>)}
+          </select>
+          <select aria-label="Filtrar por responsable" value={f.responsable} onChange={(e) => setF({ ...f, responsable: e.target.value })} className={cn(FILTRO, "lg:max-w-44")}>
+            <option value="">Responsable</option>
+            {[...new Set([nadie, ...personas, ...leads.map((l) => l.assignedTo || nadie)])].map((p) => <option key={p}>{p}</option>)}
+          </select>
         </div>
       </div>
 
-      {activeLead && <LeadDetailModal lead={activeLead} whatsappActivo={whatsappActivo} onClose={() => setActiveLead(null)} />}
-      {isCreateOpen && <LeadCreateModal onClose={() => setIsCreateOpen(false)} />}
-      
-      {/* Delete Modal */}
-      {isDeleting && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-secondary/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl relative border border-border text-center">
-            <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4"><Trash2 size={32}/></div>
-            <h3 className="text-xl font-black text-secondary tracking-tight mb-2">Confirmar Eliminación</h3>
-            <p className="text-sm text-secondary/60 mb-6">Vas a eliminar permanentemente <b>{selectedIds.length} lead(s)</b> de la base de datos local junto con sus notas. Esta acción es irreversible.</p>
-            
-            <div className="space-y-4">
-               <div>
-                 <input 
-                   type="password" 
-                   value={deletePass}
-                   onChange={e => setDeletePass(e.target.value)}
-                   placeholder="Contraseña de Admin..." 
-                   className="w-full border border-border p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 text-sm text-center tracking-widest"
-                 />
-                 {deleteError && <p className="text-xs text-red-500 font-bold mt-2">{deleteError}</p>}
-               </div>
-               
-               <div className="flex gap-2">
-                 <Button variant="ghost" className="flex-1" onClick={() => { setIsDeleting(false); setDeleteError(""); }}>Cancelar</Button>
-                 <Button variant="default" className="flex-1 bg-red-600 hover:bg-red-700 text-white" onClick={executeDelete}>Eliminar</Button>
-               </div>
+      {filtrando && (
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          {hallados.length} de {leads.length} leads
+          <button type="button" onClick={limpiar} className="py-1 font-semibold text-primary underline underline-offset-4">Ver todos</button>
+        </p>
+      )}
+
+      {leads.length === 0 ? (
+        <p className="rounded-xl border-2 border-dashed border-border px-6 py-16 text-center text-muted-foreground">Todavía no hay leads. Los que escriban en la página llegan aquí solos.</p>
+      ) : vista === "tablero" ? (
+        <div className="pnl-tablero flex gap-4 overflow-x-auto pb-4">
+          {ETAPAS.map((etapa) => {
+            // Lo que urge va arriba; el resto, del más nuevo al más viejo.
+            const suyos = hallados.filter((l) => etapaDe(l.stage) === etapa).sort((a, b) => Number(!!pendiente(b)?.urge) - Number(!!pendiente(a)?.urge));
+            return (
+              <section
+                key={etapa}
+                aria-label={etapa}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setSobre(etapa);
+                }}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) setSobre("");
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setSobre("");
+                  const lead = leads.find((l) => l.id === Number(e.dataTransfer.getData("text/plain")));
+                  if (lead) void mover(lead, etapa);
+                }}
+                className={cn("w-72 flex-shrink-0 rounded-xl transition-shadow", !suyos.length && "pnl-solo-ancho", sobre === etapa && "ring-2 ring-primary ring-offset-4")}
+              >
+                <div className={cn("mb-3 flex items-center justify-between rounded-lg border px-3 py-2 text-sm font-semibold", COLOR_ETAPA[etapa])}>
+                  <h2>{etapa}</h2>
+                  <span className="rounded-full bg-white/60 px-2 py-0.5 text-xs">{suyos.length}</span>
+                </div>
+                <div className="space-y-3">
+                  {suyos.length === 0 && <p className="rounded-xl border-2 border-dashed border-border p-4 text-center text-xs text-muted-foreground">{filtrando ? "Ninguno coincide" : "Ninguno por ahora"}</p>}
+                  {suyos.map((l) => <Tarjeta key={l.id} lead={l} alAbrir={() => setFicha(l.id)} />)}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="pnl-marco overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+          {elegidos.length > 0 && (
+            <div className="pnl-seleccion flex items-center justify-between px-6 py-3">
+              <span className="text-sm font-bold">{elegidos.length === 1 ? "1 lead elegido" : `${elegidos.length} leads elegidos`}</span>
+              <button type="button" onClick={() => void archivar()} className="inline-flex h-9 items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white">
+                <Trash2 size={15} /> A la papelera
+              </button>
             </div>
+          )}
+          <div className="overflow-x-auto">
+            <table className="pnl-tabla w-full text-left text-sm">
+              <thead className="border-b border-border text-xs font-medium text-muted-foreground">
+                <tr>
+                  <th className="w-10 px-6 py-4 text-center">
+                    <input
+                      type="checkbox"
+                      aria-label="Elegir todos"
+                      className="h-4 w-4 cursor-pointer accent-primary"
+                      checked={hallados.length > 0 && elegidos.length === hallados.length}
+                      onChange={(e) => setMarcados(e.target.checked ? hallados.map((l) => l.id) : [])}
+                    />
+                  </th>
+                  <th className="px-6 py-4">Quién</th>
+                  <th className="px-6 py-4">Llegó</th>
+                  <th className="px-6 py-4">Etapa</th>
+                  <th className="px-6 py-4">Qué necesita</th>
+                  <th className="px-6 py-4">Pendiente</th>
+                  <th className="px-6 py-4 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {hallados.length === 0 && (
+                  <tr><td colSpan={7} className="px-6 py-12 text-center text-muted-foreground">Ningún lead coincide.</td></tr>
+                )}
+                {hallados.map((l) => {
+                  const p = pendiente(l);
+                  return (
+                    <tr key={l.id} className="cursor-pointer" onClick={() => setFicha(l.id)}>
+                      <td data-rol="marcar" className="px-6 py-4 text-center" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          aria-label={`Elegir a ${l.fullName}`}
+                          className="h-4 w-4 cursor-pointer accent-primary"
+                          checked={marcados.includes(l.id)}
+                          onChange={(e) => setMarcados(e.target.checked ? [...marcados, l.id] : marcados.filter((x) => x !== l.id))}
+                        />
+                      </td>
+                      <td data-rol="titulo" className="px-6 py-4">
+                        <Quien lead={l} />
+                      </td>
+                      <td data-rol="clave" className="whitespace-nowrap px-6 py-4 text-muted-foreground">
+                        {verDia(diaDe(l.createdAt))}
+                        <span className="block text-xs">{l.source}</span>
+                      </td>
+                      <td data-rol="ancho" className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
+                        <SelectorEtapa lead={l} />
+                      </td>
+                      <td data-t="Necesita" className="px-6 py-4">{l.projectType || <span className="text-muted-foreground">Sin clasificar</span>}</td>
+                      <td data-t="Pendiente" className="px-6 py-4">
+                        <span className={p?.urge ? "font-semibold text-orange-700" : "text-muted-foreground"}>{p?.texto ?? (abierto(l) ? "Nada por ahora" : (l.lostReason ?? "Cerrado"))}</span>
+                      </td>
+                      <td data-rol="acciones" className="px-6 py-4 text-right" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Escribirle lead={l} />
+                          <button type="button" onClick={() => setFicha(l.id)} className="inline-flex min-h-9 items-center justify-center rounded-lg border border-border px-4 text-sm font-semibold text-primary hover:bg-secondary/5">Abrir</button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
+
+      {abierta && (
+        <LeadDetailModal key={abierta.id} lead={abierta} todos={leads} personas={personas} cotiza={cotiza} whatsappActivo={whatsappActivo} alAbrir={setFicha} alCerrar={() => setFicha(null)} />
+      )}
+      {creando && (
+        <LeadCreateModal
+          alCerrar={() => setCreando(false)}
+          alAbrir={(id) => {
+            setCreando(false);
+            setFicha(id);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+function Quien({ lead: l }: { lead: Lead }) {
+  return (
+    <>
+      <span className="flex items-center gap-2">
+        {l.fullName}
+        {l.priority === "Alta" && abierto(l) && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">Alta</span>}
+      </span>
+      <span className="block text-sm font-normal text-muted-foreground">{l.company || l.phone || correoDe(l)}</span>
+    </>
+  );
+}
+
+function SelectorEtapa({ lead }: { lead: Lead }) {
+  const etapa = etapaDe(lead.stage);
+  return (
+    <select aria-label={`Etapa de ${lead.fullName}`} value={etapa} onChange={(e) => void mover(lead, e.target.value)} className={cn("rounded-lg border px-2 py-1.5 text-sm font-semibold", COLOR_ETAPA[etapa])}>
+      {!ETAPAS.includes(etapa) && <option>{etapa}</option>}
+      {ETAPAS.map((e) => <option key={e}>{e}</option>)}
+    </select>
+  );
+}
+
+function Escribirle({ lead }: { lead: Lead }) {
+  const enlace = enlaceWhatsApp(lead.phone, `Hola, ${lead.fullName.split(" ")[0]}. Le escribo de Voltac.`);
+  if (!enlace) return null;
+  return (
+    <a href={enlace} target="_blank" rel="noreferrer" title="Escribirle por WhatsApp" aria-label={`Escribirle a ${lead.fullName} por WhatsApp`} className="rounded-lg p-2 text-green-600 hover:bg-green-100">
+      <MessageCircle size={17} />
+    </a>
+  );
+}
+
+function Tarjeta({ lead: l, alAbrir }: { lead: Lead; alAbrir: () => void }) {
+  const p = pendiente(l);
+  return (
+    <article draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", String(l.id))} className="cursor-grab rounded-xl border border-border bg-background p-4 shadow-sm active:cursor-grabbing">
+      <button type="button" onClick={alAbrir} className="w-full text-left">
+        <span className="block text-base font-semibold leading-tight text-foreground"><Quien lead={l} /></span>
+        {l.projectType && <span className="mt-2 block text-sm text-foreground">{l.projectType}</span>}
+        <span className={cn("mt-2 block text-xs", p?.urge ? "font-semibold text-orange-700" : "text-muted-foreground")}>{p?.texto ?? l.lostReason ?? `Llegó el ${verDia(diaDe(l.createdAt))}`}</span>
+      </button>
+      <div className="mt-3 flex items-center gap-1.5">
+        <SelectorEtapa lead={l} />
+        <span className="ml-auto"><Escribirle lead={l} /></span>
+      </div>
+    </article>
   );
 }

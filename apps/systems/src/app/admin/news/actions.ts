@@ -1,171 +1,135 @@
 "use server";
 
-
-import { confirmarAccionSensible } from "@voltac/core/confirmar";
-import { uploadsDir, uploadsUrl } from "@voltac/core/paths";
-import { currentVertical } from "@voltac/core/vertical";
-
-import { getDB } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import sharp from "sharp";
-import { join } from "path";
-import { writeFile, mkdir } from "fs/promises";
+import { getDB } from "@/lib/db";
+import { limpiarCuerpo } from "@/lib/articulo/cuerpo";
+import { impide } from "@/lib/articulo/revision";
+import { TEMAS, TIPOS, TONOS } from "@/lib/articulo/tonos";
+import { VISTA_PREVIA } from "@/lib/noticias";
+import { confirmarAccionSensible } from "@voltac/core/confirmar";
+import { SIN_PERMISO, conPermiso, type Persona } from "@voltac/core/permiso";
+import { auditar } from "@voltac/core/usuarios";
+import { currentVertical } from "@voltac/core/vertical";
+import { LARGO_RESUMEN, conTexto, deCampo, direccion, estadoDe, type Escrito } from "./comun";
 
-// ── Compresión automática de imagen de portada ──
-async function compressAndSaveCover(file: File): Promise<string> {
-  const bytes = await file.arrayBuffer();
-  const inputBuffer = Buffer.from(bytes);
-  const uploadDir = uploadsDir(currentVertical(), "news");
-  await mkdir(uploadDir, { recursive: true });
-
-  const uniqueName = Date.now() + "-cover-" + file.name.replace(/[^a-zA-Z0-9.-]/g, "_").replace(/\.(png|bmp|tiff?)$/i, ".jpg");
-  const finalName = uniqueName.endsWith(".jpg") || uniqueName.endsWith(".jpeg") ? uniqueName : uniqueName.replace(/\.[^.]+$/, ".jpg");
-
-  // Reescalar a max 1920px de ancho, calidad 80%, formato JPEG progresivo
-  const compressed = await sharp(inputBuffer)
-    .resize({ width: 1920, withoutEnlargement: true })
-    .jpeg({ quality: 80, progressive: true })
-    .toBuffer();
-
-  await writeFile(join(uploadDir, finalName), compressed);
-  return uploadsUrl("news", finalName);
+export interface Respuesta {
+  error?: string;
 }
 
-// ── CRUD Actions ──
+const AQUI = "/admin/news";
+const AHORA = () => new Date().toISOString().slice(0, 19).replace("T", " ");
 
-export async function createNewsEntry(formData: FormData) {
+function refrescar(...slugs: string[]) {
+  for (const ruta of [AQUI, "/blog", "/", "/sitemap.xml", "/llms.txt", "/blog/rss.xml", ...slugs.map((s) => `/blog/${s}`)]) revalidatePath(ruta);
+}
+
+const anotar = (p: Persona, accion: string, detalle: string) => auditar({ usuario: p.usuario, rol: p.rol, vertical: currentVertical(), accion, detalle });
+
+/** Lo escrito, limpio y con la forma en que se guarda. El texto trae solo formato: nada que se ejecute. */
+function aFila(e: Escrito) {
+  const t = (v: unknown, largo: number) => String(v ?? "").trim().slice(0, largo);
+  const una = (v: unknown, lista: object) => (Object.hasOwn(lista, String(v)) ? String(v) : null);
+  return {
+    titulo: t(e.titulo, 200),
+    resumen: t(e.resumen, LARGO_RESUMEN),
+    cuerpo: limpiarCuerpo(String(e.cuerpo ?? "")),
+    imagen_portada: /^\/[\w./-]+$/.test(e.imagen ?? "") && !e.imagen!.startsWith("//") ? e.imagen : null,
+    portada_alt: t(e.portada_alt, 240),
+    tema: una(e.tema, TEMAS),
+    tono: una(e.tono, TONOS),
+    tipo: una(e.tipo, TIPOS),
+    descripcion: t(e.descripcion, 300),
+    keywords: JSON.stringify([...new Set((Array.isArray(e.keywords) ? e.keywords : []).map((k) => t(k, 60)).filter(Boolean))].slice(0, 20)),
+    fuentes: t(e.fuentes, 6000),
+  };
+}
+
+/**
+ * Crea o cambia una noticia. Como borrador basta el título; para publicarla tiene que decir algo.
+ *
+ * La fecha es la de publicación, no la del día en que se empezó a escribir: una nota que pasó
+ * dos semanas en borrador salía ya vieja. Con una fecha futura queda programada y aparece sola.
+ */
+export async function guardarNoticia(id: number | null, e: Escrito, publicar: boolean): Promise<Respuesta> {
+  const persona = await conPermiso(AQUI);
+  if (!persona) return { error: SIN_PERMISO };
   try {
     const db = await getDB();
-    const titulo = formData.get("titulo") as string;
-    let slug = formData.get("slug") as string;
-    const cuerpo = formData.get("cuerpo") as string;
-    const keywords = formData.get("keywords") as string || "[]";
-    const fuentes = formData.get("fuentes") as string || "";
-    const estado = parseInt(formData.get("estado") as string || "0");
-    const file = formData.get("file") as File | null;
+    const antes = id ? await db.get("SELECT * FROM news_entries WHERE id = ?", [id]) : null;
+    if (id && !antes) return { error: "Esa publicación ya no existe." };
 
-    // Handle slug collisions
-    let exist = await db.get("SELECT id FROM news_entries WHERE slug = ?", [slug]);
-    let suffix = 2;
-    let originalSlug = slug;
-    while(exist) {
-       slug = `${originalSlug}-${suffix}`;
-       exist = await db.get("SELECT id FROM news_entries WHERE slug = ?", [slug]);
-       suffix++;
-    }
+    const escrito = aFila(e);
+    if (!escrito.titulo) return { error: "Ponle un título." };
+    if (publicar && !conTexto(escrito.cuerpo)) return { error: "Para publicarla falta el texto." };
+    const pega = publicar && impide(escrito.cuerpo, escrito.resumen);
+    if (pega) return { error: pega };
 
-    let imagen_portada = null;
-    if (file && file.size > 0) {
-      imagen_portada = await compressAndSaveCover(file);
-    }
+    let pedida = direccion(String(e.slug ?? "")) || direccion(escrito.titulo) || "publicacion";
+    if (pedida === VISTA_PREVIA) pedida += "-1";
+    let slug = pedida;
+    for (let n = 2; await db.get("SELECT 1 FROM news_entries WHERE slug = ? AND id <> ?", [slug, id ?? 0]); n++) slug = `${pedida}-${n}`;
 
-    await db.run(
-      `INSERT INTO news_entries (titulo, slug, cuerpo, imagen_portada, keywords, fuentes, estado) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [titulo, slug, cuerpo, imagen_portada, keywords, fuentes, estado]
-    );
+    const cuando = String(e.fecha ?? "");
+    const fila = {
+      ...escrito,
+      slug,
+      estado: publicar ? 1 : 0,
+      fecha_publicacion: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(cuando) ? deCampo(cuando) : antes?.estado === 1 ? antes.fecha_publicacion : AHORA(),
+      fecha_actualizacion: AHORA(),
+    };
+    const claves = Object.keys(fila);
+    if (id) await db.run(`UPDATE news_entries SET ${claves.map((c) => `${c} = ?`).join(", ")} WHERE id = ?`, [...Object.values(fila), id]);
+    else await db.run(`INSERT INTO news_entries (${claves.join(", ")}) VALUES (${claves.map(() => "?").join(", ")})`, Object.values(fila));
 
-    revalidatePath("/admin/news");
-    revalidatePath("/noticias");
-    revalidatePath("/");
-    
-    return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err.message };
+    const ahora = estadoDe(fila);
+    if (ahora !== (antes ? estadoDe(antes) : "Borrador")) await anotar(persona, `noticia_${ahora.toLowerCase()}`, fila.titulo);
+    refrescar(slug, ...(antes ? [antes.slug] : []));
+    return {};
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "No se pudo guardar." };
   }
 }
 
-export async function updateNewsEntry(id: number, formData: FormData) {
-  try {
-    const db = await getDB();
-    const titulo = formData.get("titulo") as string;
-    const slug = formData.get("slug") as string;
-    const cuerpo = formData.get("cuerpo") as string;
-    const keywords = formData.get("keywords") as string || "[]";
-    const fuentes = formData.get("fuentes") as string || "";
-    const estado = parseInt(formData.get("estado") as string || "0");
-    const file = formData.get("file") as File | null;
+/** Deja lo que se está escribiendo donde solo esa persona lo ve, para mirarlo ya puesto en la página. */
+export async function guardarPrevia(e: Escrito): Promise<Respuesta> {
+  const persona = await conPermiso(AQUI);
+  if (!persona) return { error: SIN_PERMISO };
+  const db = await getDB();
+  const fila = { ...aFila(e), slug: direccion(String(e.slug ?? "")), fecha_publicacion: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(e.fecha) ? deCampo(e.fecha) : AHORA() };
+  await db.run("INSERT OR REPLACE INTO news_previas (usuario, datos, creada) VALUES (?, ?, ?)", [persona.usuario, JSON.stringify(fila), AHORA()]);
+  return {};
+}
 
-    // Reject if slug belongs to another ID
-    let exist = await db.get("SELECT id FROM news_entries WHERE slug = ? AND id != ?", [slug, id]);
-    if (exist) return { success: false, error: "El slug ya está en uso por otra entrada. Carga un slug diferente." };
-
-    let imagen_portada = null;
-    if (file && file.size > 0) {
-      imagen_portada = await compressAndSaveCover(file);
-    }
-
-    if (imagen_portada) {
-      await db.run(
-        `UPDATE news_entries SET titulo = ?, slug = ?, cuerpo = ?, imagen_portada = ?, keywords = ?, fuentes = ?, estado = ?, fecha_actualizacion = CURRENT_TIMESTAMP WHERE id = ?`,
-        [titulo, slug, cuerpo, imagen_portada, keywords, fuentes, estado, id]
-      );
-    } else {
-      await db.run(
-        `UPDATE news_entries SET titulo = ?, slug = ?, cuerpo = ?, keywords = ?, fuentes = ?, estado = ?, fecha_actualizacion = CURRENT_TIMESTAMP WHERE id = ?`,
-        [titulo, slug, cuerpo, keywords, fuentes, estado, id]
-      );
-    }
-
-    revalidatePath("/admin/news");
-    revalidatePath("/noticias");
-    revalidatePath(`/noticias/${slug}`);
-    revalidatePath("/");
-    
-    return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err.message };
+/** Publica ya mismo o devuelve a borrador, una o varias. */
+export async function publicarNoticias(ids: number[], publicar: boolean): Promise<Respuesta> {
+  const persona = await conPermiso(AQUI);
+  if (!persona) return { error: SIN_PERMISO };
+  const db = await getDB();
+  const notas = await db.all(`SELECT * FROM news_entries WHERE id IN (${ids.map(() => "?").join(",")})`, ids);
+  for (const n of publicar ? notas : []) {
+    if (!conTexto(n.cuerpo)) return { error: `Falta el texto de «${n.titulo}».` };
+    const pega = impide(n.cuerpo, n.resumen ?? "");
+    if (pega) return { error: `«${n.titulo}»: ${pega}` };
   }
+
+  for (const n of notas) {
+    const estaba = estadoDe(n);
+    if (publicar ? estaba === "Publicada" : estaba === "Borrador") continue;
+    await db.run(`UPDATE news_entries SET estado = ?, fecha_publicacion = ?, fecha_actualizacion = ? WHERE id = ?`, [publicar ? 1 : 0, publicar ? AHORA() : n.fecha_publicacion, AHORA(), n.id]);
+    await anotar(persona, publicar ? "noticia_publicada" : "noticia_borrador", n.titulo);
+  }
+  refrescar(...notas.map((n) => n.slug));
+  return {};
 }
 
-export async function toggleNewsStatus(id: number, currentStatus: number) {
+export async function borrarNoticias(ids: number[], clave: string): Promise<Respuesta> {
+  if (!(await conPermiso(AQUI))) return { error: SIN_PERMISO };
   const db = await getDB();
-  const nextStatus = currentStatus === 1 ? 0 : 1;
-  const entry = await db.get("SELECT slug FROM news_entries WHERE id = ?", [id]);
-  
-  await db.run("UPDATE news_entries SET estado = ?, fecha_actualizacion = CURRENT_TIMESTAMP WHERE id = ?", [nextStatus, id]);
-  revalidatePath("/admin/news");
-  revalidatePath("/noticias");
-  revalidatePath("/");
-  if(entry?.slug) revalidatePath(`/noticias/${entry.slug}`);
-  return { success: true };
-}
-
-export async function bulkToggleNewsStatus(ids: number[], publish: boolean) {
-  const db = await getDB();
-  const placeholders = ids.map(() => '?').join(',');
-  await db.run(`UPDATE news_entries SET estado = ?, fecha_actualizacion = CURRENT_TIMESTAMP WHERE id IN (${placeholders})`, [publish ? 1 : 0, ...ids]);
-  
-  revalidatePath("/admin/news");
-  revalidatePath("/noticias");
-  revalidatePath("/");
-  return { success: true };
-}
-
-export async function deleteNewsEntry(id: number, pass: string) {
-  const confirmacion = await confirmarAccionSensible(pass, "noticia_eliminada", `noticia ${id}`);
-  if (!confirmacion.ok) return { success: false, error: confirmacion.error };
-  const db = await getDB();
-  await db.run("DELETE FROM news_entries WHERE id = ?", [id]);
-  revalidatePath("/admin/news");
-  revalidatePath("/noticias");
-  revalidatePath("/");
-  return { success: true };
-}
-
-export async function bulkDeleteNewsEntries(ids: number[], pass: string) {
-  const confirmacion = await confirmarAccionSensible(pass, "noticias_eliminadas", `${ids.length} noticia(s)`);
-  if (!confirmacion.ok) return { success: false, error: confirmacion.error };
-  const db = await getDB();
-  const placeholders = ids.map(() => '?').join(',');
-  await db.run(`DELETE FROM news_entries WHERE id IN (${placeholders})`, [...ids]);
-  revalidatePath("/admin/news");
-  revalidatePath("/noticias");
-  revalidatePath("/");
-  return { success: true };
-}
-
-export async function getLatestNews() {
-  const db = await getDB();
-  const entries = await db.all("SELECT * FROM news_entries WHERE estado = 1 ORDER BY fecha_publicacion DESC LIMIT 3");
-  return entries;
+  const cuales = ids.map(() => "?").join(",");
+  const notas = await db.all(`SELECT titulo, slug FROM news_entries WHERE id IN (${cuales})`, ids);
+  const confirmacion = await confirmarAccionSensible(clave, "noticias_eliminadas", notas.map((n) => n.titulo).join(", ").slice(0, 300));
+  if (!confirmacion.ok) return { error: confirmacion.error };
+  await db.run(`DELETE FROM news_entries WHERE id IN (${cuales})`, ids);
+  refrescar(...notas.map((n) => n.slug));
+  return {};
 }

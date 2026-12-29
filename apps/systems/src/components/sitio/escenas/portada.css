@@ -1,0 +1,1054 @@
+/*
+ * 5:50 a. m. — cuatro sitios de trabajo y la misma pantalla en la mano
+ *
+ * Cada módulo es un afiche completo: su color, su foto y la frase con su palabra en
+ * letra ancha. Al cambiar, el nuevo se destapa de izquierda a derecha.
+ */
+
+/* El color de cada módulo. Lo usan la portada, su escena y `/servicios`. */
+.sitio [data-modulo="herramientas"] {
+  --c: #ffcf0d;
+  --t: #17181f;
+}
+
+.sitio [data-modulo="mantenimiento"] {
+  --c: #0b5b63;
+  --t: #f3f6f4;
+}
+
+.sitio [data-modulo="planta"] {
+  --c: #d90f45;
+  --t: #fff;
+}
+
+.sitio [data-modulo="obras"] {
+  --c: #ff8a14;
+  --t: #17181f;
+}
+
+.sitio .frente {
+  --fondo: var(--noche);
+  --letras: #fff;
+  /* Lo que mide la frase con su bajada: el botón va justo debajo y no se mueve */
+  --frase: calc(var(--u) * 4.75);
+  --bajada: max(15px, calc(var(--u) * 1.46));
+  --texto: calc(var(--frase) * 1.03 * 6 + var(--u) * 1.5 + var(--bajada) * 1.42 * 2);
+  --boton: clamp(48px, calc(var(--u) * 5), calc(36px + var(--u) * 2.4));
+  --arriba: calc(var(--cab) + (var(--primera) - var(--cab) - var(--guia) - var(--texto) - var(--u) * 2 - var(--boton)) * 0.46);
+  --primera: 100svh;
+}
+
+.sitio .afiche {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c);
+  color: var(--t);
+}
+
+.sitio .afiche__dentro {
+  position: absolute;
+  inset: 0;
+}
+
+.sitio .afiche[data-ve="no"] {
+  visibility: hidden;
+}
+
+.sitio .afiche[data-ve="entra"] {
+  z-index: 1;
+  animation: destapa 1.05s cubic-bezier(0.7, 0, 0.16, 1) both;
+}
+
+.sitio .afiche[data-ve="entra"] .afiche__dentro {
+  animation: destapa-dentro 1.05s cubic-bezier(0.7, 0, 0.16, 1) both;
+}
+
+@keyframes destapa {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes destapa-dentro {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.sitio .afiche__foto img {
+  position: absolute;
+  top: 0;
+  left: 26%;
+  width: 74%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sitio .afiche[data-modulo="herramientas"] img {
+  object-position: 50% 40%;
+}
+
+.sitio .afiche[data-modulo="mantenimiento"] img {
+  object-position: 40% 50%;
+}
+
+.sitio .afiche[data-modulo="planta"] img {
+  object-position: 70% 60%;
+}
+
+.sitio .afiche[data-modulo="obras"] img {
+  object-position: 60% 60%;
+}
+
+/* El color se vuelve foto. Arriba queda un velo para que el menú se lea en las cuatro. */
+.sitio .afiche__tinta {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, transparent), color-mix(in srgb, var(--c) 0%, transparent) calc(var(--cab) * 1.9)),
+    linear-gradient(
+      90deg,
+      var(--c) 27%,
+      color-mix(in srgb, var(--c) 92%, transparent) 38%,
+      color-mix(in srgb, var(--c) 58%, transparent) 50%,
+      color-mix(in srgb, var(--c) 0%, transparent) 74%
+    );
+}
+
+.sitio .afiche__texto {
+  position: absolute;
+  top: var(--arriba);
+  left: var(--margen);
+}
+
+/* Mientras baja la letra del sitio: esta frase va apretada y con una corriente se saldría del borde. */
+@font-face {
+  font-family: "Frase provisional";
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Helvetica Neue"), local("HelveticaNeue");
+  size-adjust: 85%;
+}
+
+.sitio .afiche__frase {
+  font-family: "Archivo", "Frase provisional", Arial, sans-serif;
+  font-size: var(--frase);
+  font-weight: 600;
+  font-stretch: 84%;
+  line-height: 1.03;
+  letter-spacing: -0.018em;
+}
+
+.sitio .afiche__frase span {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+}
+
+.sitio .afiche__frase [data-clave] {
+  cursor: pointer;
+}
+
+.sitio .afiche__frase .ancha {
+  font-weight: 760;
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
+}
+
+/* «su mantenimiento» es la más larga: a todo el ancho llegaría hasta la tableta o hasta el
+   borde del celular. Solo se abre como las demás donde le sobra espacio. */
+.sitio .afiche[data-modulo="mantenimiento"] .ancha {
+  font-stretch: 104%;
+}
+
+@media (min-aspect-ratio: 41/20) and (min-height: 560px) {
+  .sitio .afiche[data-modulo="mantenimiento"] .ancha {
+    font-stretch: 125%;
+  }
+}
+
+.sitio .afiche__bajada {
+  max-width: 27em;
+  margin-top: calc(var(--u) * 1.5);
+  font-size: var(--bajada);
+  font-weight: 500;
+  line-height: 1.42;
+}
+
+/* ── La tableta ───────────────────────────────────────────────────── */
+
+.sitio .frente__tableta {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.sitio .tableta {
+  --w: min(41vw, 84svh);
+  position: absolute;
+  top: 17%;
+  right: 8.8vw;
+  width: var(--w);
+  aspect-ratio: 919 / 703;
+}
+
+.sitio .tableta__mano img {
+  position: absolute;
+  top: 57.33%;
+  left: 54.5%;
+  width: 67.03%;
+  max-width: none;
+  height: auto;
+}
+
+.sitio .tableta__marco {
+  position: absolute;
+  inset: 0;
+  border-radius: 3.9% / 5.1%;
+  background: #0a0b0e;
+  box-shadow: inset 0 0 0 1.5px #3b3e45, 0 40px 70px -30px rgb(0 0 0 / 0.55);
+}
+
+.sitio .tableta__pantalla {
+  position: absolute;
+  inset: 4.1% 3.2%;
+  overflow: hidden;
+  border-radius: 1.4% / 1.9%;
+  background: #0f0f13;
+}
+
+.sitio .tableta__vista,
+.sitio .tableta__vista .ventana {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+
+.sitio .tableta__vista .ventana {
+  --q: calc(var(--w) * 0.936);
+  aspect-ratio: auto;
+}
+
+/* En la mano se mira de lejos: la letra va un poco más grande. */
+@container vistazo (min-width: 471px) {
+  .sitio .tableta__vista .ventana__todo {
+    font-size: max(13px, 3.05cqw);
+  }
+}
+
+.sitio .tableta__vista[data-ve="no"] {
+  visibility: hidden;
+}
+
+/* La mano levanta la tableta al abrir la página. */
+@media (prefers-reduced-motion: no-preference) {
+  .sitio .tableta {
+    animation: levanta 1.25s 0.1s var(--sale) both;
+  }
+}
+
+@keyframes levanta {
+  from {
+    transform: translate3d(6%, 74%, 0) rotate(5deg);
+  }
+}
+
+/* ── El video y los módulos ───────────────────────────────────────── */
+
+.sitio .frente__accion {
+  --viene: 0 0;
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--arriba) + var(--texto) + var(--u) * 2);
+  left: var(--margen);
+}
+
+.sitio .ver {
+  display: flex;
+  align-items: center;
+  height: var(--boton);
+  padding-right: 24px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #17181f;
+  color: #fff;
+  text-align: left;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.sitio .ver__icono {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: calc(var(--boton) * 1.18);
+  margin-right: 18px;
+  background: #fff;
+  color: #17181f;
+}
+
+.sitio .ver__icono svg {
+  width: 42%;
+  transition: transform 0.35s var(--sale);
+}
+
+.sitio .ver:hover .ver__icono svg {
+  transform: scale(1.22);
+}
+
+.sitio .ver strong {
+  display: block;
+  font-size: max(16px, calc(var(--u) * 1.5));
+  font-weight: 640;
+}
+
+.sitio .ver strong + span {
+  font-size: max(14px, calc(var(--u) * 1.18));
+  color: #cfd0d8;
+}
+
+.sitio .frente__barra {
+  --viene: 0 0;
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(16px, 2.4vw, 44px);
+  height: var(--guia);
+  padding-left: var(--margen);
+  background: var(--noche);
+  color: #fff;
+}
+
+.sitio .frente__barra button {
+  position: relative;
+  padding: 0;
+  color: #c9c6da;
+  font-size: 1rem;
+  font-weight: 540;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s linear;
+}
+
+.sitio .frente__barra button:is(:hover, [aria-pressed="true"]) {
+  color: #fff;
+}
+
+.sitio .frente__barra button[aria-pressed="true"] {
+  font-weight: 640;
+}
+
+/* Solo se van los nombres: la barra tapa lo que pasa por detrás al subir o bajar */
+.sitio[data-guia="si"] .frente__barra > * {
+  transition: color 0.2s linear, opacity 0.24s linear;
+}
+
+.sitio[data-guia="si"] .frente__barra:not([data-ve="si"]) > * {
+  opacity: 0;
+}
+
+/* Lo que falta para pasar al siguiente */
+.sitio .frente__barra button:not(.frente__pausa)::before,
+.sitio .frente__barra button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: rgb(255 255 255 / 0.28);
+}
+
+.sitio .frente__barra button[aria-pressed="true"]::after {
+  background: var(--sol);
+  transform-origin: 0 50%;
+}
+
+.sitio .frente__barra button[data-corre]::after {
+  animation: corre var(--cada) linear;
+}
+
+@keyframes corre {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.sitio .frente__barra .frente__pausa {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+
+.sitio .frente__pausa svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ── Las preguntas, cada una con su módulo ────────────────────────── */
+
+.sitio .suite {
+  position: relative;
+  color: var(--tinta);
+}
+
+/* Las mismas cuatro columnas de las franjas */
+.sitio .suite__titulo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  padding: clamp(48px, 6vw, 96px) var(--margen) clamp(18px, 2vw, 30px);
+  background: var(--cal);
+}
+
+.sitio .suite__titulo h2 {
+  font-size: clamp(1.9rem, 3.6vw, 4rem);
+  line-height: 1;
+}
+
+.sitio .suite__titulo p {
+  padding-left: calc(var(--margen) * 0.42);
+}
+
+.sitio .suite__franjas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sitio .franja {
+  position: relative;
+  min-width: 0;
+  background: var(--c);
+  color: var(--t);
+}
+
+.sitio .franja > a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.sitio .franja > a:focus-visible {
+  outline-offset: -6px;
+}
+
+.sitio .franja__texto {
+  position: relative;
+  display: grid;
+  gap: 0.35em;
+  padding: calc(var(--margen) * 0.42) calc(var(--margen) * 0.42) 0 var(--margen);
+}
+
+.sitio .franja + .franja .franja__texto {
+  padding-left: calc(var(--margen) * 0.42);
+}
+
+.sitio .franja__pregunta {
+  font-size: clamp(1.5rem, 2.3vw, 2.7rem);
+  font-weight: 660;
+  font-stretch: 106%;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.sitio .franja .marca-q {
+  margin-top: 0.5em;
+}
+
+.sitio .franja__que {
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.sitio .franja__foto {
+  position: absolute;
+  inset: 37% 0 0;
+  overflow: hidden;
+}
+
+.sitio .franja__foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--sale);
+}
+
+.sitio .franja > a:hover .franja__foto img {
+  transform: scale(1.06);
+}
+
+.sitio .franja__foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--c) 4%, color-mix(in srgb, var(--c) 0%, transparent) 46%);
+}
+
+/* Lo que contesta el programa */
+.sitio .franja__contesta {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1em 0.6em;
+  margin: auto calc(var(--margen) * 0.28) calc(var(--margen) * 0.28);
+  padding: 0.8em 0.95em 0.85em;
+  border-radius: 6px;
+  background: #0f0f13;
+  color: #f1f0f6;
+  line-height: 1.25;
+}
+
+.sitio .franja:first-child .franja__contesta {
+  margin-left: calc(var(--margen) * 0.6);
+}
+
+.sitio .franja__contesta .chapa {
+  --q-ojo: #ffc23c;
+}
+
+.sitio .franja__contesta strong {
+  font-weight: 640;
+}
+
+.sitio .franja__contesta > span:last-child {
+  flex-basis: 100%;
+  color: #b6b4c3;
+}
+
+.sitio .franja--aparte {
+  grid-column: 1 / -1;
+  background: var(--cal);
+  color: var(--tinta);
+}
+
+.sitio .franja--aparte > a {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4em 1.6em;
+  padding: 0 var(--margen);
+}
+
+.sitio .franja--aparte .franja__pregunta {
+  font-size: 1.42em;
+}
+
+.sitio .franja--aparte svg {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  margin-left: auto;
+  transition: transform 0.35s var(--sale);
+}
+
+.sitio .franja--aparte > a:hover svg {
+  transform: translateX(8px);
+}
+
+/* Por paradas: las cuatro franjas suben y tapan la pantalla completa */
+.sitio[data-guia="si"] .suite {
+  /* Mientras no toca, esperan debajo de la pantalla */
+  --espera: calc(100svh - var(--guia));
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 var(--guia);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: clip;
+  font-size: var(--cuerpo);
+  line-height: 1.4;
+}
+
+.sitio[data-guia="si"] .suite__titulo {
+  z-index: 1;
+  padding: calc(var(--cab) + var(--u) * 0.5) var(--margen) calc(var(--u) * 1.7);
+  clip-path: inset(0 0 100% 0);
+  will-change: clip-path;
+}
+
+.sitio[data-guia="si"] .suite__titulo h2 {
+  font-size: calc(var(--u) * 3.5);
+}
+
+.sitio[data-guia="si"] .suite__franjas {
+  grid-template-rows: minmax(0, 1fr) calc(var(--u) * 6);
+  min-height: 0;
+}
+
+.sitio[data-guia="si"] .franja {
+  transform: translate3d(0, var(--espera), 0);
+  will-change: transform;
+}
+
+.sitio[data-guia="si"] .franja__pregunta {
+  font-size: calc(var(--u) * 2.45);
+}
+
+.sitio[data-guia="si"] .franja--aparte .franja__pregunta {
+  font-size: calc(var(--u) * 1.9);
+}
+
+.sitio[data-guia="si"] .franja__contesta {
+  font-size: max(14px, 0.95em);
+}
+
+/* ── De corrido ───────────────────────────────────────────────────── */
+
+.sitio:not([data-guia="si"]) .frente {
+  --guia: 60px;
+  --u: min(1vw, 10px);
+  --primera: max(100svh, 560px);
+}
+
+.sitio:not([data-guia="si"]) .frente__afiches {
+  position: relative;
+  height: var(--primera);
+}
+
+.sitio:not([data-guia="si"]) .frente__tableta {
+  inset: 0 0 auto;
+  height: calc(var(--primera) - var(--guia));
+}
+
+.sitio:not([data-guia="si"]) .frente__barra {
+  position: relative;
+  margin-top: calc(-1 * var(--guia));
+}
+
+.sitio:not([data-guia="si"]) .franja {
+  min-height: 460px;
+}
+
+.sitio:not([data-guia="si"]) .franja--aparte {
+  min-height: 0;
+}
+
+.sitio:not([data-guia="si"]) .franja--aparte > a {
+  flex-wrap: wrap;
+  padding-block: 26px;
+}
+
+/* Cuatro columnas en poco ancho: el nombre completo de cada módulo */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .sitio:not([data-guia="si"]) .franja .marca-q {
+    gap: 0.4em;
+    font-size: 0.94em;
+  }
+}
+
+/* En celular, la cabecera va sobre el color del módulo que se esté viendo */
+@media (max-width: 1023px) {
+  .sitio:not([data-guia="si"]):has(.frente__barra:is([data-cual="herramientas"], [data-cual="obras"])) .cabecera[data-estado="arriba"] {
+    color: var(--tinta);
+  }
+
+  .sitio:not([data-guia="si"]):has(.frente__barra:is([data-cual="herramientas"], [data-cual="obras"])) .cabecera[data-estado="arriba"] .cabecera__logo-claro {
+    display: none;
+  }
+
+  .sitio:not([data-guia="si"]):has(.frente__barra:is([data-cual="herramientas"], [data-cual="obras"])) .cabecera[data-estado="arriba"] .cabecera__logo-oscuro {
+    display: block;
+  }
+}
+
+/* ── Una sola columna ─────────────────────────────────────────────── */
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .frente {
+    /* «desde una sola pantalla.» es el renglón más largo: marca la medida */
+    --frase: min(calc(var(--u) * 3.84), calc(var(--primera) * 0.052));
+    --boton: clamp(46px, calc(var(--primera) * 0.07), 60px);
+    --modulos: 48px;
+    --arriba: calc(var(--cab) + var(--primera) * 0.012);
+    --texto: calc(var(--frase) * 1.03 * 6);
+    --margen: 5vw;
+  }
+
+  .sitio .afiche__foto img {
+    top: 34%;
+    left: 0;
+    width: 100%;
+    height: 66%;
+  }
+
+  /* El color baja con los nombres de los módulos, estén a la altura que estén */
+  .sitio .afiche__tinta {
+    --nombres: calc(var(--arriba) + var(--texto) + var(--primera) * 0.022 + var(--boton));
+    background: linear-gradient(
+      180deg,
+      var(--c) 38%,
+      color-mix(in srgb, var(--c) var(--velo, 78%), transparent) var(--nombres),
+      color-mix(in srgb, var(--c) var(--velo, 76%), transparent) calc(var(--nombres) + var(--modulos) * 0.7),
+      color-mix(in srgb, var(--c) 0%, transparent) calc(var(--nombres) + var(--modulos) + var(--primera) * 0.1)
+    );
+  }
+
+  /* Con letra blanca, las partes claras de la foto piden más color */
+  .sitio .afiche[data-modulo="mantenimiento"] {
+    --velo: 88%;
+  }
+
+  .sitio .afiche[data-modulo="planta"] {
+    --velo: 95%;
+  }
+
+  .sitio .afiche__bajada {
+    display: none;
+  }
+
+  .sitio .frente__accion {
+    top: calc(var(--arriba) + var(--texto) + var(--primera) * 0.016);
+  }
+
+  .sitio .ver strong {
+    font-size: 1rem;
+  }
+
+  .sitio .ver strong + span {
+    font-size: 0.875rem;
+  }
+
+  .sitio .ver__icono {
+    margin-right: 14px;
+  }
+
+  .sitio .frente__barra {
+    inset: calc(var(--arriba) + var(--texto) + var(--primera) * 0.022 + var(--boton)) 0 auto;
+    justify-content: space-between;
+    gap: 0;
+    height: var(--modulos);
+    padding: 0 var(--margen);
+    background: none;
+    color: inherit;
+  }
+
+  .sitio .frente__barra button {
+    color: var(--tinta-barra, var(--tinta));
+    font-size: clamp(14px, 3.75vw, 17px);
+    font-stretch: 92%;
+  }
+
+  .sitio .frente__barra button:is(:hover, [aria-pressed="true"]) {
+    color: var(--tinta-barra, var(--tinta));
+  }
+
+  .sitio .frente__barra button:not(.frente__pausa)::before,
+  .sitio .frente__barra button[aria-pressed="true"]::after {
+    inset: auto 0 7px;
+    background: currentColor;
+  }
+
+  .sitio .frente__barra button:not(.frente__pausa)::before {
+    opacity: 0.32;
+  }
+
+  .sitio .frente__barra .frente__pausa {
+    width: 34px;
+    justify-items: end;
+  }
+
+  .sitio .frente__pausa svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .sitio .frente__barra:is([data-cual="mantenimiento"], [data-cual="planta"]) {
+    --tinta-barra: #fff;
+  }
+
+  .sitio .tableta {
+    --w: min(90vw, calc(var(--primera) * 0.62));
+    --tope: calc(var(--arriba) + var(--texto) + var(--primera) * 0.03 + var(--boton) + var(--modulos));
+    top: var(--tope);
+    right: auto;
+    left: 5vw;
+  }
+
+  /* La guía tapa el borde de abajo de la tableta, no lo que dice: la pantalla llega hasta ahí. */
+  .sitio .tableta__pantalla {
+    inset: 4.1% 3.2% auto;
+    height: min(91.8%, var(--primera) - var(--guia) - var(--tope) - var(--w) * 0.0314);
+  }
+
+  .sitio .suite__titulo {
+    display: block;
+  }
+
+  .sitio .suite__titulo p {
+    margin-top: 0.4em;
+    padding: 0;
+  }
+
+  .sitio .suite__franjas,
+  .sitio[data-guia="si"] .suite__franjas {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(4, minmax(0, 1fr)) auto;
+  }
+
+  .sitio[data-guia="si"] .suite__titulo {
+    padding: calc(var(--cab) - 4px) var(--margen) calc(var(--u) * 1.2);
+  }
+
+  /* La pregunta en dos renglones y la invitación en uno: el alto es para las franjas. */
+  .sitio[data-guia="si"] .suite__titulo h2 {
+    font-size: min(calc(var(--u) * 3.05), 6.6vw);
+  }
+
+  .sitio[data-guia="si"] .suite__titulo p {
+    margin-top: 0.3em;
+    font-size: min(var(--cuerpo), max(14px, 3.7vw));
+  }
+
+  .sitio .franja > a {
+    justify-content: center;
+  }
+
+  .sitio .franja__texto,
+  .sitio .franja + .franja .franja__texto {
+    gap: 0.16em;
+    width: 68%;
+    padding: 0 0 0 var(--margen);
+  }
+
+  .sitio[data-guia="si"] .franja__pregunta {
+    font-size: min(calc(var(--u) * 2.2), 3.1svh);
+  }
+
+  .sitio .franja .marca-q {
+    margin-top: 0.3em;
+  }
+
+  .sitio .franja__que {
+    font-size: 0.94em;
+  }
+
+  .sitio .franja__foto {
+    inset: 0 0 0 50%;
+  }
+
+  .sitio .franja__foto::after {
+    background: linear-gradient(90deg, var(--c) 6%, color-mix(in srgb, var(--c) 0%, transparent) 66%);
+  }
+
+  .sitio .franja__contesta {
+    display: none;
+  }
+
+  .sitio .franja--aparte > a,
+  .sitio[data-guia="si"] .franja--aparte > a {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: calc(var(--u) * 1) var(--margen);
+    gap: 0.1em 0.8em;
+  }
+
+  .sitio .franja--aparte .franja__que {
+    display: none;
+  }
+
+  .sitio[data-guia="si"] .franja--aparte .franja__pregunta {
+    font-size: calc(var(--u) * 1.95);
+  }
+
+  .sitio:not([data-guia="si"]) .franja {
+    min-height: 168px;
+  }
+
+  .sitio:not([data-guia="si"]) .franja--aparte {
+    min-height: 0;
+  }
+
+  .sitio:not([data-guia="si"]) .frente {
+    --u: min(2.56vw, 14px);
+    --primera: max(100svh, 640px);
+  }
+
+  .sitio:not([data-guia="si"]) .frente__barra {
+    position: absolute;
+    margin: 0;
+  }
+}
+
+/* Un celular acostado: la frase a un lado y la tableta al otro */
+@media (max-width: 900px) and (min-aspect-ratio: 11/10) {
+  .sitio:not([data-guia="si"]) .frente {
+    --primera: max(100svh, 520px);
+  }
+
+  .sitio:not([data-guia="si"]) .frente__barra {
+    right: auto;
+    gap: 8px;
+    width: calc(53vw - 12px);
+    padding-right: 0;
+  }
+
+  .sitio:not([data-guia="si"]) .frente__barra button {
+    font-size: 14px;
+  }
+
+  .sitio:not([data-guia="si"]) .tableta {
+    --w: 42vw;
+    --tope: calc(var(--cab) + 4px);
+    right: 5vw;
+    left: auto;
+  }
+}
+
+/* Un celular de pantalla baja: el título más corto, para que las franjas digan todo */
+@media (max-width: 900px) and (max-height: 600px) {
+  .sitio[data-guia="si"] .suite__titulo {
+    padding-bottom: calc(var(--u) * 0.9);
+  }
+
+  .sitio[data-guia="si"] .suite__titulo h2 {
+    max-width: none;
+    font-size: calc(var(--u) * 2.5);
+  }
+
+  .sitio[data-guia="si"] .suite__titulo p {
+    display: none;
+  }
+}
+
+/* ── El video ─────────────────────────────────────────────────────── */
+
+.sitio .pelicula {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #08080c;
+  color: #fff;
+}
+
+/* Arriba, la fila de «Cerrar»: así nunca queda encima del video */
+.sitio .pelicula[open] {
+  --abajo: 52px;
+
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr) var(--abajo);
+  align-items: center;
+  justify-items: center;
+}
+
+.sitio .pelicula[data-parada] {
+  --abajo: 8px;
+}
+
+.sitio .pelicula::backdrop {
+  background: #08080c;
+}
+
+.sitio .pelicula video {
+  --ancho: 16;
+  --alto: 9;
+
+  display: block;
+  grid-row: 2;
+  width: min(100vw, calc((100dvh - 52px - var(--abajo)) * var(--ancho) / var(--alto)));
+  aspect-ratio: var(--ancho) / var(--alto);
+  background: #08080c;
+}
+
+.sitio .pelicula[data-parada] video {
+  --ancho: 9;
+  --alto: 16;
+}
+
+/* Frente a «Cerrar», y solo si el video tiene más de una voz */
+.sitio .pelicula__voz {
+  grid-area: 1 / 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  margin-left: var(--margen);
+  color: #a9a8b8;
+}
+
+.sitio .pelicula__voz button {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: 14px;
+  color: #c9c6da;
+  font-weight: 540;
+  cursor: pointer;
+  transition: color 0.2s linear;
+}
+
+.sitio .pelicula__voz button:is(:hover, [aria-pressed="true"]) {
+  color: #fff;
+}
+
+.sitio .pelicula__voz button[aria-pressed="true"] {
+  font-weight: 640;
+}
+
+.sitio .pelicula__voz button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  height: 3px;
+  background: var(--sol);
+}
+
+.sitio .pelicula__cerrar {
+  grid-area: 1 / 1;
+  justify-self: end;
+  min-height: 44px;
+  margin-right: var(--margen);
+  padding: 0 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sitio .pelicula__fallo {
+  grid-row: 2;
+  max-width: 28ch;
+  padding: 0 var(--margen);
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+@media (max-height: 480px) {
+  .sitio .pelicula[open] {
+    --abajo: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sitio .pelicula[open] video {
+    animation: abre-video 0.6s var(--sale);
+  }
+}
+
+@keyframes abre-video {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+/* El nombre completo de cada módulo cabe en un solo renglón */
+@media (max-width: 380px) {
+  .sitio .franja__que {
+    font-stretch: 88%;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 660px) {
+  .sitio .franja .marca-q {
+    margin-top: 0.15em;
+  }
+}

@@ -1,0 +1,93 @@
+.sitio .interactivo[data-pieza="elegir-mantenimiento"] {
+  --fondo: #a5cdf1;
+  --tinta-i: #0c2340;
+  --alto-i: 300px;
+  --alto-i-movil: 700px;
+}
+
+.sitio .elegir {
+  align-items: stretch;
+}
+
+.sitio .elegir li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 32px;
+  padding: 22px 0;
+  border-top: 2px solid currentColor;
+  transition: opacity 0.35s linear;
+}
+
+.sitio .elegir li:not([data-abierta]) {
+  opacity: 0.66;
+}
+
+.sitio .elegir li > p {
+  font-size: clamp(1.25rem, 1.65vw, 1.7rem);
+  font-weight: 580;
+  line-height: 1.22;
+}
+
+.sitio .elegir .escoge {
+  flex-wrap: nowrap;
+}
+
+.sitio .elegir .escoge button {
+  min-width: 66px;
+  min-height: 52px;
+  font-size: 1.16rem;
+  font-weight: 640;
+  text-align: center;
+}
+
+.sitio .elegir .escoge button:disabled {
+  cursor: default;
+}
+
+.sitio .elegir__sale {
+  display: grid;
+  align-content: center;
+  min-height: 300px;
+  padding: clamp(24px, 2.6vw, 44px);
+  background: #0c2340;
+  color: #fff;
+}
+
+.sitio .elegir__sale h4 {
+  font-size: clamp(2.4rem, 3.9vw, 4.4rem);
+  line-height: 0.98;
+}
+
+.sitio .elegir__sale h4 + p {
+  margin: 16px 0 10px;
+  font-size: clamp(1.1rem, 1.3vw, 1.3rem);
+  line-height: 1.42;
+}
+
+.sitio .elegir__sale .enlace {
+  cursor: pointer;
+}
+
+.sitio .elegir__espera {
+  max-width: 13em;
+  font-size: clamp(1.4rem, 2vw, 2.1rem);
+  font-weight: 560;
+  line-height: 1.2;
+}
+
+@media (max-width: 900px) {
+  .sitio .elegir li {
+    padding: 18px 0;
+  }
+
+  .sitio .elegir__sale {
+    min-height: 270px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sitio .elegir li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

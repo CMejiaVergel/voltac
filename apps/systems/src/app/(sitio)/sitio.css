@@ -1,0 +1,476 @@
+/*
+ * Sitio público de Voltac Systems.
+ *
+ * Todo vive bajo `.sitio`: el panel comparte el proyecto, no los estilos.
+ * Los colores salen de las fotos de cada hora del día. El azul de la marca se
+ * reserva para el logotipo y para la acción principal.
+ */
+
+.sitio {
+  /* Marca */
+  --azul: #0a57f5;
+  --azul-hondo: #0647cf;
+
+  /* El día */
+  --noche: #12132b;
+  --indigo: #211f52;
+  --alba: #f0765c;
+  --cal: #e9edea;
+  --contable: #cfe2d2;
+  --contable-tinta: #0f3b2e;
+  --tubo: #ee1550;
+  --bruma: #d3dbd9;
+  --sol: #f4df5f;
+  --cielo: #93c3ee;
+  --naranja: #ff8a14;
+  --vino: #741c22;
+  --marino: #1b2e63;
+  --hoja: #1d6b41;
+  --tarde: #f49a6a;
+  --tinta: #17181f;
+
+  --margen: clamp(20px, 4.2vw, 80px);
+  --cab: 76px;
+  --sale: cubic-bezier(0.22, 1, 0.36, 1);
+  --fuente: var(--letra), "Archivo", "Helvetica Neue", Arial, sans-serif;
+
+  position: relative;
+  font-family: var(--fuente);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-weight: 420;
+  color: var(--tinta);
+  background: var(--cal);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (max-width: 1023px) {
+  .sitio {
+    --cab: 64px;
+  }
+}
+
+/* En el inicio la página la mueve la guía (`motor/guia.ts`), y nadie más. */
+html:has(.sitio .escena) {
+  scroll-behavior: auto;
+}
+
+html:has(.sitio[data-guia="si"]) {
+  overflow-anchor: none;
+}
+
+/* Con el menú o el video abiertos, la página de atrás se queda quieta. El lugar de la
+   barra de desplazamiento se guarda: sin él, todo cambiaría de ancho. */
+html:has(.sitio dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+  background: #12132b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.sitio) {
+    scroll-behavior: auto;
+  }
+}
+
+.sitio *,
+.sitio *::before,
+.sitio *::after {
+  outline-color: currentColor;
+}
+
+.sitio :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* La guía le pasa la lectura al titular; no es algo que se pueda oprimir. */
+.sitio [tabindex="-1"]:focus {
+  outline: none;
+}
+
+.sitio ::selection {
+  background: var(--azul);
+  color: #fff;
+}
+
+.sitio :where(h1, h2, h3) {
+  font-weight: 640;
+  font-stretch: 112%;
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.sitio .solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sitio .salto {
+  position: fixed;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  padding: 12px 18px;
+  background: #fff;
+  color: var(--tinta);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.sitio .salto:focus {
+  transform: none;
+}
+
+/* ── Acciones ─────────────────────────────────────────────────────── */
+
+.sitio .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+}
+
+.sitio .boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 4px;
+  background: var(--azul);
+  color: #fff;
+  font-weight: 600;
+  font-stretch: 104%;
+  white-space: nowrap;
+  transition: background-color 0.2s var(--sale), font-stretch 0.35s var(--sale);
+}
+
+/* Al pasar el cursor, la letra se ensancha dentro del botón: más, sin moverse. */
+.sitio .boton:hover {
+  background: var(--azul-hondo);
+  font-stretch: 112%;
+}
+
+.sitio .boton:active {
+  background: #0539a6;
+}
+
+.sitio .boton--barra {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 1rem;
+}
+
+.sitio .enlace {
+  position: relative;
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 600;
+}
+
+.sitio .enlace::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 8px;
+  height: 2px;
+  background: currentColor;
+  transform-origin: 0 50%;
+  transition: transform 0.45s var(--sale);
+}
+
+.sitio .enlace:hover::after {
+  transform: scaleX(0.34);
+}
+
+/* ── Cabecera ─────────────────────────────────────────────────────── */
+
+.sitio .cabecera {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  height: var(--cab);
+  padding: 0 var(--margen);
+  color: #fff;
+  transition: transform 0.45s var(--sale), background-color 0.25s linear;
+}
+
+.sitio .cabecera[data-estado="fija"] {
+  background: var(--noche);
+}
+
+.sitio .cabecera[data-estado="oculta"]:not(:focus-within) {
+  transform: translateY(-101%);
+}
+
+.sitio .cabecera__logo {
+  position: relative;
+  margin-right: auto;
+  flex: none;
+}
+
+/* Área para el dedo: el logo mide menos de 44 px en el celular. */
+.sitio .cabecera__logo::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.sitio .cabecera__logo img {
+  width: 73px;
+  height: 44px;
+}
+
+.sitio .cabecera__logo-oscuro {
+  display: none;
+}
+
+.sitio .cabecera__nav {
+  display: flex;
+  gap: clamp(18px, 2.2vw, 34px);
+}
+
+.sitio .cabecera__nav a {
+  position: relative;
+  padding: 12px 0;
+  font-weight: 540;
+}
+
+.sitio .cabecera__nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--sale);
+}
+
+.sitio .cabecera__nav a:hover::after,
+.sitio .cabecera__nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.sitio .cabecera__abrir {
+  display: none;
+  min-height: 44px;
+  padding: 0 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* En computador es una barra firme e igual en todas las páginas. */
+@media (min-width: 1024px) {
+  /* Mide menos que `--cab`: así los títulos de arriba respiran debajo de ella. */
+  .sitio .cabecera {
+    height: 64px;
+    background: var(--noche);
+  }
+}
+
+/* En celular no tiene fondo mientras se está arriba: toma la tinta de lo que va debajo. */
+@media (max-width: 1023px) {
+  /* Páginas que abren sobre un fondo claro */
+  .sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] {
+    color: var(--tinta);
+  }
+
+  .sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] .cabecera__logo-claro {
+    display: none;
+  }
+
+  .sitio:has([data-abre="claro"]) .cabecera[data-estado="arriba"] .cabecera__logo-oscuro {
+    display: block;
+  }
+
+  /* En el inicio guiado no tiene fondo: toma la tinta de la escena que va debajo. El
+     azul queda para la acción de cada escena. */
+  .sitio[data-guia="si"] .cabecera {
+    background: none;
+    transform: none;
+    transition: color 0.25s linear;
+  }
+
+  .sitio[data-guia="si"][data-tinta="oscura"] .cabecera {
+    color: var(--tinta);
+  }
+
+  .sitio[data-guia="si"][data-tinta="oscura"] .cabecera__logo-claro {
+    display: none;
+  }
+
+  .sitio[data-guia="si"][data-tinta="oscura"] .cabecera__logo-oscuro {
+    display: block;
+  }
+}
+
+@media (max-width: 1023px) {
+  .sitio .cabecera__nav,
+  .sitio .cabecera > .boton--barra {
+    display: none;
+  }
+
+  .sitio .cabecera__abrir {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .sitio .cabecera__logo img {
+    width: 63px;
+    height: 38px;
+  }
+}
+
+.sitio .menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 var(--margen) 28px;
+  border: 0;
+  background: var(--noche);
+  color: #fff;
+}
+
+.sitio .menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sitio .menu::backdrop {
+  background: var(--noche);
+}
+
+.sitio .menu__arriba {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--cab);
+  flex: none;
+}
+
+.sitio .menu__arriba img {
+  width: 63px;
+  height: 38px;
+}
+
+.sitio .menu nav {
+  display: flex;
+  flex-direction: column;
+  margin: auto 0;
+}
+
+.sitio .menu nav a {
+  padding: 10px 0;
+  font-size: clamp(2.1rem, 10.5vw, 3.4rem);
+  font-weight: 640;
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.sitio .menu nav a[aria-current="page"] {
+  color: var(--tarde);
+}
+
+/* ── Lo que todavía no se ve ──────────────────────────────────────── */
+
+/* Se acomoda por partes: ver `motor/luego.ts`. Solo donde el navegador sostiene la
+   lectura si algo cambia de alto más arriba; sin eso la página daría un salto. En el
+   inicio guiado no hace falta: ahí las escenas ya tienen su alto.
+   En Safari y en todo iPhone no: lo que se salta lo mide con la ventana sin tamaño y
+   después no lo vuelve a medir, así que los textos quedan corridos y cortados. */
+@supports (content-visibility: auto) and (overflow-anchor: auto) and (not (font: -apple-system-body)) {
+  .sitio [data-luego] {
+    contain: content;
+  }
+
+  .sitio:not([data-entera]) [data-luego=""] {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--alto, 170svh);
+  }
+
+  /* Altos aproximados: el de verdad se sabe al acomodarlas. */
+  .sitio :is(.empieza, .reserva, .quien, .cierre, .pie, .proceso, .preguntas, .invita, .despues, .directo) {
+    --alto: 95svh;
+  }
+}
+
+/* ── Entrada de página ────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Solo al cambiar de página: la primera, y el inicio guiado, se ven de una vez. */
+  .sitio:not([data-primera], [data-guia="si"]) .pagina {
+    animation: entrar 0.4s var(--sale) both;
+  }
+
+  @keyframes entrar {
+    from {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* Botón secundario: solo línea, toma la tinta de la escena */
+.sitio .boton--linea {
+  min-height: 48px;
+  padding: 0 22px;
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+  cursor: pointer;
+}
+
+@media (max-width: 359px) {
+  .sitio .boton {
+    padding-inline: 18px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+.sitio .boton--linea:hover {
+  background: rgb(0 0 0 / 0.08);
+}
+
+.sitio .boton--linea:active {
+  background: rgb(0 0 0 / 0.16);
+}
+
+.sitio .copiar {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 540;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.sitio .copiar:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Va a retomar en otra parada: se espera a tenerla, en vez de mostrar la portada. */
+.sitio[data-guia="si"][data-vuelve="si"]:not([data-lista="si"]) .pagina {
+  visibility: hidden;
+}

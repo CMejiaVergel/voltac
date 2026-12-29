@@ -1,0 +1,90 @@
+.sitio .interactivo[data-pieza="falla"] {
+  --fondo: #741c22;
+  --tinta-i: #fff0e6;
+  --alto-i: 420px;
+  --alto-i-movil: 620px;
+}
+
+.sitio .falla svg {
+  display: block;
+  overflow: visible;
+}
+
+.sitio .falla text {
+  fill: var(--tinta-i);
+  font-size: 16px;
+  font-weight: 540;
+}
+
+.sitio .falla__ventana {
+  fill: rgb(255 194 60 / 0.2);
+}
+
+.sitio .falla .falla__plazo {
+  fill: #ffc23c;
+  font-size: 17px;
+  font-weight: 660;
+}
+
+.sitio .falla__suelo {
+  stroke: var(--linea-i);
+  stroke-width: 2;
+}
+
+.sitio .falla__curva {
+  fill: none;
+  stroke: var(--tinta-i);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.sitio .falla__curva[data-rota] {
+  stroke: #ff7a5c;
+}
+
+.sitio .falla__etapa circle {
+  fill: var(--fondo);
+  stroke: var(--tinta-i);
+  stroke-width: 2.5;
+}
+
+.sitio .falla__revision path {
+  stroke: var(--tinta-i);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+
+.sitio .falla__revision circle {
+  fill: var(--fondo);
+  stroke: var(--tinta-i);
+  stroke-width: 3;
+}
+
+.sitio .falla__revision[data-estado="ve"] circle {
+  fill: #7ff0a6;
+  stroke: #0c3325;
+}
+
+.sitio .falla__revision[data-estado="tarde"] circle {
+  fill: #ff7a5c;
+  stroke: var(--fondo);
+}
+
+.sitio .falla__sale {
+  min-height: 11.5em;
+  margin-top: 22px;
+}
+
+.sitio .falla__sale h4 {
+  font-size: clamp(2rem, 3.1vw, 3.3rem);
+  color: #ffb39e;
+}
+
+.sitio .falla__sale[data-bien] h4 {
+  color: #7ff0a6;
+}
+
+.sitio .falla__sale h4 + p {
+  font-size: clamp(1.1rem, 1.3vw, 1.3rem);
+  line-height: 1.42;
+}

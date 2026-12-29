@@ -1,0 +1,218 @@
+/* El formulario corto del final del inicio */
+
+.sitio .contactar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+}
+
+.sitio .contactar__temas,
+.sitio .contactar__campo--ancho,
+.sitio .contactar__acepta,
+.sitio .contactar__envio {
+  grid-column: 1 / -1;
+}
+
+.sitio .contactar__temas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sitio .contactar__temas label {
+  position: relative;
+  cursor: pointer;
+}
+
+.sitio .contactar__temas input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sitio .contactar__temas span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 4px;
+  background: rgb(255 243 228 / 0.16);
+  color: #fff;
+  font-weight: 560;
+  transition: background-color 0.2s linear, color 0.2s linear;
+}
+
+.sitio .contactar__temas label:hover span {
+  background: rgb(255 243 228 / 0.28);
+}
+
+.sitio .contactar__temas input:checked + span {
+  background: var(--sol);
+  color: #17181f;
+}
+
+.sitio .contactar__temas input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* El nombre del campo queda dentro de la caja y no se va al escribir */
+.sitio .contactar__campo {
+  position: relative;
+  margin: 0;
+}
+
+.sitio .contactar__campo label {
+  position: absolute;
+  top: 7px;
+  left: 13px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #4a3a2f;
+  pointer-events: none;
+}
+
+.sitio .contactar__campo input {
+  display: block;
+  width: 100%;
+  height: 56px;
+  padding: 21px 13px 3px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff6ea;
+  color: #1d1109;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 560;
+}
+
+.sitio .contactar__campo input:focus-visible {
+  outline: 3px solid var(--sol);
+  outline-offset: 2px;
+}
+
+.sitio .contactar__campo input[aria-invalid] {
+  box-shadow: inset 0 0 0 3px #e2402c;
+}
+
+.sitio .contactar__error {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #ffc9a8;
+}
+
+.sitio .contactar__acepta {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: center;
+  gap: 0 12px;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.sitio .contactar__acepta input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--sol);
+}
+
+.sitio .contactar__acepta label {
+  padding-block: 6px;
+}
+
+.sitio .contactar__acepta .contactar__error {
+  grid-column: 2;
+  margin: 0;
+}
+
+.sitio .contactar a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.sitio .contactar__envio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.sitio .contactar__envio .boton {
+  min-width: 11em;
+  cursor: pointer;
+}
+
+.sitio .contactar__envio p {
+  flex: 1 1 12em;
+  font-weight: 560;
+  line-height: 1.3;
+}
+
+.sitio .contactar__listo:focus {
+  outline: none;
+}
+
+.sitio .contactar__listo strong {
+  display: block;
+  font-size: 1.7em;
+  font-weight: 640;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.sitio .contactar__listo p {
+  max-width: 28em;
+  margin: 0.6em 0 1.4em;
+}
+
+.sitio[data-guia="si"] .contactar {
+  gap: min(12px, 1.5svh) 12px;
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .contactar__temas {
+    gap: 6px;
+  }
+
+  .sitio .contactar__temas span {
+    min-height: 40px;
+    padding: 0 11px;
+    font-size: 0.9375rem;
+  }
+
+  .sitio .contactar__campo input {
+    height: clamp(48px, 7.4svh, 56px);
+    padding-inline: 11px;
+    font-size: 1rem;
+  }
+
+  .sitio .contactar__campo label {
+    top: 6px;
+    left: 11px;
+    font-size: 0.8125rem;
+  }
+
+  .sitio .contactar__acepta {
+    font-size: 0.875rem;
+  }
+
+  .sitio .contactar__envio .boton {
+    width: 100%;
+  }
+}

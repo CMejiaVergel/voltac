@@ -1,0 +1,125 @@
+/* 7:00 a. m. — la pregunta, pintada en el piso de la obra */
+
+.sitio .losa {
+  --fondo: #c3c7ca;
+  --letras: var(--tinta);
+  --aw: 100vw;
+  --ah: calc(var(--aw) * 1.024);
+}
+
+/* De corrido: la cuadrilla, la pregunta y, debajo, la pantalla */
+.sitio .losa__obra {
+  position: relative;
+  height: calc(var(--ah) * 0.47);
+  overflow: hidden;
+}
+
+.sitio .losa__foto img {
+  position: absolute;
+  top: calc(var(--ah) * -0.31);
+  left: var(--ax, 0px);
+  width: var(--aw);
+  height: var(--ah);
+  max-width: none;
+}
+
+.sitio .losa__piso {
+  display: none;
+}
+
+.sitio .losa__pregunta {
+  position: absolute;
+  z-index: 2;
+  left: var(--margen);
+  bottom: 0.3em;
+  font-size: min(5.15vw, 5.6rem);
+  font-stretch: 112%;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: #a3210a;
+}
+
+/* Por paradas: la cámara baja por la losa */
+.sitio[data-guia="si"] .losa__obra {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--ah);
+  overflow: visible;
+  will-change: transform;
+}
+
+.sitio[data-guia="si"] .losa__foto img {
+  top: 0;
+}
+
+/* El borde de abajo de la foto se funde con el color de la página. */
+.sitio[data-guia="si"] .losa__obra::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 12%;
+  background: linear-gradient(180deg, rgb(195 199 202 / 0), var(--fondo));
+}
+
+.sitio[data-guia="si"] .losa__piso {
+  display: block;
+  opacity: var(--queda, 1);
+  position: absolute;
+  z-index: 1;
+  inset: 69.5% 0 23.5%;
+}
+
+.sitio[data-guia="si"] .losa__pregunta {
+  top: 70.1%;
+  bottom: auto;
+  opacity: var(--queda, 1);
+  font-size: calc(var(--aw) * 0.0515);
+  line-height: 1.04;
+}
+
+.sitio[data-guia="si"] .losa[data-viva="si"] .losa__pregunta {
+  opacity: 0;
+}
+
+/* Arriba quedan la varilla y la tierra: la cabecera necesita un fondo parejo. */
+.sitio[data-guia="si"] .losa .etapa__cuerpo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: calc(var(--cab) * 1.7);
+  background: linear-gradient(180deg, rgb(18 19 43 / 0.86) 0, rgb(18 19 43 / 0.62) 48%, rgb(18 19 43 / 0));
+  pointer-events: none;
+  transition: opacity 0.4s linear;
+}
+
+.sitio[data-guia="si"] .losa[data-paso="1"] .etapa__cuerpo::before {
+  opacity: 0;
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .sitio .losa {
+    --aw: 205vw;
+    --ax: -55.4vw;
+  }
+
+  .sitio .losa__pregunta {
+    font-size: 6.4vw;
+    font-stretch: 100%;
+  }
+
+  .sitio[data-guia="si"] .losa__piso {
+    inset: 69.5% 0 8.5%;
+  }
+
+  .sitio[data-guia="si"] .losa__pregunta {
+    top: 70.4%;
+    width: min-content;
+    font-size: calc(var(--aw) * 0.0625);
+    line-height: 1.04;
+    white-space: normal;
+  }
+}

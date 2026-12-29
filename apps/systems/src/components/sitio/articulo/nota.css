@@ -1,0 +1,382 @@
+/* Un artículo: abre con su color y su portada; el texto va en una columna, los recuadros al
+   margen, y lo que hay que ver o tocar, de lado a lado. */
+
+/* Los modelos en 3D se salen de su caja. Sin esto ensanchan la página en el celular, y el menú queda por fuera. */
+.sitio .nota {
+  overflow-x: clip;
+}
+
+/* ── Apertura ─────────────────────────────────────────────────────── */
+
+.sitio .nota-abre {
+  display: grid;
+  grid-template-columns: minmax(0, 53fr) minmax(0, 47fr);
+  min-height: min(92svh, 900px);
+  background: var(--tono);
+  color: var(--tono-tinta);
+}
+
+.sitio .nota-abre__texto {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--cab) + clamp(20px, 5svh, 60px)) clamp(28px, 3.6vw, 72px) clamp(30px, 4.6svh, 56px) var(--margen);
+}
+
+.sitio .nota-abre h1 {
+  font-size: clamp(2.3rem, min(4.5vw, 8svh), 5.4rem);
+  font-stretch: 114%;
+  line-height: 0.99;
+}
+
+.sitio .nota-abre__corta {
+  max-width: 35em;
+  margin-top: clamp(20px, 3.2svh, 36px);
+  font-size: clamp(1.125rem, 1.36vw, 1.4rem);
+  font-weight: 460;
+  line-height: 1.45;
+}
+
+.sitio .nota-abre__corta strong {
+  font-weight: 660;
+}
+
+.sitio .nota-abre__datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: auto;
+  padding-top: clamp(24px, 4svh, 48px);
+  font-weight: 560;
+}
+
+.sitio .nota-abre__datos a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* La foto empieza debajo de la cabecera: los enlaces de arriba siempre quedan sobre el color. */
+.sitio .nota-abre__foto {
+  position: relative;
+  margin-top: var(--cab);
+  overflow: hidden;
+}
+
+.sitio .nota-abre__foto img {
+  object-fit: cover;
+}
+
+.sitio .nota-abre[data-sin-foto] {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.sitio .nota-abre[data-sin-foto] h1 {
+  max-width: 15em;
+}
+
+/* ── Cuerpo ───────────────────────────────────────────────────────── */
+
+.sitio .nota__cuerpo {
+  --aire: clamp(26px, 2.6vw, 44px);
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    [toda-start] var(--margen)
+    [ancho-start] minmax(0, 1fr)
+    [texto-start] minmax(0, 42rem) [texto-end]
+    minmax(0, 1fr) [ancho-end]
+    var(--margen) [toda-end];
+  padding: clamp(36px, 5vw, 84px) 0 clamp(52px, 6vw, 104px);
+}
+
+.sitio .nota__cuerpo > * {
+  grid-column: texto;
+  min-width: 0;
+}
+
+.sitio .nota__cuerpo > .en-ancho {
+  grid-column: ancho;
+}
+
+.sitio .nota__cuerpo > .en-toda {
+  grid-column: toda;
+}
+
+.sitio .nota__cuerpo > :is(.en-texto, .en-ancho) + :is(.en-texto, .en-ancho) {
+  margin-top: var(--aire);
+}
+
+.sitio .nota__cuerpo > .en-toda {
+  position: relative;
+  z-index: 1;
+  margin-block: clamp(44px, 5.4vw, 92px);
+}
+
+.sitio .nota__cuerpo > .en-toda + .en-toda {
+  margin-top: calc(-1 * clamp(44px, 5.4vw, 92px));
+}
+
+.sitio .nota .texto {
+  max-width: none;
+}
+
+.sitio .nota .texto h2 {
+  margin-top: 1.7em;
+  font-size: clamp(1.75rem, 2.5vw, 2.6rem);
+  font-stretch: 112%;
+  line-height: 1.06;
+  scroll-margin-top: calc(var(--cab) + 20px);
+}
+
+.sitio .nota .texto h2 + p {
+  margin-top: 0.7em;
+}
+
+.sitio .nota .texto h3 {
+  font-size: clamp(1.3rem, 1.55vw, 1.6rem);
+  font-stretch: 106%;
+}
+
+/* La primera letra grande de un texto largo no: aquí se viene a buscar una respuesta. */
+.sitio .nota .texto :is(ul, ol) {
+  padding-left: 1.2em;
+}
+
+.sitio .nota .texto li::marker {
+  font-weight: 700;
+}
+
+/* ── Índice ───────────────────────────────────────────────────────── */
+
+.sitio .indice {
+  display: none;
+}
+
+.sitio .nota__cuerpo > .indice-corto {
+  margin-bottom: 30px;
+  border-block: 1px solid rgb(23 24 31 / 0.3);
+}
+
+.sitio .indice-corto summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.sitio :is(.indice-corto, .preguntas-nota, .grafica__numeros, .interactivo__texto) summary::after {
+  content: "";
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: -6px 4px 0 16px;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+  transition: transform 0.3s var(--sale);
+}
+
+.sitio :is(.indice-corto, .preguntas-nota details, .grafica__numeros, .interactivo__texto)[open] > summary::after {
+  margin-top: 6px;
+  transform: rotate(225deg);
+}
+
+.sitio .indice-corto ol {
+  padding-bottom: 12px;
+}
+
+.sitio .indice-corto a {
+  display: block;
+  padding: 10px 0;
+  line-height: 1.3;
+}
+
+@media (min-width: 1200px) {
+  .sitio .nota__cuerpo[data-indice] {
+    --hueco: clamp(40px, 4vw, 76px);
+    grid-template-columns:
+      [toda-start] var(--margen)
+      15.5rem var(--hueco)
+      [ancho-start texto-start] minmax(0, 42rem) [texto-end]
+      minmax(0, 1fr) [ancho-end]
+      var(--margen) [toda-end];
+  }
+
+  .sitio .nota__cuerpo > .indice-corto {
+    display: none;
+  }
+
+  /* Va en su columna, de arriba abajo del artículo; las franjas de lado a lado le pasan por encima. */
+  .sitio .nota__cuerpo > .indice {
+    position: absolute;
+    grid-column: auto;
+    inset: clamp(36px, 5vw, 84px) auto 0 var(--margen);
+    display: block;
+    width: 15.5rem;
+  }
+
+  .sitio .indice nav {
+    position: sticky;
+    top: calc(var(--cab) + 26px);
+    max-height: calc(100svh - var(--cab) - 52px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .sitio .indice p {
+    margin-bottom: 10px;
+    font-weight: 680;
+  }
+
+  .sitio .indice a {
+    position: relative;
+    display: block;
+    padding: 7px 0 7px 20px;
+    font-size: 1rem;
+    line-height: 1.28;
+  }
+
+  .sitio .indice a::before {
+    content: "";
+    position: absolute;
+    top: calc(7px + 0.64em - 5px);
+    left: 0;
+    width: 10px;
+    height: 10px;
+    background: var(--tono);
+    box-shadow: inset 0 0 0 1.5px rgb(23 24 31 / 0.55);
+    transform: scale(0);
+    transition: transform 0.35s var(--sale);
+  }
+
+  .sitio .indice a[aria-current] {
+    font-weight: 680;
+  }
+
+  .sitio .indice a[aria-current]::before {
+    transform: none;
+  }
+
+  .sitio .indice a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* ── Cierre ───────────────────────────────────────────────────────── */
+
+.sitio .nota__cierre {
+  padding-top: 26px;
+  border-top: 1px solid rgb(23 24 31 / 0.3);
+  line-height: 1.45;
+}
+
+.sitio .nota__cierre h2 {
+  font-size: 1.25rem;
+  font-stretch: 106%;
+}
+
+.sitio .nota__cierre li {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.sitio .nota__cierre li a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sitio .compartir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.sitio .compartir .copiar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px rgb(23 24 31 / 0.55);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s linear, color 0.2s linear;
+}
+
+.sitio .compartir .copiar:hover {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.sitio .nota-otros {
+  padding: clamp(44px, 5vw, 84px) var(--margen) clamp(56px, 6vw, 104px);
+  background: var(--bruma);
+}
+
+.sitio .nota-otros > h2 {
+  margin-bottom: clamp(22px, 2.4vw, 40px);
+  font-size: clamp(1.9rem, 3.1vw, 3.5rem);
+}
+
+.sitio .nota-fin {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 24px clamp(32px, 6vw, 120px);
+  padding: clamp(56px, 7vw, 124px) var(--margen);
+  background: var(--tono);
+  color: var(--tono-tinta);
+}
+
+.sitio .nota-fin h2 {
+  max-width: 9em;
+  font-size: clamp(2.4rem, 5.4vw, 6.2rem);
+  font-stretch: 116%;
+  line-height: 0.97;
+}
+
+.sitio .nota-fin p {
+  max-width: 28em;
+  font-size: clamp(1.0625rem, 1.3vw, 1.35rem);
+  line-height: 1.45;
+}
+
+.sitio .nota-fin .acciones {
+  margin-top: 24px;
+  font-size: 1.0625rem;
+}
+
+/* ── Pantallas angostas ───────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .sitio .nota-abre {
+    display: block;
+    min-height: 0;
+  }
+
+  .sitio .nota-abre__texto {
+    padding: calc(var(--cab) + 16px) var(--margen) 26px;
+  }
+
+  .sitio .nota-abre h1 {
+    font-size: clamp(2.05rem, 9.6vw, 4rem);
+  }
+
+  .sitio .nota-abre h1[data-largo] {
+    font-size: clamp(1.8rem, 8.3vw, 3.5rem);
+  }
+
+  .sitio .nota-abre__foto {
+    height: 86vw;
+    max-height: 70svh;
+    margin-top: 0;
+  }
+
+  .sitio .nota-fin {
+    grid-template-columns: 1fr;
+  }
+}

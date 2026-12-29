@@ -1,0 +1,102 @@
+.sitio .interactivo[data-pieza="taller"] {
+  --fondo: #cbbcf6;
+  --tinta-i: #24124d;
+  --alto-i: 580px;
+  --alto-i-movil: 690px;
+  --alto-m: 580px;
+  --alto-m-movil: 370px;
+}
+
+/* No se ven hasta que alguien las toca: de eso se trata. */
+.sitio .taller3d__cosa {
+  top: -32px;
+  left: -32px;
+  width: 64px;
+  height: 64px;
+}
+
+.sitio .taller3d__cosa::before {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 3px solid #fff;
+  background: #1b8a4e;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 760;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: transform 0.35s var(--sale), opacity 0.15s linear;
+}
+
+.sitio .taller3d__cosa:hover::before {
+  transform: scale(0.4);
+}
+
+.sitio .taller3d__cosa[data-vio]::before {
+  content: "✓";
+  opacity: 1;
+  transform: none;
+}
+
+.sitio .taller3d__cosa[data-vio="mal"]::before {
+  content: "!";
+  background: #e01048;
+}
+
+.sitio .taller3d__cosa[data-va]::before {
+  transform: scale(1.3);
+}
+
+.sitio .taller3d__cuenta {
+  font-size: 1.5rem;
+  font-weight: 620;
+}
+
+.sitio .taller3d__cuenta b {
+  font-size: clamp(4.6rem, 8vw, 8.4rem);
+  font-weight: 660;
+  font-stretch: 74%;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+}
+
+.sitio .taller3d__texto {
+  min-height: 11em;
+  margin-top: 18px;
+}
+
+.sitio .taller3d .pieza__dice h4 {
+  font-size: clamp(1.7rem, 2.5vw, 2.7rem);
+}
+
+.sitio .taller3d__texto h4 + p {
+  font-size: clamp(1.0625rem, 1.2vw, 1.2rem);
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .sitio .taller3d .pieza__dice {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 20px;
+  }
+
+  .sitio .taller3d__cuenta {
+    display: grid;
+    align-content: start;
+    font-size: 1.15rem;
+  }
+
+  .sitio .taller3d__texto {
+    min-height: 11.5em;
+    margin-top: 0;
+  }
+
+  .sitio .taller3d .pieza__dice > .enlace {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

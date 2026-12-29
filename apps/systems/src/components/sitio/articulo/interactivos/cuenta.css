@@ -1,0 +1,100 @@
+.sitio .interactivo[data-pieza="cuenta-herramientas"] {
+  --fondo: #ff9a35;
+  --tinta-i: #2a1200;
+  --alto-i: 340px;
+  --alto-i-movil: 960px;
+}
+
+.sitio .cuenta {
+  align-items: stretch;
+}
+
+.sitio .cuenta__numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 30px clamp(28px, 3.4vw, 60px);
+}
+
+.sitio .cuenta fieldset {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sitio .cuenta legend {
+  margin-bottom: 14px;
+  font-size: clamp(1.25rem, 1.6vw, 1.6rem);
+  font-weight: 640;
+  font-stretch: 106%;
+  line-height: 1.1;
+}
+
+.sitio .cuenta__sale {
+  display: grid;
+  align-content: center;
+  padding: clamp(24px, 2.6vw, 44px);
+  background: #2a1200;
+  color: #fff;
+}
+
+.sitio .cuenta__sale > p:first-child {
+  font-size: 1.2rem;
+  font-weight: 560;
+}
+
+.sitio .cuenta__total {
+  font-size: clamp(3rem, 5.2vw, 5.6rem);
+  font-weight: 660;
+  font-stretch: 74%;
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+}
+
+.sitio .cuenta__parte {
+  display: flex;
+  gap: 2px;
+  height: 18px;
+  margin: 24px 0 14px;
+}
+
+.sitio .cuenta__parte i {
+  flex-basis: 0;
+  min-width: 2px;
+  background: #ff9a35;
+  transition: flex-grow 0.4s var(--sale);
+}
+
+.sitio .cuenta__parte i + i {
+  background: #f4df5f;
+}
+
+.sitio .cuenta dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.sitio .cuenta dl > div:last-child {
+  text-align: right;
+}
+
+.sitio .cuenta dd {
+  font-size: 1.3rem;
+  font-weight: 640;
+  line-height: 1.2;
+}
+
+.sitio .cuenta dl > div:first-child dd {
+  color: #ffb162;
+}
+
+.sitio .cuenta dl > div:last-child dd {
+  color: #f4df5f;
+}
+
+.sitio .cuenta__nota {
+  margin-top: 22px;
+  font-size: 1rem;
+  line-height: 1.4;
+}

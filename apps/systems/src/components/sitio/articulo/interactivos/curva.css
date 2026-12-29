@@ -1,0 +1,128 @@
+.sitio .interactivo[data-pieza="curva-s"] {
+  --fondo: #bfe0c4;
+  --tinta-i: #0c3325;
+  --alto-i: 480px;
+  --alto-i-movil: 760px;
+}
+
+.sitio .curva svg {
+  display: block;
+  overflow: visible;
+}
+
+.sitio .curva text {
+  fill: var(--tinta-i);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.sitio .curva__renglon {
+  stroke: rgb(12 51 37 / 0.2);
+}
+
+.sitio .curva path:not(.curva__renglon) {
+  fill: none;
+  stroke: var(--tinta-i);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.sitio .curva path.curva__plan {
+  stroke: #fff;
+  stroke-width: 9;
+}
+
+.sitio .curva path.curva__real {
+  stroke: #0a57f5;
+}
+
+.sitio .curva path.curva__sigue {
+  stroke: #0a57f5;
+  stroke-width: 4;
+  stroke-dasharray: 2 11;
+}
+
+.sitio .curva path.curva__hoy {
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+.sitio .curva .curva__mide path {
+  stroke: #c0123f;
+  stroke-width: 4;
+}
+
+.sitio .curva .curva__mide text {
+  fill: #a30d34;
+  font-size: 19px;
+  font-weight: 680;
+}
+
+.sitio .curva .curva__mide[data-estado="antes"] path {
+  stroke: #0c5a37;
+}
+
+.sitio .curva .curva__mide[data-estado="antes"] text {
+  fill: #0c5a37;
+}
+
+.sitio .curva__mano {
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.sitio .curva__punto {
+  fill: #0a57f5;
+  stroke: #fff;
+  stroke-width: 4;
+}
+
+.sitio .curva__leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin-top: 14px;
+  font-weight: 540;
+}
+
+.sitio .curva__leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sitio .curva__leyenda i {
+  width: 26px;
+  height: 8px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.sitio .curva__leyenda li:nth-child(2) i {
+  height: 5px;
+  background: #0a57f5;
+}
+
+.sitio .curva__leyenda li:nth-child(3) i {
+  height: 4px;
+  background: radial-gradient(circle, #0a57f5 2px, transparent 2.4px) 0 0 / 8.6px 4px;
+  border-radius: 0;
+}
+
+.sitio .curva__sale {
+  min-height: 10.5em;
+  margin-bottom: 14px;
+}
+
+.sitio .curva__sale h4 {
+  font-size: clamp(2rem, 3.1vw, 3.4rem);
+}
+
+.sitio .curva__sale h4 + p {
+  font-size: clamp(1.1rem, 1.3vw, 1.3rem);
+  line-height: 1.42;
+}
+
+.sitio .curva__nota {
+  margin-top: 10px;
+}

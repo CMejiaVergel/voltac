@@ -44,9 +44,9 @@ const ico = (Icono: React.ComponentType<{ size?: number }>, size = 20) => <Icono
 
 export function itemsNav(marca: Extract<Marca, "systems" | "energy">, size = 20): ItemNav[] {
   const items: ItemNav[] = [
-    { label: "Dashboard", corto: "Inicio", href: "/admin", icono: ico(LayoutDashboard, size) },
-    { label: "Leads (CRM)", corto: "Leads", href: "/admin/leads", icono: ico(Users, size) },
-    { label: "IA Assistant", corto: "Asistente", href: "/admin/ia-assistant", icono: ico(Bot, size) },
+    { label: "Inicio", corto: "Inicio", href: "/admin", icono: ico(LayoutDashboard, size) },
+    { label: "Leads", corto: "Leads", href: "/admin/leads", icono: ico(Users, size) },
+    { label: "Asistente", corto: "Asistente", href: "/admin/ia-assistant", icono: ico(Bot, size) },
   ];
 
   /* Solo en Energy, y va aqui arriba a proposito: es la herramienta con la que
@@ -64,18 +64,18 @@ export function itemsNav(marca: Extract<Marca, "systems" | "energy">, size = 20)
   /* Solo en Systems: las reuniones son de la empresa, y el agente que entra a
      las llamadas habla con un unico panel. */
   if (marca === "systems") {
-    items.push({ label: "Meetings", corto: "Reuniones", href: "/admin/meetings", icono: ico(Video, size) });
+    items.push({ label: "Reuniones", corto: "Reuniones", href: "/admin/meetings", icono: ico(Video, size) });
   }
 
   items.push(
-    { label: "Accounting", corto: "Contable", href: "/admin/accounting", icono: ico(Calculator, size) },
+    { label: "Contabilidad", corto: "Contable", href: "/admin/accounting", icono: ico(Calculator, size) },
     { label: "Proyectos", corto: "Proyectos", href: "/admin/proyectos", icono: ico(FolderKanban, size) },
-    { label: "Noticias (Blog)", corto: "Noticias", href: "/admin/news", icono: ico(Newspaper, size) },
+    { label: "Blog", corto: "Blog", href: "/admin/news", icono: ico(Newspaper, size) },
     { label: "Contenido", corto: "Contenido", href: "/admin/contenido", icono: ico(CalendarDays, size) },
-    { label: "Analytics", corto: "Métricas", href: "/admin/analytics", icono: ico(BarChart3, size) },
-    { label: "Preview", corto: "Preview", href: "/admin/preview", icono: ico(Eye, size) },
+    { label: "Analítica", corto: "Analítica", href: "/admin/analytics", icono: ico(BarChart3, size) },
+    { label: "Vista previa", corto: "Ver página", href: "/admin/preview", icono: ico(Eye, size) },
     { label: "Usuarios", corto: "Usuarios", href: "/admin/usuarios", icono: ico(ShieldCheck, size) },
-    { label: "Configuración", corto: "Ajustes", href: "/admin/configuracion", icono: ico(Settings, size) },
+    { label: "Ajustes", corto: "Ajustes", href: "/admin/configuracion", icono: ico(Settings, size) },
   );
 
   return items;

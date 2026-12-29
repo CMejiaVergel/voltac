@@ -16,7 +16,9 @@ import {
   ExternalLink,
   Bell,
   BellOff,
+  ChevronLeft,
   Eraser, EyeOff} from "lucide-react";
+import { cuantos } from "../../texto";
 import { cn } from "../../utils";
 import { IconoCanal } from "./iconos";
 import {
@@ -164,8 +166,8 @@ export default function Bandeja({ disponible }: { disponible: boolean }) {
           new Notification("Mensaje nuevo en WhatsApp", {
             body:
               r.datos.nuevos === 1
-                ? "Un prospecto acaba de escribir."
-                : `${r.datos.nuevos} prospectos acaban de escribir.`,
+                ? "Alguien acaba de escribir."
+                : `${r.datos.nuevos} personas acaban de escribir.`,
             tag: "voltac-ia-assistant",
           });
         }
@@ -250,14 +252,14 @@ export default function Bandeja({ disponible }: { disponible: boolean }) {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 h-[calc(100vh-19rem)] min-h-[32rem]">
+    <div data-abierta={detalle ? "" : undefined} className="pnl-bandeja flex flex-col lg:flex-row gap-4 h-[calc(100vh-19rem)] min-h-[32rem]">
       {/* Lista */}
       <aside className="w-full lg:w-80 shrink-0 bg-card border border-border rounded-xl flex flex-col overflow-hidden">
         <div className="p-3 border-b border-border flex items-center justify-between gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {lista.filter((c) => c.esperandoRespuesta).length > 0
               ? `${lista.filter((c) => c.esperandoRespuesta).length} sin responder`
-              : `${lista.length} conversación(es)`}
+              : cuantos(lista.length, "conversación", "conversaciones")}
           </span>
           <div className="flex gap-1">
             <button
@@ -350,6 +352,18 @@ export default function Bandeja({ disponible }: { disponible: boolean }) {
         ) : (
           <>
             <header className="p-4 border-b border-border flex items-center justify-between gap-3 flex-wrap">
+              {/* En el celular la conversación ocupa toda la pantalla: esto la cierra. */}
+              <button
+                type="button"
+                aria-label="Volver a las conversaciones"
+                onClick={() => {
+                  setActiva(null);
+                  setDetalle(null);
+                }}
+                className="pnl-volver hidden"
+              >
+                <ChevronLeft size={26} />
+              </button>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <IconoCanal canal={detalle.canal} size={18} />

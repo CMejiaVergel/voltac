@@ -1,115 +1,54 @@
-import { NextResponse } from "next/server";
-import { parseInvoice } from "../../../../accounting/invoice-parser/invoice-parser.service";
 import { getDB } from "../../../../db";
+import { parseInvoice } from "../../../../accounting/invoice-parser/invoice-parser.service";
+import { Aviso, responder } from "../../../servidor";
 
-function normalizeNit(nit: string): string {
-  return nit.replace(/[.\s-]/g, "").toLowerCase();
-}
+const soloNumero = (nit: unknown) => String(nit ?? "").replace(/[.\s-]/g, "").toLowerCase();
+const llano = (nombre: unknown) => String(nombre ?? "").trim().toLowerCase();
 
-async function resolveThirdParty(
-  type: "emitted" | "received",
-  name: string,
-  nit: string
-): Promise<{ id: number; name: string; createdAt: boolean }> {
+/** Quién es el tercero de la factura, por NIT y si no por nombre. `null` si no está en la lista. */
+async function buscarTercero(tabla: "acc_clients" | "acc_suppliers", nombre: string, nit: string) {
   const db = await getDB();
-  const table = type === "emitted" ? "acc_clients" : "acc_suppliers";
-  const rawNit = normalizeNit(nit);
-
-  // 1. Search by normalized NIT
-  if (rawNit) {
-    const all = await db.all(`SELECT * FROM ${table} WHERE is_active = 1`);
-    const match = all.find((r: any) => r.document_number && normalizeNit(r.document_number) === rawNit);
-    if (match) return { id: match.id, name: match.name, createdAt: false };
-  }
-
-  // 2. Search by normalized name
-  const normalizedName = name?.toLowerCase().trim();
-  if (normalizedName && normalizedName.length > 3) {
-    const all = await db.all(`SELECT * FROM ${table} WHERE is_active = 1`);
-    const match = all.find((r: any) => r.name?.toLowerCase().trim() === normalizedName);
-    if (match) return { id: match.id, name: match.name, createdAt: false };
-  }
-
-  // 3. Auto-create with available data
-  const result = await db.run(
-    `INSERT INTO ${table} (name, document_type, document_number, is_active) VALUES (?, ?, ?, 1)`,
-    [name?.trim() || "Tercero sin nombre", "NIT", nit?.replace(/[.\s-]/g, "") || "",]
+  const activos = await db.all<{ id: number; name: string; document_number: string | null }[]>(
+    `SELECT id, name, document_number FROM ${tabla} WHERE is_active = 1`,
   );
-  return { id: result.lastID!, name: name?.trim() || "Tercero sin nombre", createdAt: true };
+  return (
+    (soloNumero(nit) && activos.find((t) => soloNumero(t.document_number) === soloNumero(nit))) ||
+    (llano(nombre).length > 3 && activos.find((t) => llano(t.name) === llano(nombre))) ||
+    null
+  );
 }
 
-export async function POST(req: Request) {
-  try {
-    const formData = await req.formData();
-    const file = formData.get("file") as File | null;
-    const type = formData.get("type") as "emitted" | "received" | null;
-    const forceOCR = formData.get("forceOCR") === "true";
-    const skipAI = formData.get("skipAI") === "true";
-    const resolvedType = type || "emitted";
-
-    if (!file || file.type !== "application/pdf") {
-      return NextResponse.json({ success: false, error: "Se requiere un archivo PDF" }, { status: 400 });
-    }
-
-    const buffer = Buffer.from(await file.arrayBuffer());
-    
-    const result = await parseInvoice(buffer, {
-      type: resolvedType,
-      forceOCR,
-      skipAI
-    });
-
-    if (!result.success) {
-      return NextResponse.json({ 
-        success: false, 
-        error: result.error || "No se pudo extraer información del PDF",
-        raw_text_preview: result.raw_text_preview 
-      }, { status: 422 });
-    }
-
-    const data = result.data || {};
-
-    // Resolve third party based on invoice type
-    let thirdPartyId: number | null = null;
-    let thirdPartyName: string | null = null;
-    let thirdPartyCreated = false;
-
-    if (resolvedType === "emitted") {
-      const name = data.client_name || data.supplier_name || "";
-      const nit  = data.client_nit || "";
-      if (name || nit) {
-        const resolved = await resolveThirdParty("emitted", name, nit);
-        thirdPartyId = resolved.id;
-        thirdPartyName = resolved.name;
-        thirdPartyCreated = resolved.createdAt;
-      }
-    } else {
-      const name = data.issuer_name || data.supplier_name || "";
-      const nit  = data.issuer_nit || "";
-      if (name || nit) {
-        const resolved = await resolveThirdParty("received", name, nit);
-        thirdPartyId = resolved.id;
-        thirdPartyName = resolved.name;
-        thirdPartyCreated = resolved.createdAt;
-      }
-    }
-
-    return NextResponse.json({
-      success: true,
-      data: {
-        ...data,
-        third_party_id: thirdPartyId ? String(thirdPartyId) : "",
-        third_party_name: thirdPartyName,
-        third_party_created: thirdPartyCreated,
-      },
-      validation: result.validation,
-      metadata: result.metadata,
-      raw_text_preview: result.raw_text_preview,
-      raw_lines_sample: result.raw_lines_sample,
-    });
-
-  } catch (error: any) {
-    console.error("PDF import error:", error?.message || error);
-    return NextResponse.json({ success: false, error: error?.message || "Error procesando PDF" }, { status: 500 });
+/**
+ * Lee una factura en PDF y devuelve lo que encontró. No guarda nada: ni la factura ni el
+ * tercero, que antes se creaba con solo mirar el archivo aunque después se descartara.
+ */
+export const POST = responder("No se pudo leer el PDF.", async (req) => {
+  const formulario = await req.formData();
+  const archivo = formulario.get("file");
+  const emitida = formulario.get("type") !== "received";
+  // Algunos celulares mandan el archivo sin decir de qué tipo es.
+  if (!(archivo instanceof File) || !(archivo.type === "application/pdf" || /\.pdf$/i.test(archivo.name))) {
+    throw new Aviso("Elige un archivo PDF.");
   }
-}
+
+  const leido = await parseInvoice(Buffer.from(await archivo.arrayBuffer()), {
+    type: emitida ? "emitted" : "received",
+    forceOCR: formulario.get("forceOCR") === "true",
+    skipAI: formulario.get("skipAI") === "true",
+  });
+  if (!leido.success) throw new Aviso(leido.error || "No se pudo sacar información de este PDF.", 422);
+
+  const d = leido.data ?? {};
+  const nombre = (emitida ? d.client_name : d.issuer_name) || d.supplier_name || "";
+  const nit = (emitida ? d.client_nit : d.issuer_nit) || "";
+  const tercero = await buscarTercero(emitida ? "acc_clients" : "acc_suppliers", nombre, nit);
+
+  return {
+    ...d,
+    third_party_id: tercero ? String(tercero.id) : "",
+    third_party_name: tercero?.name ?? nombre,
+    third_party_nit: nit,
+    validation: leido.validation,
+    metadata: leido.metadata,
+  };
+});

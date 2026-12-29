@@ -1,4 +1,5 @@
 import * as React from "react";
+import { X } from "lucide-react";
 import { cn } from "../../utils";
 import { ESTADO_ETIQUETA, type EstadoReunion } from "../tipos";
 
@@ -64,10 +65,15 @@ export function Modal({ titulo, onCerrar, children }: { titulo: string; onCerrar
       ref={ref}
       onClose={onCerrar}
       onClick={(e) => e.target === ref.current && ref.current?.close()}
-      className="m-auto w-[min(34rem,calc(100vw-2rem))] max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-0 text-foreground shadow-xl backdrop:bg-black/50"
+      className="pnl-hoja m-auto w-[min(34rem,calc(100vw-2rem))] max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-0 text-foreground shadow-xl backdrop:bg-black/50"
     >
-      <div className="p-6">
-        <h2 className="text-lg font-bold mb-4">{titulo}</h2>
+      <div className="pnl-hoja-cuerpo p-6">
+        <div className="pnl-hoja-cab flex items-center justify-between gap-4 mb-4">
+          <h2 className="text-lg font-bold">{titulo}</h2>
+          <button type="button" data-cerrar aria-label="Cerrar" onClick={() => ref.current?.close()} className="p-1.5 rounded-lg hover:bg-muted">
+            <X size={20} />
+          </button>
+        </div>
         {children}
       </div>
     </dialog>

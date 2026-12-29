@@ -8,7 +8,7 @@ import {
   verifySession,
   type SessionPayload,
 } from "./auth";
-import { alcanzaMarca, MARCA_ETIQUETA } from "./roles";
+import { alcanzaMarca, MARCA_ETIQUETA, type Rol } from "./roles";
 import { autenticar, auditar, estadoDeCuenta } from "./usuarios";
 import { currentVertical } from "./vertical";
 
@@ -75,7 +75,6 @@ export async function iniciarSesion(formData: FormData): Promise<{ error?: strin
         "El acceso administrativo no está configurado en este servidor. Defina ADMIN_SESSION_SECRET, ADMIN_USERNAME y ADMIN_PASSWORD_HASH.",
     };
   }
-  const config = adminConfig()!;
 
   const ip = clienteId(await headers());
   const minutosRestantes = bloqueado(ip);
@@ -142,16 +141,7 @@ export async function iniciarSesion(formData: FormData): Promise<{ error?: strin
      donde volver a entrar cada manana lo hace inservible. */
   const recordar = formData.get("recordar") === "on";
 
-  const token = await signSession(acceso.usuario, acceso.rol, config.secret, { recordar });
-  const store = await cookies();
-
-  store.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: recordar ? SESSION_TTL_RECORDADA : SESSION_TTL_SECONDS,
-  });
+  await abrirSesion(acceso.usuario, acceso.rol, recordar);
 
   await auditar({
     usuario: acceso.usuario,
@@ -162,6 +152,22 @@ export async function iniciarSesion(formData: FormData): Promise<{ error?: strin
   });
 
   return {};
+}
+
+async function abrirSesion(usuario: string, rol: Rol, recordar: boolean): Promise<void> {
+  const token = await signSession(usuario, rol, adminConfig()!.secret, { recordar });
+  (await cookies()).set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: recordar ? SESSION_TTL_RECORDADA : SESSION_TTL_SECONDS,
+  });
+}
+
+/** Quien cambia su propia contraseña sigue adentro; se cierra en los demás aparatos. */
+export async function renovarSesion(sesion: SessionPayload): Promise<void> {
+  await abrirSesion(sesion.sub, sesion.rol, Boolean(sesion.rec));
 }
 
 export async function cerrarSesion(): Promise<void> {

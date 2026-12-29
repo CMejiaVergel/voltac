@@ -1,0 +1,47 @@
+.sitio .interactivo[data-pieza="caldera"] {
+  --fondo: #ffd3b0;
+  --tinta-i: #2b1508;
+  --alto-i: 580px;
+  --alto-i-movil: 640px;
+  --alto-m: 580px;
+  --alto-m-movil: 380px;
+}
+
+.sitio .caldera__abre {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 4px;
+  background: var(--tinta-i);
+  color: var(--fondo);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sitio .caldera__texto {
+  min-height: 11.5em;
+}
+
+.sitio .caldera .pieza__dice h4 {
+  font-size: clamp(1.8rem, 2.7vw, 2.9rem);
+}
+
+.sitio .caldera__texto p {
+  font-size: clamp(1.0625rem, 1.2vw, 1.2rem);
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .sitio .caldera__texto {
+    min-height: 10.5em;
+  }
+
+  .sitio .caldera .pieza__dice {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 18px;
+    min-width: 0;
+  }
+}

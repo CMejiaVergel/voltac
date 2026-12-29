@@ -1,126 +1,62 @@
 "use client";
 
-import { useState } from "react";
-import { Download, Search } from "lucide-react";
-import type { AnalyticsEvent } from "./types";
+import * as React from "react";
+import { Download } from "lucide-react";
+import { hoy, verInstante } from "../fechas";
+import { Buscador, contiene } from "../piezas";
+import { cn } from "../utils";
+import { EVENTOS, origenDe, type Evento } from "./types";
 
-/**
- * Tabla de eventos del panel de analítica.
- *
- * Leía `timestamp`, `ip` y `eventType`: los nombres del formato anterior, el de
- * las líneas JSON. Al pasar la analítica a SQLite las columnas quedaron como
- * `at`, `ipHash` y `event`, y esto siguió compilando porque los eventos venían
- * tipados como `any`. El resultado era una tabla que se veía bien —las fechas
- * decían "Invalid Date"— y un filtro que no encontraba nada.
- *
- * Ahora recibe el tipo real, así que un cambio de columna se nota al compilar.
- */
-export function AnalyticsTable({ events }: { events: AnalyticsEvent[] }) {
-  const [filter, setFilter] = useState("");
+const COLOR: Record<string, string> = {
+  page_view: "bg-blue-100 text-blue-700 border-blue-200",
+  time_spent: "bg-gray-100 text-gray-600 border-gray-200",
+  click_cotizar: "bg-green-100 text-green-700 border-green-200",
+};
+const quedo = (e: Evento) => (!e.duration ? "" : e.duration < 60 ? `${e.duration} s` : `${Math.round(e.duration / 60)} min`);
 
-  const texto = filter.trim().toLowerCase();
-  const filtered = texto
-    ? events.filter((e) =>
-        [e.path, e.event, e.referrer].some((v) => v?.toLowerCase().includes(texto)),
-      )
-    : events;
+/** Lo último que pasó en la página, una línea por cada cosa. */
+export function AnalyticsTable({ eventos }: { eventos: Evento[] }) {
+  const [busca, setBusca] = React.useState("");
+  const visibles = eventos.filter((e) => contiene(busca, e.path, EVENTOS[e.event], origenDe(e.referrer)));
 
-  const exportCSV = () => {
-    if (!filtered.length) return;
-    const headers = ["Fecha", "Evento", "Ruta", "Procedencia", "Permanencia (s)"];
-    const csv = [
-      headers.join(","),
-      ...filtered.map((e) =>
-        [e.at, e.event, e.path ?? "", e.referrer ?? "", e.duration || 0]
-          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-          .join(","),
-      ),
-    ].join("\n");
-
-    // El BOM hace que Excel abra el archivo como UTF-8; sin él, las tildes de
-    // las rutas y las procedencias salen rotas.
-    const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `voltac-analitica-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+  const descargar = () => {
+    const filas = [["Fecha", "Qué pasó", "Página", "Llegó de", "Segundos"], ...visibles.map((e) => [verInstante(e.at), EVENTOS[e.event] ?? e.event, e.path ?? "", origenDe(e.referrer), e.duration || ""])];
+    // La marca del comienzo le dice a Excel que lleva tildes.
+    const csv = "\ufeff" + filas.map((f) => f.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const enlace = Object.assign(document.createElement("a"), { href: url, download: `visitas-${hoy()}.csv` });
+    enlace.click();
     URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-border mt-8 overflow-hidden shadow-sm">
-      <div className="p-4 border-b border-border flex flex-wrap gap-3 justify-between items-center bg-secondary/5">
-        <div className="relative">
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary/40"
-            size={16}
-          />
-          <input
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder="Filtrar por ruta, evento o procedencia…"
-            className="pl-9 pr-4 py-2 text-sm rounded-lg border border-border w-72 outline-none focus:border-primary"
-          />
-        </div>
-        <button
-          onClick={exportCSV}
-          className="inline-flex items-center gap-2 rounded-lg border border-primary text-primary hover:bg-primary/10 transition-colors px-4 py-2 text-sm font-medium"
-        >
-          <Download size={16} /> Exportar CSV
+    <section className="space-y-3">
+      <h2 className="text-lg font-semibold text-foreground">Lo último que pasó</h2>
+      <div className="pnl-filtrar flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Buscador valor={busca} alCambiar={setBusca} pista="Buscar por página u origen" />
+        <button type="button" onClick={descargar} disabled={!visibles.length} className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary/5 disabled:opacity-50">
+          <Download size={16} /> Descargar
         </button>
       </div>
-
-      <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
-        <table className="w-full text-left border-collapse text-sm">
-          <thead className="sticky top-0 bg-white shadow-sm z-10">
-            <tr className="text-secondary/60 text-xs uppercase tracking-wider">
-              <th className="p-4 border-b">Fecha/Hora</th>
-              <th className="p-4 border-b">Evento</th>
-              <th className="p-4 border-b">Ruta visitada</th>
-              <th className="p-4 border-b">Procedencia</th>
-              <th className="p-4 border-b">Permanencia</th>
-            </tr>
+      <div className="pnl-marco max-h-[32rem] overflow-auto rounded-2xl border border-border bg-white shadow-sm">
+        <table className="pnl-tabla w-full text-left text-sm">
+          <thead className="sticky top-0 z-10 border-b border-border bg-white text-xs font-medium text-muted-foreground">
+            <tr><th className="p-4">Fecha</th><th className="p-4">Qué pasó</th><th className="p-4">Página</th><th className="p-4">Llegó de</th><th className="p-4">Se quedó</th></tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="p-8 text-center text-secondary/40">
-                  {events.length === 0
-                    ? "Todavía no hay visitas registradas."
-                    : "Ningún evento coincide con el filtro."}
-                </td>
+            {visibles.length === 0 && <tr><td colSpan={5} className="p-10 text-center text-muted-foreground">{eventos.length ? "Nada coincide." : "Nadie ha entrado en estos días."}</td></tr>}
+            {visibles.map((e) => (
+              <tr key={e.id}>
+                <td data-rol="clave" className="whitespace-nowrap p-4 text-muted-foreground">{verInstante(e.at, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</td>
+                <td data-rol="estado" className="p-4"><span className={cn("whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium", COLOR[e.event])}>{EVENTOS[e.event] ?? e.event}</span></td>
+                <td data-rol="titulo" className="break-all p-4 font-medium text-foreground">{e.path}</td>
+                <td data-t="Llegó de" className="p-4 text-muted-foreground">{origenDe(e.referrer)}</td>
+                <td data-t="Se quedó" className="p-4 tabular-nums">{quedo(e) || "—"}</td>
               </tr>
-            ) : (
-              filtered.map((e) => (
-                <tr key={e.id} className="hover:bg-muted/50 transition-colors">
-                  <td className="p-4 font-medium text-secondary/80 whitespace-nowrap">{e.at}</td>
-                  <td className="p-4">
-                    <span
-                      className={`px-2 py-1 rounded text-xs font-bold ${
-                        e.event === "page_view"
-                          ? "bg-blue-100 text-blue-700"
-                          : e.event === "time_spent"
-                            ? "bg-purple-100 text-purple-700"
-                            : "bg-green-100 text-green-700"
-                      }`}
-                    >
-                      {e.event}
-                    </span>
-                  </td>
-                  <td className="p-4 font-mono text-xs">{e.path}</td>
-                  <td className="p-4 text-xs text-secondary/60 max-w-[220px] truncate">
-                    {e.referrer || "directa"}
-                  </td>
-                  <td className="p-4">{e.duration ? e.duration + "s" : "-"}</td>
-                </tr>
-              ))
-            )}
+            ))}
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   );
 }

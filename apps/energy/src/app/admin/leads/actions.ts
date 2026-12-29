@@ -2,10 +2,17 @@
 
 
 import { confirmarAccionSensible } from "@voltac/core/confirmar";
+import { SIN_PERMISO, conPermiso } from "@voltac/core/permiso";
 import { getDB } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 
+/** Una acción se puede invocar desde cualquier dirección del sitio: cada una comprueba quién llama. */
+async function exigirPermiso() {
+  if (!(await conPermiso("/admin/leads"))) throw new Error(SIN_PERMISO);
+}
+
 export async function updateLeadStage(id: number, stage: string, status: string, author: string = "Admin") {
+  await exigirPermiso();
   const db = await getDB();
   
   await db.run(
@@ -22,6 +29,7 @@ export async function updateLeadStage(id: number, stage: string, status: string,
 }
 
 export async function updateLead(id: number, data: any, author: string = "Admin") {
+  await exigirPermiso();
   const db = await getDB();
   
   // Calculate differences to note
@@ -60,6 +68,7 @@ export async function updateLead(id: number, data: any, author: string = "Admin"
 }
 
 export async function addNote(quoteId: number, content: string, author: string = "Admin") {
+  await exigirPermiso();
   const db = await getDB();
   await db.run(
     `INSERT INTO notes (quoteId, content, author, isSystem) VALUES (?, ?, ?, 0)`,
@@ -69,6 +78,7 @@ export async function addNote(quoteId: number, content: string, author: string =
 }
 
 export async function createManualLead(data: any, author: string = "Admin") {
+  await exigirPermiso();
   const db = await getDB();
   
   const priority = data.modality === 'detallada' ? 'Alta' : (data.priority || 'Media');
@@ -115,6 +125,7 @@ export async function deleteLeads(ids: number[], pass: string) {
 }
 
 export async function restoreLeads(ids: number[]) {
+  await exigirPermiso();
   const db = await getDB();
   const placeholders = ids.map(() => '?').join(',');
   await db.run(`UPDATE quotes SET isDeleted = 0 WHERE id IN (${placeholders})`, ids);

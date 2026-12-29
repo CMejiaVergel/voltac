@@ -1,0 +1,788 @@
+/* Los bloques de un artículo. Cada uno se ve distinto porque dice algo distinto; lo que
+   comparten es la letra y el aire. */
+
+.sitio .fuente {
+  margin-top: 12px;
+  color: #454a49;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.sitio .fuente a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Recuadro al margen ───────────────────────────────────────────── */
+
+.sitio .nota-lado {
+  --f: var(--sol);
+  --t: #241f04;
+  margin-bottom: var(--aire);
+  padding: 18px 20px 20px;
+  background: var(--f);
+  color: var(--t);
+  line-height: 1.42;
+}
+
+.sitio .nota-lado[data-clase="ojo"] {
+  --f: #ff9a35;
+  --t: #2a1200;
+}
+
+.sitio .nota-lado[data-clase="ejemplo"] {
+  --f: #a5cdf1;
+  --t: #0c2340;
+}
+
+.sitio .nota-lado__titulo {
+  margin-bottom: 6px;
+  font-size: 1.2em;
+  font-weight: 660;
+  font-stretch: 106%;
+  line-height: 1.16;
+}
+
+.sitio .nota-lado p + p {
+  margin-top: 0.7em;
+}
+
+.sitio .nota-lado a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Al margen: flota fuera de la columna, sin quitarle ancho al texto que acompaña. */
+@media (min-width: 1200px) {
+  .sitio .nota__cuerpo[data-indice] .nota-lado {
+    --ancho-nota: min(19rem, 100vw - var(--margen) * 2 - 15.5rem - var(--hueco) - 42rem - 44px);
+    float: right;
+    clear: right;
+    width: var(--ancho-nota);
+    margin: 0.3em calc(-1 * var(--ancho-nota) - 44px) 24px 0;
+  }
+}
+
+/* ── Pasos ────────────────────────────────────────────────────────── */
+
+.sitio :is(.pasos-nota, .linea, .lista-nota) > h3,
+.sitio .lista-nota__cabeza h3 {
+  font-size: clamp(1.3rem, 1.55vw, 1.6rem);
+  font-stretch: 106%;
+  line-height: 1.12;
+}
+
+.sitio .pasos-nota ol {
+  counter-reset: paso;
+}
+
+.sitio .pasos-nota li {
+  counter-increment: paso;
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr);
+  padding: 18px 0;
+}
+
+.sitio .pasos-nota li + li {
+  border-top: 1px solid rgb(23 24 31 / 0.25);
+}
+
+.sitio .pasos-nota li::before {
+  content: counter(paso);
+  grid-row: span 2;
+  font-size: 2.9rem;
+  font-weight: 560;
+  font-stretch: 66%;
+  line-height: 0.86;
+}
+
+.sitio .pasos-nota li :is(h3, h4) {
+  font-size: 1.16rem;
+  font-weight: 640;
+  font-stretch: 100%;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.sitio .pasos-nota li p {
+  margin-top: 4px;
+}
+
+/* ── Línea de tiempo ──────────────────────────────────────────────── */
+
+.sitio .linea ol {
+  margin-top: 18px;
+}
+
+.sitio .linea li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: 4px clamp(30px, 3vw, 52px);
+  max-width: 60rem;
+  padding: 0 0 26px;
+}
+
+/* La raya une las fechas y se corta en la última. */
+.sitio .linea li::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  bottom: -0.55em;
+  left: calc(13rem + clamp(30px, 3vw, 52px) / 2 - 1px);
+  width: 2px;
+  background: currentColor;
+}
+
+.sitio .linea li:last-child::before {
+  display: none;
+}
+
+.sitio .linea li::after {
+  content: "";
+  position: absolute;
+  top: 0.32em;
+  left: calc(13rem + clamp(30px, 3vw, 52px) / 2 - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cal);
+  box-shadow: inset 0 0 0 2.5px currentColor;
+}
+
+.sitio .linea__cuando {
+  font-weight: 660;
+  font-stretch: 94%;
+  text-align: right;
+}
+
+.sitio .linea li :is(h3, h4) {
+  font-size: 1.16rem;
+  font-weight: 640;
+  font-stretch: 100%;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.sitio .linea li :is(h3, h4) + p {
+  margin-top: 4px;
+}
+
+.sitio .linea li[data-clave]::after {
+  top: -0.02em;
+  left: calc(13rem + clamp(30px, 3vw, 52px) / 2 - 12px);
+  width: 24px;
+  height: 24px;
+  background: var(--tubo);
+  box-shadow: none;
+}
+
+.sitio .linea li[data-clave] :is(h3, h4) {
+  font-size: 1.5rem;
+  font-stretch: 106%;
+  line-height: 1.12;
+}
+
+/* ── Lista para chequear ──────────────────────────────────────────── */
+
+.sitio .lista-nota {
+  padding: clamp(20px, 2vw, 32px);
+  background: #fff;
+}
+
+.sitio .lista-nota__cabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 10px;
+}
+
+.sitio .lista-nota__cabeza p {
+  flex: none;
+  margin-left: auto;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+
+.sitio .lista-nota label {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.sitio .lista-nota li + li label {
+  border-top: 1px solid rgb(23 24 31 / 0.18);
+}
+
+.sitio .lista-nota input {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin: 1px 0 0;
+  border-radius: 4px;
+  background: no-repeat 50% 50% / 16px;
+  box-shadow: inset 0 0 0 2px var(--tinta);
+  cursor: pointer;
+}
+
+.sitio .lista-nota input:checked {
+  background-color: var(--hoja);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.6'%3E%3Cpath d='m2.5 8.5 3.6 3.6 7.4-8'/%3E%3C/svg%3E");
+  box-shadow: none;
+}
+
+.sitio .lista-nota label strong {
+  display: block;
+  font-weight: 620;
+  line-height: 1.35;
+}
+
+.sitio .lista-nota label strong + span {
+  display: block;
+  margin-top: 2px;
+  line-height: 1.42;
+}
+
+.sitio .lista-nota .enlace {
+  margin-top: 6px;
+  cursor: pointer;
+}
+
+/* ── Fórmula ──────────────────────────────────────────────────────── */
+
+.sitio .formula__cuenta {
+  font-size: clamp(1.35rem, 2.1vw, 2.1rem);
+  font-weight: 620;
+  font-stretch: 104%;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+.sitio .formula p + div,
+.sitio .formula div p + p {
+  margin-top: 0.7em;
+}
+
+/* ── Cifras ───────────────────────────────────────────────────────── */
+
+.sitio .cifras dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 26px clamp(24px, 3vw, 52px);
+}
+
+.sitio .cifras dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.sitio .cifras dd {
+  font-size: clamp(3rem, 5.4vw, 6.2rem);
+  font-weight: 600;
+  font-stretch: 70%;
+  line-height: 0.92;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+/* De tres en adelante, «3,6 millones» ya no cabe en su columna con la letra más grande. */
+.sitio .cifras dl:has(> :nth-child(3)) dd {
+  font-size: clamp(3rem, 4.5vw, 5.2rem);
+}
+
+.sitio .cifras dt {
+  max-width: 17em;
+  margin-top: 8px;
+  font-weight: 520;
+  line-height: 1.35;
+}
+
+/* ── Tabla ────────────────────────────────────────────────────────── */
+
+.sitio .tabla {
+  max-width: 60rem;
+  overflow-x: auto;
+}
+
+.sitio .tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.38;
+}
+
+.sitio .tabla caption {
+  padding-bottom: 14px;
+  font-size: clamp(1.3rem, 1.55vw, 1.6rem);
+  font-weight: 640;
+  font-stretch: 106%;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+  text-align: left;
+}
+
+.sitio .tabla :is(th, td) {
+  padding: 13px 22px 13px 0;
+  border-top: 1px solid rgb(23 24 31 / 0.25);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sitio .tabla thead th {
+  border-top: 0;
+  border-bottom: 2.5px solid currentColor;
+  font-weight: 660;
+}
+
+.sitio .tabla tbody tr:first-child > * {
+  border-top: 0;
+}
+
+.sitio .tabla tbody th {
+  font-weight: 620;
+}
+
+/* Columnas de números: a la derecha, para compararlas de un vistazo. */
+.sitio .tabla[data-corta] :is(th, td):not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sitio .tabla[data-corta] :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.sitio .tabla a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Gráfica ──────────────────────────────────────────────────────── */
+
+.sitio .grafica {
+  max-width: 60rem;
+}
+
+.sitio .grafica figcaption {
+  margin-bottom: 16px;
+  font-size: clamp(1.3rem, 1.55vw, 1.6rem);
+  font-weight: 640;
+  font-stretch: 106%;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+}
+
+.sitio .grafica__leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin-bottom: 18px;
+  font-weight: 540;
+}
+
+.sitio .grafica__leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sitio .grafica__leyenda i {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.sitio .grafica__leyenda i[data-forma="linea"] {
+  width: 24px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.sitio .grafica__numeros {
+  margin-top: 14px;
+}
+
+.sitio .grafica__numeros summary,
+.sitio .interactivo__texto summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  font-weight: 560;
+  cursor: pointer;
+}
+
+.sitio .barras {
+  display: grid;
+  gap: 16px;
+}
+
+.sitio .barras__fila {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 22px;
+}
+
+.sitio .barras__fila p {
+  font-weight: 540;
+  line-height: 1.25;
+}
+
+.sitio .barras__fila > div {
+  display: grid;
+  gap: 2px;
+}
+
+.sitio .barras__valor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sitio .barras__valor i {
+  flex: none;
+  width: calc((100% - 7.5em) * var(--v) + 2px);
+  height: 26px;
+  border-radius: 0 4px 4px 0;
+  background: var(--c);
+  transform-origin: 0 50%;
+}
+
+.sitio .barras__valor b {
+  font-weight: 640;
+  white-space: nowrap;
+}
+
+.sitio[data-movimiento="si"] .grafica__todo:not([data-vista]) .barras__valor i {
+  transform: scaleX(0);
+}
+
+.sitio[data-movimiento="si"] .grafica__todo[data-vista] .barras__valor i {
+  transition: transform 0.9s calc(var(--i) * 70ms) var(--sale);
+}
+
+.sitio .lineas {
+  position: relative;
+  padding-top: 28px;
+  touch-action: pan-y;
+}
+
+.sitio .lineas svg {
+  display: block;
+  overflow: visible;
+}
+
+.sitio .lineas text {
+  fill: #454a49;
+  font-size: 15px;
+}
+
+.sitio .lineas__renglon {
+  stroke: rgb(23 24 31 / 0.16);
+}
+
+.sitio .lineas__renglon[data-cero] {
+  stroke: rgb(23 24 31 / 0.6);
+}
+
+.sitio .lineas__trazo {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.sitio[data-movimiento="si"] .lineas__trazo {
+  stroke-dasharray: 1 1;
+}
+
+.sitio[data-movimiento="si"] .grafica__todo:not([data-vista]) .lineas__trazo {
+  stroke-dashoffset: 1;
+}
+
+.sitio[data-movimiento="si"] .grafica__todo[data-vista] .lineas__trazo {
+  transition: stroke-dashoffset 1.6s cubic-bezier(0.4, 0.1, 0.3, 1);
+}
+
+.sitio .lineas :is(.lineas__fin, .lineas__punto) {
+  fill: currentColor;
+  stroke: var(--cal);
+  stroke-width: 2;
+}
+
+.sitio .lineas__guia {
+  stroke: rgb(23 24 31 / 0.55);
+}
+
+.sitio .lineas__unidad {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #454a49;
+  font-size: 0.9375rem;
+}
+
+.sitio .lineas__lee {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: 180px;
+  padding: 10px 14px 12px;
+  border-radius: 4px;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.sitio .lineas__lee p {
+  font-weight: 640;
+}
+
+.sitio .lineas__lee li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.sitio .lineas__lee i {
+  flex: none;
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5);
+}
+
+.sitio .lineas__lee b {
+  margin-left: auto;
+  font-weight: 640;
+  white-space: nowrap;
+}
+
+/* ── Foto con pie ─────────────────────────────────────────────────── */
+
+.sitio .figura img {
+  width: 100%;
+  height: auto;
+}
+
+.sitio .figura[data-ancho="toda"] img {
+  max-height: 88svh;
+  object-fit: cover;
+}
+
+.sitio .figura figcaption {
+  margin-top: 12px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.sitio .figura[data-ancho="toda"] figcaption {
+  padding-inline: var(--margen);
+}
+
+/* ── Video ────────────────────────────────────────────────────────── */
+
+.sitio .video-nota {
+  max-width: 60rem;
+}
+
+.sitio .video-nota__marco {
+  aspect-ratio: 16 / 9;
+  background: var(--noche);
+  color: #fff;
+}
+
+.sitio .video-nota__marco > * {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.sitio .video-nota__marco button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: clamp(20px, 3vw, 44px);
+  font-size: clamp(1.3rem, 2.4vw, 2.3rem);
+  font-weight: 640;
+  font-stretch: 108%;
+  line-height: 1.08;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sitio .video-nota__marco svg {
+  width: clamp(48px, 6vw, 84px);
+  color: var(--sol);
+  transition: transform 0.4s var(--sale);
+}
+
+.sitio .video-nota__marco button:hover svg {
+  transform: translateX(6px);
+}
+
+.sitio .video-nota__marco video {
+  background: #000;
+  object-fit: contain;
+}
+
+.sitio .video-nota__marco[data-portada] button {
+  position: relative;
+  justify-content: flex-end;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sitio .video-nota__marco[data-portada] img {
+  object-fit: cover;
+  transition: transform 0.9s var(--sale);
+}
+
+.sitio .video-nota__marco[data-portada] button:hover img {
+  transform: scale(1.03);
+}
+
+.sitio .video-nota__marco[data-portada] .video-nota__ver {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.7em 1.1em 0.75em 0.9em;
+  background: var(--tinta, #17181f);
+  color: #fff;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+}
+
+.sitio .video-nota__marco[data-portada] .video-nota__ver svg {
+  width: 1.5em;
+}
+
+/* ── Preguntas frecuentes ─────────────────────────────────────────── */
+
+.sitio .preguntas-nota h2 {
+  margin: 0.5em 0 0.6em;
+  font-size: clamp(1.75rem, 2.5vw, 2.6rem);
+  scroll-margin-top: calc(var(--cab) + 20px);
+}
+
+.sitio .preguntas-nota details {
+  border-top: 1px solid rgb(23 24 31 / 0.3);
+}
+
+.sitio .preguntas-nota details:last-child {
+  border-bottom: 1px solid rgb(23 24 31 / 0.3);
+}
+
+.sitio .preguntas-nota summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 14px 0;
+  cursor: pointer;
+}
+
+.sitio .preguntas-nota summary h3 {
+  font-size: 1.2rem;
+  font-weight: 620;
+  font-stretch: 102%;
+  line-height: 1.24;
+  letter-spacing: -0.006em;
+}
+
+.sitio .preguntas-nota .texto {
+  padding: 0 34px 20px 0;
+}
+
+.sitio .preguntas-nota .texto > p:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 700px) {
+  .sitio .linea li {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 34px;
+  }
+
+  .sitio .linea li::before {
+    left: 6px;
+  }
+
+  .sitio .linea li::after {
+    left: 0;
+  }
+
+  .sitio .linea li[data-clave]::after {
+    left: -5px;
+  }
+
+  .sitio .linea__cuando {
+    text-align: left;
+  }
+
+  .sitio .barras__fila {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* En lo angosto cada renglón de la tabla se lee como una ficha. */
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) table,
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) :is(caption, tbody, tr, th, td) {
+    display: block;
+  }
+
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) tr {
+    padding: 14px 0 16px;
+    border-top: 1px solid rgb(23 24 31 / 0.3);
+  }
+
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) tbody :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) tbody th {
+    font-size: 1.16rem;
+    font-weight: 640;
+  }
+
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) td {
+    margin-top: 7px;
+  }
+
+  .sitio .tabla:not(.grafica .tabla, [data-corta]) td::before {
+    content: attr(data-t) " ";
+    font-weight: 620;
+  }
+
+  .sitio .tabla[data-corta] {
+    font-size: 0.94rem;
+  }
+
+  .sitio .tabla[data-corta] :is(th, td) {
+    padding: 11px 8px 11px 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .sitio .barras__valor i,
+  .sitio .grafica__leyenda i {
+    border: 1px solid CanvasText;
+  }
+}

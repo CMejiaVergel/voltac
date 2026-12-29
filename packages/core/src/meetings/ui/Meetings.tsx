@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plug, Plus, LogOut } from "lucide-react";
+import { confirmar } from "../../dialogos";
 import { cn } from "../../utils";
 import { ACTIVOS, PLATAFORMA_ETIQUETA, plataformaDe, type Compromiso, type EstadoAgente, type Reunion } from "../tipos";
 import { Aviso, CAMPO, Estado, Modal, PRIMARIO, SECUNDARIO, pedir } from "./comun";
@@ -70,7 +71,7 @@ export default function MeetingsPage() {
   };
 
   const sacar = async (r: Reunion) => {
-    if (!window.confirm("El asistente saldrá de la llamada y hará el acta con lo que lleva. La reunión sigue para los demás.")) return;
+    if (!(await confirmar({ titulo: "¿Sacar al asistente?", texto: "Saldrá de la llamada y hará el acta con lo que lleva. La reunión sigue para los demás.", aceptar: "Sacar al asistente" }))) return;
     const x = await pedir(`/api/meetings/${r.id}`, "POST", { accion: "salir" });
     if (!x.success) setError(x.error);
     void cargar();
@@ -78,10 +79,10 @@ export default function MeetingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="pnl-cartel flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-primary" style={{ fontFamily: "Akira Expanded, sans-serif" }}>
-            MEETINGS
+          <h1 className="text-3xl font-bold text-primary uppercase" style={{ fontFamily: "Akira Expanded, sans-serif" }}>
+            Meetings
           </h1>
           <EstadoDelAgente agente={agente} />
         </div>
@@ -129,7 +130,7 @@ export default function MeetingsPage() {
             </button>
           </div>
 
-          <div className="bg-card border border-border rounded-xl overflow-hidden">
+          <div className="pnl-mes bg-card border border-border rounded-xl overflow-hidden">
             <div className="grid grid-cols-7 bg-muted/50 border-b border-border">
               {DIAS.map((d) => (
                 <div key={d} className="py-2 text-xs font-semibold text-muted-foreground text-center">{d}</div>
@@ -144,6 +145,7 @@ export default function MeetingsPage() {
                     key={t}
                     onClick={() => setDia(t)}
                     aria-pressed={dia === t}
+                    data-hoy={t === hoy || undefined}
                     className={cn(
                       "min-w-0 min-h-[4rem] sm:min-h-[5.5rem] border-b border-r border-border p-1.5 text-left align-top transition-colors",
                       d.getMonth() !== mes.getMonth() && "bg-muted/30 text-muted-foreground",
@@ -296,7 +298,7 @@ function NuevaReunion({ dia, hoy, onCerrar, onLista }: { dia: string; hoy: strin
           <label className="block text-sm font-medium">Hora<input name="hora" type="time" required defaultValue="09:00" className={cn(CAMPO, "mt-1")} /></label>
           <label className="block text-sm font-medium">Minutos<input name="duracion" type="number" min={5} max={720} defaultValue={60} className={cn(CAMPO, "mt-1")} /></label>
         </div>
-        <div className="flex flex-wrap justify-end gap-2 pt-2">
+        <div className="pnl-botonera flex flex-wrap justify-end gap-2 pt-2">
           <button value="ya" className={SECUNDARIO} disabled={enviando || !plataforma}>Entrar ahora</button>
           <button value="programar" className={PRIMARIO} disabled={enviando || !plataforma}>Programar</button>
         </div>

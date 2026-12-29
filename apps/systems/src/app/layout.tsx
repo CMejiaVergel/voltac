@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
+import { Marco } from "@/components/sitio/marco/Marco";
 import { AnalyticsTracker } from "@voltac/core/analytics/Tracker";
-import { SERVICES, CONTACT } from "@/content/services";
+import { SERVICES, CONTACT, serviceName } from "@/content/services";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -14,18 +13,18 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL('https://voltac.com.co'),
   title: {
-    default: "Voltac Systems | Más resultados, menos trabajo manual",
+    default: "Voltac Systems | Software para plantas, obras y bodegas",
     template: "%s | Voltac Systems"
   },
-  description: "Identificamos las tareas que le están costando horas a su organización y las convertimos en procesos que se hacen solos. Automatización, atención automática de clientes y software a la medida. Resultados en semanas.",
+  description: "Quantycs controla las herramientas, el mantenimiento, la planta y los proyectos de su empresa desde una sola pantalla. También hacemos programas a la medida.",
   keywords: [
-    "automatizar tareas repetitivas empresa",
-    "asistente que atiende whatsapp 24 horas",
+    "quantycs",
+    "software de control de herramientas",
+    "inventario de herramientas",
+    "software de mantenimiento de equipos",
+    "gemelo digital de planta",
+    "software de avance de obras",
     "software a la medida",
-    "reducir trabajo manual oficina",
-    "informes automáticos",
-    "reportes a entidades de control",
-    "inteligencia artificial para empresas",
     "colombia",
     "voltac systems",
   ],
@@ -34,9 +33,9 @@ export const metadata: Metadata = {
     locale: 'es_CO',
     url: 'https://voltac.com.co',
     siteName: 'Voltac Systems',
-    images: [{ url: '/og-voltac.jpg', width: 1200, height: 630, alt: 'Voltac Systems - Mas resultados, menos trabajo manual' }],
+    images: [{ url: '/og-voltac.jpg?v=3', width: 1200, height: 630, alt: 'Controle sus herramientas, su mantenimiento, su planta y sus proyectos desde una sola pantalla.' }],
   },
-  twitter: { card: 'summary_large_image', site: '@voltacsystems' },
+  twitter: { card: 'summary_large_image' },
   alternates: { canonical: '/' },
   // Sin canonical, una misma pagina puede indexarse por varias URLs con
   // parametros y competir consigo misma. Los limites de snippet en -1 dejan que
@@ -53,8 +52,8 @@ export const metadata: Metadata = {
  *
  * Se declara como ProfessionalService (subtipo de LocalBusiness) ademas de
  * Organization: eso habilita el panel de negocio local en Google y le da a los
- * asistentes de IA los datos con los que responden a "quien hace esto en
- * Cartagena" - direccion, telefono, cobertura y horario.
+ * asistentes de IA los datos con los que responden a "quien hace esto" -
+ * direccion, telefono, cobertura (todo el pais) y horario.
  */
 const organizationSchema = {
   "@context": "https://schema.org",
@@ -64,13 +63,13 @@ const organizationSchema = {
   "taxID": "901.734.603",
   "url": "https://voltac.com.co",
   "logo": "https://voltac.com.co/Logo_fondo_oscuro.png",
-  "description": "Compañía colombiana de tecnología. Identifica las tareas que consumen horas dentro de una organización y las convierte en procesos automáticos, con herramientas de inteligencia artificial y programas hechos a la medida.",
+  "description": "Compañía colombiana de software. Hace Quantycs, un programa con cuatro módulos para bodegas, talleres, plantas y obras: herramientas, mantenimiento, planta digital y proyectos. También construye programas a la medida. Trabaja con empresas de todo el país.",
   "foundingDate": "2024",
   "foundingLocation": "Colombia",
-  "areaServed": ["Colombia", "Latinoamérica"],
+  "areaServed": "Colombia",
   "knowsLanguage": "es",
-  "image": "https://voltac.com.co/og-voltac.jpg",
-  "priceRange": "$$",
+  "image": "https://voltac.com.co/og-voltac.jpg?v=3",
+  "brand": { "@type": "Brand", "name": "Quantycs" },
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "Urbanizacion Britania",
@@ -91,12 +90,12 @@ const organizationSchema = {
   "email": CONTACT.email,
   "hasOfferCatalog": {
     "@type": "OfferCatalog",
-    "name": "Portafolio de servicios 2026",
+    "name": "Servicios",
     "itemListElement": SERVICES.map((svc) => ({
       "@type": "Offer",
       "itemOffered": {
         "@type": "Service",
-        "name": svc.title,
+        "name": svc.product ? `${serviceName(svc)}: ${svc.title.toLowerCase()}` : svc.title,
         "description": svc.description,
         "url": `https://voltac.com.co/servicios#${svc.slug}`,
       },
@@ -110,10 +109,7 @@ const organizationSchema = {
     "areaServed": "CO",
     "availableLanguage": "Spanish"
   },
-  "sameAs": [
-    "https://www.linkedin.com/company/voltac-systems",
-    "https://github.com/CMejiaVergel"
-  ]
+  "sameAs": ["https://github.com/CMejiaVergel"]
 };
 
 const websiteSchema = {
@@ -146,11 +142,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans">
-        <Navbar />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        <Marco>{children}</Marco>
         <AnalyticsTracker />
       </body>
     </html>

@@ -1,0 +1,111 @@
+/* 4:10 p. m. — solo letra y el color de la tarde */
+
+.sitio .reserva {
+  --naranja-tarde: 244 154 106;
+  --fondo: rgb(var(--naranja-tarde));
+  --letras: #3b1108;
+}
+
+.sitio .reserva__todo {
+  display: grid;
+  gap: clamp(44px, 6vw, 110px);
+  padding: clamp(64px, 9vw, 150px) var(--margen);
+}
+
+.sitio .reserva__frase {
+  position: relative;
+  max-width: 8.2em;
+  margin-inline: calc(-1 * var(--margen));
+  padding-inline: var(--margen);
+  box-sizing: content-box;
+  /* El velo no se sale de la frase, pero la cola de la «y» sí baja del renglón. */
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+  overflow: clip;
+  font-size: clamp(3rem, 9.6vw, 12.5rem);
+  font-weight: 660;
+  font-stretch: 118%;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+
+.sitio .reserva__promesas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px clamp(28px, 4vw, 80px);
+}
+
+.sitio .reserva__promesas li {
+  max-width: 17em;
+  padding-top: 0.85em;
+  border-top: 2px solid currentColor;
+  font-size: clamp(1.1875rem, 1.75vw, 2rem);
+  font-weight: 560;
+  line-height: 1.24;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+}
+
+.sitio[data-guia="si"] .reserva__todo {
+  position: absolute;
+  inset: var(--cab) 0 var(--guia);
+  align-content: center;
+  gap: calc(var(--u) * 5.4);
+  padding: 0 var(--margen);
+}
+
+.sitio[data-guia="si"] .reserva__frase {
+  --viene: 0 0;
+  font-size: min(calc(var(--u) * 12), 11.4vw);
+}
+
+.sitio[data-guia="si"] .reserva__promesas li {
+  font-size: calc(var(--u) * 1.95);
+}
+
+/* El velo tiene el color del fondo: al correrse, la frase queda a la vista. */
+.sitio[data-guia="si"] .reserva__frase::after {
+  content: "";
+  position: absolute;
+  inset: -4% 0;
+  width: 160%;
+  background: linear-gradient(90deg, rgb(var(--naranja-tarde) / 0) 0, rgb(var(--naranja-tarde) / 0.92) 30%, rgb(var(--naranja-tarde) / 0.92));
+  transform: translate3d(-30%, 0, 0);
+}
+
+.sitio[data-guia="si"] .reserva__frase[data-ve="si"]::after {
+  transform: translate3d(64%, 0, 0);
+  transition: transform 1.7s 0.1s cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 11/10) {
+  .sitio .reserva__frase {
+    font-size: 13vw;
+  }
+
+  .sitio .reserva__promesas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sitio .reserva__promesas li {
+    max-width: 21em;
+  }
+
+  .sitio[data-guia="si"] .reserva__todo {
+    align-content: space-between;
+    padding-block: calc(var(--u) * 1.4) calc(var(--u) * 2.6);
+  }
+
+  .sitio[data-guia="si"] .reserva__frase {
+    max-width: 6em;
+    font-size: min(calc(var(--u) * 5.3), 13.6vw);
+  }
+
+  .sitio[data-guia="si"] .reserva__promesas {
+    gap: calc(var(--u) * 2);
+  }
+
+  .sitio[data-guia="si"] .reserva__promesas li {
+    font-size: calc(var(--u) * 2.1);
+  }
+}

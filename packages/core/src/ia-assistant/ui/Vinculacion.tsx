@@ -168,7 +168,7 @@ export function Vinculacion() {
                 conversaciones a la vez, no a una.
               </p>
               <p className="text-xs mt-1">
-                <strong>No se pierde nada más.</strong> El historial de conversaciones, los prospectos y el gasto
+                <strong>No se pierde nada más.</strong> El historial de conversaciones, los leads y el gasto
                 en tokens siguen igual. La sesión anterior se archiva en el servidor, no se borra.
               </p>
               <p className="text-xs mt-1">

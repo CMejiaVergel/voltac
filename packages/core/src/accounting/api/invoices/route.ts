@@ -1,94 +1,76 @@
-import { NextResponse } from 'next/server';
-import { getDB } from '../../../db';
+import { getDB } from "../../../db";
+import { FACTURA_A_MANO, dinero, estadoFactura, totales } from "../../comun";
+import { COBRADO } from "../../ciclo";
+import {
+  Aviso,
+  SIN_RENGLONES,
+  anotar,
+  cuerpo,
+  enTransaccion,
+  exigirNumeroLibre,
+  guardarRenglones,
+  leerRenglones,
+  quien,
+  responder,
+  revisarFechas,
+  siguienteNumero,
+} from "../../servidor";
 
-// GET all invoices (both emitted and received)
-export async function GET(req: Request) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const type = searchParams.get('type'); // 'emitted' | 'received'
-    const status = searchParams.get('status');
+/** Las facturas de un tipo, con lo que ya se pagó de cada una. */
+export const GET = responder("No se pudieron cargar las facturas.", async (req) => {
+  const busca = new URL(req.url).searchParams;
+  const tipo = busca.get("type");
+  const estado = busca.get("status");
+  const db = await getDB();
+  const filas = await db.all(
+    `SELECT i.*, q.number AS quote_number,
+            CASE WHEN i.type = 'emitted' THEN c.name ELSE s.name END AS third_party_name,
+            CASE WHEN i.type = 'emitted' THEN c.phone ELSE s.phone END AS third_party_phone,
+            (${COBRADO} WHERE p.invoice_id = i.id) AS paid
+     FROM acc_invoices i
+     LEFT JOIN acc_clients c ON i.type = 'emitted' AND i.third_party_id = c.id
+     LEFT JOIN acc_suppliers s ON i.type = 'received' AND i.third_party_id = s.id
+     LEFT JOIN acc_quotes q ON i.quote_id = q.id
+     ${tipo ? "WHERE i.type = ?" : ""}
+     ORDER BY i.issue_date DESC, i.id DESC`,
+    tipo ? [tipo] : [],
+  );
+  const facturas = filas.map((f) => {
+    const paid = f.status === "Pagada" ? f.total : f.paid;
+    return { ...f, status: estadoFactura(f), paid, balance: Math.max(0, f.total - paid) };
+  });
+  return estado ? facturas.filter((f) => f.status === estado) : facturas;
+});
 
-    const db = await getDB();
+export const POST = responder("No se pudo crear la factura.", async (req) => {
+  const d = await cuerpo(req);
+  const emitida = d.type === "emitted";
+  if (!emitida && d.type !== "received") throw new Aviso("Falta decir si la factura es emitida o recibida.");
+  if (!d.third_party_id) throw new Aviso(emitida ? "Elige un cliente." : "Elige un proveedor.");
+  revisarFechas(d.issue_date, d.due_date, "vencimiento");
+  const renglones = leerRenglones(d.items);
+  if (!renglones.length) throw new Aviso(SIN_RENGLONES);
 
-    let query = `
-      SELECT i.*, 
-        CASE 
-          WHEN i.type = 'emitted' THEN c.name 
-          ELSE s.name 
-        END as third_party_name
-      FROM acc_invoices i
-      LEFT JOIN acc_clients c ON i.type = 'emitted' AND i.third_party_id = c.id
-      LEFT JOIN acc_suppliers s ON i.type = 'received' AND i.third_party_id = s.id
-      WHERE 1=1
-    `;
-    const params: any[] = [];
+  const descuento = Number(d.discount) || 0;
+  const t = totales(renglones, descuento);
+  const moneda = d.currency || "COP";
+  const propio = String(d.number ?? "").trim();
+  const autor = await quien();
 
-    if (type) { query += ' AND i.type = ?'; params.push(type); }
-    if (status) { query += ' AND i.status = ?'; params.push(status); }
-
-    query += ' ORDER BY i.created_at DESC';
-    const invoices = await db.all(query, params);
-
-    return NextResponse.json({ success: true, data: invoices });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ success: false, error: 'Error fetching invoices' }, { status: 500 });
-  }
-}
-
-export async function POST(req: Request) {
-  try {
-    const data = await req.json();
-    const db = await getDB();
-
-    if (!data.third_party_id || !data.issue_date || !data.due_date || !data.type) {
-      return NextResponse.json({ success: false, error: 'Faltan campos obligatorios' }, { status: 400 });
-    }
-
-    // Auto-generate invoice number
-    const prefix = data.type === 'emitted' ? 'FAC' : 'FACT-REC';
-    const count = await db.get(`SELECT COUNT(*) as count FROM acc_invoices WHERE type = ?`, [data.type]);
-    const number = `${prefix}-${new Date().getFullYear()}-${String((count?.count || 0) + 1).padStart(4, '0')}`;
-
-    const result = await db.run(
-      `INSERT INTO acc_invoices 
-        (number, type, third_party_id, issue_date, due_date, currency, subtotal, discount, tax_total, total, status, notes, terms, created_by) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  const creada = await enTransaccion(async (db) => {
+    if (propio) await exigirNumeroLibre(db, { type: d.type, third_party_id: d.third_party_id }, propio);
+    const number = propio || (await siguienteNumero(db, "acc_invoices", emitida ? "FAC" : "FACT-REC"));
+    const { lastID } = await db.run(
+      `INSERT INTO acc_invoices (number, type, third_party_id, issue_date, due_date, currency, subtotal, discount, tax_total, total, status, notes, terms, account_id, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
-        number, data.type, data.third_party_id, data.issue_date, data.due_date,
-        data.currency || 'COP', parseFloat(data.subtotal || 0), parseFloat(data.discount || 0),
-        parseFloat(data.tax_total || 0), parseFloat(data.total || 0), data.status || 'Borrador',
-        data.notes || '', data.terms || '', 'Admin'
-      ]
+        number, d.type, d.third_party_id, d.issue_date, d.due_date, moneda, t.subtotal, descuento, t.tax_total, t.total,
+        FACTURA_A_MANO.includes(d.status) ? d.status : "Borrador", d.notes || "", d.terms || "", Number(d.account_id) || null, autor,
+      ],
     );
-
-    const invoiceId = result.lastID;
-
-    // Wrap items in a transaction to prevent partial saves on failure
-    if (data.items && data.items.length > 0) {
-      await db.run("BEGIN TRANSACTION");
-      try {
-        for (const item of data.items) {
-          const qty   = parseFloat(item.quantity)     || 1;
-          const price = parseFloat(item.unit_price)   || 0;
-          const dto   = parseFloat(item.discount_pct) || 0;
-          // Always calculate total server-side to avoid NOT NULL failures
-          const itemTotal = qty * price * (1 - dto / 100);
-          await db.run(
-            `INSERT INTO acc_invoice_items (invoice_id, description, quantity, unit_price, discount_pct, tax_id, total) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [invoiceId, item.description || "", qty, price, dto, item.tax_id || null, itemTotal]
-          );
-        }
-        await db.run("COMMIT");
-      } catch (itemErr) {
-        await db.run("ROLLBACK");
-        throw itemErr;
-      }
-    }
-
-    return NextResponse.json({ success: true, data: { id: invoiceId, number } });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ success: false, error: 'Error creating invoice' }, { status: 500 });
-  }
-}
+    await guardarRenglones(db, "factura", lastID!, renglones);
+    return { id: lastID, number };
+  });
+  await anotar("factura_creada", `${creada.number} por ${dinero(t.total, moneda)}`);
+  return creada;
+});

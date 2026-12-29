@@ -1,196 +1,292 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Plus, Search, Edit, Trash2, ArrowRight, FileCheck, FileDown } from "lucide-react";
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Check, Download, Edit, FileCheck, Plus, RotateCcw, Send, Trash2, X } from "lucide-react";
+import { avisar, confirmar, mensajeDe } from "../../../dialogos";
+import { diasHasta, verDia } from "../../../fechas";
 import { cn } from "../../../utils";
-import { QuoteModal } from "./components/QuoteModal";
+import { COLOR_ESTADO, ESTADOS_COTIZACION, dinero, sumar, verEstado } from "../../comun";
+import { pedir } from "../../../pedir";
+import { BotonIcono, Buscador, Cargando, Fallo, contiene } from "../../../piezas";
+import { BotonesPDF, Estado } from "../piezas";
+import { Facturar } from "./components/Facturar";
+import { QuoteModal, type AbrirCotizacion } from "./components/QuoteModal";
 
-const STATUSES = ["Borrador", "Enviada", "Aceptada", "Rechazada", "Vencida", "Convertida"] as const;
-type Status = typeof STATUSES[number];
+interface Cotizacion {
+  id: number;
+  number: string;
+  client_name: string | null;
+  issue_date: string;
+  expiry_date: string;
+  currency: string;
+  total: number;
+  status: string;
+  converted_invoice_id: number | null;
+  invoice_number: string | null;
+  /** Qué parte ya está en facturas, de 0 a 100. */
+  invoiced_pct: number;
+}
 
-const STATUS_COLORS: Record<Status, string> = {
-  "Borrador":    "bg-gray-100 text-gray-600 border-gray-200",
-  "Enviada":     "bg-blue-100 text-blue-700 border-blue-200",
-  "Aceptada":    "bg-green-100 text-green-700 border-green-200",
-  "Rechazada":   "bg-red-100 text-red-500 border-red-200",
-  "Vencida":     "bg-orange-100 text-orange-700 border-orange-200",
-  "Convertida":  "bg-purple-100 text-purple-700 border-purple-200",
-};
+interface Paso {
+  texto: string;
+  icono: React.ReactNode;
+  clase: string;
+  hacer: () => void;
+}
 
-const fmt = (n: number) =>
-  new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", minimumFractionDigits: 0 }).format(n || 0);
+const RUTA = "/api/accounting/quotes";
+/** Las que ya son factura o se anularon no piden nada: se ven en la lista. */
+const COLUMNAS = ["Borrador", "Enviada", "Aceptada", "Rechazada", "Vencida"];
+
+const AZUL = "bg-blue-600 text-white hover:bg-blue-700";
+const VERDE = "bg-green-600 text-white hover:bg-green-700";
+const LINEA = "border border-border text-foreground hover:bg-secondary/5";
 
 export default function CotizacionesPage() {
-  const [view, setView] = useState<"kanban" | "list">("kanban");
-  const [quotes, setQuotes] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<any | null>(null);
-  const [converting, setConverting] = useState<number | null>(null);
+  const router = useRouter();
+  const [facturar, setFacturar] = React.useState<Cotizacion | null>(null);
+  const [vista, setVista] = React.useState<"tablero" | "lista">("tablero");
+  const [cotizaciones, setCotizaciones] = React.useState<Cotizacion[] | null>(null);
+  const [fallo, setFallo] = React.useState("");
+  const [busca, setBusca] = React.useState("");
+  const [estado, setEstado] = React.useState("");
+  const [abrir, setAbrir] = React.useState<AbrirCotizacion | null>(null);
+  const [ocupada, setOcupada] = React.useState<number | null>(null);
 
-  const fetchQuotes = async () => {
-    setIsLoading(true);
+  const cargar = React.useCallback(async () => {
+    setFallo("");
     try {
-      const res = await fetch("/api/accounting/quotes");
-      const j = await res.json();
-      if (j.success) setQuotes(j.data.filter((q: any) => q.status !== "Anulada"));
-    } finally { setIsLoading(false); }
-  };
+      setCotizaciones(await pedir<Cotizacion[]>(RUTA));
+    } catch (e) {
+      setFallo(mensajeDe(e));
+    }
+  }, []);
+  React.useEffect(() => void cargar(), [cargar]);
 
-  useEffect(() => { fetchQuotes(); }, []);
+  /* Se llega aquí desde el calendario, a una concreta, o desde un lead, a hacer una nueva. */
+  React.useEffect(() => {
+    const donde = new URLSearchParams(window.location.search);
+    const id = Number(donde.get("cotizacion"));
+    const cliente = donde.get("cliente");
+    if (!id && !cliente && !donde.has("nueva")) return;
+    setAbrir(id ? { id } : { cliente: cliente ?? undefined, lead: donde.get("lead") ?? undefined });
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("¿Anular esta cotización?")) return;
-    await fetch(`/api/accounting/quotes/${id}`, { method: "DELETE" });
-    fetchQuotes();
-  };
-
-  const handleConvert = async (id: number) => {
-    if (!confirm("¿Convertir esta cotización en factura?")) return;
-    setConverting(id);
+  const marcar = async (q: Cotizacion, status: string, dicho: string) => {
+    setOcupada(q.id);
     try {
-      const res = await fetch(`/api/accounting/quotes/${id}/convert`, { method: "POST" });
-      const j = await res.json();
-      if (j.success) {
-        alert(`✅ Factura ${j.data.invoice_number} creada exitosamente.`);
-        fetchQuotes();
-      } else alert("Error al convertir.");
-    } finally { setConverting(null); }
+      await pedir(`${RUTA}/${q.id}`, { metodo: "PUT", datos: { status } });
+      avisar(`${q.number}: ${dicho}.`);
+      await cargar();
+    } catch (e) {
+      avisar(mensajeDe(e), "mal");
+    } finally {
+      setOcupada(null);
+    }
   };
 
-  const handleStatusChange = async (id: number, status: string) => {
-    await fetch(`/api/accounting/quotes/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
+  /** Compartir el PDF desde el celular es enviarla; se pregunta para no tener que marcarla aparte. */
+  const trasCompartir = (q: Cotizacion) => {
+    if (q.status !== "Borrador") return;
+    void confirmar({
+      titulo: `¿Marcar ${q.number} como enviada?`,
+      texto: "Así sabes que quedó esperando respuesta.",
+      aceptar: "Marcar enviada",
+      hacer: () => marcar(q, "Enviada", "enviada"),
     });
-    fetchQuotes();
   };
 
-  const filtered = quotes.filter(q =>
-    q.number?.toLowerCase().includes(search.toLowerCase()) ||
-    q.client_name?.toLowerCase().includes(search.toLowerCase())
-  );
+  const anular = (q: Cotizacion) =>
+    confirmar({
+      titulo: `¿Anular ${q.number}?`,
+      texto: "Sale del tablero. Se puede recuperar desde la lista, en «Anulada».",
+      aceptar: "Anular",
+      peligro: true,
+      hacer: async () => {
+        await pedir(`${RUTA}/${q.id}`, { metodo: "DELETE" });
+        avisar(`${q.number} anulada.`);
+        await cargar();
+      },
+    });
 
-  const byStatus = (status: Status) => filtered.filter((q) => q.status === status);
+  /** Lo que sigue con cada cotización, según cómo va. */
+  const pasos = (q: Cotizacion): Paso[] => {
+    const aceptar = { texto: "Aceptada", icono: <Check size={15} />, clase: VERDE, hacer: () => void marcar(q, "Aceptada", "aceptada") };
+    const rechazar = { texto: "Rechazada", icono: <X size={15} />, clase: LINEA, hacer: () => void marcar(q, "Rechazada", "rechazada") };
+    switch (q.status) {
+      case "Borrador":
+        return [{ texto: "Marcar enviada", icono: <Send size={15} />, clase: AZUL, hacer: () => void marcar(q, "Enviada", "enviada") }];
+      case "Enviada":
+      case "Vencida":
+        return [aceptar, rechazar];
+      case "Aceptada":
+      case "Convertida":
+        // Convertida del todo no pide nada; si se anuló su factura, vuelve a estar por facturar.
+        if (q.invoiced_pct >= 100) return [];
+        return [{ texto: q.invoiced_pct > 0 ? "Facturar el resto" : "Facturar", icono: <FileCheck size={15} />, clase: VERDE, hacer: () => setFacturar(q) }];
+      case "Rechazada":
+        return [{ texto: "Volver a enviada", icono: <RotateCcw size={15} />, clase: LINEA, hacer: () => void marcar(q, "Enviada", "enviada") }];
+      case "Anulada":
+        return [{ texto: "Recuperar", icono: <RotateCcw size={15} />, clase: LINEA, hacer: () => void marcar(q, "Borrador", "recuperada como borrador") }];
+      default:
+        return [];
+    }
+  };
+
+  const halladas = (cotizaciones ?? []).filter((q) => contiene(busca, q.number, q.client_name));
+  const enLista = halladas.filter((q) => (estado ? q.status === estado : q.status !== "Anulada"));
+
+  const vence = (q: Cotizacion) => {
+    const dias = diasHasta(q.expiry_date);
+    if (q.status !== "Enviada" || dias > 7) return `Válida hasta el ${verDia(q.expiry_date)}`;
+    return dias === 0 ? "Vence hoy" : dias === 1 ? "Vence mañana" : `Vence en ${dias} días`;
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pnl-encabezado flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-2xl font-bold text-secondary">Cotizaciones</h2>
-          <p className="text-muted-foreground text-sm mt-1">Generación y seguimiento de propuestas comerciales.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Lo que se ha ofrecido y en qué va cada propuesta.</p>
         </div>
         <div className="flex gap-2">
-          <div className="flex rounded-lg border border-border overflow-hidden">
-            <button onClick={() => setView("kanban")} className={cn("px-3 py-1.5 text-sm font-medium transition-colors", view === "kanban" ? "bg-secondary text-white" : "text-muted-foreground hover:bg-secondary/5")}>Kanban</button>
-            <button onClick={() => setView("list")} className={cn("px-3 py-1.5 text-sm font-medium transition-colors", view === "list" ? "bg-secondary text-white" : "text-muted-foreground hover:bg-secondary/5")}>Lista</button>
+          <div className="pnl-segmentos flex overflow-hidden rounded-lg border border-border">
+            {(["tablero", "lista"] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={vista === v} onClick={() => setVista(v)} className={cn("px-3 py-1.5 text-sm font-medium transition-colors", vista === v ? "bg-secondary text-white" : "text-muted-foreground hover:bg-secondary/5")}>
+                {v === "tablero" ? "Tablero" : "Lista"}
+              </button>
+            ))}
           </div>
-          <button onClick={() => { setEditingItem(null); setIsModalOpen(true); }}
-            className="flex items-center gap-2 bg-primary text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
-            <Plus size={16} /> Nueva Cotización
+          <a href="/api/accounting/export?entity=quotes" download className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary/5">
+            <Download size={16} /> Exportar
+          </a>
+          <button type="button" onClick={() => setAbrir({})} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary/90">
+            <Plus size={16} /> Nueva cotización
           </button>
         </div>
       </div>
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
-        <input type="text" placeholder="Buscar por número o cliente..." value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20" />
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Buscador valor={busca} alCambiar={setBusca} pista="Buscar por número o cliente" />
+        {vista === "lista" && (
+          <select aria-label="Filtrar por estado" value={estado} onChange={(e) => setEstado(e.target.value)} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+            <option value="">Todas las vigentes</option>
+            {ESTADOS_COTIZACION.map((e) => <option key={e} value={e}>{verEstado(e)}</option>)}
+          </select>
+        )}
       </div>
 
-      {isLoading ? (
-        <div className="text-center text-muted-foreground py-12">Cargando cotizaciones...</div>
-      ) : view === "kanban" ? (
-        /* KANBAN VIEW */
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {STATUSES.filter(s => s !== "Convertida").map((status) => (
-            <div key={status} className="flex-shrink-0 w-72">
-              <div className={cn("flex items-center justify-between px-3 py-2 rounded-lg border mb-3 text-sm font-semibold", STATUS_COLORS[status])}>
-                <span>{status}</span>
-                <span className="bg-white/60 rounded-full px-2 py-0.5 text-xs">{byStatus(status).length}</span>
-              </div>
-              <div className="space-y-3">
-                {byStatus(status).length === 0 ? (
-                  <div className="border-2 border-dashed border-border rounded-xl p-4 text-center text-xs text-muted-foreground">Sin cotizaciones</div>
-                ) : byStatus(status).map((q) => (
-                  <div key={q.id} className="bg-background border border-border rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow group">
-                    <div className="flex items-start justify-between mb-2">
-                      <span className="text-xs font-mono text-primary font-bold">{q.number}</span>
-                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => { setEditingItem(q); setIsModalOpen(true); }} className="p-1 hover:bg-secondary/10 rounded text-secondary"><Edit size={13} /></button>
-                        <button onClick={() => handleDelete(q.id)} className="p-1 hover:bg-destructive/10 rounded text-destructive"><Trash2 size={13} /></button>
-                      </div>
-                    </div>
-                    <p className="text-sm font-semibold text-foreground mb-1 truncate">{q.client_name}</p>
-                    <p className="text-xs text-muted-foreground mb-3">Vence: {q.expiry_date?.slice(0, 10)}</p>
-                    <div className="flex items-center justify-between">
-                      <span className="text-base font-bold text-primary">{fmt(q.total)}</span>
-                    </div>
-                    {status === "Aceptada" && (
-                      <button onClick={() => handleConvert(q.id)} disabled={converting === q.id}
-                        className="mt-3 w-full flex items-center justify-center gap-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-medium py-1.5 rounded-lg transition-colors disabled:opacity-60">
-                        <FileCheck size={13} />{converting === q.id ? "Convirtiendo..." : "Convertir a Factura"}
-                      </button>
-                    )}
-                    {status === "Borrador" && (
-                      <div className="mt-3 flex gap-1.5">
-                        <button onClick={() => handleStatusChange(q.id, "Enviada")}
-                          className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium py-1 rounded-lg transition-colors">
-                          Marcar Enviada
-                        </button>
-                      </div>
-                    )}
+      {fallo && <Fallo texto={fallo} reintentar={() => void cargar()} />}
+
+      {!cotizaciones ? (
+        !fallo && <Cargando texto="Cargando cotizaciones…" />
+      ) : vista === "tablero" ? (
+        <div className="pnl-tablero flex gap-4 overflow-x-auto pb-4">
+          {COLUMNAS.map((columna) => {
+            const suyas = halladas.filter((q) => q.status === columna);
+            return (
+              <div key={columna} className="w-72 flex-shrink-0">
+                <div className={cn("mb-3 rounded-lg border px-3 py-2 text-sm font-semibold", COLOR_ESTADO[columna])}>
+                  <div className="flex items-center justify-between">
+                    <span>{columna}</span>
+                    <span className="rounded-full bg-white/60 px-2 py-0.5 text-xs">{suyas.length}</span>
                   </div>
-                ))}
+                  <p className="mt-0.5 text-xs font-medium">{sumar(suyas, (q) => q.total)}</p>
+                </div>
+                <div className="space-y-3">
+                  {suyas.length === 0 ? (
+                    <div className="rounded-xl border-2 border-dashed border-border p-4 text-center text-xs text-muted-foreground">Sin cotizaciones</div>
+                  ) : (
+                    suyas.map((q) => (
+                      <article key={q.id} className="rounded-xl border border-border bg-background p-4 shadow-sm">
+                        <div className="mb-1 flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-bold text-primary">{q.number}</span>
+                          <div className="-mr-1.5 flex">
+                            <BotonesPDF url={`${RUTA}/${q.id}/pdf`} nombre={q.number} alCompartir={() => trasCompartir(q)} />
+                            <BotonIcono titulo={`Editar ${q.number}`} onClick={() => setAbrir({ id: q.id })}><Edit size={15} /></BotonIcono>
+                            {!q.invoiced_pct && (
+                              <BotonIcono titulo={`Anular ${q.number}`} color="text-destructive hover:bg-destructive/10" onClick={() => void anular(q)}><Trash2 size={15} /></BotonIcono>
+                            )}
+                          </div>
+                        </div>
+                        <p className="text-sm font-semibold text-foreground">{q.client_name ?? "Sin cliente"}</p>
+                        <p className={cn("mt-0.5 text-xs", q.status === "Vencida" ? "font-semibold text-orange-700" : "text-muted-foreground")}>
+                          {q.status === "Vencida" ? `Venció el ${verDia(q.expiry_date)}` : vence(q)}
+                        </p>
+                        <p className="mt-3 text-base font-bold text-primary">{dinero(q.total, q.currency)}</p>
+                        {q.invoiced_pct > 0 && (
+                          <div className="mt-2">
+                            <div className="h-1.5 overflow-hidden rounded-full bg-secondary/10">
+                              <div className="h-full rounded-full bg-green-600" style={{ width: `${q.invoiced_pct}%` }} />
+                            </div>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              Facturado {q.invoiced_pct}% en{" "}
+                              <Link href={`/admin/accounting/facturacion?factura=${q.converted_invoice_id}`} className="font-medium text-primary underline underline-offset-4">{q.invoice_number}</Link>
+                            </p>
+                          </div>
+                        )}
+                        <div className="mt-3 flex gap-1.5">
+                          {pasos(q).map((p) => (
+                            <button key={p.texto} type="button" disabled={ocupada === q.id} onClick={p.hacer} className={cn("flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors disabled:opacity-60", p.clase)}>
+                              {p.icono} {p.texto}
+                            </button>
+                          ))}
+                        </div>
+                      </article>
+                    ))
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
-        /* LIST VIEW */
-        <div className="bg-background border border-border rounded-xl overflow-hidden shadow-sm">
-          <table className="w-full text-sm">
-            <thead className="bg-secondary/5 text-muted-foreground font-medium border-b border-border text-xs">
+        <div className="pnl-marco overflow-hidden rounded-xl border border-border bg-background shadow-sm">
+          <table className="pnl-tabla w-full text-sm">
+            <thead className="border-b border-border bg-secondary/5 text-xs font-medium text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 text-left">Número</th>
                 <th className="px-4 py-3 text-left">Cliente</th>
                 <th className="px-4 py-3 text-left">Emisión</th>
-                <th className="px-4 py-3 text-left">Vencimiento</th>
+                <th className="px-4 py-3 text-left">Válida hasta</th>
                 <th className="px-4 py-3 text-right">Total</th>
                 <th className="px-4 py-3 text-center">Estado</th>
                 <th className="px-4 py-3 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">No hay cotizaciones.</td></tr>
-              ) : filtered.map((q) => (
-                <tr key={q.id} className="border-b border-border hover:bg-secondary/5 transition-colors group">
-                  <td className="px-4 py-3 font-mono text-xs font-bold text-primary">{q.number}</td>
-                  <td className="px-4 py-3 font-medium text-foreground">{q.client_name}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{q.issue_date?.slice(0, 10)}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{q.expiry_date?.slice(0, 10)}</td>
-                  <td className="px-4 py-3 text-right font-bold text-foreground">{fmt(q.total)}</td>
-                  <td className="px-4 py-3 text-center">
-                    <span className={cn("px-2.5 py-1 rounded-full text-xs font-medium border", STATUS_COLORS[q.status as Status] || "")}>{q.status}</span>
+              {enLista.length === 0 && (
+                <tr><td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">{busca || estado ? "Ninguna cotización coincide." : "Todavía no hay cotizaciones."}</td></tr>
+              )}
+              {enLista.map((q) => (
+                <tr key={q.id} className="border-b border-border transition-colors hover:bg-secondary/5">
+                  <td data-rol="clave" className="px-4 py-3 font-mono text-xs font-bold text-primary">{q.number}</td>
+                  <td data-rol="titulo" className="px-4 py-3 font-medium text-foreground">{q.client_name ?? "Sin cliente"}</td>
+                  <td data-t="Emisión" className="px-4 py-3 text-muted-foreground">{verDia(q.issue_date)}</td>
+                  <td data-t="Válida hasta" className="whitespace-nowrap px-4 py-3 text-muted-foreground">{verDia(q.expiry_date)}</td>
+                  <td data-rol="valor" className="px-4 py-3 text-right font-bold text-foreground">{dinero(q.total, q.currency)}</td>
+                  <td data-rol="estado" className="px-4 py-3 text-center">
+                    <Estado estado={q.status} />
+                    {q.invoiced_pct > 0 && q.invoiced_pct < 100 && <span className="mt-1 block text-xs text-muted-foreground">Facturada {q.invoiced_pct}%</span>}
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                      {q.status === "Aceptada" && (
-                        <button onClick={() => handleConvert(q.id)} disabled={converting === q.id}
-                          className="p-1.5 hover:bg-green-100 rounded-lg text-green-600 transition-colors" title="Convertir a Factura">
-                          <ArrowRight size={15} />
-                        </button>
+                  <td data-rol="acciones" className="px-4 py-3 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      {q.converted_invoice_id && (
+                        <Link href={`/admin/accounting/facturacion?factura=${q.converted_invoice_id}`} title={`Ver la factura ${q.invoice_number ?? ""}`} aria-label={`Ver la factura ${q.invoice_number ?? ""}`} className="rounded-lg p-1.5 text-green-600 hover:bg-green-100">
+                          <FileCheck size={15} />
+                        </Link>
                       )}
-                      <a href={`/api/accounting/quotes/${q.id}/pdf`} target="_blank" rel="noreferrer"
-                        title="Descargar PDF" className="p-1.5 hover:bg-blue-100 rounded-lg text-blue-600 transition-colors">
-                        <FileDown size={15} />
-                      </a>
-                      <button onClick={() => { setEditingItem(q); setIsModalOpen(true); }} className="p-1.5 hover:bg-secondary/10 rounded-lg text-secondary transition-colors"><Edit size={15} /></button>
-                      <button onClick={() => handleDelete(q.id)} className="p-1.5 hover:bg-destructive/10 rounded-lg text-destructive transition-colors"><Trash2 size={15} /></button>
+                      {pasos(q).map((p) => (
+                        <BotonIcono key={p.texto} titulo={p.texto} color="text-green-600 hover:bg-green-100" disabled={ocupada === q.id} onClick={p.hacer}>{p.icono}</BotonIcono>
+                      ))}
+                      <BotonesPDF url={`${RUTA}/${q.id}/pdf`} nombre={q.number} alCompartir={() => trasCompartir(q)} />
+                      <BotonIcono titulo="Editar" onClick={() => setAbrir({ id: q.id })}><Edit size={15} /></BotonIcono>
+                      {q.status !== "Anulada" && !q.converted_invoice_id && (
+                        <BotonIcono titulo="Anular" color="text-destructive hover:bg-destructive/10" onClick={() => void anular(q)}><Trash2 size={15} /></BotonIcono>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -200,7 +296,17 @@ export default function CotizacionesPage() {
         </div>
       )}
 
-      <QuoteModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSuccess={fetchQuotes} initialData={editingItem} />
+      {facturar && (
+        <Facturar
+          q={facturar}
+          alCerrar={() => setFacturar(null)}
+          alFacturar={(f) => {
+            avisar(`Factura ${f.number} creada en borrador. Revísala y márcala como enviada.`);
+            router.push(`/admin/accounting/facturacion?factura=${f.id}`);
+          }}
+        />
+      )}
+      <QuoteModal abrir={abrir} alCerrar={() => setAbrir(null)} alGuardar={() => void cargar()} alCopiar={(id) => setAbrir({ id, copia: true })} />
     </div>
   );
 }

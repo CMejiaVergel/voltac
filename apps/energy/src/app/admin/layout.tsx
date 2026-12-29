@@ -2,6 +2,7 @@ import * as React from "react";
 import type { Metadata, Viewport } from "next";
 import { sesionActual } from "@voltac/core/sesion";
 import { SesionProvider } from "@voltac/core/sesion-cliente";
+import { Dialogos } from "@voltac/core/dialogos";
 import { AdminShell, InstalarApp, RegistrarServiceWorker } from "@voltac/core/admin-shell";
 import { logout } from "./login/actions";
 
@@ -65,6 +66,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <SesionProvider valor={sesion ? { usuario: sesion.sub, rol: sesion.rol } : null}>
       <RegistrarServiceWorker />
       <InstalarApp />
+      <Dialogos />
       <AdminShell
         marca="energy"
         logos={{ horizontal: "/logo_horizontal_fondo_oscuro.png", isotipo: "/isotipo_fondo_oscuro.png" }}
