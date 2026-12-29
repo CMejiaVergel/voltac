@@ -90,3 +90,31 @@ export function explicar(m) {
   if (/max_turns/i.test(m)) return "La pregunta necesitaba demasiadas consultas. Divídela en partes.";
   return m.slice(0, 250);
 }
+
+/** Cuánto va usado del plan, según el propio Claude Code. No consulta a ningún modelo ni gasta. */
+export function leerCuota(exe) {
+  return new Promise((resolver) => {
+    const { ANTHROPIC_API_KEY: _a, ANTHROPIC_AUTH_TOKEN: _b, PANEL_CLAVE: _c, ...env } = process.env;
+    const hijo = spawn(exe, ["-p", "--output-format", "json", "--strict-mcp-config", "--no-session-persistence", "--setting-sources", ""], { cwd: tmpdir(), env, windowsHide: true, stdio: ["pipe", "pipe", "ignore"] });
+    let sale = "";
+    const reloj = setTimeout(() => hijo.kill(), 30_000);
+    hijo.stdout.setEncoding("utf8").on("data", (d) => (sale += d));
+    hijo.on("error", () => resolver(null));
+    hijo.on("close", () => {
+      clearTimeout(reloj);
+      try { resolver(aCuota(String(JSON.parse(sale).result ?? ""))); } catch { resolver(null); }
+    });
+    hijo.stdin.on("error", () => {});
+    hijo.stdin.end("/usage");
+  });
+}
+export function aCuota(texto) {
+  const de = (re) => {
+    const linea = texto.split("\n").find((l) => re.test(l)) ?? "";
+    const usado = linea.match(/(\d+(?:\.\d+)?)% used/)?.[1];
+    return usado === undefined ? null : { usado: Math.round(Number(usado)), reinicia: linea.match(/resets (.+?)(?: \(|$)/)?.[1] ?? null };
+  };
+  const sesion = de(/^\s*current session/i);
+  const semana = de(/^\s*current week \(all models\)/i);
+  return sesion || semana ? { sesion, semana } : null;
+}
