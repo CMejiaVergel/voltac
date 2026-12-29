@@ -35,6 +35,14 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-29 — El panel como centro de control (rama `feat/web-quantycs`)
+- **Menú de diez:** Inicio, Correo, Calendario, Asistente, Clientes, Proyectos, Reuniones, Contabilidad, Página web y Ajustes. Los proyectos que se muestran en el sitio quedaron en Página web (`/admin/proyectos`); los que se están haciendo, en `/admin/gestion`. `/admin/contenido` lleva al calendario.
+- **Calendario único** (`lib/calendario`): no guarda nada propio salvo los recordatorios; lee cada módulo y mover una cita la cambia allá.
+- **Clientes** (`lib/gestion/clientes.ts`): una ficha por empresa que une leads, contabilidad, correos, proyectos y tickets. **Proyectos** (`lib/gestion/proyectos.ts`): cronograma, tablero, usuarios, bitácora y tickets.
+- **Correo** (`lib/bandeja`, base `systems/correo.db`): lee y envía por la API de Zoho. Desde el 70 % del cupo muda los correos más viejos a `systems/correo/`: copia, comprueba tamaño y huella, anota y solo entonces borra en Zoho. Se siguen viendo igual. **Esa carpeta es la única copia**: `scripts/backup.sh` la guarda aparte, sin borrar nunca.
+- **Asistente** (`lib/asistente`, base `systems/asistente.db`, servicio `asistente-panel/`): solo del dueño. Claude corre sin archivos, consola ni internet; lee el panel por MCP con una llave por pregunta y lo que cambia algo queda como propuesta para aprobar.
+- **Verificación en dos pasos** (`usuarios/doble.ts`): cada quien la activa en «Contraseña y seguridad». La sesión lleva la marca `dos`; sin ella no vale, aunque venga del panel de Energy con la versión anterior.
+- **Ojo con los estilos:** en producción el CSS de cada página puede cargar antes que `piezas.css`. Lo que lo cambie necesita más especificidad; en desarrollo no se nota.
 ### 2026-12-29 — Correos: entrega del PDF, contactos y envíos (rama `feat/web-quantycs`)
 - **Entrega:** el PDF de la tabla ISA 5.1 ya no está en `public/`, sino en `apps/systems/recursos/`. Se pide con el correo en el artículo del P&ID (`PedirDocumento.tsx`) y llega adjunto y con un enlace firmado. La dirección vieja redirige al formulario.
 - **Mientras no haya un buzón conectado** se guarda el correo igual y la descarga aparece en la misma página: nadie se queda sin el documento.

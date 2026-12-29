@@ -75,7 +75,7 @@ export async function baseCorreos() {
         puerto INTEGER NOT NULL DEFAULT 465,
         clave TEXT NOT NULL DEFAULT '',
         avisos TEXT NOT NULL DEFAULT '',
-        por_dia INTEGER NOT NULL DEFAULT 95,
+        por_dia INTEGER NOT NULL DEFAULT 60,
         conectado INTEGER NOT NULL DEFAULT 0,
         problema TEXT NOT NULL DEFAULT '',
         espera_hasta TEXT

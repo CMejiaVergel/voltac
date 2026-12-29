@@ -72,7 +72,7 @@ export function Ajustes(d: Datos) {
   return (
     <div className="space-y-6">
       <div className="pnl-cartel">
-        <Link href="/admin/bandeja" className="pnl-atras"><ArrowLeft size={18} /> Correo</Link>
+        <Link href="/admin/bandeja" className="pnl-atras inline-flex items-center"><ArrowLeft size={18} /> Correo</Link>
         <h1 className="text-3xl font-black tracking-tight text-secondary">Ajustes del correo</h1>
       </div>
       <div className="pnl-pestanas">

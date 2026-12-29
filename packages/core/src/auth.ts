@@ -146,6 +146,8 @@ async function pbkdf2(
 }
 
 export interface SessionPayload {
+  /** Entró con el segundo paso. Una cuenta que lo tiene activo no acepta sesiones sin esto, vengan de donde vengan. */
+  dos?: true;
   /** Usuario autenticado */
   sub: string;
   /**
@@ -177,6 +179,7 @@ export interface SessionPayload {
 }
 
 export interface OpcionesSesion {
+  dos?: true;
   /** Sesión larga y renovable. Ver `SESSION_TTL_RECORDADA`. */
   recordar?: boolean;
   /** Inicio original, al renovar. Omitir al entrar por primera vez. */
@@ -198,6 +201,7 @@ export async function signSession(
     exp: now + (recordar ? SESSION_TTL_RECORDADA : SESSION_TTL_SECONDS),
     ini: opciones.ini ?? now,
     rec: recordar || undefined,
+    dos: opciones.dos || undefined,
   };
   const body = base64url(encoder.encode(JSON.stringify(payload)));
   const key = await hmacKey(secret);

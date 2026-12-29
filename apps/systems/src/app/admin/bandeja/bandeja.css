@@ -5,7 +5,7 @@
   gap: 16px;
 }
 
-.pnl-raiz .cor-cartel {
+.pnl-raiz .pnl-cartel.cor-cartel {
   display: flex;
   flex-wrap: wrap;
   gap: 14px 24px;
@@ -23,7 +23,7 @@
   margin: 0 0 0 auto;
 }
 
-.pnl-raiz .cor-cartel__acciones input {
+.pnl-raiz .cor-cartel .cor-cartel__acciones input {
   height: 44px;
   border-color: transparent;
   background: #fff;
@@ -1171,17 +1171,17 @@
 }
 
 @media (max-width: 767px) {
-  .pnl-raiz .cor-cartel {
+  .pnl-raiz .pnl-cartel.cor-cartel {
     padding-block: 14px 18px;
   }
 
-  .pnl-raiz .cor-cartel h1 ~ .cor-cartel__acciones {
+  .pnl-raiz .pnl-cartel.cor-cartel h1 ~ .cor-cartel__acciones {
     flex: 1 0 100%;
     margin: 0;
   }
 
   /* Escribir es el botón redondo, donde llega el pulgar. */
-  .cor-cartel__acciones > button {
+  .pnl-raiz .cor-cartel .cor-cartel__acciones > button {
     display: none;
   }
 

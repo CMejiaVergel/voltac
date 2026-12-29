@@ -19,7 +19,7 @@ interface Datos {
 const IDEAS = ["¿Qué tengo pendiente hoy?", "Resume los correos sin leer", "¿Quién me debe y desde cuándo?", "¿Cómo van los proyectos?"];
 const vivo = (t?: Turno) => t?.estado === "cola" || t?.estado === "corriendo";
 
-export function Asistente({ charla: primera, inicial, nombre }: { charla: number | null; inicial: Datos; nombre: string }) {
+export function Asistente({ charla: primera, inicial }: { charla: number | null; inicial: Datos }) {
   const [charla, setCharla] = React.useState(primera);
   const [datos, setDatos] = React.useState(inicial);
   const [texto, setTexto] = React.useState("");
@@ -116,7 +116,7 @@ export function Asistente({ charla: primera, inicial, nombre }: { charla: number
           <div className="asi-hilo" aria-live="polite">
             {!datos.turnos.length && !charla && (
               <div className="asi-inicio">
-                <h2>{nombre}, ¿qué necesitas?</h2>
+                <h2>¿Qué necesitas?</h2>
                 <p>Lee todo el panel y te contesta. Lo que cambie algo, como enviar un correo, te lo muestra antes para que lo apruebes.</p>
                 <ul>{IDEAS.map((i) => <li key={i}><button type="button" onClick={() => void mandar(i)}>{i}</button></li>)}</ul>
               </div>

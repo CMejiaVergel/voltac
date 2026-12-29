@@ -153,12 +153,14 @@ export interface EstadoCuenta {
   marca: Marca;
   /** Cuándo cambió su contraseña, en segundos; 0 si nunca. */
   claveEn: number;
+  /** Tiene activa la verificación en dos pasos. */
+  doble: boolean;
 }
 
 export async function estadoDeCuenta(usuario: string): Promise<EstadoCuenta | null> {
   const db = await getDB();
-  const fila = await db.get<{ rol: string; activo: number; marca: string | null; clave_en: number | null }>(
-    "SELECT rol, activo, marca, clave_en FROM sys.usuarios WHERE usuario = ?",
+  const fila = await db.get<{ rol: string; activo: number; marca: string | null; clave_en: number | null; doble: number }>(
+    "SELECT rol, activo, marca, clave_en, doble IS NOT NULL AS doble FROM sys.usuarios WHERE usuario = ?",
     [usuario],
   );
   if (!fila || !esRol(fila.rol)) return null;
@@ -169,15 +171,16 @@ export async function estadoDeCuenta(usuario: string): Promise<EstadoCuenta | nu
     activo: Boolean(fila.activo),
     marca: esMarca(fila.marca) ? fila.marca : "ambas",
     claveEn: fila.clave_en ?? 0,
+    doble: Boolean(fila.doble),
   };
 }
 
 /**
  * Si una sesión todavía vale: la cuenta sigue activa, con el mismo rol, y no se le ha cambiado la
- * contraseña desde que entró. Cambiarla sin cerrar lo que ya estaba abierto no saca a nadie.
+ * contraseña desde que entró; y si usa dos pasos, esa sesión pasó por los dos. Cambiarla sin cerrar lo que ya estaba abierto no saca a nadie.
  */
 export function sigueVigente(sesion: SessionPayload, cuenta: EstadoCuenta | null): cuenta is EstadoCuenta {
-  return !!cuenta?.activo && cuenta.rol === sesion.rol && sesion.iat >= cuenta.claveEn;
+  return !!cuenta?.activo && cuenta.rol === sesion.rol && sesion.iat >= cuenta.claveEn && (!cuenta.doble || sesion.dos === true);
 }
 
 export async function listarUsuarios(): Promise<Usuario[]> {

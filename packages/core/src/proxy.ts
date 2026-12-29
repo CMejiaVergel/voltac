@@ -190,6 +190,7 @@ export async function proxy(request: NextRequest) {
 
     if (leQueda < SESSION_TTL_RECORDADA / 2 && ahora - inicio < SESSION_MAX_RECORDADA) {
       const token = await signSession(sesion.sub, sesion.rol, config.secret, {
+        dos: sesion.dos,
         recordar: true,
         ini: inicio,
       });

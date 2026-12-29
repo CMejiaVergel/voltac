@@ -213,7 +213,7 @@ function Cuerpo({ m, imagenes, letra }: { m: Abierto; imagenes: boolean; letra: 
     if (hayCita && !cita) citas.forEach((e) => e.setAttribute("style", "display:none!important"));
     const estilos = [...doc.querySelectorAll("style")].map((s) => s.textContent).join("\n");
     const origen = window.location.origin;
-    const csp = `default-src 'none'; style-src 'unsafe-inline'; img-src ${origen} data:${imagenes ? " https: http:" : ""}; font-src data:`;
+    const csp = `default-src 'none'; style-src 'unsafe-inline'; img-src ${origen}/api/bandeja/adjunto/ ${origen}/api/uploads/ data:${imagenes ? " https: http:" : ""}; font-src data:`;
     return {
       hayCita,
       html: `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${csp}"><meta name="viewport" content="width=device-width"><style>html{overflow-x:auto;overflow-y:hidden}body{margin:0;padding:4px 2px 12px;font:${letra}px/1.55 Arial,Helvetica,sans-serif;color:#17181f;overflow-wrap:anywhere}img{max-width:100%;height:auto}a{color:#0a57f5}pre{white-space:pre-wrap}table{max-width:100%}</style><style>${estilos.replace(/<\/style/gi, "")}</style></head><body>${doc.body.innerHTML}</body></html>`,

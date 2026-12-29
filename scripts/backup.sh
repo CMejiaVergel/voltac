@@ -89,6 +89,8 @@ respaldar_base "sistema.db"
 respaldar_base "contenido.db"
 respaldar_base "reuniones.db"
 respaldar_base "systems/voltac.db"
+respaldar_base "systems/correo.db"
+respaldar_base "systems/asistente.db"
 respaldar_base "industry/voltac.db"
 respaldar_base "energy/voltac.db"
 
@@ -105,6 +107,16 @@ if [ -d "$DATA_DIR/uploads" ]; then
   log "Uploads copiados ($(du -sh "$TMP/uploads" | cut -f1))"
 else
   log "AVISO: no se encontro $DATA_DIR/uploads"
+fi
+
+# --- 2b. Correos archivados ----------------------------------------------------
+# Los que ya no estan en Zoho viven solo aqui. No cambian nunca, asi que se
+# guardan una vez y no en cada paquete diario. Sin --delete a proposito: si algo
+# borra un original, la copia queda.
+if [ -d "$DATA_DIR/systems/correo" ]; then
+  mkdir -p "$DEST/correo-archivado"
+  rsync -a "$DATA_DIR/systems/correo/" "$DEST/correo-archivado/"
+  log "Correos archivados al dia ($(du -sh "$DEST/correo-archivado" | cut -f1))"
 fi
 
 # --- 3. Empaquetado -----------------------------------------------------------

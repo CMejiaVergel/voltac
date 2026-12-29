@@ -1111,7 +1111,7 @@ dialog.pnl-hoja::backdrop {
     font-size: 0.9375rem;
   }
 
-  .pnl-cartel:not(.pnl-cartel--detalle, .pnl-saludo) {
+  .pnl-cartel:not(.pnl-cartel--detalle, .pnl-saludo, .cor-cartel, .asi-cartel) {
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;

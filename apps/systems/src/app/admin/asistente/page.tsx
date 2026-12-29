@@ -9,5 +9,5 @@ export default async function AsistentePage({ searchParams }: { searchParams: Pr
   if (!quien) return null;
   const id = Number((await searchParams).charla) || 0;
   const [lista, estado, turnos] = await Promise.all([charlas(), estadoAsistente(), id ? leerCharla(id) : []]);
-  return <Asistente key={id} charla={lista.some((c) => c.id === id) ? id : null} inicial={{ charlas: lista, estado, turnos }} nombre={quien.nombre.split(" ")[0]} />;
+  return <Asistente key={id} charla={lista.some((c) => c.id === id) ? id : null} inicial={{ charlas: lista, estado, turnos }} />;
 }

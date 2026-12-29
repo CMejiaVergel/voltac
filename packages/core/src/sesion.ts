@@ -135,7 +135,8 @@ export async function iniciarSesion(formData: FormData): Promise<{ error?: strin
 
   /* El segundo paso. Los fallos se cuentan también por cuenta: seis dígitos se adivinan probando
      desde muchas direcciones, y quien llega aquí ya tiene la contraseña. */
-  if (await tieneDoble(acceso.usuario)) {
+  const doble = await tieneDoble(acceso.usuario);
+  if (doble) {
     const codigo = String(formData.get("codigo") ?? "").trim().slice(0, 20);
     if (!codigo) return { codigo: true };
     const suya = `codigo:${acceso.usuario.toLowerCase()}`;
@@ -163,7 +164,7 @@ export async function iniciarSesion(formData: FormData): Promise<{ error?: strin
      donde volver a entrar cada manana lo hace inservible. */
   const recordar = formData.get("recordar") === "on";
 
-  await abrirSesion(acceso.usuario, acceso.rol, recordar);
+  await abrirSesion(acceso.usuario, acceso.rol, recordar, doble);
 
   await auditar({
     usuario: acceso.usuario,
@@ -176,8 +177,8 @@ export async function iniciarSesion(formData: FormData): Promise<{ error?: strin
   return {};
 }
 
-async function abrirSesion(usuario: string, rol: Rol, recordar: boolean): Promise<void> {
-  const token = await signSession(usuario, rol, adminConfig()!.secret, { recordar });
+async function abrirSesion(usuario: string, rol: Rol, recordar: boolean, dos: boolean): Promise<void> {
+  const token = await signSession(usuario, rol, adminConfig()!.secret, { recordar, dos: dos || undefined });
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -188,8 +189,8 @@ async function abrirSesion(usuario: string, rol: Rol, recordar: boolean): Promis
 }
 
 /** Quien cambia su propia contraseña sigue adentro; se cierra en los demás aparatos. */
-export async function renovarSesion(sesion: SessionPayload): Promise<void> {
-  await abrirSesion(sesion.sub, sesion.rol, Boolean(sesion.rec));
+export async function renovarSesion(sesion: SessionPayload, dos = Boolean(sesion.dos)): Promise<void> {
+  await abrirSesion(sesion.sub, sesion.rol, Boolean(sesion.rec), dos);
 }
 
 export async function cerrarSesion(): Promise<void> {

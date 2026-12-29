@@ -49,6 +49,8 @@ export async function activarMiDoble(clave: string, secreto: string, codigo: str
   if (!(await confirmarPassword(sesion.sub, String(clave)))) return { error: "Esa no es tu contraseña." };
   const respaldo = await activarDoble(sesion.sub, String(secreto), String(codigo));
   if (!respaldo) return { error: "Ese código no es. Espera a que cambie en el celular y escribe el nuevo." };
+  // Este aparato acaba de demostrar que tiene el código; los demás vuelven a entrar.
+  await renovarSesion(sesion, true);
   await auditar({ usuario: sesion.sub, rol: sesion.rol, vertical: currentVertical(), accion: "doble_paso_activado" });
   return { respaldo };
 }

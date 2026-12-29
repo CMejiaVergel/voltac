@@ -46,7 +46,7 @@ export function Buzon({ ajustes: a }: { ajustes: Ajustes }) {
             <button type="button" aria-pressed={!resend} onClick={() => resend && pon({ servidor: "", puerto: 465 })}>Un buzón propio</button>
           </div>
           <div>
-            <Campo rotulo="Correo desde el que se envía"><input type="email" value={d.correo} onChange={(e) => pon({ correo: e.target.value })} placeholder={resend ? "novedades@correo.voltac.com.co" : "novedades@voltac.com.co"} autoCapitalize="none" className={CAMPO} /></Campo>
+            <Campo rotulo="Correo desde el que se envía"><input type="email" value={d.correo} onChange={(e) => pon({ correo: e.target.value })} placeholder={resend ? "info@voltac.com.co" : "novedades@voltac.com.co"} autoCapitalize="none" className={CAMPO} /></Campo>
             <p className="mt-1 text-sm text-muted-foreground">{resend ? "Con el dominio que verificaste en Resend. No hace falta que ese buzón exista." : "Un buzón que exista, con el dominio voltac.com.co."}</p>
           </div>
           <div>
