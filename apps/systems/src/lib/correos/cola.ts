@@ -4,7 +4,7 @@ import { CONTACT } from "@/content/services";
 import { ajustes, baseCorreos, correoDe, descifrar, enSqlite, enlaceBaja, enlaceClic, enlaceDocumento, firmar, leerJson, type FilaAjustes } from "./base";
 import { pintar, type Destino } from "./pintar";
 import { RECURSOS, esRecurso } from "./recursos";
-import type { Correo } from "./tipos";
+import { RESEND, usuarioDe, type Correo } from "./tipos";
 
 /**
  * El que envía.
@@ -33,7 +33,7 @@ export function transporte(a: Pick<FilaAjustes, "servidor" | "puerto" | "correo"
     port: a.puerto,
     secure: a.puerto === 465,
     requireTLS: !local(a.servidor) && a.puerto !== 465,
-    auth: { user: a.correo, pass: clave },
+    auth: { user: usuarioDe(a.servidor, a.correo), pass: clave },
     connectionTimeout: 12_000,
     greetingTimeout: 12_000,
     socketTimeout: 30_000,
@@ -55,9 +55,11 @@ export function entender(e: unknown): { clase: "clave" | "rebote" | "limite" | "
   const f = (e ?? {}) as Falla;
   const r = `${f.response ?? ""} ${f.message ?? ""}`;
   const n = f.responseCode ?? 0;
-  if (f.code === "EAUTH" || n === 535) return { clase: "clave", dice: "El buzón no aceptó la contraseña. Vuelve a escribirla en Ajustes." };
-  if (/(rate|sending|daily|hourly|quota).{0,40}(limit|exceed)|limit.{0,20}exceed|too many (messages|emails)|4\.7\.[01]|5\.4\.5/i.test(r) && !/mailbox full|5\.2\.2/i.test(r))
-    return { clase: "limite", dice: "El buzón llegó a su tope de envíos. Sigue solo dentro de una hora." };
+  if (f.code === "EAUTH" || n === 535) return { clase: "clave", dice: "El servicio de correo no aceptó la clave. Vuelve a escribirla en Ajustes." };
+  // Con el dominio sin verificar fallarían todos: mejor parar que gastar la lista.
+  if (/domain.{0,80}not verified|not verified.{0,80}domain/i.test(r)) return { clase: "clave", dice: "Resend todavía no tiene verificado el dominio de ese remitente. Revisa los registros del dominio y vuelve a conectar." };
+  if (/(rate|sending|daily|hourly|quota).{0,40}(limit|exceed)|limit.{0,20}exceed|too many (messages|emails|requests)|exceeded.{0,40}quota|quota_exceeded|4\.7\.[01]|5\.4\.5/i.test(r) && !/mailbox full|5\.2\.2/i.test(r))
+    return { clase: "limite", dice: "El servicio de correo llegó a su tope de envíos. Sigue solo dentro de una hora." };
   if (n >= 500 && /5\.1\.\d|unknown user|user unknown|no such (user|mailbox|recipient)|does ?n[o']t exist|not found|invalid (recipient|mailbox)|recipient.{0,20}rejected/i.test(r)) return { clase: "rebote", dice: "Esa dirección no existe." };
   if (n >= 500) return { clase: "no", dice: `El correo de destino no lo aceptó: ${(f.response ?? "").replace(/\s+/g, " ").slice(0, 160)}` };
   if (n >= 400) return { clase: "luego", dice: "El correo de destino pidió esperar. Se intenta de nuevo solo." };
@@ -68,7 +70,7 @@ export function entender(e: unknown): { clase: "clave" | "rebote" | "limite" | "
 }
 
 /** Un mensaje listo para entregar, con lo que piden Gmail y Yahoo para no mandarlo a correo no deseado. */
-export function mensaje(a: FilaAjustes, para: string, c: Correo, d: Destino, extra: { contacto?: number; adjunto?: { nombre: string; archivo: string } } = {}) {
+export function mensaje(a: FilaAjustes, para: string, c: Correo, d: Destino, extra: { contacto?: number; envio?: number; adjunto?: { nombre: string; archivo: string } } = {}) {
   const { asunto, html, texto } = pintar(c, d);
   return {
     from: { name: a.remitente || "Voltac", address: a.correo },
@@ -79,12 +81,14 @@ export function mensaje(a: FilaAjustes, para: string, c: Correo, d: Destino, ext
     html,
     text: texto,
     attachments: extra.adjunto ? [{ filename: extra.adjunto.nombre, path: resolve(/* turbopackIgnore: true */ process.cwd(), extra.adjunto.archivo), contentType: "application/pdf" }] : undefined,
-    headers: extra.contacto
-      ? {
-          "List-Unsubscribe": `<${CONTACT.site}/api/correos/baja?c=${extra.contacto}&f=${firmar("baja", extra.contacto)}>`,
-          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-        }
-      : undefined,
+    headers: {
+      ...(extra.contacto && {
+        "List-Unsubscribe": `<${CONTACT.site}/api/correos/baja?c=${extra.contacto}&f=${firmar("baja", extra.contacto)}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      }),
+      // Si el mismo envío se le entrega dos veces a Resend, lo manda una sola.
+      ...(extra.envio && a.servidor === RESEND && { "Resend-Idempotency-Key": `voltac-envio-${extra.envio}` }),
+    },
   };
 }
 
@@ -207,7 +211,7 @@ async function armar(a: FilaAjustes, e: Record<string, any>) {
       e.email,
       conDescarga(correoDe(p.correo), CONTACT.site + enlaceDocumento(e.id)),
       { nombre: e.nombre, baja: enlaceBaja(e.contacto), motivo: `Le escribimos porque pidió este documento en ${CONTACT.site.replace("https://", "")}.` },
-      { contacto: e.contacto, adjunto: { nombre: r.descarga, archivo: r.archivo } },
+      { contacto: e.contacto, envio: e.id, adjunto: { nombre: r.descarga, archivo: r.archivo } },
     );
   }
   return mensaje(
@@ -215,7 +219,7 @@ async function armar(a: FilaAjustes, e: Record<string, any>) {
     e.email,
     correoDe(e.correo),
     { nombre: e.nombre, baja: enlaceBaja(e.contacto), motivo: "Le escribimos porque nos autorizó a enviarle novedades.", enlace: (_url, n) => enlaceClic(e.id, n) },
-    { contacto: e.contacto },
+    { contacto: e.contacto, envio: e.id },
   );
 }
 

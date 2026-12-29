@@ -71,10 +71,11 @@ export async function baseCorreos() {
         remitente TEXT NOT NULL DEFAULT 'Voltac',
         correo TEXT NOT NULL DEFAULT '',
         responder TEXT NOT NULL DEFAULT '',
-        servidor TEXT NOT NULL DEFAULT 'smtp.hostinger.com',
+        servidor TEXT NOT NULL DEFAULT 'smtp.resend.com',
         puerto INTEGER NOT NULL DEFAULT 465,
         clave TEXT NOT NULL DEFAULT '',
-        por_dia INTEGER NOT NULL DEFAULT 100,
+        avisos TEXT NOT NULL DEFAULT '',
+        por_dia INTEGER NOT NULL DEFAULT 95,
         conectado INTEGER NOT NULL DEFAULT 0,
         problema TEXT NOT NULL DEFAULT '',
         espera_hasta TEXT
@@ -101,6 +102,7 @@ export interface FilaAjustes {
   servidor: string;
   puerto: number;
   clave: string;
+  avisos: string;
   por_dia: number;
   conectado: number;
   problema: string;

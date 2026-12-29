@@ -79,10 +79,16 @@ export interface Ajustes {
   /** Lo último que falló al enviar. Vacío si va bien. */
   problema: string;
   tieneClave: boolean;
+  /** Si está guardado el secreto con el que Resend firma sus avisos de rebotes y quejas. */
+  tieneAvisos: boolean;
   /** Cuántos han salido en las últimas 24 horas. */
   hoy: number;
   enCola: number;
 }
+
+/** Resend acepta todo lo que se le entrega y avisa después si rebotó. Se entra siempre con el mismo usuario y con una clave propia, no con la de un buzón. */
+export const RESEND = "smtp.resend.com";
+export const usuarioDe = (servidor: string, correo: string) => (servidor === RESEND ? "resend" : correo);
 
 export const CORREO_VALIDO = /^[^\s@<>(),;:"[\]\\]+@[^\s@<>(),;:"[\]\\]+\.[a-z0-9-]{2,}$/i;
 export const esCorreo = (v: unknown): v is string => typeof v === "string" && v.length <= 160 && CORREO_VALIDO.test(v);

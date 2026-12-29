@@ -6,7 +6,7 @@ import { SIN_PERMISO, conPermiso, type Persona } from "@voltac/core/permiso";
 import { auditar } from "@voltac/core/usuarios";
 import { ajustes, aUniversal, baseCorreos, cifrar, correoDe, descifrar, leerJson, type FilaAjustes } from "@/lib/correos/base";
 import { conDescarga, entender, enviarPendientes, mensaje, transporte } from "@/lib/correos/cola";
-import { TIPOS_BLOQUE, esCorreo, faltaEn, limpiarCorreo, type Ajustes, type BloqueCorreo, type Contacto, type Correo } from "@/lib/correos/tipos";
+import { RESEND, TIPOS_BLOQUE, esCorreo, faltaEn, limpiarCorreo, type Ajustes, type BloqueCorreo, type Contacto, type Correo } from "@/lib/correos/tipos";
 
 type Hecho = { error?: string };
 const RUTA = "/admin/correos";
@@ -165,7 +165,7 @@ export async function programarCampana(id: number, cuando: string): Promise<Hech
     if (!fila) return { error: "Ese envío ya empezó a salir." };
     const falta = faltaEn(correoDe(fila.correo));
     if (falta) return { error: falta };
-    if (!(await ajustes()).conectado) return { error: "Primero conecta el buzón en Ajustes." };
+    if (!(await ajustes()).conectado) return { error: "Primero conecta el servicio de correo en Ajustes." };
     const sale = cuando ? aUniversal(cuando) : null;
     if (cuando && !sale) return { error: "Revisa la fecha y la hora." };
     if (sale && +new Date(`${sale.replace(" ", "T")}Z`) < Date.now() - 6e4) return { error: "Esa hora ya pasó. Escoge una más adelante." };
@@ -241,7 +241,7 @@ export async function enviarPrueba(c: Correo, para: string, recurso: string | nu
     if (falta) return { error: falta };
     const a = await ajustes();
     const clave = descifrar(a.clave);
-    if (!a.conectado || !clave) return { error: "Primero conecta el buzón en Ajustes." };
+    if (!a.conectado || !clave) return { error: "Primero conecta el servicio de correo en Ajustes." };
     const t = transporte(a, clave);
     try {
       const m = mensaje(a, destino, recurso ? conDescarga(correo, "/blog/que-es-un-pid") : correo, { nombre: p.nombre, motivo: "Es una prueba enviada desde el panel. El enlace para darse de baja sale en los de verdad." });
@@ -257,7 +257,7 @@ export async function enviarPrueba(c: Correo, para: string, recurso: string | nu
 
 /* ── Ajustes ───────────────────────────────────────────────────────── */
 
-export async function guardarAjustes(d: Pick<Ajustes, "remitente" | "correo" | "responder" | "servidor" | "puerto" | "por_dia">, clave: string): Promise<Hecho> {
+export async function guardarAjustes(d: Pick<Ajustes, "remitente" | "correo" | "responder" | "servidor" | "puerto" | "por_dia">, clave: string, avisos: string): Promise<Hecho> {
   return como(async (p) => {
     const db = await baseCorreos();
     const antes = await ajustes();
@@ -265,7 +265,11 @@ export async function guardarAjustes(d: Pick<Ajustes, "remitente" | "correo" | "
     const responder = limpiarCorreo(d.responder);
     const servidor = corto(d.servidor, 120).toLowerCase();
     const porDia = Math.round(Number(d.por_dia));
-    if (!esCorreo(correo)) return { error: "Revisa el correo del buzón." };
+    if (!esCorreo(correo)) return { error: "Revisa el correo desde el que se envía." };
+    const resend = servidor === RESEND;
+    if (resend && !responder) return { error: "Escribe dónde llegan las respuestas. Resend solo envía: sin eso, quien responda se queda hablando solo." };
+    if (resend && clave && !/^re_\w+$/.test(clave)) return { error: "La clave de Resend empieza por re_. Cópiala completa." };
+    if (avisos && !/^whsec_[A-Za-z0-9+/=]+$/.test(avisos)) return { error: "El secreto de los avisos empieza por whsec_. Cópialo completo." };
     if (responder && !esCorreo(responder)) return { error: "Revisa el correo donde llegan las respuestas." };
     const prueba = process.env.CORREOS_DE_PRUEBA === "1" && servidor === "127.0.0.1";
     if (!prueba && !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(servidor)) return { error: "Revisa el nombre del servidor." };
@@ -274,18 +278,18 @@ export async function guardarAjustes(d: Pick<Ajustes, "remitente" | "correo" | "
     // La guardada solo sirve para el mismo buzón: con otro servidor se estaría mandando la contraseña a quien no es.
     const misma = correo === antes.correo && servidor === antes.servidor;
     const usar = clave || (misma ? descifrar(antes.clave) : null);
-    if (!usar) return { error: "Escribe la contraseña del buzón." };
+    if (!usar) return { error: resend ? "Pega la clave de Resend." : "Escribe la contraseña del buzón." };
 
     const a: Pick<FilaAjustes, "servidor" | "puerto" | "correo"> = { servidor, puerto: Number(d.puerto), correo };
     const t = transporte(a, usar);
     try {
       await t.verify();
     } catch (e) {
-      return { error: entender(e).clase === "clave" ? "El buzón no aceptó esa contraseña. Es la del correo, no la de Hostinger ni la del panel." : entender(e).dice };
+      return { error: entender(e).clase === "clave" ? resend ? "Resend no aceptó esa clave. Revisa que esté completa y que no la hayas borrado allá." : "El buzón no aceptó esa contraseña. Es la de ese correo, no la del panel." : entender(e).dice };
     } finally {
       t.close();
     }
-    await db.run("UPDATE correo_ajustes SET remitente = ?, correo = ?, responder = ?, servidor = ?, puerto = ?, clave = ?, por_dia = ?, conectado = 1, problema = '', espera_hasta = NULL WHERE id = 1", [corto(d.remitente, 60) || "Voltac", correo, responder, servidor, a.puerto, cifrar(usar), porDia]);
+    await db.run("UPDATE correo_ajustes SET remitente = ?, correo = ?, responder = ?, servidor = ?, puerto = ?, clave = ?, avisos = CASE WHEN ? = '' THEN avisos ELSE ? END, por_dia = ?, conectado = 1, problema = '', espera_hasta = NULL WHERE id = 1", [corto(d.remitente, 60) || "Voltac", correo, responder, servidor, a.puerto, cifrar(usar), avisos, avisos && cifrar(avisos), porDia]);
     await anotar(p, "correos_buzon_conectado", correo);
     void enviarPendientes();
     return listo();
@@ -294,7 +298,7 @@ export async function guardarAjustes(d: Pick<Ajustes, "remitente" | "correo" | "
 
 export async function desconectar(): Promise<Hecho> {
   return como(async (p) => {
-    await (await baseCorreos()).run("UPDATE correo_ajustes SET conectado = 0, clave = '', problema = '' WHERE id = 1");
+    await (await baseCorreos()).run("UPDATE correo_ajustes SET conectado = 0, clave = '', avisos = '', problema = '' WHERE id = 1");
     await anotar(p, "correos_buzon_desconectado", "");
     return listo();
   });

@@ -99,7 +99,7 @@ export function Editor({ abierto, plantillas, contactos, articulos, ajustes, alC
       return setError(activos.length ? "Nadie tiene esas etiquetas." : "Todavía no hay contactos a quién escribirle.");
     }
     if (!ajustes.conectado) {
-      setError("Primero conecta el buzón en Ajustes. Guárdalo como borrador para no perderlo.");
+      setError("Primero conecta el servicio de correo en Ajustes. Guárdalo como borrador para no perderlo.");
       return;
     }
     const n = await guardar();

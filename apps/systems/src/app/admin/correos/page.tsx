@@ -27,7 +27,7 @@ export default async function CorreosPage() {
   ]);
 
   // La contraseña no sale de aquí: a la pantalla solo le llega si hay una guardada.
-  const paraVer: Ajustes = { conectado: !!a.conectado, remitente: a.remitente, correo: a.correo, responder: a.responder, servidor: a.servidor, puerto: a.puerto, por_dia: a.por_dia, problema: a.problema, tieneClave: !!a.clave, hoy, enCola: cola!.n };
+  const paraVer: Ajustes = { conectado: !!a.conectado, remitente: a.remitente, correo: a.correo, responder: a.responder, servidor: a.servidor, puerto: a.puerto, por_dia: a.por_dia, problema: a.problema, tieneClave: !!a.clave, tieneAvisos: !!a.avisos, hoy, enCola: cola!.n };
   return (
     <CorreosClient
       ajustes={paraVer}

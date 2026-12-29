@@ -57,7 +57,7 @@ export function CorreosClient(d: { ajustes: Ajustes; contactos: Contacto[]; plan
       {parte !== "ajustes" && d.ajustes.problema && <Fallo texto={d.ajustes.problema} />}
       {parte !== "ajustes" && pideBuzon && (
         <Nota>
-          <strong>Falta conectar el buzón.</strong> Mientras tanto, quien pide la tabla ISA 5.1 deja su correo y la descarga ahí mismo en la página.{" "}
+          <strong>Falta conectar el servicio de correo.</strong> Mientras tanto, quien pide la tabla ISA 5.1 deja su correo y la descarga ahí mismo en la página.{" "}
           <button type="button" className="font-semibold underline underline-offset-4" onClick={() => pasarA("ajustes")}>Conectarlo ahora</button>
         </Nota>
       )}
