@@ -17,7 +17,7 @@ function ancla(titulo: string): string {
 }
 
 /** Documento legal con su índice al lado. El índice sale de los títulos de las secciones. */
-export function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+export function LegalPage({ title, intro, fecha = LEGAL_UPDATED, children }: { title: string; intro: string; fecha?: string; children: ReactNode }) {
   const titulos = Children.toArray(children)
     .filter((c): c is ReactElement<Seccion> => isValidElement<Seccion>(c) && typeof c.props.title === "string")
     .map((c) => c.props.title);
@@ -27,7 +27,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro: st
       <header>
         <h1>{title}</h1>
         <p>{intro}</p>
-        <p className="legal__fecha">Última actualización: {LEGAL_UPDATED}</p>
+        <p className="legal__fecha">Última actualización: {fecha}</p>
       </header>
       <nav aria-label="Secciones del documento">
         <ul>

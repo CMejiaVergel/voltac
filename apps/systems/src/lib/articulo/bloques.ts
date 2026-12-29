@@ -253,13 +253,13 @@ export const BLOQUES = {
   },
   simbologia: {
     nombre: "Tabla de símbolos ISA 5.1",
-    para: `Los ${TOTAL} símbolos, las letras de la norma y el PDF para descargar.`,
+    para: `Los ${TOTAL} símbolos, las letras de la norma y el PDF, que se pide con el correo.`,
     grupo: "Mostrar",
     campos: [{ ...TITULO, ayuda: "Vacío: sale con el suyo." }],
     nuevo: () => ({ titulo: "" }),
     falta: () => null,
     html: () =>
-      `<p><a href="${PDF.ruta}">Descargar la tabla en PDF (${PDF.paginas} páginas)</a></p><h3>Letras de la norma</h3><ul>${LETRAS.map(([l, primera, modifica, muestra, hace, funcion]) => `<li><strong>${l}.</strong> ${escapar([`De primera: ${primera.toLowerCase()}`, modifica && `como modificador: ${modifica.toLowerCase()}`, [muestra, hace].some(Boolean) && `después: ${[muestra, hace].filter(Boolean).join(" o ").toLowerCase()}`, funcion && `al final: ${funcion.toLowerCase()}`].filter(Boolean).join("; "))}.</li>`).join("")}</ul><h3>Etiquetas comunes</h3><p>${CODIGOS.map(([c, n]) => `${c}: ${escapar(n.toLowerCase())}`).join("; ")}.</p>${GRUPOS.map((g) => `<h3>${escapar(g.nombre)}</h3><p>${escapar(g.nota)}</p><ul>${g.simbolos.map(([, nombre, ingles]) => `<li>${escapar(nombre)} (${escapar(ingles)})</li>`).join("")}</ul>`).join("")}`,
+      `<p><a href="/blog/que-es-un-pid#pedir-pdf">Recibir la tabla en PDF por correo (${PDF.paginas} páginas)</a></p><h3>Letras de la norma</h3><ul>${LETRAS.map(([l, primera, modifica, muestra, hace, funcion]) => `<li><strong>${l}.</strong> ${escapar([`De primera: ${primera.toLowerCase()}`, modifica && `como modificador: ${modifica.toLowerCase()}`, [muestra, hace].some(Boolean) && `después: ${[muestra, hace].filter(Boolean).join(" o ").toLowerCase()}`, funcion && `al final: ${funcion.toLowerCase()}`].filter(Boolean).join("; "))}.</li>`).join("")}</ul><h3>Etiquetas comunes</h3><p>${CODIGOS.map(([c, n]) => `${c}: ${escapar(n.toLowerCase())}`).join("; ")}.</p>${GRUPOS.map((g) => `<h3>${escapar(g.nombre)}</h3><p>${escapar(g.nota)}</p><ul>${g.simbolos.map(([, nombre, ingles]) => `<li>${escapar(nombre)} (${escapar(ingles)})</li>`).join("")}</ul>`).join("")}`,
   },
   quantycs: {
     nombre: "Cómo lo resuelve Quantycs",

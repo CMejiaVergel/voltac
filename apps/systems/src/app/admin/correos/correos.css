@@ -1,0 +1,327 @@
+/* Correos: lo propio de esta sección. Lo demás sale de `piezas.css` y `editor.css`. */
+
+.correos-vacio {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  max-width: 44rem;
+  padding: clamp(20px, 5vw, 56px) 0;
+}
+
+.correos-vacio h2 {
+  color: var(--tinta);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 640;
+  line-height: 1.1;
+}
+
+.correos-detalle li {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--linea);
+  font-size: 0.9375rem;
+}
+
+.correos-detalle strong {
+  overflow-wrap: anywhere;
+}
+
+.correos-permiso {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 18px;
+  padding: 16px 18px;
+  border-radius: 6px;
+  background: #f0f4f1;
+  font-size: 0.9375rem;
+}
+
+.correos-permiso dt {
+  font-weight: 640;
+}
+
+.correos-permiso dd {
+  overflow-wrap: anywhere;
+}
+
+.correos-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.correos-etiquetas li {
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  border-radius: 4px;
+  background: #dfe7e2;
+  font-size: 0.9375rem;
+}
+
+.correos-etiquetas button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+}
+
+/* ── Plantillas ─────────────────────────────────────────────────────── */
+
+.correos-plantillas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 16px;
+}
+
+.correos-plantillas > li {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.correos-plantillas__tapa {
+  flex: 1;
+  min-height: 150px;
+  padding: 22px 20px;
+  font-size: 1.5rem;
+  font-weight: 650;
+  font-stretch: 106%;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  text-align: left;
+}
+
+.correos-plantillas__pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  padding: 14px 16px 16px;
+}
+
+.correos-plantillas__pie > :first-child {
+  flex-basis: 11rem;
+}
+
+.correos-plantillas__pie p {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.correos-plantillas > .correos-plantillas__nueva {
+  background: none;
+}
+
+.correos-plantillas__nueva button {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  border: 2px dashed #9aa8a0;
+  border-radius: 6px;
+  font-weight: 640;
+}
+
+.correos-plantillas__nueva button:hover {
+  background: #fff;
+}
+
+/* ── El editor: a la izquierda se escribe, a la derecha se ve ───────── */
+
+.correos-mesa {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+}
+
+.correos-mesa__texto {
+  min-width: 0;
+}
+
+.correos-mesa__vista {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #dfe7e2;
+}
+
+.correos-sobre {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--linea);
+  background: #fff;
+  font-size: 0.9375rem;
+}
+
+.correos-sobre p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pnl-raiz .correos-sobre :is(p, strong) {
+  color: var(--tinta);
+}
+
+.pnl-raiz .correos-sobre span {
+  color: var(--gris);
+}
+
+.correos-mesa__vista iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin-inline: auto;
+  border: 0;
+  background: #e9eeeb;
+}
+
+.correos-mesa__vista iframe[data-celular] {
+  width: 375px;
+  max-width: 100%;
+}
+
+.correos-mesa__pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  justify-content: center;
+  padding: 4px 16px;
+  background: #fff;
+}
+
+.correos-mesa__pie button {
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.correos-bloques {
+  display: grid;
+  gap: 10px;
+}
+
+.correos-bloques > li {
+  padding: 8px 14px 14px;
+  border-radius: 6px;
+  background: #f0f4f1;
+}
+
+.correos-bloques__cab {
+  display: flex;
+  align-items: center;
+}
+
+.correos-bloques__cab strong {
+  margin-right: auto;
+  font-size: 0.9375rem;
+  font-weight: 640;
+}
+
+.correos-bloques__cab button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+}
+
+.correos-bloques__cab button:disabled {
+  opacity: 0.3;
+}
+
+.correos-agregar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.correos-agregar button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 4px;
+  background: #12132b;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+.correos-foto {
+  display: grid;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.correos-foto img {
+  max-height: 200px;
+  border-radius: 4px;
+}
+
+.correos-foto span {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.correos-foto:focus-within span {
+  outline: 3px solid var(--tinta);
+}
+
+.correos-grupos label:has(> input:is([type="radio"], [type="checkbox"])) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 1px solid var(--linea);
+  cursor: pointer;
+}
+
+.correos-grupos label > input:is([type="radio"], [type="checkbox"]) {
+  width: 20px;
+  height: 20px;
+  accent-color: #12132b;
+}
+
+.correos-grupos label > span:last-child {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1100px) {
+  .correos-mesa {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+
+  .correos-partes [data-ver],
+  .correos-partes[data-dos] {
+    display: none;
+  }
+}
+
+@media (max-width: 1099px) {
+  .correos-solo-ancho,
+  .correos-mesa[data-parte="ver"] .correos-mesa__texto,
+  .correos-mesa:not([data-parte="ver"]) .correos-mesa__vista {
+    display: none;
+  }
+}

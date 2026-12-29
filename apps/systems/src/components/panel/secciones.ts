@@ -21,6 +21,7 @@ export const COLOR: Record<string, Color> = {
   "/admin/accounting": { fondo: "#a9d8b4", tinta: "#0f3b2e" },
   "/admin/proyectos": { fondo: "#ff9d1f", tinta: "#241300" },
   "/admin/news": { fondo: "#f86ca9", tinta: "#2e0517" },
+  "/admin/correos": { fondo: "#1d6b41", tinta: "#ffffff" },
   "/admin/contenido": { fondo: "#c70f41", tinta: "#ffffff" },
   "/admin/analytics": { fondo: "#93c3ee", tinta: "#0d2244" },
   "/admin/preview": { fondo: "#cfd8d5", tinta: "#17181f" },

@@ -1,6 +1,7 @@
 import * as React from "react";
-import { CODIGOS, COMBINACIONES, DIBUJOS, ETIQUETAS_ARMADAS, FUNCIONES, GRUPOS, LETRAS, PDF, TOTAL, type Simbolo } from "@/content/simbologia";
+import { CODIGOS, COMBINACIONES, DIBUJOS, ETIQUETAS_ARMADAS, FUNCIONES, GRUPOS, LETRAS, TOTAL, type Simbolo } from "@/content/simbologia";
 import { BuscarSimbolo } from "./BuscarSimbolo";
+import { PedirDocumento } from "./PedirDocumento";
 import "./simbologia.css";
 
 /** Un milímetro de plano, en pixeles: los símbolos guardan su tamaño entre sí, salvo los muy grandes. */
@@ -20,7 +21,7 @@ const ENCABEZADOS = ["Letra", "De primera", "Modifica a la primera", "Qué muest
 /** Los que mejor muestran cada grupo cuando está cerrado. */
 const MUESTRA = 3;
 
-/** Todos los símbolos, por grupos que se abren, con buscador y el PDF para llevar. */
+/** Todos los símbolos, por grupos que se abren, con buscador y el PDF, que llega al correo. */
 export function Simbologia({ titulo }: { titulo: string }) {
   const id = React.useId();
   return (
@@ -30,12 +31,7 @@ export function Simbologia({ titulo }: { titulo: string }) {
           <h3 id={id}>{titulo || `${TOTAL} símbolos, con su nombre en español y en inglés`}</h3>
           <p>Las letras y los símbolos de instrumentos, señales y válvulas siguen la práctica de ANSI/ISA-5.1. Los de equipos siguen la de ISO 10628-2 y la costumbre de los planos de proceso.</p>
         </div>
-        <a className="simbolos__pdf" href={PDF.ruta} download>
-          <b>Descargar en PDF</b>
-          <span>
-            {PDF.paginas} páginas tamaño carta, {PDF.peso}
-          </span>
-        </a>
+        <PedirDocumento recurso="isa-5-1" />
       </header>
 
       <BuscarSimbolo total={TOTAL}>

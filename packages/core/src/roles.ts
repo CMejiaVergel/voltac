@@ -144,6 +144,8 @@ export interface ReglaAcceso {
  *    el PC del propietario. Tiene su propia clave, distinta de `api_keys`.
  *  - `/api/analytics` recibe eventos del sitio público; valida el tipo de
  *    evento y no expone lectura.
+ *  - `/api/correos` es lo que toca quien recibe un correo: pedir un documento, abrir un enlace
+ *    y darse de baja. Los enlaces van firmados; los envíos se manejan con acciones.
  *  - `/api/quote` es el formulario público de cotización.
  *
  * Las acciones de servidor no se protegen aquí: se pueden invocar con un POST a
@@ -171,6 +173,8 @@ export const ACCESO: readonly ReglaAcceso[] = [
   { prefijo: "/admin/contenido", roles: ["propietario", "moderador"] },
   /* Conversaciones enteras con clientes y socios: solo el dueño. */
   { prefijo: "/admin/meetings", roles: ["propietario"] },
+  /* Direcciones de personas, y escribirles en nombre de la empresa: solo el dueño. */
+  { prefijo: "/admin/correos", roles: ["propietario"] },
   { prefijo: "/admin/preview", roles: ["propietario", "moderador"] },
   { prefijo: "/admin/accounting", roles: ["propietario", "contador"] },
   { prefijo: "/admin/accounting/configuracion", roles: ["propietario"] },

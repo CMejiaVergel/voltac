@@ -133,7 +133,7 @@ export function Cifras({ datos }: { datos: { rotulo: string; valor: React.ReactN
         <div key={k.rotulo} className="rounded-xl border border-border bg-background p-4 shadow-sm">
           <p className="text-xs font-medium text-muted-foreground">{k.rotulo}</p>
           <p className="mt-1 text-xl font-bold text-foreground">{k.valor}</p>
-          {k.nota && <p className="mt-0.5 text-xs text-muted-foreground">{k.nota}</p>}
+          {k.nota && <p className="mt-0.5 text-xs [overflow-wrap:anywhere] text-muted-foreground">{k.nota}</p>}
         </div>
       ))}
     </div>

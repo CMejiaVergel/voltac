@@ -15,6 +15,7 @@ export default function PoliticaPrivacidadPage() {
   return (
     <LegalPage
       title="Política de tratamiento de datos personales"
+      fecha="29 de diciembre de 2026"
       intro="Esta política explica qué datos personales recolectamos a través de este sitio web, para qué los usamos y cómo puede ejercer sus derechos como titular, conforme a la Ley 1581 de 2012, el Decreto 1074 de 2015 y demás normas colombianas aplicables."
     >
       <LegalSection title="1. Responsable del tratamiento">
@@ -38,6 +39,11 @@ export default function PoliticaPrivacidadPage() {
             nos comparte.
           </li>
           <li>
+            <strong>Correo electrónico</strong>, cuando pide un documento del blog. Guardamos también la
+            fecha y el texto de la autorización que aceptó, y si abrió los enlaces de los correos que
+            le enviamos.
+          </li>
+          <li>
             <strong>Datos de navegación</strong>: dirección IP, tipo de dispositivo y navegador,
             páginas visitadas y origen de la visita, recolectados con fines estadísticos.
           </li>
@@ -54,7 +60,11 @@ export default function PoliticaPrivacidadPage() {
           <li>Atender su solicitud y contactarlo para agendar la primera conversación.</li>
           <li>Elaborar y remitir propuestas comerciales y cotizaciones.</li>
           <li>Gestionar la relación comercial y contractual, incluida la facturación cuando aplique.</li>
-          <li>Enviar información sobre nuestros servicios, siempre que usted lo haya autorizado.</li>
+          <li>Enviarle por correo los documentos que pida.</li>
+          <li>
+            Enviarle novedades de nuestras soluciones y del blog, siempre que usted lo haya autorizado.
+            Cada correo trae un enlace para dejar de recibirlos.
+          </li>
           <li>Medir el desempeño del sitio y mejorar la experiencia de navegación.</li>
           <li>Cumplir obligaciones legales, contables y tributarias.</li>
         </ul>
@@ -62,7 +72,8 @@ export default function PoliticaPrivacidadPage() {
 
       <LegalSection title="4. Autorización del titular">
         <p>
-          Al enviar el formulario de contacto usted autoriza de manera previa, expresa e informada a{" "}
+          Al enviar el formulario de contacto, o al marcar la casilla con la que pide un documento,
+          usted autoriza de manera previa, expresa e informada a{" "}
           {CONTACT.legalName} para tratar sus datos personales con las finalidades descritas en esta
           política. Esa autorización es voluntaria y puede revocarla en cualquier momento por los
           canales indicados, salvo cuando exista un deber legal o contractual que exija conservar la

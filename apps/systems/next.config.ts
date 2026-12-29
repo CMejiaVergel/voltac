@@ -5,9 +5,12 @@ import { baseConfig } from "@voltac/core/next-config";
    Aqui solo lo propio de esta aplicacion. */
 const nextConfig: NextConfig = {
   ...baseConfig,
+  serverExternalPackages: [...(baseConfig.serverExternalPackages ?? []), "nodemailer"],
   // El blog se llamó «Noticias» hasta diciembre de 2026: lo que ya se compartió sigue abriendo.
   async redirects() {
     return [
+      // El PDF se descargaba solo. Ahora se pide con el correo, en su artículo.
+      { source: "/sitio/isa/simbolos-isa-5-1-voltac.pdf", destination: "/blog/que-es-un-pid#pedir-pdf", permanent: false },
       { source: "/noticias", destination: "/blog", permanent: true },
       { source: "/noticias/:resto*", destination: "/blog/:resto*", permanent: true },
     ];

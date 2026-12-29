@@ -7,6 +7,7 @@ import {
   Eye,
   FolderKanban,
   LayoutDashboard,
+  Mail,
   Newspaper,
   Settings,
   ShieldCheck,
@@ -71,6 +72,8 @@ export function itemsNav(marca: Extract<Marca, "systems" | "energy">, size = 20)
     { label: "Contabilidad", corto: "Contable", href: "/admin/accounting", icono: ico(Calculator, size) },
     { label: "Proyectos", corto: "Proyectos", href: "/admin/proyectos", icono: ico(FolderKanban, size) },
     { label: "Blog", corto: "Blog", href: "/admin/news", icono: ico(Newspaper, size) },
+    // Solo en Systems: la lista de correos y su buzón son de esta marca.
+    ...(marca === "systems" ? [{ label: "Correos", corto: "Correos", href: "/admin/correos", icono: ico(Mail, size) }] : []),
     { label: "Contenido", corto: "Contenido", href: "/admin/contenido", icono: ico(CalendarDays, size) },
     { label: "Analítica", corto: "Analítica", href: "/admin/analytics", icono: ico(BarChart3, size) },
     { label: "Vista previa", corto: "Ver página", href: "/admin/preview", icono: ico(Eye, size) },

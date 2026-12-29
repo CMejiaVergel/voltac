@@ -4,7 +4,7 @@
  * Los dibujos están en `public/sitio/isa/simbolos.svg`, cada uno con su clave. Todo sale de un
  * mismo generador: para agregar un símbolo se cambia allá, no aquí.
  */
-export const PDF = { ruta: "/sitio/isa/simbolos-isa-5-1-voltac.pdf", paginas: 23, peso: "1,0 MB" };
+export const PDF = { paginas: 23, peso: "1,0 MB" };
 export const DIBUJOS = "/sitio/isa/simbolos.svg?v=1";
 export const TOTAL = 394;
 export const ETIQUETAS_ARMADAS = 323;

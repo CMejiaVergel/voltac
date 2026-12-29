@@ -28,6 +28,17 @@ npm install
 ```
 
 ## Bitácora
+### 2026-12-29 — Correos: entrega del PDF, contactos y envíos (rama `feat/web-quantycs`)
+- **Entrega:** el PDF de la tabla ISA 5.1 ya no está en `public/`, sino en `apps/systems/recursos/`. Se pide con el correo en el artículo del P&ID (`PedirDocumento.tsx`) y llega adjunto y con un enlace firmado. La dirección vieja redirige al formulario.
+- **Mientras no haya un buzón conectado** se guarda el correo igual y la descarga aparece en la misma página: nadie se queda sin el documento.
+- **Panel → Correos** (solo propietario): envíos, contactos, plantillas y ajustes. Código en `src/app/admin/correos` y `src/lib/correos`; tablas `correo_*` en la base de la marca.
+- **La cola** (`lib/correos/cola.ts`) la enciende `instrumentation.ts`: revisa cada 20 s, saca 5 por tanda y respeta un máximo por día, con el 10 % reservado para los documentos. Un reinicio no repite correos. Es para un solo proceso: con PM2 en `cluster` saldrían repetidos.
+- **La contraseña del buzón** se escribe en Panel → Correos → Ajustes y queda cifrada con una clave que sale de `ADMIN_SESSION_SECRET`. Si ese secreto cambia, hay que volver a escribirla y los enlaces de baja ya enviados dejan de servir.
+- **Permiso (ley 1581):** la casilla es obligatoria y se guardan el texto y la fecha. Todo correo lleva cómo darse de baja.
+- Un documento nuevo se agrega en `lib/correos/recursos.ts`, con su plantilla en `iniciales.ts`.
+- **Para probar sin enviar nada:** `CORREOS_DE_PRUEBA=1` y un servidor de mentira en 127.0.0.1. No poner esa variable en producción.
+- Al desplegar hay que instalar dependencias antes de construir (entra `nodemailer`).
+- Probado en la copia local. **Sin probar:** un envío real por Hostinger.
 ### 2026-12-29 — Noticias ahora es Blog, menú completo, tabla ISA 5.1 y videos en los artículos
 
 - **Blog:** `/noticias` pasó a `/blog` y la dirección anterior redirige. En el panel la sección sigue en `/admin/news`.

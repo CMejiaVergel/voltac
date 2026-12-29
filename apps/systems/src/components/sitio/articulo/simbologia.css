@@ -7,7 +7,7 @@
 .sitio .simbolos__abre {
   display: grid;
   gap: 24px clamp(32px, 6vw, 110px);
-  align-items: end;
+  align-items: start;
 }
 
 .sitio .simbolos__abre h3 {
@@ -25,23 +25,125 @@
   margin-top: 16px;
 }
 
-.sitio .simbolos__pdf {
+/* ── Pedir el PDF ─────────────────────────────────────────────────── */
+
+.sitio .pedir {
   display: grid;
-  gap: 4px;
-  justify-self: start;
-  padding: 18px 26px 19px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 10px;
+  align-self: start;
+  padding: 24px 26px 26px;
   background: var(--noche);
   color: #fff;
+  outline: none;
+  scroll-margin-top: 110px;
+}
+
+.sitio .pedir > b {
+  font-size: 1.4rem;
+  font-weight: 640;
+  line-height: 1.15;
+}
+
+.sitio .simbolos__abre .pedir p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sitio .pedir > label:first-of-type {
+  margin-top: 6px;
+  font-weight: 620;
+}
+
+.sitio .pedir input[type="email"] {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 2px solid #fff;
+  border-radius: 0;
+  background: #fff;
+  color: #17181f;
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.sitio .pedir input[aria-invalid] {
+  border-color: #ff9d8a;
+  outline: 2px solid #ff9d8a;
+}
+
+.sitio .pedir__trampa {
+  position: absolute;
+  left: -9999px;
+}
+
+.sitio .pedir__acepta {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 0.9375rem;
+  line-height: 1.42;
+  cursor: pointer;
+}
+
+.sitio .pedir__acepta input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: #f4df5f;
+}
+
+.sitio .pedir__acepta a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sitio .simbolos__abre .pedir__error {
+  color: #ffc4b8;
+  font-weight: 560;
+}
+
+.sitio .pedir__boton {
+  min-height: 54px;
+  padding: 14px 24px;
+  border: 0;
+  background: #f4df5f;
+  color: #17181f;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 640;
+  text-align: center;
+  cursor: pointer;
   transition: background-color 0.2s;
 }
 
-.sitio .simbolos__pdf b {
-  font-size: 1.22rem;
-  font-weight: 640;
+.sitio .pedir__boton:hover {
+  background: #fff;
 }
 
-.sitio .simbolos__pdf:hover {
-  background: #0a57f5;
+.sitio .pedir__boton:disabled {
+  opacity: 0.7;
+}
+
+.sitio .pedir__otro {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.sitio .pedir :focus-visible {
+  outline: 3px solid #f4df5f;
+  outline-offset: 3px;
 }
 
 .sitio .simbolos__busca {
@@ -234,13 +336,13 @@
 
 @media (min-width: 900px) {
   .sitio .simbolos__abre {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 430px);
   }
 }
 
 @media (max-width: 600px) {
-  .sitio .simbolos__pdf {
-    justify-self: stretch;
+  .sitio .pedir {
+    padding: 22px 18px 24px;
   }
 
   .sitio .simbolos__grupo summary {
