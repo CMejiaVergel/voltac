@@ -1,0 +1,9 @@
+{
+  "name": "@voltac/asistente-panel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Responde las preguntas del panel con la suscripcion de Claude del dueno. Usa el Claude Code que ya instala agente-reuniones.",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node src/index.mjs", "test": "node --test \"test/*.test.mjs\"" }
+}

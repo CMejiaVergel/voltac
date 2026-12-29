@@ -11,6 +11,7 @@ export default function AdminLoginPage() {
   const params = useSearchParams();
   const [error, setError] = React.useState("");
   const [loading, setLoading] = React.useState(false);
+  const [pideCodigo, setPideCodigo] = React.useState(false);
 
   /*
    * Las credenciales ya no se comparan aqui: eso las publicaba en el bundle.
@@ -23,8 +24,9 @@ export default function AdminLoginPage() {
     setError("");
     try {
       const result = await login(undefined, new FormData(e.currentTarget));
+      if (result.codigo) setPideCodigo(true);
       if (result.error) setError(result.error);
-      else {
+      else if (!result.codigo) {
         /*
          * Volver a donde se iba, si el portero lo apunto al mandarnos aqui.
          * Se vuelve a comprobar en el cliente aunque el proxy ya lo valide:
@@ -55,6 +57,8 @@ export default function AdminLoginPage() {
         <h1>Entrar al panel</h1>
 
         <form onSubmit={handleLogin}>
+          {/* Los dos primeros se quedan en el formulario: viajan otra vez junto con el código. */}
+          <div hidden={pideCodigo}>
           <label htmlFor="username">Usuario</label>
           <input id="username" name="username" type="text" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
 
@@ -69,6 +73,15 @@ export default function AdminLoginPage() {
             <input name="recordar" type="checkbox" />
             Mantener la sesión iniciada en este dispositivo
           </label>
+          </div>
+
+          {pideCodigo && (
+            <>
+              <label htmlFor="codigo">El código de tu aplicación de verificación</label>
+              <input id="codigo" name="codigo" type="text" autoComplete="one-time-code" autoCapitalize="characters" autoCorrect="off" spellCheck={false} maxLength={12} required autoFocus aria-describedby="codigo-ayuda" />
+              <p id="codigo-ayuda" className="mb-5 text-[0.9375rem]">Si no tienes el celular, escribe uno de tus códigos de respaldo.</p>
+            </>
+          )}
 
           {error && <p role="alert" className="pnl-puerta__error">{error}</p>}
 

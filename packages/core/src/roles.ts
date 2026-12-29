@@ -142,6 +142,7 @@ export interface ReglaAcceso {
  *    precio, que puede ser a cualquier hora.
  *  - `/api/meetings-agente` lo llama el agente que entra a las reuniones desde
  *    el PC del propietario. Tiene su propia clave, distinta de `api_keys`.
+ *  - `/api/asistente-agente` lo llama el servicio del asistente del panel, con esa misma clave.
  *  - `/api/analytics` recibe eventos del sitio público; valida el tipo de
  *    evento y no expone lectura.
  *  - `/api/correos` es lo que toca quien recibe un correo: pedir un documento, abrir un enlace
@@ -181,6 +182,7 @@ export const ACCESO: readonly ReglaAcceso[] = [
   { prefijo: "/admin/bandeja", roles: ROLES },
   { prefijo: "/api/panel", roles: ROLES },
   { prefijo: "/api/bandeja", roles: ROLES },
+  { prefijo: "/api/asistente", roles: ["propietario"] },
   { prefijo: "/admin/clientes", roles: ["propietario", "asesor", "operador"] },
   { prefijo: "/admin/gestion", roles: ["propietario", "operador"] },
   /* Alcanza a leer todo el panel y gasta la cuota del dueño: solo él. */

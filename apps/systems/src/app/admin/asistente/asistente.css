@@ -1,0 +1,509 @@
+/* El asistente: conversaciones a un lado, la charla en el centro y la caja siempre a la mano. */
+
+.asi {
+  display: grid;
+  gap: 16px;
+}
+
+.pnl-raiz .asi-cartel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 0;
+  padding-block: 20px;
+}
+
+.pnl-raiz .asi-cartel .asi-historia {
+  display: none;
+}
+
+.asi-marco {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  height: calc(100dvh - 156px);
+  min-height: 32rem;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.asi-marco > aside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px 10px;
+  background: #f4f7f5;
+}
+
+.asi-marco .asi-lista {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.asi-lista > button,
+.asi-lista li {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 4px;
+}
+
+.asi-lista > button {
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  background: var(--sec);
+  color: var(--sec-tinta);
+  font-weight: 600;
+}
+
+.asi-lista li > button:first-child {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px 0 12px;
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.asi-lista li span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.asi-lista li > button:last-child {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  color: #6d7672;
+}
+
+.asi-lista li:has([aria-current]) {
+  background: #dfe5e1;
+  font-weight: 600;
+}
+
+.asi-consumo {
+  display: grid;
+  gap: 10px;
+  padding: 14px 12px 6px;
+  border-top: 1px solid var(--linea);
+  font-size: 0.875rem;
+}
+
+.asi-consumo h3 {
+  font-size: 0.9375rem;
+  font-weight: 640;
+}
+
+.asi-consumo div > i {
+  display: block;
+  overflow: hidden;
+  height: 8px;
+  margin: 5px 0 3px;
+  border-radius: 4px;
+  background: #dfe5e1;
+}
+
+.asi-consumo i > i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #5b48c9;
+}
+
+.asi-consumo small {
+  color: var(--gris);
+  font-size: 0.8125rem;
+}
+
+.asi-marco > section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.asi-hilo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 28px 12px;
+}
+
+.asi-hilo > *,
+.asi-pie > * {
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+.asi-inicio {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+  min-height: 90%;
+}
+
+.asi-inicio h2 {
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.asi-inicio p {
+  max-width: 56ch;
+  color: var(--gris);
+  font-size: 1.0625rem;
+}
+
+.asi-inicio ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.asi-inicio li button {
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sec) 28%, #fff);
+  font-weight: 560;
+  text-align: left;
+}
+
+.asi-vuelta {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 34px;
+}
+
+.asi-pregunta {
+  justify-self: end;
+  max-width: 85%;
+  padding: 11px 17px;
+  border-radius: 8px;
+  background: var(--noche);
+  color: #fff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.asi-paso {
+  justify-self: start;
+  color: var(--gris);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.asi-respuesta {
+  min-width: 0;
+  font-size: 1.0313rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.asi-respuesta > * + * {
+  margin-top: 0.75em;
+}
+
+.asi-respuesta h3 {
+  margin-top: 1.2em;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.asi-respuesta :is(ul, ol) {
+  padding-left: 1.35em;
+  list-style: disc;
+}
+
+.asi-respuesta ol {
+  list-style: decimal;
+}
+
+.asi-respuesta li + li {
+  margin-top: 0.35em;
+}
+
+.asi-respuesta strong {
+  font-weight: 640;
+}
+
+.asi-respuesta a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.asi-respuesta code {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #eef2ef;
+  font-size: 0.9em;
+}
+
+.asi-tabla {
+  overflow-x: auto;
+}
+
+.asi-tabla table {
+  width: 100%;
+  font-size: 0.9375rem;
+}
+
+.asi-tabla :is(th, td) {
+  padding: 8px 14px 8px 0;
+  border-bottom: 1px solid var(--linea);
+  text-align: left;
+  vertical-align: top;
+}
+
+.asi-tabla th {
+  font-weight: 640;
+}
+
+.asi-tarjeta {
+  overflow: hidden;
+  border: 2px solid #a294ff;
+  border-radius: 6px;
+}
+
+.asi-tarjeta:is([data-estado="hecha"], [data-estado="rechazada"]) {
+  border-color: var(--linea);
+}
+
+.asi-tarjeta > header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 18px;
+  background: #a294ff;
+  color: #17132f;
+}
+
+.asi-tarjeta > header span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  margin-left: auto;
+  font-weight: 560;
+}
+
+.asi-tarjeta:is([data-estado="hecha"], [data-estado="rechazada"]) > header {
+  background: #eef2ef;
+}
+
+.asi-tarjeta > div {
+  display: grid;
+  gap: 4px;
+  padding: 14px 18px;
+  overflow-wrap: anywhere;
+}
+
+.asi-tarjeta small {
+  color: var(--gris);
+}
+
+.asi-tarjeta h4 {
+  font-size: 1.0625rem;
+  font-weight: 640;
+}
+
+.asi-tarjeta__texto {
+  max-height: 20rem;
+  overflow-y: auto;
+  margin-top: 6px;
+  white-space: pre-wrap;
+}
+
+.asi-dicho {
+  margin-top: 8px;
+  font-weight: 560;
+}
+
+.asi-tarjeta > footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 18px 16px;
+}
+
+.asi-tarjeta > footer button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 4px;
+  background: #eef2ef;
+  font-weight: 580;
+}
+
+.asi-tarjeta > footer button:first-child {
+  background: var(--primary);
+  color: #fff;
+}
+
+.asi-tarjeta > footer button:disabled {
+  opacity: 0.55;
+}
+
+.asi-pie {
+  display: grid;
+  gap: 10px;
+  padding: 10px 28px 20px;
+}
+
+.asi-pie > * {
+  width: 100%;
+}
+
+.asi-pie form {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 8px 8px 8px 18px;
+  border: 1.5px solid var(--input);
+  border-radius: 8px;
+}
+
+.asi-pie form:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.pnl-raiz .asi-pie textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  line-height: 1.5;
+  outline: none;
+  resize: none;
+}
+
+.asi-pie form > div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.pnl-raiz .asi-pie select {
+  height: 44px;
+  padding: 0 30px 0 12px;
+  border: 0;
+  background-color: #eef2ef;
+  font-size: 0.9375rem;
+}
+
+.asi-enviar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+}
+
+.asi-enviar:disabled {
+  background: #dfe5e1;
+  color: #565d5a;
+}
+
+@media (hover: hover) {
+  .asi-lista li:not(:has([aria-current])):hover {
+    background: #e3e9e5;
+  }
+
+  .asi-inicio li button:hover {
+    background: color-mix(in srgb, var(--sec) 48%, #fff);
+  }
+}
+
+@media (max-width: 1023px) {
+  .asi-marco {
+    display: block;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    background: none;
+  }
+
+  .asi-marco > aside {
+    display: none;
+  }
+
+  .pnl-raiz .asi-cartel .asi-historia {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 0.9375rem;
+  }
+
+  .asi-hilo {
+    overflow: visible;
+    padding: 4px 0 150px;
+  }
+
+  .asi-fin {
+    scroll-margin-bottom: 190px;
+  }
+
+  /* La caja queda encima de la barra de abajo, como en una aplicación de mensajes. */
+  .asi-pie {
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: var(--lado, 0);
+    padding: 24px var(--pad) 14px;
+    background: linear-gradient(transparent, var(--cal) 26px);
+  }
+
+  .asi-pie form {
+    background: #fff;
+  }
+}
+
+@media (max-width: 767px) {
+  .asi-pie {
+    bottom: var(--abajo);
+    left: 0;
+    padding-bottom: 12px;
+  }
+
+  .asi-inicio {
+    min-height: 0;
+    padding-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .asi-vuelta > p.asi-paso {
+    animation: asi-late 1.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes asi-late {
+    to {
+      opacity: 0.45;
+    }
+  }
+}

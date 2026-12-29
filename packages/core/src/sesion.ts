@@ -10,6 +10,7 @@ import {
 } from "./auth";
 import { alcanzaMarca, MARCA_ETIQUETA, type Rol } from "./roles";
 import { autenticar, auditar, estadoDeCuenta } from "./usuarios";
+import { comprobarDoble, tieneDoble } from "./usuarios/doble";
 import { currentVertical } from "./vertical";
 
 /**
@@ -68,7 +69,8 @@ function registrarFallo(id: string): void {
   registro.fallos += 1;
 }
 
-export async function iniciarSesion(formData: FormData): Promise<{ error?: string }> {
+/** `codigo` pide el segundo paso: la contraseña estuvo bien y falta el código del celular. */
+export async function iniciarSesion(formData: FormData): Promise<{ error?: string; codigo?: true }> {
   if (!adminConfig()) {
     return {
       error:
@@ -104,10 +106,6 @@ export async function iniciarSesion(formData: FormData): Promise<{ error?: strin
     return { error: "Credenciales incorrectas." };
   }
 
-  // Un acierto limpia el historial: quien ya demostró conocer la clave no
-  // debería quedar bloqueado por haberse equivocado antes.
-  intentos.delete(ip);
-
   /*
    * Las credenciales son válidas, pero ¿es esta su marca?
    *
@@ -134,6 +132,30 @@ export async function iniciarSesion(formData: FormData): Promise<{ error?: strin
       error: `Esta cuenta es de ${MARCA_ETIQUETA[cuenta.marca]}. Entra por el panel de esa línea de negocio.`,
     };
   }
+
+  /* El segundo paso. Los fallos se cuentan también por cuenta: seis dígitos se adivinan probando
+     desde muchas direcciones, y quien llega aquí ya tiene la contraseña. */
+  if (await tieneDoble(acceso.usuario)) {
+    const codigo = String(formData.get("codigo") ?? "").trim().slice(0, 20);
+    if (!codigo) return { codigo: true };
+    const suya = `codigo:${acceso.usuario.toLowerCase()}`;
+    const espera = bloqueado(suya);
+    if (espera) return { codigo: true, error: `Demasiados códigos equivocados. Vuelve a intentar en ${espera} ${espera === 1 ? "minuto" : "minutos"}.` };
+    const r = await comprobarDoble(acceso.usuario, codigo);
+    if (r === "ilegible") return { codigo: true, error: "Este panel no puede leer tus códigos. Usa uno de respaldo o entra por el panel donde los activaste." };
+    if (r === "mal") {
+      registrarFallo(ip);
+      registrarFallo(suya);
+      await auditar({ usuario: acceso.usuario, rol: acceso.rol, vertical, accion: "codigo_fallido", ip });
+      await new Promise((x) => setTimeout(x, FAILURE_DELAY_MS));
+      return { codigo: true, error: "Ese código no es, o ya se usó. Espera el siguiente." };
+    }
+    intentos.delete(suya);
+  }
+
+  // Un acierto limpia el historial: quien ya demostró conocer la clave no
+  // debería quedar bloqueado por haberse equivocado antes.
+  intentos.delete(ip);
 
   /* La casilla "mantener sesión iniciada". Es opcional y va apagada por
      defecto: quien entra desde un equipo compartido conserva su jornada de

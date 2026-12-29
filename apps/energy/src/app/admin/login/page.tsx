@@ -11,6 +11,7 @@ export default function AdminLoginPage() {
   const params = useSearchParams();
   const [error, setError] = React.useState("");
   const [loading, setLoading] = React.useState(false);
+  const [pideCodigo, setPideCodigo] = React.useState(false);
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -18,8 +19,9 @@ export default function AdminLoginPage() {
     setError("");
     try {
       const result = await login(undefined, new FormData(e.currentTarget));
+      if (result.codigo) setPideCodigo(true);
       if (result.error) setError(result.error);
-      else {
+      else if (!result.codigo) {
         /*
          * Volver a donde se iba, si el portero lo apunto al mandarnos aqui.
          * Se vuelve a comprobar en el cliente aunque el proxy ya lo valide:
@@ -78,6 +80,13 @@ export default function AdminLoginPage() {
              />
              Mantener la sesión iniciada en este dispositivo
            </label>
+
+           {pideCodigo && (
+             <div className="space-y-2">
+               <label htmlFor="codigo" className="text-sm font-bold text-white/80">El código de tu aplicación de verificación, o uno de respaldo</label>
+               <input id="codigo" name="codigo" type="text" autoComplete="one-time-code" maxLength={12} required autoFocus className="w-full bg-secondary/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors" />
+             </div>
+           )}
 
            {error && <p className="text-destructive text-sm font-medium text-center">{error}</p>}
 

@@ -129,9 +129,9 @@ export function Panel({ logout, children }: { logout: () => Promise<void>; child
               <Campana ruta={pathname} />
             </div>
           )}
-          <button type="button" onClick={() => setClave(true)} title="Cambiar mi contraseña">
+          <button type="button" onClick={() => setClave(true)} title="Contraseña y seguridad">
             <KeyRound size={20} />
-            <span>Cambiar mi contraseña</span>
+            <span>Contraseña y seguridad</span>
           </button>
           <button type="button" onClick={salir} title="Cerrar sesión">
             <LogOut size={20} />

@@ -1,0 +1,33 @@
+[Unit]
+Description=Asistente del panel de Voltac
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=voltac-reuniones
+WorkingDirectory=/opt/voltac-asistente
+Environment=HOME=/var/lib/voltac-reuniones LANG=C.UTF-8 TZ=America/Bogota PATH=/opt/node-24/bin:/usr/bin:/bin
+Environment=AGENTE_REUNIONES=/opt/voltac-reuniones PANEL_INTERNO=http://127.0.0.1:3001
+ExecStart=/opt/node-24/bin/node src/index.mjs
+Restart=always
+RestartSec=15
+TimeoutStopSec=15
+
+# El servidor es compartido con los sitios.
+MemoryMax=1200M
+CPUQuota=100%
+TasksMax=200
+Nice=5
+
+ProtectSystem=strict
+ReadWritePaths=/var/lib/voltac-reuniones
+ProtectHome=true
+PrivateTmp=true
+InaccessiblePaths=-/var/www -/var/backups -/root -/opt/voltac-reuniones/datos
+CapabilityBoundingSet=
+NoNewPrivileges=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+
+[Install]
+WantedBy=multi-user.target

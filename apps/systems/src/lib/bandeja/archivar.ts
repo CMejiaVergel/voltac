@@ -78,7 +78,7 @@ export async function mudar(id: number): Promise<void> {
     await zoho(b, `/folders/${m.zcarpeta}/messages/${m.zid}?expunge=true`, { metodo: "DELETE", fondo: true });
   } catch (e) {
     // Si se cortó la conexión no se sabe si alcanzó a borrarlo: se queda con la copia, que ya está comprobada.
-    if (e instanceof FalloZoho && (e.codigo === 404 || e.clase === "red")) return;
+    if (e instanceof FalloZoho && (e.codigo === 404 || (e.clase === "red" && !e.codigo))) return;
     await db.run("UPDATE cartas SET guardado_en = NULL WHERE id = ?", [id]);
     throw e;
   }

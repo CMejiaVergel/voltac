@@ -8,9 +8,9 @@
 import { iniciarSesion, cerrarSesion } from "@voltac/core/sesion";
 
 export async function login(
-  _prev: { error?: string } | undefined,
+  _prev: { error?: string; codigo?: true } | undefined,
   formData: FormData,
-): Promise<{ error?: string }> {
+): Promise<{ error?: string; codigo?: true }> {
   return iniciarSesion(formData);
 }
 

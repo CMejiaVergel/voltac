@@ -606,6 +606,8 @@ async function abrir(): Promise<Database> {
     // Cuándo cambió la contraseña, en segundos: lo que se abrió con la anterior deja de servir.
     if (!usuarioCols.includes('clave_en'))
       await db.exec("ALTER TABLE sys.usuarios ADD COLUMN clave_en INTEGER");
+    if (!usuarioCols.includes('doble'))
+      await db.exec("ALTER TABLE sys.usuarios ADD COLUMN doble TEXT; ALTER TABLE sys.usuarios ADD COLUMN doble_paso INTEGER; ALTER TABLE sys.usuarios ADD COLUMN doble_respaldo TEXT");
 
     const columns = await db.all("PRAGMA table_info(quotes)");
     const columnNames = columns.map(c => c.name);
