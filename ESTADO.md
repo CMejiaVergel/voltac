@@ -35,7 +35,7 @@ npm install
 ```
 
 ## Bitácora
-### 2026-12-29 — El panel como centro de control (rama `feat/web-quantycs`)
+### 2026-12-29 — El panel como centro de control (rama `feat/web-quantycs`, publicado)
 - **Menú de diez:** Inicio, Correo, Calendario, Asistente, Clientes, Proyectos, Reuniones, Contabilidad, Página web y Ajustes. Los proyectos que se muestran en el sitio quedaron en Página web (`/admin/proyectos`); los que se están haciendo, en `/admin/gestion`. `/admin/contenido` lleva al calendario.
 - **Calendario único** (`lib/calendario`): no guarda nada propio salvo los recordatorios; lee cada módulo y mover una cita la cambia allá.
 - **Clientes** (`lib/gestion/clientes.ts`): una ficha por empresa que une leads, contabilidad, correos, proyectos y tickets. **Proyectos** (`lib/gestion/proyectos.ts`): cronograma, tablero, usuarios, bitácora y tickets.
