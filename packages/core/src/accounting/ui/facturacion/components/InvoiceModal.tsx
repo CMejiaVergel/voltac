@@ -7,10 +7,12 @@ import { Copy } from "lucide-react";
 import { avisar, mensajeDe } from "../../../../dialogos";
 import { hoy, sumarDias } from "../../../../fechas";
 import { FACTURA_A_MANO, MONEDAS, verEstado } from "../../../comun";
+import { leerRetenciones, type Retencion } from "../../../impuestos";
 import { Categoria } from "../../Categoria";
 import { RENGLON, Renglones, renglonesDe, type DatosDocumento } from "../../documento/Renglones";
 import { Tercero } from "../../documento/Tercero";
 import { useDocumento } from "../../documento/useDocumento";
+import { Fiscal } from "./Fiscal";
 import { pedir } from "../../../../pedir";
 import { CAMPO, Campo, Cargando, Fallo, Nota, PieFormulario, Ventana } from "../../../../piezas";
 
@@ -35,6 +37,12 @@ interface Datos extends DatosDocumento {
   due_date: string;
   status: string;
   account_id: string;
+  concepto: string;
+  retenciones: Retencion[];
+  trm: string;
+  clase: string;
+  medio_pago: string;
+  cufe: string;
 }
 
 interface Props {
@@ -83,6 +91,12 @@ function Formulario({ abrir, alCerrar, alGuardar, alCopiar, doc, ajustes }: Prop
       discount: doc?.discount || "",
       status: edita ? (doc.status === "Vencida" ? "Enviada" : doc.status) : pdf ? "Enviada" : alEmpezar(abrir.tipo),
       account_id: String(doc?.account_id ?? ""),
+      concepto: doc?.concepto ?? "",
+      retenciones: leerRetenciones(doc?.retenciones ?? []),
+      trm: edita && doc.trm ? String(doc.trm) : "",
+      clase: doc?.clase ?? "",
+      medio_pago: doc?.medio_pago ?? "",
+      cufe: edita ? (doc.cufe ?? "") : "",
       notes: doc?.notes ?? pdf?.notes ?? "",
       terms: doc ? (doc.terms ?? "") : pdf || abrir.tipo === "received" ? "" : (ajustes.condiciones_factura ?? ""),
       items,
@@ -96,13 +110,14 @@ function Formulario({ abrir, alCerrar, alGuardar, alCopiar, doc, ajustes }: Prop
   const aMano = !edita || (!conPagos && [...FACTURA_A_MANO, "Vencida"].includes(doc.status));
   // Cambiar el valor o el cliente con pagos encima los dejaría pagando otra cosa.
   const anulada = edita && !perdidos && doc.status === "Anulada";
-  const cerrada = anulada || (conPagos && !perdidos);
+  const conNotas = edita && doc.notas > 0;
+  const cerrada = anulada || ((conPagos || conNotas) && !perdidos);
   const plazo = plazoEntre(watch("issue_date"), watch("due_date"));
 
   const guardar = form.handleSubmit(async (d) => {
     try {
-      const { number: numero, issue_date, due_date, notes, terms, account_id } = d;
-      const datos = cerrada ? { number: numero, issue_date, due_date, notes, terms, account_id } : d;
+      const { number: numero, issue_date, due_date, notes, terms, account_id, cufe } = d;
+      const datos = cerrada ? { number: numero, issue_date, due_date, notes, terms, account_id, cufe } : d;
       const { number } = (await pedir(edita ? `${RUTA}/${abrir.id}` : RUTA, { metodo: edita ? "PUT" : "POST", datos })) ?? {};
       avisar(edita ? "Factura guardada." : `Factura ${number} guardada.`);
       alGuardar(d.type);
@@ -144,7 +159,7 @@ function Formulario({ abrir, alCerrar, alGuardar, alCopiar, doc, ajustes }: Prop
               <Nota>
                 {anulada
                   ? "Está anulada. Para cambiarla, recupérala desde la lista, filtrando por «Anulada»."
-                  : "Ya tiene pagos, así que el cliente y los valores no se pueden cambiar. Si hay un error, quita primero los pagos."}
+                  : conNotas ? "Tiene notas crédito, así que el cliente y los valores ya no se cambian." : "Ya tiene pagos, así que el cliente y los valores no se pueden cambiar. Si hay un error, quita primero los pagos."}
               </Nota>
             )}
             <fieldset disabled={anulada} className="min-w-0 space-y-6">
@@ -168,6 +183,7 @@ function Formulario({ abrir, alCerrar, alGuardar, alCopiar, doc, ajustes }: Prop
                     // Los clientes y los proveedores son listas distintas: el elegido ya no sirve.
                     onChange: (e) => {
                       setValue("third_party_id", "");
+                      setValue("clase", "");
                       if (!pdf) setValue("status", alEmpezar(e.target.value));
                     },
                   })}
@@ -226,6 +242,7 @@ function Formulario({ abrir, alCerrar, alGuardar, alCopiar, doc, ajustes }: Prop
               {!emitida && <Categoria tipo="Egreso" valor={watch("account_id")} alElegir={(id) => setValue("account_id", id, { shouldDirty: true })} />}
             </div>
             <Renglones bloqueado={cerrada} />
+            <Fiscal bloqueado={cerrada} guardada={edita && !!doc.concepto} />
             </fieldset>
           </div>
           {anulada ? (

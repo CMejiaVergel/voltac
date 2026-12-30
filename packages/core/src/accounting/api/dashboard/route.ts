@@ -1,6 +1,9 @@
 import { getDB } from "../../../db";
 import { hoy, sumarDias, ultimosMeses } from "../../../fechas";
 import { estadoCotizacion } from "../../comun";
+import { leerEmpresa, tablaDe } from "../../empresa";
+import { efectivo, resultados } from "../../estados";
+import { leerLibro, saldos, sumaDe } from "../../libro";
 import { cotizacionesVivas, pendientes, porFacturar, porMes } from "../../informes";
 import { MOVIMIENTOS } from "../../movimientos";
 import { responder } from "../../servidor";
@@ -30,7 +33,29 @@ export const GET = responder("No se pudo cargar el resumen.", async () => {
     db.get("SELECT COUNT(*) AS cuantos FROM acc_transactions WHERE status = 'Completado' AND currency != 'COP'"),
   ]);
 
+  const empresa = await leerEmpresa();
+  const libro = await leerLibro(db, tablaDe(empresa));
+  const ano = dia.slice(0, 4);
+  const [delMes, delAno, hasta] = [resultados(libro, `${mes}-01`, dia), resultados(libro, `${ano}-01-01`, dia), saldos(libro, dia)];
+  let tablero = {};
+  try {
+    tablero = JSON.parse(empresa.tablero || "{}");
+  } catch {}
+
   return {
+    /** Lo contable, de donde también salen los informes: los dos tienen que decir lo mismo. */
+    libro: {
+      disponible: efectivo(libro, dia),
+      ventas_mes: Math.round((delMes.ventas - delMes.devoluciones) * 100) / 100,
+      ventas_ano: Math.round((delAno.ventas - delAno.devoluciones) * 100) / 100,
+      gano_mes: delMes.neta,
+      gano_ano: delAno.neta,
+      iva: Math.round(-sumaDe(hasta, "2408") * 100) / 100,
+      retenciones: Math.round(-sumaDe(hasta, "2365", "2367", "2368") * 100) / 100,
+      a_favor: sumaDe(hasta, "1355"),
+      avisos: libro.avisos.length,
+    },
+    tablero,
     mensual,
     antes: antes[0],
     pendiente,

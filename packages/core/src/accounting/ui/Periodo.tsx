@@ -24,6 +24,7 @@ export const PERIODOS = {
   mes: "Este mes",
   mes_pasado: "Mes pasado",
   bimestre: "Este bimestre",
+  trimestre: "Este trimestre",
   cuatrimestre: "Este cuatrimestre",
   ano: "Este año",
   ano_pasado: "Año pasado",
@@ -39,6 +40,7 @@ export function rangoDe(id: IdPeriodo): Rango {
     case "mes": return meses(ano, mes, mes);
     case "mes_pasado": return meses(ano, mes - 1, mes - 1);
     case "bimestre": return meses(ano, tramo(2), tramo(2) + 1);
+    case "trimestre": return meses(ano, tramo(3), tramo(3) + 2);
     case "cuatrimestre": return meses(ano, tramo(4), tramo(4) + 3);
     case "ano": return { desde: `${ano}-01-01`, hasta: `${ano}-12-31` };
     case "ano_pasado": return { desde: `${ano - 1}-01-01`, hasta: `${ano - 1}-12-31` };

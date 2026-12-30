@@ -6,7 +6,7 @@ import Link from "next/link";
 import { cn } from "../../utils";
 import { useSesion } from "../../sesion-cliente";
 import { ROL_ETIQUETA, puedeAcceder, type Rol } from "../../roles";
-import { LayoutDashboard, ArrowLeftRight, FileText, FileSignature, Users, Calendar, BarChart, Settings } from "lucide-react";
+import { BookCheck, LayoutDashboard, ArrowLeftRight, FileText, FileSignature, Users, Calendar, BarChart, Settings } from "lucide-react";
 
 /**
  * El rol venia de `localStorage.getItem("voltac_admin_role") || "SuperAdmin"`.
@@ -25,10 +25,11 @@ export default function AccountingLayout({ sin = [], children }: { sin?: string[
     // En el orden en que pasa una venta: se cotiza, se factura y se cobra.
     { label: "Cotizaciones", href: "/admin/accounting/cotizaciones",      icon: <FileSignature size={18} /> },
     { label: "Facturación", href: "/admin/accounting/facturacion",        icon: <FileText size={18} /> },
-    { label: "Ingresos y egresos", href: "/admin/accounting/ingresos-egresos", icon: <ArrowLeftRight size={18} /> },
+    { label: "Caja y bancos", href: "/admin/accounting/ingresos-egresos", icon: <ArrowLeftRight size={18} /> },
     { label: "Clientes y proveedores", href: "/admin/accounting/clientes-proveedores", icon: <Users size={18} /> },
     { label: "Calendario", href: "/admin/accounting/calendario",          icon: <Calendar size={18} /> },
     { label: "Informes",   href: "/admin/accounting/reportes",            icon: <BarChart size={18} /> },
+    { label: "Contador",   href: "/admin/accounting/contador",            icon: <BookCheck size={18} /> },
     { label: "Configuración", href: "/admin/accounting/configuracion",    icon: <Settings size={18} /> },
   ];
 

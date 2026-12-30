@@ -8,6 +8,8 @@ import { dinero } from "../../comun";
 import { pedir } from "../../../pedir";
 import { BotonIcono, Buscador, Fallo, contiene } from "../../../piezas";
 import { FichaTercero } from "./components/FichaTercero";
+import { SoltarArchivo } from "../SoltarArchivo";
+import { subirRut, type RutLeido } from "./components/rut";
 import { ThirdPartyModal, type Ficha } from "./components/ThirdPartyModal";
 
 type Tercero = Ficha & { saldos: { currency: string; balance: number }[] };
@@ -21,7 +23,8 @@ export default function ClientesProveedoresPage() {
   const [busca, setBusca] = React.useState("");
   const [cuales, setCuales] = React.useState("activos");
   const [viendo, setViendo] = React.useState<number | null>(null);
-  const [editando, setEditando] = React.useState<{ ficha?: Ficha } | null>(null);
+  const [editando, setEditando] = React.useState<{ ficha?: Ficha; leido?: RutLeido } | null>(null);
+  const [leyendo, setLeyendo] = React.useState(false);
   const [ocupado, setOcupado] = React.useState(false);
   const archivo = React.useRef<HTMLInputElement>(null);
   const ruta = `/api/accounting/${proveedor ? "suppliers" : "clients"}`;
@@ -39,8 +42,11 @@ export default function ClientesProveedoresPage() {
 
   /* Desde el resumen y los informes se llega a la ficha de un cliente. */
   React.useEffect(() => {
-    const id = Number(new URLSearchParams(window.location.search).get("cliente"));
+    const donde = new URLSearchParams(window.location.search);
+    const suyo = Number(donde.get("proveedor"));
+    const id = suyo || Number(donde.get("cliente"));
     if (!id) return;
+    if (suyo) setProveedor(true);
     setViendo(id);
     window.history.replaceState(null, "", window.location.pathname);
   }, []);
@@ -76,6 +82,22 @@ export default function ClientesProveedoresPage() {
       avisar(mensajeDe(e), "mal");
     } finally {
       setOcupado(false);
+    }
+  };
+
+  const traerRut = async (archivo: File) => {
+    setLeyendo(true);
+    try {
+      const leido = await subirRut(archivo);
+      const suyo = proveedor ? leido.proveedor : leido.cliente;
+      if (suyo) {
+        avisar(`${suyo.name} ya está en la lista. Para actualizarlo, ábrelo y edítalo con ese RUT.`);
+        setViendo(suyo.id);
+      } else setEditando({ leido });
+    } catch (e) {
+      avisar(mensajeDe(e), "mal");
+    } finally {
+      setLeyendo(false);
     }
   };
 
@@ -138,6 +160,11 @@ export default function ClientesProveedoresPage() {
         ))}
       </div>
 
+      <p className="text-sm text-muted-foreground">
+        {proveedor ? "A quien le compras: sus facturas son las que recibes y te toca pagar." : "A quien le vendes: le haces cotizaciones y facturas, y te paga."} Si una empresa te compra y te vende, va en las dos listas.
+      </p>
+      <SoltarArchivo titulo={`Crear ${uno} con su RUT`} pista="Suelta el PDF aquí o tócalo para elegirlo: lee el NIT, los datos y qué impuestos le tocan." acepta="application/pdf,.pdf" ocupado={leyendo} alElegir={(f) => void traerRut(f)} />
+
       <div className="flex flex-col gap-3 sm:flex-row">
         <Buscador valor={busca} alCambiar={setBusca} pista="Buscar por nombre, documento, correo o teléfono" />
         <select aria-label="Filtrar" value={cuales} onChange={(e) => setCuales(e.target.value)} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
@@ -174,7 +201,7 @@ export default function ClientesProveedoresPage() {
                 <td data-rol="titulo" className="px-4 py-3">
                   <button type="button" onClick={() => setViendo(t.id)} className="text-left font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-current">{t.name}</button>
                 </td>
-                <td data-rol="clave" className="whitespace-nowrap px-4 py-3 text-muted-foreground">{t.document_number ? `${t.document_type || "NIT"} ${t.document_number}` : "Sin documento"}</td>
+                <td data-rol="clave" className="whitespace-nowrap px-4 py-3 text-muted-foreground">{t.document_number ? `${t.document_type || "NIT"} ${t.document_number}${t.dv ? `-${t.dv}` : ""}` : "Sin documento"}</td>
                 <td data-rol="ancho" className="px-4 py-3">
                   {t.email && <a href={`mailto:${t.email}`} className="block break-words text-foreground hover:underline">{t.email}</a>}
                   {t.phone && <a href={`tel:${t.phone.replace(/[^+\d]/g, "")}`} className="text-xs text-muted-foreground hover:underline">{t.phone}</a>}
@@ -202,7 +229,7 @@ export default function ClientesProveedoresPage() {
         <FichaTercero id={viendo} proveedor={proveedor} alCerrar={() => setViendo(null)} alEditar={(ficha) => setEditando({ ficha })} />
       )}
       {editando && (
-        <ThirdPartyModal proveedor={proveedor} ficha={editando.ficha} alCerrar={() => setEditando(null)} alGuardar={() => void cargar()} />
+        <ThirdPartyModal proveedor={proveedor} ficha={editando.ficha} leido={editando.leido} alCerrar={() => setEditando(null)} alGuardar={() => void cargar()} />
       )}
     </div>
   );

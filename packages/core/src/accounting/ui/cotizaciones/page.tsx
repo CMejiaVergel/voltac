@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Download, Edit, FileCheck, Plus, RotateCcw, Send, Trash2, X } from "lucide-react";
+import { Check, Download, Edit, FileCheck, FileText, Plus, RotateCcw, Send, Trash2, X, Zap } from "lucide-react";
 import { avisar, confirmar, mensajeDe } from "../../../dialogos";
 import { diasHasta, verDia } from "../../../fechas";
 import { cn } from "../../../utils";
@@ -12,6 +12,8 @@ import { pedir } from "../../../pedir";
 import { BotonIcono, Buscador, Cargando, Fallo, contiene } from "../../../piezas";
 import { BotonesPDF, Estado } from "../piezas";
 import { Facturar } from "./components/Facturar";
+import { Propuesta } from "./components/Propuesta";
+import { Rapida } from "./components/Rapida";
 import { QuoteModal, type AbrirCotizacion } from "./components/QuoteModal";
 
 interface Cotizacion {
@@ -27,6 +29,8 @@ interface Cotizacion {
   invoice_number: string | null;
   /** Qué parte ya está en facturas, de 0 a 100. */
   invoiced_pct: number;
+  /** Si ya tiene escrita la propuesta. */
+  propuesta: boolean;
 }
 
 interface Paso {
@@ -53,6 +57,8 @@ export default function CotizacionesPage() {
   const [busca, setBusca] = React.useState("");
   const [estado, setEstado] = React.useState("");
   const [abrir, setAbrir] = React.useState<AbrirCotizacion | null>(null);
+  const [rapida, setRapida] = React.useState(false);
+  const [propuesta, setPropuesta] = React.useState<number | null>(null);
   const [ocupada, setOcupada] = React.useState<number | null>(null);
 
   const cargar = React.useCallback(async () => {
@@ -70,6 +76,11 @@ export default function CotizacionesPage() {
     const donde = new URLSearchParams(window.location.search);
     const id = Number(donde.get("cotizacion"));
     const cliente = donde.get("cliente");
+    if (donde.get("propuesta")) {
+      setPropuesta(Number(donde.get("propuesta")));
+      window.history.replaceState(null, "", window.location.pathname);
+      return;
+    }
     if (!id && !cliente && !donde.has("nueva")) return;
     setAbrir(id ? { id } : { cliente: cliente ?? undefined, lead: donde.get("lead") ?? undefined });
     window.history.replaceState(null, "", window.location.pathname);
@@ -163,6 +174,9 @@ export default function CotizacionesPage() {
           <a href="/api/accounting/export?entity=quotes" download className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary/5">
             <Download size={16} /> Exportar
           </a>
+          <button type="button" onClick={() => setRapida(true)} className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary/5">
+            <Zap size={16} /> Rápida
+          </button>
           <button type="button" onClick={() => setAbrir({})} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary/90">
             <Plus size={16} /> Nueva cotización
           </button>
@@ -205,7 +219,8 @@ export default function CotizacionesPage() {
                         <div className="mb-1 flex items-center justify-between gap-2">
                           <span className="font-mono text-xs font-bold text-primary">{q.number}</span>
                           <div className="-mr-1.5 flex">
-                            <BotonesPDF url={`${RUTA}/${q.id}/pdf`} nombre={q.number} alCompartir={() => trasCompartir(q)} />
+                            <BotonesPDF url={`${RUTA}/${q.id}/pdf${q.propuesta ? "?tipo=propuesta" : ""}`} nombre={q.number} alCompartir={() => trasCompartir(q)} />
+                            <BotonIcono titulo={q.propuesta ? `Propuesta de ${q.number}` : `Escribir la propuesta de ${q.number}`} color={q.propuesta ? "text-primary hover:bg-primary/10" : undefined} onClick={() => setPropuesta(q.id)}><FileText size={15} /></BotonIcono>
                             <BotonIcono titulo={`Editar ${q.number}`} onClick={() => setAbrir({ id: q.id })}><Edit size={15} /></BotonIcono>
                             {!q.invoiced_pct && (
                               <BotonIcono titulo={`Anular ${q.number}`} color="text-destructive hover:bg-destructive/10" onClick={() => void anular(q)}><Trash2 size={15} /></BotonIcono>
@@ -282,7 +297,8 @@ export default function CotizacionesPage() {
                       {pasos(q).map((p) => (
                         <BotonIcono key={p.texto} titulo={p.texto} color="text-green-600 hover:bg-green-100" disabled={ocupada === q.id} onClick={p.hacer}>{p.icono}</BotonIcono>
                       ))}
-                      <BotonesPDF url={`${RUTA}/${q.id}/pdf`} nombre={q.number} alCompartir={() => trasCompartir(q)} />
+                      <BotonesPDF url={`${RUTA}/${q.id}/pdf${q.propuesta ? "?tipo=propuesta" : ""}`} nombre={q.number} alCompartir={() => trasCompartir(q)} />
+                      <BotonIcono titulo={q.propuesta ? "Ver la propuesta" : "Escribir la propuesta"} color={q.propuesta ? "text-primary hover:bg-primary/10" : undefined} onClick={() => setPropuesta(q.id)}><FileText size={15} /></BotonIcono>
                       <BotonIcono titulo="Editar" onClick={() => setAbrir({ id: q.id })}><Edit size={15} /></BotonIcono>
                       {q.status !== "Anulada" && !q.converted_invoice_id && (
                         <BotonIcono titulo="Anular" color="text-destructive hover:bg-destructive/10" onClick={() => void anular(q)}><Trash2 size={15} /></BotonIcono>
@@ -306,6 +322,8 @@ export default function CotizacionesPage() {
           }}
         />
       )}
+      {rapida && <Rapida alCerrar={() => setRapida(false)} alCrear={() => void cargar()} />}
+      {propuesta && <Propuesta key={propuesta} id={propuesta} alCerrar={() => setPropuesta(null)} alGuardar={() => void cargar()} />}
       <QuoteModal abrir={abrir} alCerrar={() => setAbrir(null)} alGuardar={() => void cargar()} alCopiar={(id) => setAbrir({ id, copia: true })} />
     </div>
   );

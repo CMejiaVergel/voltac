@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { BellRing, CreditCard, Download, Edit, FileText, Loader2, Plus, RotateCcw, Send, Trash2, Upload } from "lucide-react";
+import { BellRing, CreditCard, FileMinus2, Download, Edit, FileText, Loader2, Plus, RotateCcw, Send, Trash2, Upload } from "lucide-react";
 import { enlaceWhatsApp } from "../../../contacto";
 import { avisar, confirmar, mensajeDe } from "../../../dialogos";
 import { hoy, sumarDias, verDia } from "../../../fechas";
@@ -11,6 +11,7 @@ import { pedir } from "../../../pedir";
 import { BotonIcono, Buscador, Fallo, contiene } from "../../../piezas";
 import { BotonesPDF, Estado } from "../piezas";
 import { InvoiceModal, type AbrirFactura, type TipoFactura } from "./components/InvoiceModal";
+import { Notas } from "./components/Notas";
 import { Pagos, type FacturaPagos } from "./components/Pagos";
 
 interface Factura extends FacturaPagos {
@@ -20,6 +21,9 @@ interface Factura extends FacturaPagos {
   quote_number: string | null;
   quote_pct: number | null;
   third_party_phone: string | null;
+  notas: number;
+  retenido: number | null;
+  cufe: string | null;
 }
 
 const RUTA = "/api/accounting/invoices";
@@ -63,6 +67,7 @@ export default function FacturacionPage() {
   const [busca, setBusca] = React.useState("");
   const [estado, setEstado] = React.useState("");
   const [abrir, setAbrir] = React.useState<AbrirFactura | null>(null);
+  const [notas, setNotas] = React.useState<Factura | null>(null);
   const [pagos, setPagos] = React.useState<Factura | null>(null);
   const [ocupada, setOcupada] = React.useState<number | null>(null);
   const [leyendo, setLeyendo] = React.useState(false);
@@ -178,7 +183,7 @@ export default function FacturacionPage() {
       <div className="pnl-encabezado flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-2xl font-bold text-secondary">Facturación</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Lo que cobras, lo que te cobran y qué falta por pagar.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Emitidas: lo que cobras. Recibidas: lo que te cobran y toca pagar.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a href={`/api/accounting/export?entity=invoices&type=${tipo}`} download className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary/5">
@@ -259,7 +264,10 @@ export default function FacturacionPage() {
                   {verDia(f.due_date)}
                   <span className="block text-xs font-normal text-muted-foreground">del {verDia(f.issue_date)}</span>
                 </td>
-                <td data-rol="valor" className="whitespace-nowrap px-4 py-3 text-right font-semibold text-foreground">{dinero(f.total, f.currency)}</td>
+                <td data-rol="valor" className="whitespace-nowrap px-4 py-3 text-right font-semibold text-foreground">
+                  {dinero(f.total, f.currency)}
+                  {!!f.retenido && <span className="block text-xs font-normal text-muted-foreground">retienen {dinero(f.retenido, f.currency)}</span>}
+                </td>
                 <td data-t="Saldo" className="whitespace-nowrap px-4 py-3 text-right text-foreground">{f.status === "Anulada" ? "—" : dinero(f.balance, f.currency)}</td>
                 <td data-rol="estado" className="px-4 py-3 text-center"><Estado estado={f.status} recibida={recibidas} /></td>
                 <td data-rol="acciones" className="px-4 py-3 text-right">
@@ -281,8 +289,11 @@ export default function FacturacionPage() {
                       </a>
                     )}
                     <BotonesPDF url={`${RUTA}/${f.id}/pdf`} nombre={f.number} alCompartir={() => trasCompartir(f)} />
+                    {!["Borrador", "Anulada"].includes(f.status) && (
+                      <BotonIcono titulo="Notas crédito" color="text-purple-700 hover:bg-purple-100" onClick={() => setNotas(f)}><FileMinus2 size={15} /></BotonIcono>
+                    )}
                     <BotonIcono titulo="Editar" onClick={() => setAbrir({ id: f.id, tipo })}><Edit size={15} /></BotonIcono>
-                    {f.status !== "Anulada" && (
+                    {!["Anulada", "Acreditada"].includes(f.status) && !f.cufe && !f.notas && (
                       <BotonIcono titulo="Anular" color="text-destructive hover:bg-destructive/10" onClick={() => void anular(f)}><Trash2 size={15} /></BotonIcono>
                     )}
                   </div>
@@ -299,6 +310,7 @@ export default function FacturacionPage() {
         alGuardar={(t) => (t === tipo ? void cargar() : cambiarTipo(t))}
         alCopiar={(id, t) => setAbrir({ id, tipo: t, copia: true })}
       />
+      {notas && <Notas factura={notas} alCerrar={() => setNotas(null)} alCambiar={() => void cargar()} />}
       {pagos && <Pagos factura={pagos} alCerrar={() => setPagos(null)} alCambiar={() => void cargar()} />}
     </div>
   );

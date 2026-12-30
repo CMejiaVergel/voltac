@@ -12,7 +12,7 @@ export const GET = responder("No se pudieron cargar los movimientos.", async (re
     ["type", "t.type = ?"],
     ["status", "t.status = ?"],
     ["category", "t.account_id = ?"],
-    ["banco", "COALESCE(t.banco_id, 0) = ?"],
+    ["banco", "COALESCE(t.banco_id, 0) = CAST(? AS INTEGER)"],
     ["desde", "substr(t.date, 1, 10) >= ?"],
     ["hasta", "substr(t.date, 1, 10) <= ?"],
   ]) {

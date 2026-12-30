@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import { Loader2, UserPlus } from "lucide-react";
+import { SoltarArchivo } from "../SoltarArchivo";
+import { deRut, subirRut } from "../clientes-proveedores/components/rut";
 import { avisar, mensajeDe } from "../../../dialogos";
 import { pedir } from "../../../pedir";
 import { CAMPO, Fallo } from "../../../piezas";
 
-const NUEVO = { name: "", document_type: "NIT", document_number: "", email: "", phone: "" };
+const NUEVO: Record<string, string> = { name: "", document_type: "NIT", document_number: "", email: "", phone: "" };
 
 interface Persona {
   id: number;
@@ -47,13 +49,32 @@ export function Tercero({
   const [fallo, setFallo] = React.useState("");
   const [creando, setCreando] = React.useState(!!sugerido);
   const [guardando, setGuardando] = React.useState(false);
-  const [nuevo, setNuevo] = React.useState({ ...NUEVO, ...sugerido });
+  const [nuevo, setNuevo] = React.useState<Record<string, string>>({ ...NUEVO, ...sugerido });
 
   const cargar = React.useCallback(() => {
     setFallo("");
     pedir<Persona[]>(ruta).then(setLista, (e) => setFallo(mensajeDe(e)));
   }, [ruta]);
   React.useEffect(cargar, [cargar]);
+
+  const [leyendo, setLeyendo] = React.useState(false);
+  const traerRut = async (archivo: File) => {
+    setLeyendo(true);
+    setFallo("");
+    try {
+      const r = await subirRut(archivo);
+      const suyo = emitida ? r.cliente : r.proveedor;
+      if (suyo) {
+        alElegir(String(suyo.id));
+        avisar(`${suyo.name} ya estaba en tu lista: quedó elegido.`);
+        setCreando(false);
+      } else setNuevo({ ...NUEVO, ...deRut(r) });
+    } catch (e) {
+      setFallo(mensajeDe(e));
+    } finally {
+      setLeyendo(false);
+    }
+  };
 
   const crear = async () => {
     if (!nuevo.name.trim() || guardando) return;
@@ -107,6 +128,7 @@ export function Tercero({
           }}
         >
           {sugerido && <p className="text-sm text-muted-foreground">No está en tu lista. Revisa los datos y créalo.</p>}
+          <SoltarArchivo titulo="Con el RUT se llena solo" pista="Suelta el PDF o tócalo para elegirlo" acepta="application/pdf,.pdf" ocupado={leyendo} alElegir={(f) => void traerRut(f)} className="bg-background" />
           <div className="grid grid-cols-2 gap-3">
             {(
               [
@@ -118,7 +140,7 @@ export function Tercero({
             ).map(([campo, texto, tipo, clase]) => (
               <label key={campo} className={`block ${clase}`}>
                 <span className="mb-1 block text-xs font-medium">{texto}</span>
-                <input type={tipo} autoFocus={campo === "name"} value={nuevo[campo]} onChange={(e) => setNuevo({ ...nuevo, [campo]: e.target.value })} className={CAMPO} />
+                <input type={tipo} autoFocus={campo === "name"} value={nuevo[campo] ?? ""} onChange={(e) => setNuevo({ ...nuevo, [campo]: e.target.value })} className={CAMPO} />
               </label>
             ))}
           </div>
