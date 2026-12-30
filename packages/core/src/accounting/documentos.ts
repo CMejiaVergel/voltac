@@ -97,6 +97,16 @@ export async function crearCotizacion(d: Datos): Promise<{ id: number; number: s
   return creada;
 }
 
+/** Le pone la propuesta a una cotización que ya existe. Los valores no cambian. */
+export async function ponerPropuesta(id: number, propuesta: unknown): Promise<string> {
+  return enTransaccion(async (db) => {
+    const q = await db.get("SELECT number, status FROM acc_quotes WHERE id = ?", [id]);
+    if (!q || q.status === "Anulada") throw new Aviso("Esa cotización ya no existe o está anulada.", 404);
+    await db.run("UPDATE acc_quotes SET propuesta = ? WHERE id = ?", [JSON.stringify(leerPropuesta(propuesta)), id]);
+    return q.number as string;
+  });
+}
+
 /**
  * Registra un pago. Lo que entró al banco queda además en ingresos o egresos; lo que el
  * cliente retuvo cubre la factura, pero no es plata que haya llegado.

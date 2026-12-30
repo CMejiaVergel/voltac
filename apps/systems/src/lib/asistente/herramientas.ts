@@ -12,7 +12,8 @@ import { citasEntre } from "@voltac/core/calendario/leer";
 import { leerEmpresa, listarEmpresas } from "@voltac/core/gestion/clientes";
 import { CLASES_TICKET, PRIORIDADES } from "@voltac/core/gestion/comun";
 import { leerProyecto, leerTicket, listarProyectos, listarTickets } from "@voltac/core/gestion/proyectos";
-import { proponer } from "./base";
+import { CONTABLES } from "./contables";
+import { DIA, NoSePuede, exige, listo, n, t, type Herramienta } from "./forma";
 
 /**
  * Lo que el asistente puede hacer: leer el panel y proponer.
@@ -22,26 +23,9 @@ import { proponer } from "./base";
  * el dueño lee antes de aprobar.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-type Dato = { type: "string" | "integer" | "boolean"; description: string; enum?: string[] };
-interface Herramienta {
-  /** Lo que ve la persona mientras trabaja. */
-  dice: string;
-  que: string;
-  pide: Record<string, Dato>;
-  obliga?: string[];
-  hacer: (d: any, turno: number) => Promise<unknown>;
-}
 const DUENO = { rol: "propietario", usuario: "asistente", nombre: "Asistente" } as any;
-const t = (description: string, enumerado?: string[]): Dato => ({ type: "string", description, ...(enumerado && { enum: enumerado }) });
-const n = (description: string): Dato => ({ type: "integer", description });
-const DIA = "AAAA-MM-DD";
-class NoSePuede extends Error {}
-const exige = (si: unknown, texto: string) => {
-  if (!si) throw new NoSePuede(texto);
-};
 const local = (en: string) => new Date(Date.parse(`${en.replace(" ", "T")}Z`) - 5 * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
 const plata = (v: number, m = "COP") => `${Math.round(v).toLocaleString("es-CO")} ${m}`;
-const listo = async (turno: number, clase: string, datos: object) => ({ propuesta: await proponer(turno, clase, datos), aviso: "Quedó en la pantalla esperando aprobación. No se ha hecho todavía." });
 
 export const HERRAMIENTAS: Record<string, Herramienta> = {
   pendientes_de_hoy: {
@@ -234,6 +218,7 @@ export const HERRAMIENTAS: Record<string, Herramienta> = {
       return listo(turno, "mover", { clave: d.clave, titulo: String(d.titulo).slice(0, 200), dia: d.dia, hora: d.hora ?? "" });
     },
   },
+  ...CONTABLES,
 };
 
 export const listaDeHerramientas = () => Object.entries(HERRAMIENTAS).map(([name, h]) => ({ name, description: h.que, inputSchema: { type: "object", properties: h.pide, required: h.obliga ?? [], additionalProperties: false } }));

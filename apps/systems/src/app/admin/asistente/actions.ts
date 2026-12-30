@@ -7,14 +7,17 @@ import { leerJson } from "@/lib/bandeja/base";
 import { escapar } from "@/lib/bandeja/comun";
 import { enviar, guardarBorrador } from "@/lib/bandeja/enviar";
 import { agendarReunion, guardarRecordatorio, moverCita } from "@voltac/core/calendario/ui/acciones";
+import { crearCotizacion, crearFactura, crearMovimiento, ponerPropuesta, registrarPago } from "@voltac/core/accounting/documentos";
+import { Aviso } from "@voltac/core/accounting/servidor";
+import { CLIENTES, PROVEEDORES, crearTercero } from "@voltac/core/accounting/terceros";
 import { crearTicket, guardarTarea } from "@voltac/core/gestion/ui/acciones";
 
 const RUTA = "/admin/asistente";
 type Respuesta = { error?: string; charla?: number; dicho?: string };
 
-export async function preguntar(charla: number | null, pregunta: string, modelo: string): Promise<Respuesta> {
+export async function preguntar(charla: number | null, pregunta: string, modelo: string, adjunto: number | null = null): Promise<Respuesta> {
   if (!(await conPermiso(RUTA))) return { error: SIN_PERMISO };
-  return base.preguntar(charla, pregunta, modelo);
+  return base.preguntar(charla, pregunta, modelo, adjunto);
 }
 export async function detener(turno: number): Promise<Respuesta> {
   if (!(await conPermiso(RUTA))) return { error: SIN_PERMISO };
@@ -52,6 +55,29 @@ async function hacer(clase: string, d: any, usuario: string, soloBorrador: boole
       const { gestion_id, ...t } = d;
       return { error: (await guardarTarea(gestion_id, null, t)).error, dicho: "Tarea creada en el proyecto." };
     }
+    case "tercero": {
+      const hechos = [];
+      for (const lado of d.lados) hechos.push(await crearTercero(lado === "cliente" ? CLIENTES : PROVEEDORES, d.ficha));
+      return { dicho: `${hechos[0].name} quedó en Clientes y proveedores.` };
+    }
+    case "cotizacion": {
+      const client_id = d.documento.client_id ?? (await crearTercero(CLIENTES, d.crear)).id;
+      const q = await crearCotizacion({ ...d.documento, client_id });
+      return { dicho: `${q.number} quedó en borrador. Ábrela en Cotizaciones para revisarla y descargarla.` };
+    }
+    case "propuesta":
+      return { dicho: `La propuesta quedó en ${await ponerPropuesta(d.cotizacion_id, d.propuesta)}. Ábrela en Cotizaciones para revisarla y descargarla.` };
+    case "factura": {
+      const third_party_id = d.documento.third_party_id ?? (await crearTercero(d.lado === "cliente" ? CLIENTES : PROVEEDORES, d.crear)).id;
+      const f = await crearFactura({ ...d.documento, third_party_id });
+      return { dicho: `${f.number} quedó ${d.lado === "cliente" ? "en borrador" : "por pagar"} en Facturación.` };
+    }
+    case "pago":
+      await registrarPago(d.factura_id, d.documento);
+      return { dicho: "Pago registrado. También quedó en Caja y bancos." };
+    case "movimiento":
+      await crearMovimiento(d.documento);
+      return { dicho: "Quedó en Caja y bancos." };
     case "mover":
       return { ...(await moverCita(d.clave, d.dia, d.hora || null)), dicho: "Fecha cambiada." };
   }
@@ -69,6 +95,7 @@ export async function resolver(id: number, que: "aprobar" | "borrador" | "rechaz
   if (!r.changes) return { error: "Esa propuesta ya se resolvió." };
   if (que === "rechazar") return {};
   const x = await hacer(p.clase, leerJson(p.datos, {}), quien.usuario, que === "borrador").catch((e) => {
+    if (e instanceof Aviso) return { error: e.message, dicho: undefined };
     console.error("[asistente]", e);
     return { error: "No se pudo hacer. Intenta de nuevo.", dicho: undefined };
   });

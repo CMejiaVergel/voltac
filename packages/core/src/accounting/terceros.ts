@@ -81,19 +81,23 @@ export const listar = (clase: Clase) =>
     return filas.map((f) => ({ ...f, saldos: abiertas.filter((a) => a.id === f.id && a.balance >= 1) }));
   });
 
+export async function crearTercero(clase: Clase, d: Record<string, any>) {
+  const ficha = limpiar(clase, d);
+  return enTransaccion(async (db) => {
+    await exigirUnico(db, clase, ficha.document_number);
+    const { lastID } = await db.run(
+      `INSERT INTO ${clase.tabla} (${clase.campos.join(", ")}) VALUES (${clase.campos.map(() => "?").join(", ")})`,
+      clase.campos.map((c) => ficha[c]),
+    );
+    if (clase === CLIENTES) await db.run("UPDATE acc_clients SET marca = ? WHERE id = ?", [currentVertical(), lastID]);
+    return { id: lastID!, name: ficha.name, ...ficha };
+  });
+}
+
 export const crear = (clase: Clase) =>
   responder(`No se pudo crear el ${clase.uno}.`, async (req) => {
     if (req.headers.get("content-type")?.includes("multipart/form-data")) return importar(clase, req);
-    const ficha = limpiar(clase, await cuerpo(req));
-    return enTransaccion(async (db) => {
-      await exigirUnico(db, clase, ficha.document_number);
-      const { lastID } = await db.run(
-        `INSERT INTO ${clase.tabla} (${clase.campos.join(", ")}) VALUES (${clase.campos.map(() => "?").join(", ")})`,
-        clase.campos.map((c) => ficha[c]),
-      );
-      if (clase === CLIENTES) await db.run("UPDATE acc_clients SET marca = ? WHERE id = ?", [currentVertical(), lastID]);
-      return { id: lastID, ...ficha };
-    });
+    return crearTercero(clase, await cuerpo(req));
   });
 
 /** La ficha con su historia: qué se le ha cotizado, qué se le ha facturado y qué falta. */

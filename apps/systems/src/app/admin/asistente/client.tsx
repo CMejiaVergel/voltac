@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowUp, CalendarClock, CalendarPlus, Check, History, ListTodo, Mail, MessageSquarePlus, Square, Ticket, Trash2, Video, X } from "lucide-react";
-import { avisar, confirmar } from "@voltac/core/dialogos";
+import { ArrowUp, Banknote, CalendarClock, CalendarPlus, Check, FileSpreadsheet, FileText, History, ListTodo, Mail, MessageSquarePlus, Paperclip, Receipt, Square, Ticket, Trash2, UserPlus, Video, X } from "lucide-react";
+import { avisar, confirmar, mensajeDe } from "@voltac/core/dialogos";
 import { verDia } from "@voltac/core/fechas";
+import { pedir } from "@voltac/core/pedir";
 import { Fallo, Nota, Ventana } from "@voltac/core/piezas";
 import { MODELOS, type Charla, type EstadoAsistente, type Modelo, type Propuesta, type Turno } from "@/lib/asistente/comun";
 import { cn } from "@/lib/utils";
@@ -16,18 +17,24 @@ interface Datos {
   charlas: Charla[];
   estado: EstadoAsistente;
 }
-const IDEAS = ["¿Qué tengo pendiente hoy?", "Resume los correos sin leer", "¿Quién me debe y desde cuándo?", "¿Cómo van los proyectos?"];
+const IDEAS = ["¿Qué tengo pendiente hoy?", "Resume los correos sin leer", "¿Quién me debe y desde cuándo?", "¿Cómo van los proyectos?", "Quiero hacer una cotización", "¿Cuánto ganó la empresa este año?"];
 const vivo = (t?: Turno) => t?.estado === "cola" || t?.estado === "corriendo";
 
-export function Asistente({ charla: primera, inicial }: { charla: number | null; inicial: Datos }) {
+export function Asistente({ charla: primera, inicial, pide }: { charla: number | null; inicial: Datos; pide: string }) {
   const [charla, setCharla] = React.useState(primera);
   const [datos, setDatos] = React.useState(inicial);
-  const [texto, setTexto] = React.useState("");
+  const [texto, setTexto] = React.useState(pide);
+  const [adjunto, setAdjunto] = React.useState<{ id: number; nombre: string; rut: boolean } | null>(null);
+  const [leyendo, setLeyendo] = React.useState(false);
+  const elegir = React.useRef<HTMLInputElement>(null);
   const [modelo, setModelo] = React.useState<Modelo>("sonnet");
   const [enviando, setEnviando] = React.useState(false);
   const [error, setError] = React.useState("");
   const [historia, setHistoria] = React.useState(false);
   const caja = React.useRef<HTMLTextAreaElement>(null);
+  React.useEffect(() => {
+    if (pide && caja.current) caja.current.style.height = `${Math.min(200, caja.current.scrollHeight)}px`;
+  }, [pide]);
   const fin = React.useRef<HTMLDivElement>(null);
   const ultimo = datos.turnos.at(-1);
   const pensando = vivo(ultimo);
@@ -75,13 +82,14 @@ export function Asistente({ charla: primera, inicial }: { charla: number | null;
     else caja.current?.focus();
   };
   const mandar = async (t = texto) => {
-    if (!t.trim() || enviando || pensando) return;
+    if ((!t.trim() && !adjunto) || enviando || pensando || leyendo) return;
     setEnviando(true);
     setError("");
-    const r = await preguntar(charla, t, modelo).catch(() => ({ error: "No hay conexión. Intenta de nuevo.", charla: undefined }));
+    const r = await preguntar(charla, t, modelo, adjunto?.id ?? null).catch(() => ({ error: "No hay conexión. Intenta de nuevo.", charla: undefined }));
     setEnviando(false);
     if (r.error) return setError(r.error);
     setTexto("");
+    setAdjunto(null);
     if (caja.current) caja.current.style.height = "";
     if (r.charla !== charla) {
       setCharla(r.charla!);
@@ -89,6 +97,22 @@ export function Asistente({ charla: primera, inicial }: { charla: number | null;
     }
     pegado.current = true;
     await traer(r.charla!);
+  };
+  const adjuntar = async (f?: File) => {
+    if (!f) return;
+    setLeyendo(true);
+    setError("");
+    try {
+      const archivo = new FormData();
+      archivo.set("file", f);
+      setAdjunto(await pedir("/api/asistente/adjunto", { metodo: "POST", archivo }));
+      caja.current?.focus();
+    } catch (e) {
+      setError(mensajeDe(e));
+    } finally {
+      setLeyendo(false);
+      if (elegir.current) elegir.current.value = "";
+    }
   };
   const quitar = async (c: Charla) => {
     if (!(await confirmar({ titulo: "¿Borrar esta conversación?", texto: c.titulo, aceptar: "Borrar", peligro: true }))) return;
@@ -127,11 +151,14 @@ export function Asistente({ charla: primera, inicial }: { charla: number | null;
           <div className="asi-pie">
             {error && <Fallo texto={error} />}
             {!datos.estado.conectado && <Nota>El servicio del asistente no está conectado. Lo que escribas se responde apenas vuelva.</Nota>}
-            <form onSubmit={(e) => { e.preventDefault(); void mandar(); }}>
+            {(adjunto || leyendo) && <p className="asi-adjunto"><FileText size={17} aria-hidden="true" /> <span>{leyendo ? "Leyendo el archivo…" : `${adjunto!.nombre}${adjunto!.rut ? " · RUT leído" : ""}`}</span>{adjunto && <button type="button" aria-label="Quitar el archivo" onClick={() => setAdjunto(null)}><X size={16} /></button>}</p>}
+            <form onSubmit={(e) => { e.preventDefault(); void mandar(); }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void adjuntar(e.dataTransfer.files[0]); }}>
+              <input ref={elegir} type="file" hidden accept=".pdf,.xml,.csv,.txt" onChange={(e) => void adjuntar(e.target.files?.[0])} />
+              <button type="button" className="asi-clip" aria-label="Adjuntar un archivo" disabled={leyendo} onClick={() => elegir.current?.click()}><Paperclip size={19} /></button>
               <textarea ref={caja} rows={1} value={texto} aria-label="Escribe al asistente" placeholder="Pregunta o pide algo" onChange={(e) => { setTexto(e.target.value); e.target.style.height = ""; e.target.style.height = `${Math.min(200, e.target.scrollHeight)}px`; }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(pointer: fine)").matches) { e.preventDefault(); void mandar(); } }} />
               <div>
                 <label><span className="sr-only">Cuánto piensa</span><select value={modelo} onChange={(e) => setModelo(e.target.value as Modelo)}>{Object.entries(MODELOS).map(([m, n]) => <option key={m} value={m}>{n}</option>)}</select></label>
-                {pensando ? <button type="button" className="asi-enviar" aria-label="Detener" onClick={async () => { await detener(ultimo!.id); void traer(charla); }}><Square size={17} fill="currentColor" /></button> : <button type="submit" className="asi-enviar" aria-label="Enviar" disabled={!texto.trim() || enviando}><ArrowUp size={21} /></button>}
+                {pensando ? <button type="button" className="asi-enviar" aria-label="Detener" onClick={async () => { await detener(ultimo!.id); void traer(charla); }}><Square size={17} fill="currentColor" /></button> : <button type="submit" className="asi-enviar" aria-label="Enviar" disabled={(!texto.trim() && !adjunto) || enviando || leyendo}><ArrowUp size={21} /></button>}
               </div>
             </form>
           </div>
@@ -184,8 +211,20 @@ const CLASE: Record<string, { nombre: string; icono: typeof Mail; hacer: string 
   reunion: { nombre: "Reunión", icono: Video, hacer: "Agendar" },
   ticket: { nombre: "Ticket", icono: Ticket, hacer: "Crear el ticket" },
   tarea: { nombre: "Tarea", icono: ListTodo, hacer: "Crear la tarea" },
+  tercero: { nombre: "Cliente o proveedor", icono: UserPlus, hacer: "Crear la ficha" },
+  cotizacion: { nombre: "Cotización", icono: FileSpreadsheet, hacer: "Crear la cotización" },
+  propuesta: { nombre: "Propuesta comercial", icono: FileText, hacer: "Guardar la propuesta" },
+  factura: { nombre: "Factura", icono: Receipt, hacer: "Crear la factura" },
+  pago: { nombre: "Pago", icono: Banknote, hacer: "Registrar el pago" },
+  movimiento: { nombre: "Movimiento", icono: Banknote, hacer: "Anotarlo" },
   mover: { nombre: "Cambio de fecha", icono: CalendarClock, hacer: "Cambiar la fecha" },
 };
+
+/** Los ítems y los totales de un documento, como los calculó el servidor. */
+function Pares({ filas, cuentas }: { filas: unknown; cuentas?: boolean }) {
+  if (!Array.isArray(filas) || !filas.length) return null;
+  return <dl className="asi-pares" data-cuentas={cuentas}>{(filas as [string, string][]).map(([k, v], i) => <div key={i}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
+}
 
 function Tarjeta({ p, listo }: { p: Propuesta; listo: () => void }) {
   const [ocupada, setOcupada] = React.useState(false);
@@ -207,7 +246,7 @@ function Tarjeta({ p, listo }: { p: Propuesta; listo: () => void }) {
         {p.clase === "correo" ? (
           <><p><small>Para</small> {d.para}</p>{d.cc && <p><small>Copia</small> {d.cc}</p>}<h4>{d.asunto}</h4><div className="asi-tarjeta__texto">{d.texto}</div></>
         ) : (
-          <><h4>{d.titulo}</h4>{cuando && <p>{cuando}</p>}{(d.detalle || d.notas || d.contexto) && <div className="asi-tarjeta__texto">{d.detalle || d.notas || d.contexto}</div>}{d.enlace && <p className="break-all">{d.enlace}</p>}{d.prioridad && <p>Prioridad {String(d.prioridad).toLowerCase()}</p>}</>
+          <><h4>{d.titulo}</h4>{cuando && <p>{cuando}</p>}{d.nota && <p>{d.nota}</p>}<Pares filas={p.datos.renglones} /><Pares filas={p.datos.cuentas} cuentas />{(d.detalle || d.notas || d.contexto) && <div className="asi-tarjeta__texto">{d.detalle || d.notas || d.contexto}</div>}{d.enlace && <p className="break-all">{d.enlace}</p>}{d.prioridad && <p>Prioridad {String(d.prioridad).toLowerCase()}</p>}</>
         )}
         {p.dicho && <p className={cn("asi-dicho", p.estado === "error" && "text-red-700")}>{p.dicho}</p>}
       </div>

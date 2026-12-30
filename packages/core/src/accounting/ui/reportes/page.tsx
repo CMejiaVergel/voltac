@@ -122,6 +122,9 @@ function Ver({ id, cuenta, inicial, alVolver, alIr }: { id: IdInforme; cuenta: s
   React.useEffect(cargar, [cargar]);
 
   const visto = React.useMemo(() => (informe ? aplicarVista(informe, a, !!d.fijo, RANGOS) : null), [informe, a, d.fijo]);
+  // En un estado financiero lo que se lee es el concepto; el código de la cuenta estorba en el celular.
+  const guia = visto?.columnas[0]?.id === "codigo" && visto.columnas[1]?.id === "nombre" ? 1 : 0;
+  const orilla = (i: number) => cn(i < guia && "hidden sm:table-cell", i === guia && "sticky left-0 z-10 bg-background");
   const activos = Object.values(a.filtros ?? {}).filter(Boolean).length;
 
   const bajar = async (formato: "pdf" | "excel") => {
@@ -174,8 +177,7 @@ function Ver({ id, cuenta, inicial, alVolver, alIr }: { id: IdInforme; cuenta: s
           </>
         )}
         <button type="button" aria-expanded={abierto === "columnas"} onClick={() => setAbierto(abierto === "columnas" ? "" : "columnas")} className={BOTON}><Columns3 size={15} /> Columnas</button>
-        <span className="flex-1" />
-        <button type="button" onClick={() => void guardar()} className={BOTON}><BookmarkPlus size={15} /> Guardar</button>
+        <button type="button" onClick={() => void guardar()} className={cn(BOTON, "sm:ml-auto")}><BookmarkPlus size={15} /> Guardar</button>
         <button type="button" disabled={!visto || !!bajando} onClick={() => void bajar("excel")} className={BOTON}>{bajando === "excel" ? <Loader2 size={15} className="animate-spin" /> : <FileSpreadsheet size={15} />} Excel</button>
         <button type="button" disabled={!visto || !!bajando} onClick={() => void bajar("pdf")} className={BOTON}>{bajando === "pdf" ? <Loader2 size={15} className="animate-spin" /> : <FileText size={15} />} PDF</button>
       </div>
@@ -210,19 +212,19 @@ function Ver({ id, cuenta, inicial, alVolver, alIr }: { id: IdInforme; cuenta: s
             {!d.fijo && <span>{visto.cuantas} de {informe.filas.length} registros</span>}
             {informe.cuadre && <span className={cn("flex items-center gap-1.5 font-medium", informe.cuadre.bien ? "text-green-700" : "text-red-700")}>{informe.cuadre.bien ? <Check size={15} /> : <CircleAlert size={15} />} {informe.cuadre.texto}</span>}
           </p>
-          {informe.avisos.length > 0 && (
+          {d.fijo && informe.avisos.length > 0 && (
             <ul className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               {informe.avisos.map((x) => <li key={x.texto} className="flex gap-2"><CircleAlert size={16} className="mt-0.5 shrink-0" /> <span>{x.texto} {x.enlace && <Link href={x.enlace} className="font-semibold underline underline-offset-4">Corregir</Link>}</span></li>)}
             </ul>
           )}
           <div className="overflow-x-auto rounded-xl border border-border bg-background shadow-sm">
             <table className="w-full text-sm">
-              <thead className="border-b border-border bg-secondary/5 text-xs font-medium text-muted-foreground">
+              <thead className="border-b border-border text-xs font-medium text-muted-foreground">
                 <tr>
                   {visto.columnas.map((c, i) => {
                     const deTexto = ["texto", "fecha"].includes(c.tipo);
                     return (
-                      <th key={c.id} aria-sort={a.orden === c.id ? (a.baja ? "descending" : "ascending") : undefined} className={cn("whitespace-nowrap px-4 py-3", deTexto ? "text-left" : "text-right", i === 0 && "sticky left-0 z-10 bg-background")}>
+                      <th key={c.id} aria-sort={a.orden === c.id ? (a.baja ? "descending" : "ascending") : undefined} className={cn("whitespace-nowrap px-4 py-3", deTexto ? "text-left" : "text-right", orilla(i))}>
                         {d.fijo ? c.titulo : (
                           <button type="button" onClick={() => poner(a.orden === c.id ? (a.baja ? { orden: "", baja: false } : { baja: true }) : { orden: c.id, baja: false })} className="inline-flex items-center gap-1 hover:text-foreground">
                             {c.titulo} {a.orden === c.id && (a.baja ? <ArrowDown size={12} /> : <ArrowUp size={12} />)}
@@ -236,13 +238,13 @@ function Ver({ id, cuenta, inicial, alVolver, alIr }: { id: IdInforme; cuenta: s
               <tbody>
                 {!visto.filas.length && <tr><td colSpan={visto.columnas.length} className="px-4 py-8 text-center text-muted-foreground">{informe.filas.length ? "Nada coincide con esos filtros." : "No hay nada registrado en este periodo."}</td></tr>}
                 {visto.filas.slice(0, 1000).map((f, i) => (
-                  <tr key={i} className={cn("border-b border-border last:border-0", f._tipo === "titulo" && "bg-secondary/5 font-semibold text-secondary", f._tipo === "subtotal" && "font-semibold", f._tipo === "total" && "border-t-2 border-t-secondary/40 font-bold")}>
+                  <tr key={i} className={cn("border-b border-border last:border-0", f._tipo === "titulo" && "font-semibold text-secondary", f._tipo === "subtotal" && "font-semibold", f._tipo === "total" && "border-t-2 border-t-secondary/40 font-bold")}>
                     {visto.columnas.map((c, j) => {
                       const texto = verCelda(c, f[c.id], f);
                       const interno = f._enlace?.startsWith("?");
                       return (
-                        <td key={c.id} style={j === 0 && f._nivel ? { paddingLeft: 16 + f._nivel * 18 } : undefined} className={cn("px-4 py-2.5 text-foreground", ["texto", "fecha"].includes(c.tipo) ? "min-w-28" : "whitespace-nowrap text-right tabular-nums", c.tipo === "plata" && Number(f[c.id]) < 0 && "text-red-600", j === 0 && "sticky left-0 z-10 max-w-52 bg-background sm:max-w-none")}>
-                          {j === 0 && f._enlace && texto ? (
+                        <td key={c.id} style={j === guia && f._nivel ? { paddingLeft: 16 + f._nivel * 18 } : undefined} className={cn("px-4 py-2.5 text-foreground", ["texto", "fecha"].includes(c.tipo) ? "min-w-28" : "whitespace-nowrap text-right tabular-nums", c.tipo === "plata" && Number(f[c.id]) < 0 && "text-red-600", orilla(j), j === guia && "max-w-44 sm:max-w-none")}>
+                          {j === guia && f._enlace && texto ? (
                             interno ? (
                               <button type="button" onClick={() => { const q = new URLSearchParams(f._enlace!.slice(1)); const ver = q.get("ver"); if (esInforme(ver)) alIr(ver, q.get("cuenta") ?? "", rango); }} className="text-left underline decoration-border underline-offset-4 hover:decoration-current">{texto}</button>
                             ) : <Link href={f._enlace} className="underline decoration-border underline-offset-4 hover:decoration-current">{texto}</Link>

@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useMarca } from "../../../../panel/marca";
+import { useSesion } from "../../../../sesion-cliente";
 import { FileText, Plus, Sparkles, Trash2 } from "lucide-react";
 import { avisar, mensajeDe } from "../../../../dialogos";
 import { pedir } from "../../../../pedir";
@@ -42,6 +44,9 @@ function Lista({ titulo, pista, filas, campos, nueva, alCambiar }: { titulo: str
 export function Propuesta({ id, alCerrar, alGuardar }: { id: number; alCerrar: () => void; alGuardar: () => void }) {
   const [q, setQ] = React.useState<{ number: string; client_name: string; total: number; currency: string } | null>(null);
   const [d, setD] = React.useState<Datos>(VACIA);
+  // El asistente es del panel de Systems y solo lo usa el dueño.
+  const marca = useMarca();
+  const conAsistente = useSesion()?.rol === "propietario" && marca === "systems";
   const [cambios, setCambios] = React.useState(false);
   const [existe, setExiste] = React.useState(false);
   const [fallo, setFallo] = React.useState("");
@@ -87,10 +92,12 @@ export function Propuesta({ id, alCerrar, alGuardar }: { id: number; alCerrar: (
     <Ventana titulo={`Propuesta de ${q.number}`} detalle={`${q.client_name} · ${dinero(q.total, q.currency)}`} cambios={cambios} ancho="max-w-3xl" alCerrar={alCerrar}>
       <form onSubmit={guardar}>
         <div className="pnl-hoja-cuerpo space-y-6 p-6">
-          <Link href={`/admin/asistente?pide=${encodeURIComponent(pide)}`} className="flex items-center gap-3 rounded-xl border border-border bg-secondary/5 px-4 py-3 text-sm hover:bg-secondary/10">
-            <Sparkles size={18} className="shrink-0 text-primary" />
-            <span><strong>Que la escriba el asistente.</strong> Te pregunta lo que falte y la deja aquí para revisarla.</span>
-          </Link>
+          {conAsistente && (
+            <Link href={`/admin/asistente?pide=${encodeURIComponent(pide)}`} className="flex items-center gap-3 rounded-xl border border-border bg-secondary/5 px-4 py-3 text-sm hover:bg-secondary/10">
+              <Sparkles size={18} className="shrink-0 text-primary" />
+              <span><strong>Que la escriba el asistente.</strong> Te pregunta lo que falte y la deja aquí para revisarla.</span>
+            </Link>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo rotulo="Título"><input value={d.titulo} onChange={(e) => poner({ titulo: e.target.value })} placeholder="Control de herramientas para la bodega" className={CAMPO} /></Campo>
             <Campo rotulo="A quién va dirigida"><input value={d.contacto} onChange={(e) => poner({ contacto: e.target.value })} placeholder="Nombre y cargo" className={CAMPO} /></Campo>

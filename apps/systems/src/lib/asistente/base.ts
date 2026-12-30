@@ -38,6 +38,7 @@ export async function baseAsistente() {
       );
       CREATE INDEX IF NOT EXISTS asi.idx_asi_turnos ON asi_turnos(charla_id, id);
       CREATE TABLE IF NOT EXISTS asi.asi_propuestas (id INTEGER PRIMARY KEY AUTOINCREMENT, turno_id INTEGER NOT NULL REFERENCES asi_turnos(id) ON DELETE CASCADE, clase TEXT NOT NULL, datos TEXT NOT NULL, estado TEXT NOT NULL DEFAULT 'pendiente', dicho TEXT NOT NULL DEFAULT '');
+      CREATE TABLE IF NOT EXISTS asi.asi_adjuntos (id INTEGER PRIMARY KEY AUTOINCREMENT, charla_id INTEGER REFERENCES asi_charlas(id) ON DELETE CASCADE, nombre TEXT NOT NULL, clase TEXT NOT NULL, texto TEXT NOT NULL, creado_en TEXT NOT NULL DEFAULT (datetime('now')));
       CREATE TABLE IF NOT EXISTS asi.asi_servicio (id INTEGER PRIMARY KEY CHECK (id = 1), visto_en TEXT);
       INSERT OR IGNORE INTO asi.asi_servicio (id) VALUES (1);
     `);
@@ -67,13 +68,24 @@ export async function leerCharla(id: number): Promise<Turno[]> {
   return turnos.map((t) => ({ ...t, pasos: leerJson(t.pasos, []), propuestas: propuestas.filter((p) => p.turno_id === t.id).map(aPropuesta) })) as Turno[];
 }
 
-export async function preguntar(charla: number | null, pregunta: string, modelo: string): Promise<{ error?: string; charla?: number }> {
-  const texto = pregunta.trim().slice(0, 8000);
-  if (!texto) return { error: "Escribe la pregunta." };
+export async function guardarAdjunto(nombre: string, clase: "rut" | "texto", texto: string): Promise<number> {
   const db = await baseAsistente();
+  // Lo que se adjuntó y nunca se mandó no se queda guardado.
+  await db.run("DELETE FROM asi_adjuntos WHERE charla_id IS NULL AND creado_en < datetime('now', '-1 day')");
+  return (await db.run("INSERT INTO asi_adjuntos (nombre, clase, texto) VALUES (?, ?, ?)", [nombre, clase, texto])).lastID!;
+}
+
+export async function preguntar(charla: number | null, pregunta: string, modelo: string, adjunto: number | null = null): Promise<{ error?: string; charla?: number }> {
+  const db = await baseAsistente();
+  const archivo = adjunto ? await db.get("SELECT id, nombre, clase FROM asi_adjuntos WHERE id = ? AND charla_id IS NULL", [adjunto]) : null;
+  if (adjunto && !archivo) return { error: "El archivo ya no está. Adjúntalo otra vez." };
+  const escrito = pregunta.trim().slice(0, 8000) || (archivo ? (archivo.clase === "rut" ? "Crea el cliente con este RUT." : "Mira este archivo y dime qué hago con él.") : "");
+  if (!escrito) return { error: "Escribe la pregunta." };
+  const texto = archivo ? `${escrito}\n\n[Adjunto ${archivo.id}: ${archivo.nombre}]` : escrito;
   if (await db.get("SELECT 1 FROM asi_turnos WHERE estado IN ('cola', 'corriendo') AND (visto_en IS NULL OR visto_en > datetime('now', '-90 seconds')) AND creado_en > datetime('now', '-10 minutes')")) return { error: "Todavía está respondiendo la anterior." };
   if (charla && !(await db.get("SELECT 1 FROM asi_charlas WHERE id = ?", [charla]))) charla = null;
   charla ??= (await db.run("INSERT INTO asi_charlas (titulo) VALUES (?)", [texto.replace(/\s+/g, " ").slice(0, 70)])).lastID!;
+  if (archivo) await db.run("UPDATE asi_adjuntos SET charla_id = ? WHERE id = ?", [charla, archivo.id]);
   await db.run("INSERT INTO asi_turnos (charla_id, pregunta, modelo) VALUES (?, ?, ?)", [charla, texto, modelo in MODELOS ? modelo : "sonnet"]);
   await db.run("UPDATE asi_charlas SET tocada_en = datetime('now') WHERE id = ?", [charla]);
   return { charla };
