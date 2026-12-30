@@ -1,8 +1,8 @@
 import { getDB } from "../../../db";
+import { CLASES } from "../../puc";
 import { Aviso, cuerpo, enTransaccion, responder } from "../../servidor";
 
-/** Las clases del plan de cuentas colombiano. */
-const CLASES = ["Activo", "Pasivo", "Patrimonio", "Ingreso", "Egreso", "Costo"];
+
 
 export const GET = responder("No se pudo cargar el plan de cuentas.", async (req) => {
   const todas = new URL(req.url).searchParams.has("todas");

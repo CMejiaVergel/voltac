@@ -1,6 +1,6 @@
 import { getDB } from "../../../db";
 import { estadoCotizacion } from "../../comun";
-import { COBRADO } from "../../ciclo";
+import { SALDO } from "../../ciclo";
 import { leerEvento } from "../../eventos";
 import { cuerpo, enTransaccion, quien, responder } from "../../servidor";
 
@@ -14,12 +14,12 @@ export const GET = responder("No se pudo cargar el calendario.", async (req) => 
   const [propios, facturas, cotizaciones, pendientes] = await Promise.all([
     db.all("SELECT * FROM acc_calendar_events ORDER BY date"),
     db.all(`
-      SELECT i.id, i.number, i.type, i.currency, substr(i.due_date, 1, 10) AS date, i.total - (${COBRADO} WHERE p.invoice_id = i.id) AS valor,
+      SELECT i.id, i.number, i.type, i.currency, substr(i.due_date, 1, 10) AS date, ${SALDO} AS valor,
              CASE WHEN i.type = 'emitted' THEN c.name ELSE s.name END AS tercero
       FROM acc_invoices i
       LEFT JOIN acc_clients c ON i.type = 'emitted' AND i.third_party_id = c.id
       LEFT JOIN acc_suppliers s ON i.type = 'received' AND i.third_party_id = s.id
-      WHERE i.status NOT IN ('Borrador', 'Pagada', 'Anulada')`),
+      WHERE i.status NOT IN ('Borrador', 'Pagada', 'Acreditada', 'Anulada')`),
     db.all(`
       SELECT q.id, q.number, q.status, q.expiry_date, q.currency, substr(q.expiry_date, 1, 10) AS date, q.total AS valor, c.name AS tercero
       FROM acc_quotes q LEFT JOIN acc_clients c ON c.id = q.client_id WHERE q.status IN ('Enviada', 'Vencida')`),

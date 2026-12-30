@@ -2,6 +2,7 @@ import React from "react";
 import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 import { getDB } from "../../../../../db";
 import { estadoFactura } from "../../../../comun";
+import { NOTAS, SALDO } from "../../../../ciclo";
 import { leerEmpresa } from "../../../../empresa";
 import { InvoicePDF } from "../../../../pdf/VoltacPDF";
 import { Aviso, archivoPDF, responder, type Contexto } from "../../../../servidor";
@@ -9,7 +10,7 @@ import { Aviso, archivoPDF, responder, type Contexto } from "../../../../servido
 export const GET = responder("No se pudo armar el PDF de la factura.", async (_req, { params }: Contexto) => {
   const { id } = await params;
   const db = await getDB();
-  const invoice = await db.get("SELECT * FROM acc_invoices WHERE id = ?", [id]);
+  const invoice = await db.get(`SELECT i.*, (${NOTAS}) AS notas, ${SALDO} AS saldo FROM acc_invoices i WHERE i.id = ?`, [id]);
   if (!invoice) throw new Aviso("Esa factura ya no existe.", 404);
   invoice.status = estadoFactura(invoice);
 

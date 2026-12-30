@@ -2,6 +2,7 @@ import { getDB } from "../../../../db";
 import { avisarAlLead } from "../../../../prospectos";
 import { COTIZACION_A_MANO, estadoCotizacion, totales, verEstado } from "../../../comun";
 import { facturadoDe } from "../../../ciclo";
+import { leerPropuesta } from "../../../propuesta";
 import {
   Aviso,
   SIN_RENGLONES,
@@ -30,7 +31,7 @@ export const GET = responder("No se pudo abrir la cotización.", async (_req, { 
     db.all("SELECT * FROM acc_quote_items WHERE quote_id = ? ORDER BY id", [id]),
     db.all("SELECT id, number, quote_pct, total, status FROM acc_invoices WHERE quote_id = ? AND status != 'Anulada' ORDER BY id", [id]),
   ]);
-  return { ...q, status: estadoCotizacion(q), items, invoices };
+  return { ...q, status: estadoCotizacion(q), propuesta: q.propuesta ? leerPropuesta(q.propuesta) : null, items, invoices };
 });
 
 /** Cambia solo lo que llega: marcar una cotización como enviada manda nada más el estado. */
@@ -61,6 +62,7 @@ export const PUT = responder("No se pudo guardar la cotización.", async (req, {
       if (d[campo] !== undefined) q[campo] = d[campo];
     }
     if (d.discount !== undefined) q.discount = Number(d.discount) || 0;
+    if (d.propuesta !== undefined) q.propuesta = d.propuesta ? JSON.stringify(leerPropuesta(d.propuesta)) : null;
     if (!q.client_id) throw new Aviso("Elige un cliente.");
     if (d.issue_date !== undefined || d.expiry_date !== undefined) revisarFechas(q.issue_date, q.expiry_date, "vencimiento");
 
@@ -81,10 +83,10 @@ export const PUT = responder("No se pudo guardar la cotización.", async (req, {
     }
 
     await db.run(
-      `UPDATE acc_quotes SET client_id=?, issue_date=?, expiry_date=?, currency=?, subtotal=?, discount=?, tax_total=?, total=?, status=?, version=?, notes=?, terms=? WHERE id=?`,
+      `UPDATE acc_quotes SET client_id=?, issue_date=?, expiry_date=?, currency=?, subtotal=?, discount=?, tax_total=?, total=?, status=?, version=?, notes=?, terms=?, propuesta=? WHERE id=?`,
       [
         q.client_id, q.issue_date, q.expiry_date, q.currency || "COP", q.subtotal, q.discount || 0,
-        q.tax_total, q.total, q.status, q.version || 1, q.notes || "", q.terms || "", id,
+        q.tax_total, q.total, q.status, q.version || 1, q.notes || "", q.terms || "", q.propuesta, id,
       ],
     );
     return { antes, q };

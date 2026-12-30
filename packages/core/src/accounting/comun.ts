@@ -6,13 +6,14 @@
  */
 import { hoy } from "../fechas";
 
-export const IVA: Record<string, number> = { "1": 19, "2": 5, "3": 0 };
+export const IVA: Record<string, number> = { "1": 19, "2": 5, "3": 0, "4": 0 };
 
 export const IMPUESTOS = [
   { id: "", nombre: "Sin impuesto" },
   { id: "1", nombre: "IVA 19%" },
   { id: "2", nombre: "IVA 5%" },
   { id: "3", nombre: "Excluido 0%" },
+  { id: "4", nombre: "Exento 0%" },
 ];
 
 export const MONEDAS = ["COP", "USD", "EUR"];
@@ -75,7 +76,7 @@ export function sumar<T extends { currency?: string | null }>(filas: T[], valor:
 /* ── Estados ─────────────────────────────────────────────────────────── */
 
 export const ESTADOS_COTIZACION = ["Borrador", "Enviada", "Aceptada", "Rechazada", "Vencida", "Convertida", "Anulada"];
-export const ESTADOS_FACTURA = ["Borrador", "Enviada", "Parcialmente pagada", "Pagada", "Vencida", "Anulada"];
+export const ESTADOS_FACTURA = ["Borrador", "Enviada", "Parcialmente pagada", "Pagada", "Vencida", "Acreditada", "Anulada"];
 
 /** Los que alguien puede poner a mano. Los demás salen de las fechas, los pagos o la conversión. */
 export const COTIZACION_A_MANO = ["Borrador", "Enviada", "Aceptada", "Rechazada"];
@@ -88,6 +89,8 @@ export const COLOR_ESTADO: Record<string, string> = {
   Rechazada: "bg-red-100 text-red-700 border-red-200",
   "Parcialmente pagada": "bg-amber-100 text-amber-700 border-amber-200",
   Pagada: "bg-green-100 text-green-700 border-green-200",
+  /* Una nota crédito la dejó en cero. */
+  Acreditada: "bg-purple-100 text-purple-700 border-purple-200",
   Vencida: "bg-orange-100 text-orange-700 border-orange-200",
   Convertida: "bg-purple-100 text-purple-700 border-purple-200",
   Anulada: "bg-gray-100 text-gray-600 border-gray-200",
@@ -130,6 +133,7 @@ export const edad = (dias: number) => (dias >= 0 ? 0 : dias >= -30 ? 1 : dias >=
 
 /* ── Movimientos ─────────────────────────────────────────────────────── */
 
+export const TIPOS_MOVIMIENTO = ["Ingreso", "Egreso", "Traslado"];
 export const ESTADOS_MOVIMIENTO = ["Completado", "Pendiente"];
 
 /** Con esto se reconoce el ingreso o egreso que nació del pago de una factura. */

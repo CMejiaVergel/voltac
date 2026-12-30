@@ -5,6 +5,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 import { verDia } from "../../fechas";
 import { dinero, neto, tasa, type Renglon } from "../comun";
 import type { Empresa } from "../empresa";
+import { CLASES_RETENCION, leerRetenciones } from "../impuestos";
 
 /**
  * Cotizaciones y facturas en PDF.
@@ -14,16 +15,16 @@ import type { Empresa } from "../empresa";
  * cambian los rótulos y lo que va al final.
  */
 
-const NOCHE = "#12132b";
-const TINTA = "#17181f";
-const GRIS = "#565d5a";
-const LINEA = "#d5dcd8";
-const SUAVE = "#f1f5f2";
-const SOL = "#f4df5f";
+export const NOCHE = "#12132b";
+export const TINTA = "#17181f";
+export const GRIS = "#565d5a";
+export const LINEA = "#d5dcd8";
+export const SUAVE = "#f1f5f2";
+export const SOL = "#f4df5f";
 const VERDE = "#17693c";
-const FRANJA = ["#ffcf0d", "#ff8a14", "#ee1550", "#f86ca9", "#a294ff", "#0a57f5", "#0b5b63"];
+export const FRANJA = ["#ffcf0d", "#ff8a14", "#ee1550", "#f86ca9", "#a294ff", "#0a57f5", "#0b5b63"];
 
-const s = StyleSheet.create({
+export const s = StyleSheet.create({
   hoja: { paddingTop: 34, paddingBottom: 58, backgroundColor: "#ffffff", color: TINTA, fontFamily: "Helvetica", fontSize: 9, lineHeight: 1.4 },
 
   // El margen de arriba es para las hojas que siguen; en la primera, la cabecera lo tapa.
@@ -69,6 +70,7 @@ const SELLO: Record<string, { backgroundColor: string; color: string }> = {
   Vencida: { backgroundColor: "#ffe5b0", color: "#693300" },
   Rechazada: { backgroundColor: "#fad5dd", color: "#970930" },
   Anulada: { backgroundColor: "#fad5dd", color: "#970930" },
+  Acreditada: { backgroundColor: "#e6defa", color: "#4b2e83" },
   Pagada: { backgroundColor: "#cde7d3", color: "#12552f" },
   "Parcialmente pagada": { backgroundColor: "#ffe5b0", color: "#693300" },
 };
@@ -79,7 +81,7 @@ const LOGOS: Record<string, string> = {
 };
 
 /** Se lee aquí: si se le pasa la ruta, la librería la confunde en Windows con una dirección web. */
-function logoDe(empresa: Empresa): { data: Buffer; format: "png" } | null {
+export function logoDe(empresa: Empresa): { data: Buffer; format: "png" } | null {
   try {
     return { data: readFileSync(join(process.cwd(), "public", LOGOS[empresa.nombre])), format: "png" };
   } catch {
@@ -143,6 +145,10 @@ function Papel({
   const plata = (n: number) => dinero(n, moneda);
   const logo = logoDe(empresa);
   const pagado = pagos.reduce((a, p) => a + p.amount + (p.withheld || 0), 0);
+  const retenciones = leerRetenciones(doc.retenciones);
+  const notas = Number(doc.notas) || 0;
+  const cambia = pagado > 0 || retenciones.length > 0 || notas > 0;
+  const saldo = ["Pagada", "Acreditada"].includes(doc.status) ? 0 : (doc.saldo ?? doc.total - pagado);
   const conDescuento = renglones.some((r) => Number(r.discount_pct) > 0);
 
   const nosotros = (
@@ -225,12 +231,14 @@ function Papel({
             <Linea rotulo="Subtotal" valor={plata(doc.subtotal)} />
             {doc.discount > 0 && <Linea rotulo={`Descuento ${doc.discount}%`} valor={`-${plata((doc.subtotal * doc.discount) / 100)}`} />}
             <Linea rotulo="IVA" valor={plata(doc.tax_total)} />
-            {pagado > 0 && <Linea rotulo="Total" valor={plata(doc.total)} />}
+            {cambia && <Linea rotulo="Total" valor={plata(doc.total)} />}
+            {retenciones.map((r, i) => <Linea key={i} rotulo={`${CLASES_RETENCION[r.clase]} ${String(r.tarifa).replace(".", ",")}%`} valor={`-${plata(r.valor)}`} />)}
+            {notas > 0 && <Linea rotulo="Notas crédito" valor={`-${plata(notas)}`} />}
             {pagado > 0 && <Linea rotulo="Pagado" valor={`-${plata(pagado)}`} color={VERDE} />}
             <View style={s.total}>
-              <Text style={{ color: SOL, fontFamily: "Helvetica-Bold", fontSize: 10 }}>{pagado > 0 ? "Saldo" : "Total"}</Text>
+              <Text style={{ color: SOL, fontFamily: "Helvetica-Bold", fontSize: 10 }}>{cambia ? (pagado > 0 ? "Saldo" : "A pagar") : "Total"}</Text>
               <Text style={{ color: "#ffffff", fontFamily: "Helvetica-Bold", fontSize: 14, lineHeight: 1.1 }}>
-                {plata(Math.max(0, doc.total - pagado))}
+                {plata(Math.max(0, saldo))}
               </Text>
             </View>
           </View>
@@ -313,7 +321,13 @@ export function InvoicePDF({ invoice, items, payments = [], thirdParty, empresa 
       recibida={!emitida}
       vence={{ rotulo: "Vence", dia: invoice.due_date }}
       pagos={payments}
-    />
+    >
+      {emitida && (
+        <Text style={[s.dato, { marginTop: 22 }]}>
+          {invoice.cufe ? `CUFE: ${invoice.cufe}` : "Este documento informa el cobro. La factura electrónica de venta es la que valida la DIAN y llega por correo."}
+        </Text>
+      )}
+    </Papel>
   );
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

@@ -1,4 +1,5 @@
 import type { Database } from "sqlite";
+import { REDONDEO } from "./comun";
 import { estadoPorPagos } from "./servidor";
 
 /**
@@ -12,6 +13,22 @@ import { estadoPorPagos } from "./servidor";
 /** Lo que ya no se debe de una factura. Lo que el cliente retuvo también la cubre, aunque no llegue al banco. */
 export const COBRADO = "SELECT COALESCE(SUM(p.amount + COALESCE(p.withheld, 0)), 0) FROM acc_payments p";
 
+/** Lo que las notas crédito le quitaron a la factura `i`. */
+export const NOTAS = "SELECT COALESCE(SUM(n.total), 0) FROM acc_notas n WHERE n.invoice_id = i.id AND n.estado = 'Vigente'";
+
+/**
+ * Lo que falta de la factura `i`. Al total se le quita lo que se retuvo, las notas crédito y
+ * los pagos; una nota se lleva también su parte de la retención.
+ */
+export const SALDO = `(i.total - COALESCE(i.retenido, 0)
+  - (${NOTAS}) * (1 - COALESCE(i.retenido, 0) / NULLIF(i.total, 0.0))
+  - (${COBRADO} WHERE p.invoice_id = i.id))`;
+
+export async function saldoDe(db: Database, factura: number | string): Promise<number> {
+  const f = await db.get(`SELECT ${SALDO} AS saldo FROM acc_invoices i WHERE i.id = ?`, [factura]);
+  return Math.round((f?.saldo ?? 0) * 100) / 100;
+}
+
 export async function pagadoDe(db: Database, factura: number | string): Promise<number> {
   const { pagado } = await db.get(`SELECT (${COBRADO} WHERE p.invoice_id = ?) AS pagado`, [factura]);
   return pagado;
@@ -19,12 +36,13 @@ export async function pagadoDe(db: Database, factura: number | string): Promise<
 
 /** Vuelve a mirar los pagos de una factura y le deja el estado que le toca. */
 export async function cuadrarFactura(db: Database, id: number | string) {
-  const f = await db.get("SELECT total, status FROM acc_invoices WHERE id = ?", [id]);
-  const paid = await pagadoDe(db, id);
+  const f = await db.get(`SELECT i.total, i.status, (${NOTAS}) AS notas FROM acc_invoices i WHERE i.id = ?`, [id]);
+  const [paid, saldo] = await Promise.all([pagadoDe(db, id), saldoDe(db, id)]);
   // Al quitar el último pago deja de estar pagada, pero ya había salido.
-  const status = estadoPorPagos(f.status === "Pagada" ? "Enviada" : f.status, f.total, paid);
+  const antes = ["Pagada", "Acreditada"].includes(f.status) ? "Enviada" : f.status;
+  const status = antes !== "Anulada" && f.total > 0 && f.notas + REDONDEO > f.total ? "Acreditada" : estadoPorPagos(antes, saldo, paid);
   await db.run("UPDATE acc_invoices SET status = ? WHERE id = ?", [status, id]);
-  return { status, paid, balance: Math.max(0, f.total - paid) };
+  return { status, paid, balance: Math.max(0, saldo) };
 }
 
 /** Qué parte de una cotización ya está en facturas, de 0 a 100. */

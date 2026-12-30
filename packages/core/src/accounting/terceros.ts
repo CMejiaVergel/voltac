@@ -2,7 +2,8 @@ import ExcelJS from "exceljs";
 import { getDB } from "../db";
 import { currentVertical } from "../vertical";
 import { estadoCotizacion, estadoFactura } from "./comun";
-import { COBRADO } from "./ciclo";
+import { COBRADO, SALDO } from "./ciclo";
+import { digito, responsabilidades } from "./impuestos";
 import { Aviso, anotar, cuerpo, enTransaccion, responder, type Contexto } from "./servidor";
 
 /**
@@ -19,7 +20,7 @@ interface Clase {
   factura: "emitted" | "received";
 }
 
-const COMUNES = ["name", "document_type", "document_number", "email", "phone", "address"];
+const COMUNES = ["name", "document_type", "document_number", "dv", "persona", "responsabilidades", "email", "phone", "contacto", "address", "ciudad", "municipio", "ciiu"];
 
 export const CLIENTES: Clase = { tabla: "acc_clients", campos: [...COMUNES, "tax_regime", "notes"], uno: "cliente", factura: "emitted" };
 export const PROVEEDORES: Clase = {
@@ -31,6 +32,11 @@ export const PROVEEDORES: Clase = {
 
 /** «900.123.456-7» y «900123456 7» son el mismo NIT. */
 const soloDigitos = (v: unknown) => String(v ?? "").replace(/[^0-9a-z]/gi, "").toLowerCase();
+/** Una ficha vieja puede tener el dígito de verificación dentro del número. */
+export const sinDv = (v: unknown) => {
+  const n = soloDigitos(v);
+  return /^\d{10}$/.test(n) && /-/.test(String(v)) && digito(n.slice(0, -1)) === Number(n.at(-1)) ? n.slice(0, -1) : n;
+};
 const llano = (v: unknown) => String(v ?? "").trim().toLowerCase();
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -38,15 +44,23 @@ function limpiar(clase: Clase, d: Record<string, any>, base: Record<string, any>
   const ficha = Object.fromEntries(clase.campos.map((c) => [c, String(d[c] ?? base[c] ?? "").trim()]));
   if (ficha.name.length < 2) throw new Aviso("Escribe el nombre o la razón social.");
   if (ficha.email && !/^\S+@\S+\.\S+$/.test(ficha.email)) throw new Aviso("El correo no está bien escrito.");
+  // «900.123.456-7» trae el dígito de verificación pegado; si cuadra, va en su casilla.
+  if ((ficha.document_type || "NIT") === "NIT") {
+    const n = ficha.document_number.replace(/\D/g, "");
+    if (/-\s*\d$/.test(ficha.document_number) && digito(n.slice(0, -1)) === Number(n.at(-1))) [ficha.document_number, ficha.dv] = [n.slice(0, -1), n.slice(-1)];
+    else if (/^\d{9}$/.test(n) && !ficha.dv) ficha.dv = String(digito(n) ?? "");
+  }
+  ficha.responsabilidades = responsabilidades(ficha.responsabilidades).join(",");
+  if (!["juridica", "natural"].includes(ficha.persona)) ficha.persona = "";
   return ficha;
 }
 
 /** Dos fichas con el mismo NIT parten en dos la cartera de una sola empresa. */
 async function exigirUnico(db: Awaited<ReturnType<typeof getDB>>, clase: Clase, numero: string, salvo: number | string = 0) {
-  const digitos = soloDigitos(numero);
+  const digitos = sinDv(numero);
   if (!digitos) return;
   const filas = await db.all(`SELECT id, name, document_number, is_active FROM ${clase.tabla} WHERE document_number != '' AND id != ?`, [salvo]);
-  const otro = filas.find((f) => soloDigitos(f.document_number) === digitos);
+  const otro = filas.find((f) => sinDv(f.document_number) === digitos);
   if (otro) {
     throw new Aviso(`Ese documento ya es de ${otro.name}${otro.is_active ? "" : ", que está entre los inactivos"}.`, 409);
   }
@@ -59,7 +73,7 @@ export const listar = (clase: Clase) =>
     const [filas, abiertas] = await Promise.all([
       db.all(`SELECT * FROM ${clase.tabla} ORDER BY name COLLATE NOCASE`),
       db.all(
-        `SELECT i.third_party_id AS id, i.currency, SUM(i.total - (${COBRADO} WHERE p.invoice_id = i.id)) AS balance
+        `SELECT i.third_party_id AS id, i.currency, SUM(${SALDO}) AS balance
          FROM acc_invoices i WHERE i.type = ? AND i.status NOT IN ('Borrador', 'Pagada', 'Anulada') GROUP BY i.third_party_id, i.currency`,
         [clase.factura],
       ),
@@ -91,7 +105,7 @@ export const abrir = (clase: Clase) =>
     if (!ficha) throw new Aviso(`Ese ${clase.uno} ya no existe.`, 404);
     const [facturas, cotizaciones] = await Promise.all([
       db.all(
-        `SELECT i.id, i.number, i.issue_date, i.due_date, i.currency, i.total, i.status, (${COBRADO} WHERE p.invoice_id = i.id) AS paid
+        `SELECT i.id, i.number, i.issue_date, i.due_date, i.currency, i.total, i.status, (${COBRADO} WHERE p.invoice_id = i.id) AS paid, ${SALDO} AS saldo
          FROM acc_invoices i WHERE i.type = ? AND i.third_party_id = ? AND i.status != 'Anulada' ORDER BY i.issue_date DESC, i.id DESC`,
         [clase.factura, id],
       ),
@@ -104,13 +118,35 @@ export const abrir = (clase: Clase) =>
     ]);
     return {
       ...ficha,
+      historia: await historia(db, clase, id),
       facturas: facturas.map((f) => {
-        const paid = f.status === "Pagada" ? f.total : f.paid;
-        return { ...f, status: estadoFactura(f), balance: f.status === "Borrador" ? 0 : Math.max(0, f.total - paid) };
+        const cerrada = ["Borrador", "Pagada", "Acreditada"].includes(f.status);
+        return { ...f, status: estadoFactura(f), balance: cerrada ? 0 : Math.max(0, f.saldo) };
       }),
       cotizaciones: cotizaciones.map((q) => ({ ...q, status: estadoCotizacion(q) })),
     };
   });
+
+/** Todo lo que ha pasado con él, de lo último a lo primero. */
+async function historia(db: Awaited<ReturnType<typeof getDB>>, clase: Clase, id: string) {
+  const [facturas, pagos, notas, cotizaciones, sueltos] = await Promise.all([
+    db.all("SELECT i.id, i.issue_date AS fecha, i.number, i.total, i.currency, i.status FROM acc_invoices i WHERE i.type = ? AND i.third_party_id = ? AND i.status != 'Anulada'", [clase.factura, id]),
+    db.all("SELECT p.date AS fecha, p.amount + COALESCE(p.withheld, 0) AS total, i.id, i.number, i.currency FROM acc_payments p JOIN acc_invoices i ON i.id = p.invoice_id WHERE i.type = ? AND i.third_party_id = ?", [clase.factura, id]),
+    db.all("SELECT n.fecha, n.numero, n.total, i.id, i.number, i.currency FROM acc_notas n JOIN acc_invoices i ON i.id = n.invoice_id WHERE n.estado = 'Vigente' AND i.type = ? AND i.third_party_id = ?", [clase.factura, id]),
+    clase === CLIENTES ? db.all("SELECT id, issue_date AS fecha, number, total, currency, status FROM acc_quotes WHERE client_id = ? AND status != 'Anulada'", [id]) : [],
+    db.all("SELECT id, date AS fecha, description, amount AS total, currency FROM acc_transactions WHERE status = 'Completado' AND tercero_ref = ?", [`${clase === CLIENTES ? "c" : "s"}:${id}`]),
+  ]);
+  const factura = (n: any) => `/admin/accounting/facturacion?factura=${n.id}&tipo=${clase.factura}`;
+  return [
+    ...cotizaciones.map((q: any) => ({ fecha: q.fecha, que: `Cotización ${q.number}`, nota: q.status, total: q.total, moneda: q.currency, enlace: `/admin/accounting/cotizaciones?cotizacion=${q.id}` })),
+    ...facturas.map((f: any) => ({ fecha: f.fecha, que: `Factura ${f.number}`, nota: f.status, total: f.total, moneda: f.currency, enlace: factura(f) })),
+    ...notas.map((n: any) => ({ fecha: n.fecha, que: `Nota crédito ${n.numero}`, nota: `Sobre ${n.number}`, total: -n.total, moneda: n.currency, enlace: factura(n) })),
+    ...pagos.map((p: any) => ({ fecha: p.fecha, que: clase === CLIENTES ? "Pagó" : "Le pagaste", nota: `Factura ${p.number}`, total: p.total, moneda: p.currency, enlace: factura(p) })),
+    ...sueltos.map((m: any) => ({ fecha: m.fecha, que: m.description, nota: "Movimiento", total: m.total, moneda: m.currency, enlace: `/admin/accounting/ingresos-egresos?movimiento=${m.id}` })),
+  ]
+    .map((h) => ({ ...h, fecha: String(h.fecha).slice(0, 10) }))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+}
 
 /** Cambia solo lo que llega. */
 export const guardar = (clase: Clase) =>
@@ -174,7 +210,7 @@ function partir(linea: string, separador: string): string[] {
   return celdas.map((x) => x.trim());
 }
 
-async function leerFilas(archivo: File): Promise<string[][]> {
+export async function leerFilas(archivo: File): Promise<string[][]> {
   const datos = Buffer.from(await archivo.arrayBuffer());
   if (/\.csv$/i.test(archivo.name)) {
     // Excel en español guarda los CSV con punto y coma y, a veces, sin UTF-8.

@@ -251,7 +251,9 @@ export function Calendario({ ancla: dePartida, citas: primeras, origenes, ver, a
 
 /* ── La semana, con sus horas ─────────────────────────────────────────── */
 
-const ALTO = 52;
+const ALTO = 64;
+/** Renglones enteros que caben en una pieza, de 16 px y con 3 px de aire arriba y abajo. */
+const caben = (alto: number) => Math.max(1, Math.floor((alto - 6) / 16));
 
 /** Lo que se cruza en hora se reparte el ancho del día. */
 function repartir(citas: Cita[]) {
@@ -289,11 +291,11 @@ function Semana({ dias, elegido, delDia, alElegir, alAbrir, alCrear, alSoltar }:
     const mirar = () => setAhora(((Date.now() - 5 * 3_600_000) % 86_400_000) / 60_000);
     mirar();
     const t = setInterval(mirar, 60_000);
-    marco.current?.scrollTo({ top: 7 * ALTO });
+    marco.current?.scrollTo({ top: 7 * ALTO - 14 }); // Un poco antes: la hora va centrada en su línea y quedaba cortada.
     return () => clearInterval(t);
   }, []);
 
-  const tira = (c: Cita, estilo?: React.CSSProperties, clase?: string) => {
+  const tira = (c: Cita, estilo?: React.CSSProperties, clase?: string, lineas = 9) => {
     const { fondo, tinta } = colorCita(c.origen);
     return (
       <button
@@ -302,13 +304,13 @@ function Semana({ dias, elegido, delDia, alElegir, alAbrir, alCrear, alSoltar }:
         draggable={!!c.puede.mover}
         onDragStart={(e) => { e.dataTransfer.setData("text/plain", c.clave); e.dataTransfer.effectAllowed = "move"; }}
         onClick={(e) => { e.stopPropagation(); alAbrir(c); }}
-        title={c.titulo}
+        title={c.hora ? `${horaCorta(c.hora)} · ${c.titulo}` : c.titulo}
         data-cerrada={c.cerrada || undefined}
         className={cn("cal-pieza", clase)}
-        style={{ background: fondo, color: tinta, ...estilo }}
+        style={{ background: fondo, color: tinta, "--renglones": Math.max(1, lineas - 1), ...estilo } as React.CSSProperties}
       >
         <b>{c.titulo}</b>
-        {c.hora && <span>{horaCorta(c.hora)}</span>}
+        {c.hora && lineas > 1 && <span>{horaCorta(c.hora)}</span>}
       </button>
     );
   };
@@ -339,14 +341,14 @@ function Semana({ dias, elegido, delDia, alElegir, alAbrir, alCrear, alSoltar }:
         {dias.map((dia) => <div key={dia} data-sobre={sobre === dia || undefined} {...recibe(dia, () => null)}>{delDia(dia).filter((c) => !c.hora).map((c) => tira(c))}</div>)}
       </div>
       <div ref={marco} className="cal-semana__marco">
-        <div className="cal-semana__horas" style={{ height: 24 * ALTO }}>
+        <div className="cal-semana__horas" style={{ height: 24 * ALTO, "--hora": `${ALTO}px` } as React.CSSProperties}>
           <div className="cal-reloj" aria-hidden="true">
             {Array.from({ length: 23 }, (_, h) => <span key={h} style={{ top: (h + 1) * ALTO }}>{(h + 1) % 12 || 12} {h + 1 < 12 ? "a. m." : "p. m."}</span>)}
           </div>
           {dias.map((dia) => (
             <div key={dia} data-hoy={dia === hoyMismo || undefined} data-sobre={sobre === dia || undefined} onClick={(e) => alCrear(dia, horaEn(e))} {...recibe(dia, horaEn)}>
               {repartir(delDia(dia).filter((c) => c.hora)).map(({ c, de, a, carril, carriles }) =>
-                tira(c, { top: (de / 60) * ALTO + 1, height: ((a - de) / 60) * ALTO - 2, left: `calc(${(carril / carriles) * 100}% + 2px)`, width: `calc(${100 / carriles}% - 5px)` }, "cal-pieza--hora"),
+                tira(c, { top: (de / 60) * ALTO + 1, height: ((a - de) / 60) * ALTO - 2, left: `calc(${(carril / carriles) * 100}% + 2px)`, width: `calc(${100 / carriles}% - 5px)` }, "cal-pieza--hora", caben(((a - de) / 60) * ALTO - 2)),
               )}
               {dia === hoyMismo && ahora !== null && <i className="cal-ahora" style={{ top: (ahora / 60) * ALTO }} aria-hidden="true" />}
             </div>

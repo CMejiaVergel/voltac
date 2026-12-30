@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import sqlite3 from "sqlite3";
 import { open, type Database } from "sqlite";
 import { getDB } from "../db";
-import { esDia, hoy } from "../fechas";
+import { esDia, hoy, verDia } from "../fechas";
 import { accountingPath } from "../paths";
 import { sesionActual } from "../sesion";
 import { auditar } from "../usuarios";
@@ -119,6 +119,19 @@ export function enTransaccion<T>(trabajo: (db: Database) => Promise<T>): Promise
   return turno;
 }
 
+/* ── Meses cerrados ──────────────────────────────────────────────────── */
+
+/**
+ * Lo que ya se declaró no cambia. Cuando el contador cierra hasta una fecha, nada de antes se
+ * crea, se corrige ni se anula hasta que se vuelva a abrir.
+ */
+export async function exigirAbierto(db: Database, ...fechas: (string | null | undefined)[]): Promise<void> {
+  const cierre = (await db.get("SELECT valor FROM acc_ajustes WHERE clave = 'cerrado_hasta'"))?.valor;
+  if (cierre && fechas.some((f) => f && f.slice(0, 10) <= cierre)) {
+    throw new Aviso(`La contabilidad está cerrada hasta el ${verDia(cierre)}. Ábrela en Contador si de verdad hay que cambiarlo.`, 409);
+  }
+}
+
 /* ── Cotizaciones y facturas ─────────────────────────────────────────── */
 
 export const SIN_RENGLONES = "Agrega al menos un ítem con su descripción.";
@@ -156,8 +169,9 @@ export async function guardarRenglones(db: Database, de: keyof typeof TABLA, id:
  * El consecutivo que sigue. Contar las filas repetía números en cuanto entraba una factura
  * con el suyo propio; se mira el mayor que haya con ese prefijo.
  */
-export async function siguienteNumero(db: Database, tabla: "acc_quotes" | "acc_invoices", prefijo: string): Promise<string> {
-  const filas = await db.all<{ number: string }[]>(`SELECT number FROM ${tabla} WHERE number LIKE ?`, [`${prefijo}-%`]);
+export async function siguienteNumero(db: Database, tabla: "acc_quotes" | "acc_invoices" | "acc_notas" | "acc_comprobantes", prefijo: string): Promise<string> {
+  const campo = tabla === "acc_quotes" || tabla === "acc_invoices" ? "number" : "numero";
+  const filas = await db.all<{ number: string }[]>(`SELECT ${campo} AS number FROM ${tabla} WHERE ${campo} LIKE ?`, [`${prefijo}-%`]);
   const mayor = filas.reduce((m, f) => Math.max(m, Number(/-(\d+)$/.exec(f.number)?.[1]) || 0), 0);
   return `${prefijo}-${hoy().slice(0, 4)}-${String(mayor + 1).padStart(4, "0")}`;
 }
@@ -184,10 +198,10 @@ export function revisarFechas(emision: unknown, vence: unknown, nombre: string):
   if (vence.slice(0, 10) < emision.slice(0, 10)) throw new Aviso(`La fecha de ${nombre} no puede ser anterior a la de emisión.`);
 }
 
-/** Lo que ya se pagó decide el estado; sin pagos, manda el que tenía. */
-export function estadoPorPagos(estado: string, total: number, pagado: number): string {
+/** El saldo y lo que ya se pagó deciden el estado; sin pagos, manda el que tenía. */
+export function estadoPorPagos(estado: string, saldo: number, pagado: number): string {
   if (estado === "Anulada") return estado;
-  if (pagado > 0) return pagado + REDONDEO >= total ? "Pagada" : "Parcialmente pagada";
+  if (pagado > 0) return saldo <= REDONDEO ? "Pagada" : "Parcialmente pagada";
   return estado === "Parcialmente pagada" ? "Enviada" : estado;
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

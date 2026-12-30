@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { accountingPath, contentPath, meetingsPath, operationalPath, systemPath } from './paths';
 import { currentVertical } from './vertical';
+import { PUC } from './accounting/puc';
 
 /**
  * Acceso a datos compartido por las dos lineas de negocio.
@@ -32,6 +33,9 @@ import { currentVertical } from './vertical';
 
 let db: Database | null = null;
 let abriendo: Promise<Database> | null = null;
+
+/** Lo que dice el RUT de un cliente o de un proveedor y cambia sus facturas. */
+const FISCAL = { dv: "TEXT", persona: "TEXT", responsabilidades: "TEXT", ciudad: "TEXT", municipio: "TEXT", ciiu: "TEXT", contacto: "TEXT" };
 
 /**
  * La conexion, ya con el esquema al dia.
@@ -697,17 +701,70 @@ async function abrir(): Promise<Database> {
      * prospecto viene («systems:12», porque la contabilidad es una sola para todas las marcas).
      */
     for (const [tabla, columnas] of Object.entries({
-      acc_quotes: { lead_ref: "TEXT" },
+      acc_quotes: { lead_ref: "TEXT", propuesta: "TEXT" },
       /* Por cuál marca llegó. Vacío, de antes de que hubiera dos paneles: es de Systems. */
-      acc_clients: { marca: "TEXT" },
-      acc_payments: { withheld: "REAL DEFAULT 0" },
-      acc_invoices: { account_id: "INTEGER", quote_id: "INTEGER", quote_pct: "REAL" },
+      acc_clients: { marca: "TEXT", ...FISCAL },
+      acc_suppliers: FISCAL,
+      acc_payments: { withheld: "REAL DEFAULT 0", trm: "REAL" },
+      /* De qué cuenta salió o a cuál entró; un traslado tiene las dos. */
+      acc_transactions: { banco_id: "INTEGER", banco_destino: "INTEGER", trm: "REAL", tercero_ref: "TEXT", huella: "TEXT" },
+      acc_invoices: {
+        account_id: "INTEGER", quote_id: "INTEGER", quote_pct: "REAL",
+        concepto: "TEXT", retenciones: "TEXT", retenido: "REAL DEFAULT 0", trm: "REAL", clase: "TEXT", medio_pago: "TEXT", cufe: "TEXT",
+      },
     })) {
       const hay = (await db.all(`PRAGMA conta.table_info(${tabla})`)).map((c: any) => c.name);
       for (const [columna, tipo] of Object.entries(columnas)) {
         if (!hay.includes(columna)) await db.exec(`ALTER TABLE conta.${tabla} ADD COLUMN ${columna} ${tipo}`);
       }
     }
+    await db.exec(`
+      CREATE TABLE IF NOT EXISTS conta.acc_notas (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        invoice_id INTEGER NOT NULL REFERENCES acc_invoices(id),
+        numero TEXT NOT NULL,
+        fecha TEXT NOT NULL,
+        motivo TEXT NOT NULL,
+        detalle TEXT NOT NULL DEFAULT '',
+        base REAL NOT NULL,
+        iva REAL NOT NULL DEFAULT 0,
+        total REAL NOT NULL,
+        estado TEXT NOT NULL DEFAULT 'Vigente',
+        creado_por TEXT,
+        creado_en DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE INDEX IF NOT EXISTS conta.acc_notas_factura ON acc_notas (invoice_id);
+      CREATE TABLE IF NOT EXISTS conta.acc_bancos (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL,
+        clase TEXT NOT NULL,
+        numero TEXT NOT NULL DEFAULT '',
+        activa INTEGER NOT NULL DEFAULT 1
+      );
+      -- Lo que no nace de una factura ni de un movimiento: saldos con los que se empieza, ajustes del contador.
+      CREATE TABLE IF NOT EXISTS conta.acc_comprobantes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        numero TEXT NOT NULL,
+        clase TEXT NOT NULL,
+        fecha TEXT NOT NULL,
+        detalle TEXT NOT NULL,
+        lineas TEXT NOT NULL,
+        estado TEXT NOT NULL DEFAULT 'Vigente',
+        creado_por TEXT,
+        creado_en DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
+      -- Los informes que cada quien arma con sus columnas y filtros.
+      CREATE TABLE IF NOT EXISTS conta.acc_vistas (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL,
+        informe TEXT NOT NULL,
+        ajustes TEXT NOT NULL,
+        creado_en DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
+      INSERT INTO conta.acc_bancos (nombre, clase)
+        SELECT 'Cuenta de la empresa', 'ahorros' WHERE NOT EXISTS (SELECT 1 FROM conta.acc_bancos)
+        UNION ALL SELECT 'Caja (efectivo)', 'caja' WHERE NOT EXISTS (SELECT 1 FROM conta.acc_bancos);
+    `);
     // Las que se convirtieron antes de que se guardara de donde venian.
     await db.exec(`
       UPDATE conta.acc_invoices
@@ -768,6 +825,9 @@ async function abrir(): Promise<Database> {
       ('53', 'Gastos financieros', 'Egreso'),
       ('61', 'Costo de los servicios prestados', 'Costo');
     `);
+    for (const [codigo, nombre, clase] of PUC) {
+      await db.run("INSERT OR IGNORE INTO conta.acc_accounts (code, name, type) VALUES (?, ?, ?)", [codigo, nombre, clase]);
+    }
   }
   return db;
 }

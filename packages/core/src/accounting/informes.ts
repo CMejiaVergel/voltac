@@ -1,7 +1,7 @@
 import type { Database } from "sqlite";
 import { diasHasta, esDia, hoy, ultimosMeses } from "../fechas";
 import { EDADES, edad, estadoCotizacion } from "./comun";
-import { COBRADO } from "./ciclo";
+import { COBRADO, NOTAS, SALDO } from "./ciclo";
 import { Aviso } from "./servidor";
 
 /**
@@ -19,9 +19,9 @@ const TERCERO = `
 /** Lo que falta por cobrar y por pagar, factura por factura, de la que venció hace más a la que falta más. */
 export async function pendientes(db: Database): Promise<any[]> {
   const filas = await db.all(`
-    SELECT i.id, i.number, i.type, i.issue_date, i.due_date, i.currency, i.total, i.third_party_id,
+    SELECT i.id, i.number, i.type, i.issue_date, i.due_date, i.currency, i.total, i.third_party_id, CASE WHEN i.type = 'emitted' THEN c.document_number ELSE s.document_number END AS nit,
            CASE WHEN i.type = 'emitted' THEN c.name ELSE s.name END AS tercero,
-           i.total - (${COBRADO} WHERE p.invoice_id = i.id) AS saldo
+           ${SALDO} AS saldo
     FROM acc_invoices i ${TERCERO}
     WHERE i.status NOT IN ('Borrador', 'Pagada', 'Anulada')
     ORDER BY i.due_date, i.id`);

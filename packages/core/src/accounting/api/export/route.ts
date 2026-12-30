@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { getDB } from "../../../db";
 import { esDia, hoy, verDia, verMes } from "../../../fechas";
 import { EDADES, estadoCotizacion, estadoFactura, verEstado } from "../../comun";
-import { COBRADO } from "../../ciclo";
+import { COBRADO, SALDO } from "../../ciclo";
 import { informes, leerPeriodo } from "../../informes";
 import { MOVIMIENTOS } from "../../movimientos";
 import { Aviso, responder } from "../../servidor";
@@ -16,7 +16,7 @@ interface Hoja {
 }
 
 const FECHAS = new Set(["date", "issue_date", "due_date", "expiry_date"]);
-const PLATA = new Set(["amount", "total", "subtotal", "tax_total", "paid", "saldo", "ingresos", "egresos", "queda", "cobrado", "valor"]);
+const PLATA = new Set(["amount", "total", "subtotal", "tax_total", "paid", "saldo", "retenido", "ingresos", "egresos", "queda", "cobrado", "valor"]);
 const FORMATO: Record<string, string> = { COP: '"$"#,##0', USD: '"US$"#,##0.00', EUR: '"€"#,##0.00' };
 
 async function libro(hojas: Hoja[], nombre: string): Promise<Response> {
@@ -106,7 +106,7 @@ export const GET = responder("No se pudo armar el archivo.", async (req) => {
     case "invoices": {
       const recibidas = tipo === "received";
       const filas = await db.all(
-        `SELECT i.*, CASE WHEN i.type = 'emitted' THEN c.name ELSE s.name END AS tercero, (${COBRADO} WHERE p.invoice_id = i.id) AS abonado
+        `SELECT i.*, CASE WHEN i.type = 'emitted' THEN c.name ELSE s.name END AS tercero, (${COBRADO} WHERE p.invoice_id = i.id) AS paid, ${SALDO} AS saldo
          FROM acc_invoices i
          LEFT JOIN acc_clients c ON i.type = 'emitted' AND i.third_party_id = c.id
          LEFT JOIN acc_suppliers s ON i.type = 'received' AND i.third_party_id = s.id
@@ -119,12 +119,12 @@ export const GET = responder("No se pudo armar el archivo.", async (req) => {
             nombre: recibidas ? "Facturas recibidas" : "Facturas emitidas",
             columnas: [
               ["Número", "number", 18], [recibidas ? "Proveedor" : "Cliente", "tercero", 32], ["Emisión", "issue_date", 12], ["Vence", "due_date", 12],
-              ["Subtotal", "subtotal", 16], ["IVA", "tax_total", 14], ["Total", "total", 16], ["Pagado", "paid", 16], ["Saldo", "saldo", 16],
+              ["Subtotal", "subtotal", 16], ["IVA", "tax_total", 14], ["Total", "total", 16], ["Retenido", "retenido", 14], ["Pagado", "paid", 16], ["Saldo", "saldo", 16],
               ["Moneda", "currency", 10], ["Estado", "estado", 20],
             ],
             filas: filas.map((f) => {
-              const paid = f.status === "Pagada" ? f.total : f.abonado;
-              return { ...f, paid, saldo: Math.max(0, f.total - paid), estado: verEstado(estadoFactura(f), recibidas) };
+              const cerrada = ["Pagada", "Acreditada"].includes(f.status);
+              return { ...f, saldo: cerrada ? 0 : Math.max(0, f.saldo), estado: verEstado(estadoFactura(f), recibidas) };
             }),
           },
         ],

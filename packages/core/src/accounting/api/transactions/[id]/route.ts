@@ -2,7 +2,7 @@ import type { Database } from "sqlite";
 import { getDB } from "../../../../db";
 import { dinero } from "../../../comun";
 import { MOVIMIENTOS, exigirSuelto, leerMovimiento } from "../../../movimientos";
-import { Aviso, anotar, cuerpo, enTransaccion, responder, type Contexto } from "../../../servidor";
+import { Aviso, anotar, cuerpo, enTransaccion, exigirAbierto, responder, type Contexto } from "../../../servidor";
 
 async function buscar(db: Database, id: string) {
   const m = await db.get(`${MOVIMIENTOS} WHERE t.id = ?`, [id]);
@@ -20,9 +20,10 @@ export const PUT = responder("No se pudo guardar el movimiento.", async (req, { 
     const actual = await buscar(db, id);
     exigirSuelto(actual);
     const m = leerMovimiento(d, actual);
+    await exigirAbierto(db, actual.date, m.date);
     await db.run(
-      "UPDATE acc_transactions SET type=?, date=?, amount=?, currency=?, account_id=?, description=?, payment_method=?, status=?, notes=? WHERE id=?",
-      [m.type, m.date, m.amount, m.currency, m.account_id, m.description, m.payment_method, m.status, m.notes, id],
+      "UPDATE acc_transactions SET type=?, date=?, amount=?, currency=?, account_id=?, description=?, payment_method=?, status=?, notes=?, banco_id=?, banco_destino=?, trm=?, tercero_ref=? WHERE id=?",
+      [m.type, m.date, m.amount, m.currency, m.account_id, m.description, m.payment_method, m.status, m.notes, m.banco_id, m.banco_destino, m.trm, m.tercero_ref, id],
     );
     return m;
   });
@@ -35,6 +36,7 @@ export const DELETE = responder("No se pudo anular el movimiento.", async (_req,
   const m = await enTransaccion(async (db) => {
     const m = await buscar(db, id);
     exigirSuelto(m);
+    await exigirAbierto(db, m.date);
     await db.run("UPDATE acc_transactions SET status = 'Anulado' WHERE id = ?", [id]);
     return m;
   });

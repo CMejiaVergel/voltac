@@ -6,6 +6,7 @@ import {
   Aviso,
   anotar,
   enTransaccion,
+  exigirAbierto,
   guardarRenglones,
   quien,
   responder,
@@ -47,6 +48,7 @@ export const POST = responder("No se pudo crear la factura.", async (req, { para
     const t = totales(renglones, q.discount);
     const notas = [pct === 100 ? "" : `Corresponde al ${pct}% de la cotización ${q.number}.`, q.notes].filter(Boolean).join("\n");
 
+    await exigirAbierto(db, hoy());
     const number = await siguienteNumero(db, "acc_invoices", "FAC");
     const { lastID } = await db.run(
       `INSERT INTO acc_invoices (number, type, third_party_id, issue_date, due_date, currency, subtotal, discount, tax_total, total, status, notes, terms, created_by, quote_id, quote_pct)

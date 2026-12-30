@@ -198,6 +198,19 @@
   grid-template-columns: var(--col);
 }
 
+/* La barra de desplazamiento solo está abajo: sin apartarle el sitio arriba, los días no caen sobre sus columnas. */
+.cal-semana__dias,
+.cal-semana__sueltas,
+.cal-semana__marco {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.cal-semana__dias,
+.cal-semana__sueltas {
+  overflow: hidden;
+}
+
 .cal-semana__dias {
   border-bottom: 2px solid var(--tinta);
 }
@@ -263,26 +276,26 @@
   max-height: min(62vh, 640px);
   overflow: hidden auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 
 .cal-semana__horas {
   position: relative;
-  background: repeating-linear-gradient(transparent 0 51px, #dfe5e1 51px 52px);
 }
 
+/* Las líneas van solo en los días: por debajo de las horas las tachaban. */
 .cal-semana__horas > div:not(.cal-reloj) {
   position: relative;
+  background-image: repeating-linear-gradient(transparent 0 calc(var(--hora) - 1px), #dfe5e1 calc(var(--hora) - 1px) var(--hora));
   border-left: 1px solid var(--linea);
   cursor: cell;
 }
 
 .cal-semana__horas > div[data-hoy] {
-  background: rgb(147 195 238 / 0.16);
+  background-color: rgb(147 195 238 / 0.16);
 }
 
 .cal-semana :is(.cal-semana__horas, .cal-semana__sueltas) > div[data-sobre] {
-  background: rgb(147 195 238 / 0.42);
+  background-color: rgb(147 195 238 / 0.42);
 }
 
 .cal-reloj {
@@ -324,8 +337,19 @@
   box-shadow: 0 0 0 1px #fff;
 }
 
+/* Solo los renglones que caben enteros. */
 .cal-pieza--hora b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--renglones);
+  overflow-wrap: anywhere;
   white-space: normal;
+}
+
+.cal-pieza--hora span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .cal-pieza[data-cerrada] {

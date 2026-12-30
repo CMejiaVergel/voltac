@@ -1,5 +1,6 @@
 import { getDB } from "../db";
 import { verticalConfig } from "../vertical";
+import type { TablaFiscal } from "./impuestos";
 
 /**
  * Los datos de la empresa que salen impresos en cotizaciones y facturas.
@@ -16,6 +17,30 @@ export interface AjustesEmpresa {
   condiciones_factura: string;
   /** Días que tiene un cliente para pagar, si no se acuerda otra cosa. */
   plazo_factura: string;
+  /** Lo que dice el RUT de la empresa: con esto se sabe qué IVA cobra y qué le retienen. */
+  persona: string;
+  responsabilidades: string;
+  ciiu: string;
+  ciudad: string;
+  municipio: string;
+  /** La autorización de numeración de la DIAN. */
+  resolucion: string;
+  resolucion_prefijo: string;
+  resolucion_desde: string;
+  resolucion_hasta: string;
+  resolucion_inicio: string;
+  resolucion_vence: string;
+  /** Quienes firman los estados financieros. */
+  representante: string;
+  representante_documento: string;
+  contador: string;
+  contador_tarjeta: string;
+  /** A dónde consignar; sale en las propuestas. */
+  cuenta_pago: string;
+  /** La UVT y las tarifas que se hayan cambiado, en JSON. Ver `TablaFiscal`. */
+  tabla_fiscal: string;
+  /** Las tarjetas del resumen, en JSON. */
+  tablero: string;
 }
 
 export interface Empresa extends AjustesEmpresa {
@@ -23,6 +48,8 @@ export interface Empresa extends AjustesEmpresa {
   razon: string;
   nit: string;
   web: string;
+  /** Hasta qué día está cerrada la contabilidad. */
+  cerrado_hasta?: string;
 }
 
 const PREDETERMINADOS: AjustesEmpresa = {
@@ -32,7 +59,33 @@ const PREDETERMINADOS: AjustesEmpresa = {
   condiciones_cotizacion: "",
   condiciones_factura: "",
   plazo_factura: "30",
+  persona: "juridica",
+  responsabilidades: "",
+  ciiu: "",
+  ciudad: "",
+  municipio: "",
+  resolucion: "",
+  resolucion_prefijo: "",
+  resolucion_desde: "",
+  resolucion_hasta: "",
+  resolucion_inicio: "",
+  resolucion_vence: "",
+  representante: "",
+  representante_documento: "",
+  contador: "",
+  contador_tarjeta: "",
+  cuenta_pago: "",
+  tabla_fiscal: "",
+  tablero: "",
 };
+
+export function tablaDe(e: Pick<AjustesEmpresa, "tabla_fiscal">): TablaFiscal {
+  try {
+    return JSON.parse(e.tabla_fiscal || "{}") as TablaFiscal;
+  } catch {
+    return {};
+  }
+}
 
 export const CAMPOS_EMPRESA = Object.keys(PREDETERMINADOS) as (keyof AjustesEmpresa)[];
 
